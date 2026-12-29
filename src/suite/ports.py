@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from typing import Protocol
 
 from suite.domain.asking import Answer, Carrier, Question, RunRecord
+from suite.domain.claimsets import ClaimSet
 
 
 class ModelRunner(Protocol):
@@ -30,3 +31,14 @@ class Ledger(Protocol):
         ...
 
     def taken(self, record_id: str) -> bool: ...
+
+
+class ClaimSets(Protocol):
+    """The claim sets of the project: the openings under tasks/, and the critic lab's planted items."""
+
+    def ids(self) -> Sequence[str]: ...
+
+    def load(self, claim_set_id: str) -> ClaimSet:
+        """The claim set as its folder holds it now. Raises `Broken` when there is no such folder or one of
+        its files cannot be read as its shape."""
+        ...

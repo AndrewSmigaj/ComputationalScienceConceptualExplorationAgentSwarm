@@ -58,12 +58,17 @@ the network. A new part of the suite is a new line in that table.
 | Test file | Guards |
 |---|---|
 | `tests/domain/test_asking.py` | the door's rules. When a question is refused, how it is estimated, what makes a start not clean. |
+| `tests/domain/test_claims.py` | the shape of a claim. Evidence fits its kind, steps are numbered, a broken file is refused. |
+| `tests/domain/test_claimsets.py` | a claim set holds together. A name used twice or a pointer to nothing is found and named. |
 | `tests/domain/test_cleanstart.py` | the clean-start test. A model's own account of its start is read, and anything extra is found. |
 | `tests/meta/test_layers.py` | the layer rule. No part of the suite imports a part its table forbids; pure parts stay pure. |
 | `tests/meta/test_layout.py` | the layout. Each test says what it guards and lives in tests/; the generated pages are current. |
 | `tests/meta/test_privacy.py` | the privacy check. A private string in a file git would take is found, and never repeated. |
 | `tests/models/test_claude_code.py` | how a second Claude is started. The exact start-up line and environment; reading its output. |
 | `tests/services/test_door.py` | the one door to models. It refuses, writes every question down, and never sends on a dry run. |
+| `tests/services/test_probe.py` | the clean-start test. The door's findings and the model's own account make one verdict. |
+| `tests/services/test_records.py` | validating the records. Every claim set is read; one that cannot be read does not hide the rest. |
+| `tests/store/test_claimsets.py` | claim sets on disk. Written and read back unchanged; every file optional; the real folders load. |
 | `tests/store/test_ledger.py` | the log of questions. A record is read back as written; dry runs are kept apart, not counted. |
 | `tests/store/test_settings.py` | the settings files. The project's own load; a broken one is refused; no private list is empty. |
 <!-- catalogue:end -->

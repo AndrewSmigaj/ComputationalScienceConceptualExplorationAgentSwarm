@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "claims": [
+    {
+      "id": "W-1",
+      "title": "Gluing one more layer on",
+      "statement": "For a monotone function of N bits, let F be its window of layers [a, a+t-1] and S its slice at layer a+t. For an input z let z^j be z with bit j switched off. Then window [a, a+t](z) = [at least N-a-t+1 of F(z^1), ..., F(z^N) are yes] OR S(z). So the window of w layers costs at most N times the window of w-1 layers, plus one slice, plus a count, and M(w), the AND/OR size of clique clamped to a window of w layers, is at most about N^(w-1) times M(1). For any fixed width the window is as hard as the slice, no harder.",
+      "place": {
+        "file": "exploration-log.md",
+        "heading": "Idea W: widen the slice into a window, and walk the width down"
+      },
+      "label": "By hand; checked on small cases; the identity proved in Lean at the level of functions. The log's first wording left the slice term out of the cost; corrected before posting.",
+      "proof": [
+        {
+          "n": 1,
+          "text": "On layer a+t, the N-a-t off-bits each give yes (z is above F's window), one short of the count, so the count is reached exactly when some z^j with j on is a yes."
+        },
+        {
+          "n": 2,
+          "text": "On lower layers the off-bits alone reach the count when z is a yes, and nothing is a yes when z is a no."
+        },
+        {
+          "n": 3,
+          "text": "The count is a threshold, which AND and OR compute in polynomial size. So the window of w layers costs at most N copies of the window of w-1 layers, one slice and a count."
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "by hand",
+          "covers": "the whole statement"
+        },
+        {
+          "kind": "lean",
+          "covers": "a part",
+          "what": "the identity, for monotone g, at the level of functions; not the cost in gates",
+          "check": "window-glue-lean"
+        },
+        {
+          "kind": "script",
+          "covers": "instances only",
+          "what": "the identity on all 197 monotone functions of up to 4 bits, 660 random ones of 5 to 7 bits, and 3-clique and 4-clique on 4 and 5 vertices, on every window (13,832 windows)",
+          "check": "window-glue"
+        },
+        {
+          "kind": "literature",
+          "covers": "a part",
+          "what": "the move, for one slice and the next; windows are not in the sources opened",
+          "source": "Dunne (1984), as Theorem 14.3 in Wegener, The Complexity of Boolean Functions (1987), and Theorem 3.25 in Dunne, The Complexity of Boolean Networks (1988)",
+          "opened": true
+        }
+      ]
+    },
+    {
+      "id": "W-2",
+      "title": "A wide window contains a whole smaller clique problem",
+      "statement": "Fix a k-clique-free set B of edges on v-u vertices as present, and fix every other edge leaving the remaining u vertices as absent. The window [|B|, |B| + u(u-1)/2] then computes exactly k-clique on u vertices. So M(w) is at least the AND/OR size of clique on u vertices whenever w exceeds u(u-1)/2.",
+      "place": {
+        "file": "exploration-log.md",
+        "heading": "Idea W: widen the slice into a window, and walk the width down"
+      },
+      "label": "By hand; one instance checked",
+      "evidence": [
+        {
+          "kind": "by hand",
+          "covers": "the whole statement"
+        },
+        {
+          "kind": "script",
+          "covers": "instances only",
+          "what": "the one instance tried: triangle on 6 vertices, window [1, 7]",
+          "check": "window-glue"
+        }
+      ],
+      "looked_in": [
+        "Wegener, The Complexity of Boolean Functions (1987, the free online edition), sections 6.13 to 6.15",
+        "Dunne, The Complexity of Boolean Networks (1988), section 3.6.2 on slices: the statements, not the proofs",
+        "Dunne, 'Ceilings of Monotone Boolean Functions', Journal of Universal Computer Science 2 (1996): the definitions and the two main theorems"
+      ]
+    },
+    {
+      "id": "W-3",
+      "title": "Free slices do not make clique easy for AND/OR circuits",
+      "statement": "Let a circuit use, at no cost, all N+1 slices of clique on its input, next to the inputs themselves. It still needs Razborov's size, up to a polynomial factor.",
+      "place": {
+        "file": "exploration-log.md",
+        "heading": "What run 2 adds to idea W"
+      },
+      "label": "By hand; one step repaired on 2026-12-29 (the log's section 'W-3: a step repaired')",
+      "proof": [
+        {
+          "n": 1,
+          "text": "Razborov's yes-tests are bare k-cliques and his no-tests are complete (k-1)-partite graphs."
+        },
+        {
+          "n": 2,
+          "text": "On a bare clique every slice equals a count ('at least l edges')."
+        },
+        {
+          "n": 3,
+          "text": "On the no-tests with exactly m edges every slice equals a count too."
+        },
+        {
+          "n": 4,
+          "text": "Swap each slice for that count: the result is an ordinary AND/OR circuit, a polynomial larger, still right on every yes-test and on every no-test with m edges."
+        },
+        {
+          "n": 5,
+          "text": "Keep only the no-tests whose colour classes have nearly equal sizes (nearly all of them, for k up to about u^(2/3)). For those, a fixed small set of vertices gets all different colours with about the same chance whatever the class sizes are, so the proof's need, that the final approximating circuit is wrong on about half of the no-tests that remain, holds inside every edge count."
+        },
+        {
+          "n": 6,
+          "text": "Take the commonest edge count m among the no-tests kept. The loss is a polynomial factor, and the proof of the theorem goes through on the tests that remain."
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "by hand",
+          "covers": "the whole statement"
+        }
+      ],
+      "looked_in": [
+        "Wegener, The Complexity of Boolean Functions (1987, the free online edition), sections 6.13 to 6.15",
+        "Dunne, The Complexity of Boolean Networks (1988), section 3.6.2 on slices: the statements, not the proofs",
+        "Dunne, 'Ceilings of Monotone Boolean Functions', Journal of Universal Computer Science 2 (1996): the definitions and the two main theorems"
+      ]
+    },
+    {
+      "id": "W-4",
+      "title": "What joining two layers costs",
+      "statement": "Call H a separator for layers a and a+1 if H is NOT-free, says yes on every yes-input with a ones and no on every no-input with a+1 ones. Then for every separator H, window [a, a+1] = slice at a+1 OR (slice at a AND H), and the window is itself a separator. So joining two neighbouring slices costs the cheapest separator, give or take two gates.",
+      "place": {
+        "file": "exploration-log.md",
+        "heading": "What run 2 adds to idea W"
+      },
+      "label": "Checked; the identity and the window as a separator proved in Lean at the level of functions",
+      "evidence": [
+        {
+          "kind": "lean",
+          "covers": "a part",
+          "what": "the identity, for every g and every H that meets the two conditions, and that the window is itself a separator; not the cost in gates",
+          "check": "window-join-lean"
+        },
+        {
+          "kind": "script",
+          "covers": "instances only",
+          "what": "the identity on 1,546 cases",
+          "check": "window-glue"
+        }
+      ],
+      "looked_in": [
+        "Wegener, The Complexity of Boolean Functions (1987, the free online edition), sections 6.13 to 6.15",
+        "Dunne, The Complexity of Boolean Networks (1988), section 3.6.2 on slices: the statements, not the proofs",
+        "Dunne, 'Ceilings of Monotone Boolean Functions', Journal of Universal Computer Science 2 (1996): the definitions and the two main theorems"
+      ]
+    }
+  ]
+}

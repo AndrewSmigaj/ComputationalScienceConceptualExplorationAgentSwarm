@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "kind": "lean compile",
+      "id": "window-glue-lean",
+      "what": "W-1 as an identity between functions, for monotone g.",
+      "file": "lean/WindowGlue.lean",
+      "theorems": [
+        "WindowGlue.window_glue"
+      ]
+    },
+    {
+      "kind": "lean compile",
+      "id": "window-join-lean",
+      "what": "W-4 as an identity between functions, and that the window is itself a separator.",
+      "file": "lean/WindowJoin.lean",
+      "theorems": [
+        "WindowJoin.window_two_layers",
+        "WindowJoin.window_is_separator"
+      ]
+    },
+    {
+      "kind": "script",
+      "id": "window-glue",
+      "what": "Four claims about clamped windows on every small case: W-1, W-2 in one instance, claim 3 and W-4.",
+      "script": "check_window_glue.py"
+    }
+  ]
+}

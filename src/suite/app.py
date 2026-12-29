@@ -6,14 +6,18 @@ import os
 import shutil
 import tempfile
 from datetime import datetime
+from functools import cached_property
 from pathlib import Path
 
 from suite.models.claude_code import ClaudeCode
-from suite.services import Door
+from suite.services.door import Door
 from suite.store import settings
+from suite.store.claimsets import FileClaimSets
 from suite.store.ledger import FileLedger
 
 LAUNCHER = "python3 tools/devenv.py run suite"
+# The folders of the project whose sub-folders are claim sets.
+CLAIM_SET_FOLDERS = ("tasks",)
 
 
 class NotSetUp(Exception):
@@ -47,3 +51,19 @@ def door(root: Path, home: Path) -> Door:
         private=settings.private_strings(home / "private-strings.txt"),
         now=lambda: datetime.now().astimezone(),
     )
+
+
+class Suite:
+    """What a face works with. Each part is made when it is first asked for, so a command that only reads
+    records needs none of the programs a question to a model needs."""
+
+    def __init__(self, root: Path, home: Path) -> None:
+        self.root, self.home = root, home
+
+    @cached_property
+    def door(self) -> Door:
+        return door(self.root, self.home)
+
+    @cached_property
+    def claim_sets(self) -> FileClaimSets:
+        return FileClaimSets(self.root, CLAIM_SET_FOLDERS)

@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "kind": "lean compile",
+      "id": "maj3-level",
+      "what": "The two one-level laws of a majority-of-3 gate, in the constant-propagation model.",
+      "file": "lean/Maj3Level.lean",
+      "theorems": [
+        "Maj3Level.live_law",
+        "Maj3Level.count_law"
+      ]
+    },
+    {
+      "kind": "script",
+      "id": "mk",
+      "what": "The hub's family M_k: the one-level map against brute force, the hub's numbers, the limit as the depth grows, and the table of two-level formulas.",
+      "script": "mk.py"
+    },
+    {
+      "kind": "script",
+      "id": "atlas-check",
+      "what": "The table of smallest formula sizes against a slow independent search on 3 variables and against eight known values.",
+      "script": "atlas.py",
+      "args": [
+        "check"
+      ]
+    },
+    {
+      "kind": "script",
+      "id": "atlas-mono5",
+      "what": "The smallest formula size of every monotone function of 5 variables.",
+      "script": "atlas.py",
+      "args": [
+        "mono5"
+      ]
+    },
+    {
+      "kind": "script",
+      "id": "profiles",
+      "what": "Exact shrinkage and total influence of every small function, from the tables of sizes.",
+      "script": "profiles.py"
+    },
+    {
+      "kind": "script",
+      "id": "towers",
+      "what": "Every small monotone gate as a tower, alone and in pairs, and whether repeating a variable buys influence.",
+      "script": "towers.py"
+    }
+  ]
+}

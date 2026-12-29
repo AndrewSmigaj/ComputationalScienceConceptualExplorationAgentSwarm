@@ -1,8 +1,9 @@
-"""Made-up values for the tests: a model, a yes, a question, an answer; each can be changed field by field."""
+"""Made-up values for the tests: a model, a yes, a question, an answer, a door; each can be changed."""
 
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Any
 
 from suite.domain.asking import (
@@ -18,6 +19,12 @@ from suite.domain.asking import (
     Usage,
     Yes,
 )
+from suite.domain.checks import LeanCheck, ScriptCheck
+from suite.domain.claims import Claim, Covers, Evidence, Kind, Place
+from suite.domain.claimsets import ClaimSet
+from suite.models.standin import StandIn
+from suite.services.door import Door
+from suite.store.ledger import FileLedger
 
 MODEL = Model(key="small", name="maker-small-1", title="Small 1", knowledge="2026-01")
 OTHER_MODEL = Model(key="large", name="maker-large-1", title="Large 1", knowledge="2026-01")
@@ -101,3 +108,54 @@ def a_record(**changes: Any) -> RunRecord:
         "answer": an_answer(),
     }
     return RunRecord(**(fields | changes))
+
+
+def a_door(
+    tmp_path: Path, *answers: Answer, private: tuple[str, ...] = PRIVATE, **yes_changes: object
+) -> Door:
+    yes = a_yes(**yes_changes)
+    return Door(
+        runner=StandIn(answers, CARRIER),
+        ledger=FileLedger(tmp_path / "runs"),
+        models=MODELS,
+        yeses={yes.id: yes},
+        private=private,
+        now=lambda: NOON,
+    )
+
+
+def asked(door: Door) -> list[str]:
+    assert isinstance(door.runner, StandIn)
+    return [model_name for _, model_name in door.runner.asked]
+
+
+def a_claim(**changes: Any) -> Claim:
+    fields: dict[str, Any] = {
+        "id": "C1",
+        "title": "A made-up claim",
+        "statement": "Every widget of size n has at most n gears.",
+        "place": Place(file="log.md", heading="The statements"),
+        "label": "By hand",
+        "evidence": (Evidence(kind=Kind.SCRIPT, covers=Covers.WHOLE, check="count"),),
+    }
+    return Claim(**(fields | changes))
+
+
+A_SCRIPT = ScriptCheck(
+    kind="script", id="count", what="Counts the gears of every small widget.", script="count.py"
+)
+A_PROOF = LeanCheck(
+    kind="lean compile", id="gears", what="The gear bound.", file="lean/Gears.lean", theorems=("Gears.bound",)
+)
+
+
+def a_claim_set(**changes: Any) -> ClaimSet:
+    """A small claim set that holds together: one claim, the script check it names, the files they need."""
+    fields: dict[str, Any] = {
+        "id": "tasks/made-up",
+        "claims": (a_claim(),),
+        "checks": (A_SCRIPT,),
+        "files": frozenset({"log.md", "count.py", "claims.json", "checks.json"}),
+        "headings": {"log.md": ("A made-up log", "The statements")},
+    }
+    return ClaimSet(**(fields | changes))

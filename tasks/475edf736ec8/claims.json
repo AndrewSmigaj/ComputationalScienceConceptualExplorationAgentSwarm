@@ -1,0 +1,270 @@
+{
+  "version": 1,
+  "claims": [
+    {
+      "id": "S1",
+      "title": "The one-level map of the hub's family",
+      "statement": "If each child of a gate is live with probability q and its expected size is e, the gate is live with probability Q(q) = q(3 - q^2)/2 and has expected size e * D(q), D(q) = (3 + 8q - q^2)/2, starting from q = e = p.",
+      "place": {
+        "file": "exploration-log.md",
+        "heading": "The statements, with how far to trust each"
+      },
+      "label": "Proved in Lean for one gate; checked by script; the map is already on the hub",
+      "ideas": [
+        "R-6"
+      ],
+      "evidence": [
+        {
+          "kind": "lean",
+          "covers": "a part",
+          "what": "the two laws for one gate in the constant-propagation model (theorems live_law and count_law); not that the model is what happens to the formula",
+          "check": "maj3-level"
+        },
+        {
+          "kind": "script",
+          "covers": "instances only",
+          "what": "exactly equal to brute force over all 27 and all 19,683 restrictions, at four values of p",
+          "check": "mk"
+        },
+        {
+          "kind": "hub",
+          "covers": "the whole statement",
+          "source": "note cd7d3a5b3e1e, by another account"
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "The hub's numbers",
+      "statement": "The hub's values 2.315366, 2.638854 and 2.371195 are reproduced.",
+      "place": {
+        "file": "exploration-log.md",
+        "heading": "The statements, with how far to trust each"
+      },
+      "label": "Checked by script",
+      "ideas": [
+        "R-12"
+      ],
+      "evidence": [
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "all three values; the third rests on another account's size rule",
+          "check": "mk"
+        },
+        {
+          "kind": "script",
+          "covers": "instances only",
+          "what": "that size rule on its 6 cases that fit in 5 variables; not on the 9-variable case",
+          "check": "atlas-check"
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "The limit (answers child b8327bb1efd7)",
+      "statement": "(a) Scaling exponent: with x = p * 1.5^k held fixed, size is 5^k * p^gamma * (a function of x), gamma = ln 5 / ln 1.5 = 3.9694. (b) The lead's fixed-window yardstick (window [1/9, 1], constant 3): 2.3154, 2.6389, 2.8892, 3.1425 at depth 2, 3, 4, 6, then 3.1448 from depth 10 on. From depth 6 the sharp point is no longer p = 1/9 but p near 0.19. (c) Next to p = 1 the local exponent is 1 + 3/5 = 1.6. (d) Comparisons: counting each majority gate as 3 leaves gives ln 3 / ln 1.5 = 2.7095; with smallest formulas the exponent lies between ln 4 / ln 1.5 = 3.419 and 3.969. The general value 2 is a floor for the worst formula, not a prediction for this one. (e) So the small-depth values approach neither 1 nor 2.",
+      "place": {
+        "file": "exploration-log.md",
+        "heading": "The statements, with how far to trust each"
+      },
+      "label": "By hand; checked by script",
+      "ideas": [
+        "R-6"
+      ],
+      "evidence": [
+        {
+          "kind": "by hand",
+          "covers": "a part",
+          "what": "(a) the scaling form and its exponent; (c) the local exponent next to p = 1; (d) the comparisons: the tower's smallest size grows by a factor between 4 and 5 per level"
+        },
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "(a) that the columns agree as k grows (197.2 against 198.0 at x = 0.25 for k = 14 and 20); (b) the fixed-window values, in decimals; (c) the local exponent",
+          "check": "mk"
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "title": "Tower exponent",
+      "statement": "gamma = ln L(g) / ln f_g'(b) at a bias b the tower keeps, where f_g(b) is the chance that g is 1 at input bias b.",
+      "place": {
+        "file": "exploration-log.md",
+        "heading": "The statements, with how far to trust each"
+      },
+      "label": "Known (source opened); that the slope equals the total influence is checked by script",
+      "ideas": [
+        "R-2"
+      ],
+      "evidence": [
+        {
+          "kind": "literature",
+          "covers": "the whole statement",
+          "source": "Boppana's bound on that slope, 'at the heart' of Hastad, Razborov and Yao, 'On the shrinkage exponent for read-once formulae' (1995), author's copy",
+          "opened": true
+        },
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "that the slope equals the total influence, on all 208 gates",
+          "check": "towers"
+        }
+      ]
+    },
+    {
+      "id": "S5",
+      "title": "Expected size is at least p times total influence",
+      "statement": "For every function and every p, the expected size after a random restriction is at least p times the total influence.",
+      "place": {
+        "file": "exploration-log.md",
+        "heading": "The statements, with how far to trust each"
+      },
+      "label": "By hand; its first-order form checked by script",
+      "ideas": [
+        "R-3"
+      ],
+      "evidence": [
+        {
+          "kind": "by hand",
+          "covers": "the whole statement"
+        },
+        {
+          "kind": "script",
+          "covers": "instances only",
+          "what": "the first-order form (the slope at p = 0 is the influence), on all 7,579 functions",
+          "check": "profiles"
+        }
+      ]
+    },
+    {
+      "id": "S6",
+      "title": "Among gates of at most 5 variables, nothing beats read-once",
+      "statement": "Among the 208 gates of at most 5 variables and the 20,732 two-gate towers, none has a tower exponent below 3.2706. The best with a repeated variable: 3.8223 alone, 3.5410 in a pair. The best read-once pair is exactly 3.2706, the published value.",
+      "place": {
+        "file": "exploration-log.md",
+        "heading": "The statements, with how far to trust each"
+      },
+      "label": "Checked by script",
+      "ideas": [
+        "R-5"
+      ],
+      "evidence": [
+        {
+          "kind": "script",
+          "covers": "the whole statement",
+          "check": "towers"
+        }
+      ],
+      "looked_in": [
+        "Hastad, Razborov and Yao, 'On the shrinkage exponent for read-once formulae' (1995), author's copy",
+        "Impagliazzo and Kabanets, 'Fourier concentration from shrinkage' (journal version), author's copy"
+      ]
+    },
+    {
+      "id": "S7",
+      "title": "Repeating a variable never buys influence, up to 5 variables",
+      "statement": "At every size from 5 to 14 leaves the best repeating formula has less influence at bias 1/2 than the best read-once formula of that size.",
+      "place": {
+        "file": "exploration-log.md",
+        "heading": "The statements, with how far to trust each"
+      },
+      "label": "Checked by script",
+      "ideas": [
+        "R-4"
+      ],
+      "evidence": [
+        {
+          "kind": "script",
+          "covers": "the whole statement",
+          "check": "towers"
+        }
+      ],
+      "looked_in": [
+        "Hastad, Razborov and Yao, 'On the shrinkage exponent for read-once formulae' (1995), author's copy",
+        "Impagliazzo and Kabanets, 'Fourier concentration from shrinkage' (journal version), author's copy"
+      ]
+    },
+    {
+      "id": "S8",
+      "title": "Where monotone parts from general",
+      "statement": "On 4 variables, monotone functions part from general ones at size 4 (largest influence 2.0 against 1.5). No monotone function of 4 variables has a smaller formula with negations. Majority of 5 needs 14 leaves.",
+      "place": {
+        "file": "exploration-log.md",
+        "heading": "The statements, with how far to trust each"
+      },
+      "label": "Checked by script",
+      "ideas": [
+        "R-1"
+      ],
+      "evidence": [
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "the influence comparison at size 4; that negations never make a monotone function of 4 variables cheaper",
+          "check": "profiles"
+        },
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "the table of smallest sizes, in which majority of 5 has 14 leaves",
+          "check": "atlas-mono5"
+        },
+        {
+          "kind": "script",
+          "covers": "instances only",
+          "what": "the tables' method: a slow independent search on 3 variables, and eight known values",
+          "check": "atlas-check"
+        }
+      ],
+      "looked_in": [
+        "Hastad, Razborov and Yao, 'On the shrinkage exponent for read-once formulae' (1995), author's copy",
+        "Impagliazzo and Kabanets, 'Fourier concentration from shrinkage' (journal version), author's copy"
+      ]
+    },
+    {
+      "id": "S9",
+      "title": "The lead's family is mid-table",
+      "statement": "The lead's family takes place 298 of 625 two-level formulas of 3-input gates; the slowest is a read-once mix at 2.0948.",
+      "place": {
+        "file": "exploration-log.md",
+        "heading": "The statements, with how far to trust each"
+      },
+      "label": "Checked by script",
+      "ideas": [
+        "R-7"
+      ],
+      "evidence": [
+        {
+          "kind": "script",
+          "covers": "the whole statement",
+          "check": "mk"
+        }
+      ],
+      "looked_in": [
+        "Hastad, Razborov and Yao, 'On the shrinkage exponent for read-once formulae' (1995), author's copy",
+        "Impagliazzo and Kabanets, 'Fourier concentration from shrinkage' (journal version), author's copy"
+      ]
+    },
+    {
+      "id": "S10",
+      "title": "Paired-input parity is a dead end",
+      "statement": "Exclusive-or reaches exponent 2. Writing it without NOT on pairs (x, x-bar) gives a monotone formula of the same size, but not a slow shrinker: under independent restrictions a pair is (0,0) a quarter of the time and that forces the output to 0, so the function is nearly always constant and its influence is exponentially small.",
+      "place": {
+        "file": "exploration-log.md",
+        "heading": "The statements, with how far to trust each"
+      },
+      "label": "By hand",
+      "ideas": [
+        "R-8"
+      ],
+      "evidence": [
+        {
+          "kind": "by hand",
+          "covers": "the whole statement"
+        }
+      ]
+    }
+  ]
+}

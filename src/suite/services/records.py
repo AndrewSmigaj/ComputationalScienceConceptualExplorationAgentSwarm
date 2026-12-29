@@ -1,0 +1,37 @@
+"""Reading the records and saying whether they hold together."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+from suite.domain.claimsets import problems
+from suite.domain.shapes import Broken
+from suite.ports import ClaimSets
+
+
+@dataclass(frozen=True)
+class Validation:
+    """What validating one claim set found."""
+
+    id: str
+    claims: int
+    checks: int
+    ideas: int
+    problems: tuple[str, ...]
+
+
+def validate(claim_sets: ClaimSets, ids: Sequence[str] = ()) -> list[Validation]:
+    """Read each claim set (all of them when none is named) and list what is wrong with it. A file that
+    cannot be read is that claim set's one problem; the others are still read."""
+    outcomes = []
+    for claim_set_id in ids or claim_sets.ids():
+        try:
+            claim_set = claim_sets.load(claim_set_id)
+        except Broken as broken:
+            outcomes.append(Validation(claim_set_id, 0, 0, 0, (str(broken),)))
+            continue
+        ideas = 0 if claim_set.ideas is None else len(claim_set.ideas.ideas)
+        counts = (len(claim_set.claims), len(claim_set.checks), ideas)
+        outcomes.append(Validation(claim_set_id, *counts, problems(claim_set)))
+    return outcomes

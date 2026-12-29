@@ -1,4 +1,4 @@
-"""What the suite does, as plain functions and objects over the ports. Every face calls these."""
+"""The one door to other models: asking, writing down, and cleaning what was written."""
 
 from __future__ import annotations
 
@@ -6,7 +6,6 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
 
-from suite.domain import cleanstart
 from suite.domain.asking import (
     Model,
     Question,
@@ -88,31 +87,3 @@ def remove_private_strings(ledger: Ledger, private: tuple[str, ...]) -> list[str
             ledger.write(record.model_copy(update={"answer": cleaned}))
             rewritten.append(record.id)
     return rewritten
-
-
-@dataclass(frozen=True)
-class CleanStart:
-    """The outcome of the clean-start test for one model."""
-
-    record: RunRecord
-    account: cleanstart.Shown | None
-    findings: tuple[str, ...]  # the door's findings, then those from the model's own account
-
-    @property
-    def clean(self) -> bool:
-        return self.record.status is Status.ANSWERED and not self.findings
-
-
-def check_clean_start(door: Door, model_key: str, yes_id: str, *, dry_run: bool = False) -> CleanStart:
-    """Ask a model what it was shown at start-up, and judge the answer."""
-    return judge_clean_start(door, door.ask(cleanstart.question(model_key), yes_id, dry_run=dry_run))
-
-
-def judge_clean_start(door: Door, record: RunRecord) -> CleanStart:
-    """Judge a clean-start record, new or stored, by the rules as they stand. Nothing is sent."""
-    if record.answer is None or record.status is not Status.ANSWERED:
-        return CleanStart(record, None, door.findings(record))
-    account = cleanstart.read(record.answer)
-    return CleanStart(
-        record, account, (*door.findings(record), *cleanstart.findings(account, door.runner.carrier))
-    )

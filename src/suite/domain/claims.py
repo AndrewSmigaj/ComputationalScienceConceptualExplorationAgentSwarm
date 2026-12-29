@@ -1,0 +1,99 @@
+"""Claims: a statement, its proof as numbered steps, and the evidence for it."""
+
+from __future__ import annotations
+
+from enum import StrEnum
+from typing import Literal, Self
+
+from pydantic import model_validator
+
+from suite.domain.shapes import Record
+
+
+class Kind(StrEnum):
+    """What a piece of evidence is."""
+
+    LEAN = "lean"
+    SCRIPT = "script"
+    BY_HAND = "by hand"
+    LITERATURE = "literature"
+    HUB = "hub"
+
+
+RUNNABLE = frozenset({Kind.LEAN, Kind.SCRIPT})
+
+
+class Covers(StrEnum):
+    """How much of the statement a piece of evidence supports."""
+
+    WHOLE = "the whole statement"
+    PART = "a part"
+    INSTANCES = "instances only"
+
+
+class Evidence(Record):
+    """One thing a claim rests on. Lean and script evidence names a check that can be run again; evidence
+    from the literature or the hub names its source; evidence by hand is the argument itself."""
+
+    kind: Kind
+    covers: Covers
+    what: str = ""  # which part or which instances, in words; needed unless it covers the whole statement
+    check: str = ""  # lean, script: the check's id in checks.json
+    source: str = ""  # literature: the work; hub: the note or task
+    opened: bool | None = None  # literature: whether the source itself was opened and read
+
+    @model_validator(mode="after")
+    def _fits_its_kind(self) -> Self:
+        wrong = []
+        if self.covers is not Covers.WHOLE and not self.what:
+            wrong.append("evidence for a part or for instances says which, in 'what'")
+        if (self.kind in RUNNABLE) != bool(self.check):
+            wrong.append("lean and script evidence names a check, and no other kind does")
+        if (self.kind in {Kind.LITERATURE, Kind.HUB}) != bool(self.source):
+            wrong.append("evidence from the literature or the hub names its source, and no other kind does")
+        if (self.kind is Kind.LITERATURE) != (self.opened is not None):
+            wrong.append(
+                "evidence from the literature says whether the source was opened, and no other kind does"
+            )
+        if wrong:
+            raise ValueError("; ".join(wrong))
+        return self
+
+
+class Step(Record):
+    """One numbered step of a proof, so that a critic can point at it."""
+
+    n: int
+    text: str
+
+
+class Place(Record):
+    """Where a claim was written down first: a heading in one of the claim set's Markdown files."""
+
+    file: str
+    heading: str
+
+
+class Claim(Record):
+    id: str
+    title: str
+    statement: str
+    place: Place
+    label: str  # how far to trust it, in the words typed by hand where it was written down
+    ideas: tuple[str, ...] = ()  # the ideas in ideas.json it came from
+    proof: tuple[Step, ...] = ()
+    evidence: tuple[Evidence, ...] = ()
+    looked_in: tuple[str, ...] = ()  # sources opened in which it was looked for and not found
+
+    @model_validator(mode="after")
+    def _steps_are_numbered_from_one(self) -> Self:
+        if [step.n for step in self.proof] != list(range(1, len(self.proof) + 1)):
+            raise ValueError("the steps of a proof are numbered 1, 2, 3, ... in order")
+        return self
+
+
+class ClaimsFile(Record):
+    """claims.json."""
+
+    version: Literal[1]
+    claims: tuple[Claim, ...]
