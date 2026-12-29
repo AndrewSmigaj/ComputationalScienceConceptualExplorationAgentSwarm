@@ -6,10 +6,12 @@ from typing import Any
 
 import pytest
 
-from suite.domain.claims import Covers, Evidence, Kind, Place
+from suite.domain.asking import Role
+from suite.domain.claims import Covers, Evidence, Kind, Place, Step
 from suite.domain.claimsets import ClaimSet, problems
 from suite.domain.ideas import Idea, Ideas
 from suite.domain.numbers import FromOutput, Sources
+from suite.domain.reviews import Objection, Review
 from tests.support import A_PROOF, A_SCRIPT, a_claim, a_claim_set
 
 
@@ -54,6 +56,14 @@ def test_a_claim_set_that_holds_together_has_no_problems() -> None:
     assert problems(with_ideas) == ()
 
 
+def test_a_review_that_points_at_a_step_of_the_proof_holds_together() -> None:
+    proved = a_claim(proof=(Step(n=1, text="Count them."), Step(n=2, text="Add one.")))
+    assert problems(a_claim_set(claims=(proved,), reviews=(a_review(step=2), a_review()))) == ()
+    assert problems(a_claim_set(claims=(proved,), reviews=(a_review(step=3),))) == (
+        "review 20260102-120000-critic-small: it points at step 3 of C1, whose proof has 2 steps",
+    )
+
+
 def test_a_folder_with_no_records_is_a_claim_set_with_no_problems() -> None:
     assert problems(ClaimSet(id="tasks/only-a-finding", files=frozenset({"finding.txt"}))) == ()
 
@@ -68,6 +78,11 @@ TO_ONE_FILE = (
     A_SCRIPT.model_copy(update={"id": "again", "writes": ("gears.json",)}),
 )
 FROM_A_TABLE = FromOutput(kind="output", number="1.5", file="gears.json", at=("ratio",))
+
+
+def a_review(claim: str = "C1", step: int | None = None) -> Review:
+    objections = (Objection(text="A gap.", step=step),)
+    return Review(claim=claim, by=Role.CRITIC, run="20260102-120000-critic-small", objections=objections)
 
 
 def some_sources(text: str, *numbers: FromOutput) -> dict[str, Sources]:
@@ -100,6 +115,10 @@ def some_sources(text: str, *numbers: FromOutput) -> dict[str, Sources]:
          "sources findings/note.sources.json: 'note.txt' is not in the folder"),
         ({"sources": some_sources("log.md", FROM_A_TABLE)},
          "sources findings/note.sources.json: 'gears.json' is not in the folder"),
+        ({"reviews": (a_review("C9"),)},
+         "review 20260102-120000-critic-small: it is of the claim 'C9', which is not there"),
+        ({"reviews": (a_review(step=1),)},
+         "review 20260102-120000-critic-small: it points at step 1 of C1, whose proof has 0 steps"),
         ({"ideas": some_ideas(an_idea(), an_idea())}, "the idea 'R-1' is there more than once"),
         ({"ideas": some_ideas(an_idea(status="proved"))},
          "idea R-1: its status 'proved' is not one of the file's status words"),

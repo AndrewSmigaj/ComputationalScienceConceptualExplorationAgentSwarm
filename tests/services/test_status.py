@@ -1,0 +1,81 @@
+"""Guards: trust status on disk. A changed file shows as stale at once; every real claim has its status."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from suite.checks.standin import StandIn
+from suite.domain.checks import Standing
+from suite.domain.trust import Attack, Freshness, InAWord
+from suite.services.checking import Checking
+from suite.services.status import Status
+from suite.store.claimsets import FileClaimSets
+from tests.support import NOON, a_claim_set, a_folder, a_result, a_verdict
+
+PROJECT = Path(__file__).resolve().parents[2]
+SET = "tasks/made-up"
+
+
+def status(root: Path) -> Status:
+    """The made-up claim set on disk, its one check run and passed."""
+    a_folder(root)
+    store = FileClaimSets(root, ("tasks",))
+    store.write(a_claim_set())
+    checking = Checking(store, StandIn({"count": a_verdict()}), (), now=lambda: NOON)
+    checking.run(SET, "count")
+    return Status(store, checking.standing)
+
+
+def test_a_claim_whose_check_passed_on_the_files_as_they_are_is_fresh(tmp_path: Path) -> None:
+    (one,) = status(tmp_path).of(SET)
+    assert (one.claim, one.support, one.in_a_word) == (
+        "C1",
+        "script for the whole statement",
+        InAWord.CHECKED,
+    )
+    assert (one.freshness, one.checks, one.attack) == (Freshness.FRESH, {"count": "pass"}, Attack.UNTESTED)
+
+
+def test_a_changed_script_shows_as_stale_at_once(tmp_path: Path) -> None:
+    service = status(tmp_path)
+    (tmp_path / SET / "count.py").write_text("print(4)\n", encoding="utf-8")
+    (one,) = service.of(SET)
+    assert (one.freshness, one.checks) == (Freshness.STALE, {"count": "pass, stale"})
+    assert one.support == "script for the whole statement"
+
+
+def test_a_claim_set_without_claims_has_no_status(tmp_path: Path) -> None:
+    (tmp_path / "tasks" / "empty").mkdir(parents=True)
+
+    def never(claim_set_id: str) -> list[Standing]:
+        raise AssertionError("no check is looked at when there is no claim")
+
+    assert Status(FileClaimSets(tmp_path, ("tasks",)), never).of("tasks/empty") == ()
+
+
+def test_every_real_claim_has_its_status() -> None:
+    """Against the real records as they are stored, with every check taken as having passed: whether the
+    checks still hold is `suite checks`' question, and reviews will come with the first critic experiment."""
+    store = FileClaimSets(PROJECT, ("tasks",))
+
+    def all_passed(claim_set_id: str) -> list[Standing]:
+        return [
+            Standing(check=one.id, last=a_result(check=one.id)) for one in store.load(claim_set_id).checks
+        ]
+
+    service = Status(store, all_passed)
+    m_k = {one.claim: one for one in service.of("tasks/475edf736ec8")}
+    windows = {one.claim: one for one in service.of("tasks/184b0b566a05")}
+    assert list(m_k) == [f"S{n}" for n in range(1, 11)] and list(windows) == ["W-1", "W-2", "W-3", "W-4"]
+    assert service.of("tasks/ac06f268fe5f") == ()
+    assert (m_k["S6"].support, m_k["S6"].in_a_word) == ("script for the whole statement", InAWord.CHECKED)
+    assert (m_k["S10"].support, m_k["S10"].freshness) == (
+        "by hand for the whole statement",
+        Freshness.NOTHING,
+    )
+    assert m_k["S4"].known == "known, with the source opened" and m_k["S1"].known == "stated on the hub"
+    assert windows["W-1"].support == "by hand for the whole statement; Lean for a part; script on instances"
+    assert windows["W-1"].known == "known, with the source opened (a part only)"
+    assert all(
+        one.freshness in (Freshness.FRESH, Freshness.NOTHING) for one in (*m_k.values(), *windows.values())
+    )

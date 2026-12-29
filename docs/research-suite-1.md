@@ -16,8 +16,8 @@
 
 ## State
 
-Steps 0 to 6 done. Steps 7 to 9 need no model; step 7 (trust status) is next. Step 10 sends its first three
-questions and then stops for the owner's yes to the rest.
+Steps 0 to 7 done. Steps 8 and 9 need no model; step 8 (the command line) is next. Step 10 sends its first
+three questions and then stops for the owner's yes to the rest.
 
 ## In flight
 
@@ -29,6 +29,13 @@ and fresh. After a change to a script, a Lean file or a declaration: `suite chec
 Where the numbers stand (step 6): `python3 tools/devenv.py run suite numbers` traces both unposted texts to
 their declared sources (`tasks/<opening>/findings/<name>.sources.json`); both hold. After a change to a text,
 a table or a script it says what no longer has its source.
+
+Where trust stands (step 7): the status of every claim is worked out by `Suite.status.of(<claim set>)`; it has
+no command yet (`suite status` is step 8). No claim has been attacked: `reviews.json` is in no folder until the
+first critic experiment. Five differences wait for a person: R-6 (against S1 and S3), R-12 (S2), R-2 (S4)
+and R-1 (S8) are typed "checked" where the evidence recorded for the claim comes to "partly checked". Either
+the evidence entries understate what the scripts cover (they are Claude's reading of the logs), or the typed
+word overstates; not changed.
 
 Still open, for when a claim's own statement is traced (no plan covers that yet): these numbers of the claims
 are printed by the scripts and are in no output file, so no check holds them: the counts 208 and 20,732 and the
@@ -45,7 +52,7 @@ makes (about 8 minutes and a compiled C program); the trace lists them as given,
 - [x] 4 Records: shapes, `claims.json` for the two openings, `suite validate`
 - [x] 5 Checks: lean compile with the axiom audit, script, results, staleness
 - [x] 6 Number trace by declared sources
-- [ ] 7 Trust status
+- [x] 7 Trust status
 - [ ] 8 Command line
 - [ ] 9 The planted-error set
 - [ ] 10 The first critic experiment (first three questions, then the owner's yes)
@@ -311,3 +318,37 @@ makes (about 8 minutes and a compiled C program); the trace lists them as given,
   years, the k values); numerals with a thousands comma or an exponent (20,732; 1e-6) are not read as one
   numeral; a negative number is read without its sign; a claim's statement in `claims.json` is not traced,
   only a text file.
+
+### 2026-12-29, 14:35 — step 7, trust status
+- **Four answers, worked out, not one ladder** (`src/suite/domain/trust.py`, pure; nothing stored):
+  - *support*: each kind of our own evidence with its reach ("by hand for the whole statement; Lean for a
+    part; script on instances"), and in one word: checked, partly checked, by hand, idea only. "Checked" needs
+    a check that can be run again and covers the whole statement.
+  - *freshness*: the worst of the checks the evidence names: fresh, stale, never run, could not run, a check
+    fails; "nothing to run" when the evidence names none. A result on changed files is stale whatever it was.
+  - *attack*: untested, attacked with nothing open, an open objection, refuted.
+  - *known*: not looked, not found in the sources opened, known with the source opened, known from a summary
+    only; and two the plan did not list, which the records needed: "stated on the hub" (evidence that is
+    another account's note) and "(a part only)" when that is all a source covers.
+- **Reviews** (`src/suite/domain/reviews.py`, `reviews.json` in a claim set, read when it is there): one entry
+  for each look another model took at a claim: the claim, critic or colleague, the question's id in `runs/`,
+  and its objections, each open, answered (saying how) or upheld (saying what was found). An objection
+  counts whoever raised it. Having been attacked with nothing found counts only from a critic, so a
+  colleague's agreement changes nothing, and a colleague's objection still counts. `suite validate` now also
+  says when a review names a claim that is not there or a step its proof does not have.
+- **The typed label stays beside it.** Where an idea's typed status word differs from what the evidence
+  recorded for its claim comes to, the status lists the difference. On the real records: five (see "In
+  flight"). Support, freshness and known on the 14 real claims read as expected; every claim is untested.
+- Changed from the plan's list of words, for totality: freshness has "never run", "a check fails" and
+  "nothing to run" beside the plan's three; known has the two additions above.
+- Check decision, unit, carried out: 446 tests in the fast suite (65 more): tables of cases for each of the
+  four answers; stale evidence shows as stale with its support still named; a colleague's agreement changes
+  nothing; the four answers do not move each other. Shown to fail once, each on a scratch copy, by the number
+  of tests that then fail: a stale result counted as fresh (6); the best check taken, not the worst (3); a
+  colleague's agreement counted (1); an upheld objection not refuting (3); an open objection not counted (2);
+  another claim's reviews counted (2); instances counted as checked (5); a differing typed status not found
+  (3); a summary counted as the source opened (4); an answered objection not saying how (3). Unbroken, none.
+- Not tested: no real review exists yet, so the attack answer has only made-up cases; nothing writes
+  `reviews.json` yet (step 10 will); that a review's run id is in `runs/` is not checked; the status has no
+  command and no screen yet; whether "checked" should ask more than one script run by the same author is a
+  question for the critic experiment, not answered here.

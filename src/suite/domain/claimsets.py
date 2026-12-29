@@ -12,6 +12,7 @@ from suite.domain.checks import Check, Result, ScriptCheck, named
 from suite.domain.claims import Claim
 from suite.domain.ideas import Ideas
 from suite.domain.numbers import FromOutput, Sources
+from suite.domain.reviews import Review
 from suite.domain.shapes import Record
 
 
@@ -22,6 +23,7 @@ class ClaimSet(Record):
     results: tuple[Result, ...] = ()  # every run of a check, in the order they were made
     ideas: Ideas | None = None
     sources: dict[str, Sources] = {}  # the declared sources of a text's numbers, by the file they are in
+    reviews: tuple[Review, ...] = ()  # what other models, asked about a claim, objected to
     files: frozenset[str] = frozenset()  # every file of the folder, as paths from it
     headings: dict[str, tuple[str, ...]] = {}  # the headings of each Markdown file among them
 
@@ -81,6 +83,22 @@ def _of_sources(claim_set: ClaimSet) -> list[str]:
     return found
 
 
+def _of_reviews(claim_set: ClaimSet) -> list[str]:
+    steps = {claim.id: len(claim.proof) for claim in claim_set.claims}
+    found = []
+    for review in claim_set.reviews:
+        if review.claim not in steps:
+            found.append(f"review {review.run}: it is of the claim '{review.claim}', which is not there")
+            continue
+        found += [
+            f"review {review.run}: it points at step {one.step} of {review.claim}, whose proof has "
+            f"{steps[review.claim]} steps"
+            for one in review.objections
+            if one.step is not None and not 1 <= one.step <= steps[review.claim]
+        ]
+    return found
+
+
 def _of_ideas(ideas: Ideas) -> list[str]:
     found = [f"the idea '{name}' is there more than once" for name in _twice(idea.id for idea in ideas.ideas)]
     found += [
@@ -95,4 +113,5 @@ def problems(claim_set: ClaimSet) -> tuple[str, ...]:
     """What in a claim set does not hold together: a name used twice, or a pointer to something that is not
     there. Empty when it does. Each file's own shape is checked when it is read, not here."""
     of_ideas = [] if claim_set.ideas is None else _of_ideas(claim_set.ideas)
-    return (*_of_claims(claim_set), *_of_checks(claim_set), *_of_sources(claim_set), *of_ideas)
+    of_records = (*_of_claims(claim_set), *_of_checks(claim_set), *_of_sources(claim_set))
+    return (*of_records, *_of_reviews(claim_set), *of_ideas)

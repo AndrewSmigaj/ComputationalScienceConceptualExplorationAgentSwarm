@@ -17,6 +17,7 @@ from suite.models.claude_code import ClaudeCode
 from suite.ports import CheckedClaimSets
 from suite.services.checking import Checking
 from suite.services.door import Door
+from suite.services.status import Status
 from suite.services.tracing import Tracing
 from suite.store import settings
 from suite.store.claimsets import FileClaimSets
@@ -102,3 +103,7 @@ class Suite:
     @cached_property
     def tracing(self) -> Tracing:
         return Tracing(self.claim_sets, self.checking.standing)
+
+    @cached_property
+    def status(self) -> Status:
+        return Status(self.claim_sets, self.checking.standing)

@@ -59,6 +59,26 @@ when the same numeral means two things. Refused: a decimal with no source, a sou
 number, a declared number that is no longer in the text, a file no declared check writes. A whole number
 needs no source and may have one. Nothing is stored: the trace is worked out from the files each time.
 
+## Trust status
+
+How far a claim can be trusted is worked out from the records each time (`src/suite/domain/trust.py`), as four
+separate answers that do not move each other:
+
+- **support**: each kind of our own evidence with its reach, such as "by hand for the whole statement; Lean
+  for a part; script on instances"; and in one word: checked (a check that can be run again covers the whole
+  statement), partly checked, by hand, idea only.
+- **freshness**: the worst of the checks the evidence names: fresh, stale, never run, could not run, a check
+  fails. A result on files that have changed since is stale, whatever it was.
+- **attack**: untested, attacked with nothing open, an open objection, refuted. It comes from the claim set's
+  `reviews.json`: one entry for each look another model took at a claim, with its objections and what became
+  of each. An objection counts whoever raised it; having been attacked with nothing found counts only from a
+  critic, so a colleague's agreement changes nothing.
+- **known**: not looked, not found in the sources opened, known with the source opened, known from a summary
+  only, stated on the hub; "a part only" when that is all the source covers.
+
+The label typed by hand is kept beside it. Where an idea's typed status word differs from what the evidence
+recorded for its claim comes to, that is listed as a difference for a person to settle.
+
 ## The tiers
 
 `python3 tools/verify.py --tier commit|step|plan|release` (the protocol, section 2).
@@ -109,6 +129,8 @@ the network. A new part of the suite is a new line in that table.
 | `tests/domain/test_formulas.py` | the formula reader. It works out arithmetic and a few named functions, and refuses all else. |
 | `tests/domain/test_numbers.py` | the number trace. Each decimal of a text has a declared source that gives it as written. |
 | `tests/domain/test_private.py` | private strings are found whatever their capitals and are gone from anything written down. |
+| `tests/domain/test_reviews.py` | the shape of a review. An objection says how it was settled; a probe cannot review. |
+| `tests/domain/test_trust.py` | trust status. Four answers worked out from the records; a colleague's agreement changes nothing. |
 | `tests/meta/test_layers.py` | the layer rule. No part of the suite imports a part its table forbids; pure parts stay pure. |
 | `tests/meta/test_layout.py` | the layout. Each test says what it guards and lives in tests/; the generated pages are current. |
 | `tests/meta/test_privacy.py` | the privacy check. A private string in a file git would take is found, and never repeated. |
@@ -117,6 +139,7 @@ the network. A new part of the suite is a new line in that table.
 | `tests/services/test_door.py` | the one door to models. It refuses, writes every question down, and never sends on a dry run. |
 | `tests/services/test_probe.py` | the clean-start test. The door's findings and the model's own account make one verdict. |
 | `tests/services/test_records.py` | validating the records. Every claim set is read; one that cannot be read does not hide the rest. |
+| `tests/services/test_status.py` | trust status on disk. A changed file shows as stale at once; every real claim has its status. |
 | `tests/services/test_tracing.py` | tracing numbers on disk. Texts, tables and checks are read as they stand; the real texts hold. |
 | `tests/slow/test_lean_checks.py` | a real Lean compile with the axiom audit. The real proof passes; one with a step left out fails. |
 | `tests/store/test_claimsets.py` | claim sets on disk. Written and read back unchanged; every file optional; the real folders load. |

@@ -1,0 +1,57 @@
+"""Reviews: what another model, asked about a claim, objected to, and what became of each objection."""
+
+from __future__ import annotations
+
+from enum import StrEnum
+from typing import Literal, Self
+
+from pydantic import model_validator
+
+from suite.domain.asking import Role
+from suite.domain.shapes import Record
+
+
+class State(StrEnum):
+    """Where an objection stands."""
+
+    OPEN = "open"  # nobody has settled it
+    ANSWERED = "answered"  # settled, and the claim stands as it is written now; `answer` says how
+    UPHELD = "upheld"  # it stands against the claim as it is written now; `answer` says what was found
+
+
+class Objection(Record):
+    text: str
+    step: int | None = None  # the step of the claim's proof it points at
+    state: State = State.OPEN
+    answer: str = ""
+
+    @model_validator(mode="after")
+    def _says_how_it_was_settled(self) -> Self:
+        if (self.state is State.OPEN) == bool(self.answer):
+            raise ValueError(
+                "an objection that is answered or upheld says how, and an open one has no answer"
+            )
+        return self
+
+
+class Review(Record):
+    """One model's look at one claim. A critic saw only the claim; a colleague saw more. A review with no
+    objections is that model's agreement."""
+
+    claim: str
+    by: Role
+    run: str  # the question it came from, by its id in runs/
+    objections: tuple[Objection, ...] = ()
+
+    @model_validator(mode="after")
+    def _is_by_a_critic_or_a_colleague(self) -> Self:
+        if self.by not in (Role.CRITIC, Role.COLLEAGUE):
+            raise ValueError("a review is by a critic or by a colleague")
+        return self
+
+
+class ReviewsFile(Record):
+    """reviews.json."""
+
+    version: Literal[1]
+    reviews: tuple[Review, ...]

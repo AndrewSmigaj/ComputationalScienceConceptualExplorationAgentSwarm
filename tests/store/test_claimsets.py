@@ -7,10 +7,12 @@ from pathlib import Path
 
 import pytest
 
+from suite.domain.asking import Role
 from suite.domain.checks import Outcome, fingerprint
 from suite.domain.claimsets import problems
 from suite.domain.numbers import FromFormula, Given, Sources
-from suite.domain.shapes import Broken
+from suite.domain.reviews import Review, ReviewsFile
+from suite.domain.shapes import Broken, written
 from suite.store.claimsets import FileClaimSets, headings_of
 from tests.support import A_SCRIPT, a_claim_set, a_folder, a_result, a_verdict
 
@@ -163,6 +165,17 @@ def test_the_text_of_a_file_is_read_and_what_is_not_text_or_not_there_is_none(tm
     assert store.text("tasks/made-up", "table.bin") is None
     assert store.text("tasks/made-up", "nothing.txt") is None
     assert store.text("tasks/made-up", "findings") is None
+
+
+def test_reviews_are_read_when_they_are_there_and_broken_ones_refused_by_name(tmp_path: Path) -> None:
+    folder, store = a_folder(tmp_path), FileClaimSets(tmp_path, ("tasks",))
+    assert store.load("tasks/made-up").reviews == ()
+    review = Review(claim="C1", by=Role.CRITIC, run="20260102-120000-critic-small")
+    (folder / "reviews.json").write_text(written(ReviewsFile(version=1, reviews=(review,))), encoding="utf-8")
+    assert store.load("tasks/made-up").reviews == (review,)
+    (folder / "reviews.json").write_text('{"version": 1, "reviews": [{"claim": "C1"}]}', encoding="utf-8")
+    with pytest.raises(Broken, match=r"tasks/made-up/reviews.json: reviews.0.by: Field required"):
+        store.load("tasks/made-up")
 
 
 def test_headings_are_read_without_their_marks() -> None:
