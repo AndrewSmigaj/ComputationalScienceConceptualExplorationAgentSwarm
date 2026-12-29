@@ -168,7 +168,7 @@ This log was started on 2026-12-29. D1 to D8 were made on 2026-12-28 and were ke
   works out.
 - **Where it comes from.** Found on 2026-12-29, 12:33 by the first clean-start question (Sonnet 5.6), in which
   nothing of ours reached the model. Put to the owner the same day. Their first answer (13:08) could be read
-  two ways, so Claude asked again; the owner's answer at 13:46 was a clear yes, and they said the first had
+  two ways, so Claude asked again; the owner's answer at 13:47 was a clear yes, and they said the first had
   meant the same.
 - **What it binds.** The clean-start judgement: a model repeating that one sentence of Claude Code's is not a
   finding; a private string anywhere else in an answer still is. The address is still removed from everything
