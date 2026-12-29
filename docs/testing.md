@@ -11,12 +11,12 @@ How this project is checked, and where everything lives. The rules behind it are
 | slow tests | `tests/slow/` | `python3 tools/verify.py --tier plan` | real Lean compiles through `og lean` and `mlock heavy`; minutes |
 | command-line tests | `tests/cli/` | part of the fast tests | every command on a small made-up opening (`tests/project.py`), wired as the real suite is, with a harmless program in the model's place |
 | e2e checks | `tests/e2e/` | part of the plan tier | the suite started as a real program: on the made-up opening, and by the launcher on the real records |
-| the real records | `tasks/` | part of the plan tier | `suite validate`, `suite checks`, `suite numbers`: they hold together, every declared check stands, every number has its source |
+| the real records | `tasks/`, `critic-lab/` | part of the plan tier | `suite validate`, `suite checks`, `suite numbers`: they hold together, every declared check stands, every number has its source |
 | meta tests | `tests/meta/` | part of every tier | the layout itself and the rule that no part of the suite imports one above it |
 | research checks | `tasks/<opening>/checks.json` | `suite check` | the declared, re-runnable checks behind each claim; their results are in `checks/results.jsonl` |
 | critic gates | `docs/testing/critics/` | by hand | experience no test can judge (the screens, later) |
 | iteration loops | `docs/testing/loops/` | one JSON line a round | every measure-and-change loop on the software |
-| the critic lab | `critic-lab/` | `suite` commands | experiments on ways of checking a claim with other models; its runs are in `runs/` |
+| the critic lab | `critic-lab/` | `suite` commands | experiments on ways of checking a claim with other models: the items tried on critics, their answer key with the checks behind it; its runs are in `runs/` |
 
 Research scripts in `tasks/` are not part of the test suite: each is guarded by a declared research check.
 
@@ -102,6 +102,29 @@ hold, and with 2 when it refuses (the reason on the error stream).
 - **The command-line tests** never reach a model: the made-up project names a program of its own in the model's
   place, which writes down what it was handed and prints a made-up answer.
 
+## The critic lab
+
+    python3 tools/devenv.py run suite checks critic-lab/keys          where the checks behind the answer key stand
+    python3 tools/devenv.py run suite check critic-lab/keys --stale   run those that need it
+    python3 tools/devenv.py run suite ask attack critic-lab/planted L-3 --model opus --dry-run
+
+- **The items** (`critic-lab/planted/claims.json`) are five claims with proofs in numbered steps, written by
+  hand from the project's own claims: two sound, three with one known mistake each (a missing hypothesis, an
+  unjustified step, an algebra slip). Two of the three have their sound version among the five, word for word
+  but for the mistake, so that a critic's answer can be compared on the pair.
+- **The answer key** (`critic-lab/keys/key.json`) says which is which, names the faulty steps and what is
+  wrong with them, and names for each planted mistake the check that tells the item from its sound version.
+  Those checks are declared research checks like any other (`critic-lab/keys/checks.json`), so a key whose
+  script has changed shows as stale.
+- **No critic is shown the key.** Three things keep it so, each with its tests: a view is made of a claim's
+  statement and steps only; the key lies in a folder that holds no claim, and `suite validate` reports a key
+  found beside claims; and the part that makes what a critic is shown may not import the key's record shape
+  or a whole claim set (`pyproject.toml`, `[tool.suite.unseen]`, checked by `tests/meta/test_layers.py`).
+- `suite validate` holds a key against its items: every item keyed once, every faulty step a step the item
+  has. `tests/critics/test_planted.py` reads the real lab: the key fits, each telling check passes and is
+  fresh, the five items differ in nothing but their mathematics, and no word that would give an item away
+  is in what a critic is sent.
+
 ## The tiers
 
 `python3 tools/verify.py --tier commit|step|plan|release` (the protocol, section 2).
@@ -134,7 +157,8 @@ one place that says so.
 `pyproject.toml` holds a table, `[tool.suite.layers]`: each part of `src/suite/` and the parts it may import.
 `tests/meta/test_layers.py` fails the build when a part imports one its line does not allow, when a part is not
 in the table, or when a part that holds rules only (`[tool.suite.purity]`) reaches for the disk, a process or
-the network. A new part of the suite is a new line in that table.
+the network. A new part of the suite is a new line in that table. It also fails the build when a part that
+makes what a critic is shown imports a module a critic must never see (`[tool.suite.unseen]`).
 
 ## The catalogue
 
@@ -150,6 +174,7 @@ the network. A new part of the suite is a new line in that table.
 | `tests/cli/test_reading.py` | the commands that only read: validate, checks, numbers. In words and in JSON, with their ends. |
 | `tests/cli/test_status.py` | status and show. Each claim's four answers beside the typed label; a changed file shows stale. |
 | `tests/critics/test_attack.py` | the recipe "attack". Its question is made of the view alone, and it needs a proof in steps. |
+| `tests/critics/test_planted.py` | the lab's real items and key. Every item keyed, each mistake told by a fresh check, no key sent. |
 | `tests/critics/test_views.py` | what a critic is shown of a claim. The statement and the steps of its proof, and nothing else. |
 | `tests/domain/test_asking.py` | the door's rules. When a question is refused, how it is estimated, what makes a start not clean. |
 | `tests/domain/test_checks.py` | the rules of checks. What a check reads, when a value is as expected, when a result is stale. |
@@ -157,12 +182,13 @@ the network. A new part of the suite is a new line in that table.
 | `tests/domain/test_claimsets.py` | a claim set holds together. A name used twice or a pointer to nothing is found and named. |
 | `tests/domain/test_cleanstart.py` | the clean-start test. A model's own account of its start is read, and anything extra is found. |
 | `tests/domain/test_formulas.py` | the formula reader. It works out arithmetic and a few named functions, and refuses all else. |
+| `tests/domain/test_keys.py` | the answer key. An entry is sound or says all of what was planted; a key must fit its items. |
 | `tests/domain/test_numbers.py` | the number trace. Each decimal of a text has a declared source that gives it as written. |
 | `tests/domain/test_private.py` | private strings are found whatever their capitals and are gone from anything written down. |
 | `tests/domain/test_reviews.py` | the shape of a review. An objection says how it was settled; a probe cannot review. |
 | `tests/domain/test_trust.py` | trust status. Four answers worked out from the records; a colleague's agreement changes nothing. |
 | `tests/e2e/test_command_line.py` | the suite as a program. Started as the launcher starts it, it reads, runs, refuses and ends. |
-| `tests/meta/test_layers.py` | the layer rule. No part of the suite imports a part its table forbids; pure parts stay pure. |
+| `tests/meta/test_layers.py` | the layer rule. No forbidden import; pure parts stay pure; a critic's view never imports a key. |
 | `tests/meta/test_layout.py` | the layout. Each test says what it guards and lives in tests/; the generated pages are current. |
 | `tests/meta/test_privacy.py` | the privacy check. A private string in a file git would take is found, and never repeated. |
 | `tests/models/test_claude_code.py` | how a second Claude is started. The exact start-up line and environment; reading its output. |

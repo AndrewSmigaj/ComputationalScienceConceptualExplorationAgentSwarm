@@ -1,7 +1,8 @@
 """A claim set: one folder's claims, the checks declared for them, and its ideas if it has any.
 
-An opening is a claim set; so is the critic lab's set of planted items. Every file of the folder is optional,
-so a folder with a finding and a script and nothing else is a claim set with no claims."""
+An opening is a claim set; so is the critic lab's set of planted items, and so is the folder that holds
+their answer key with the checks behind it. Every file of the folder is optional, so a folder with a finding
+and a script and nothing else is a claim set with no claims."""
 
 from __future__ import annotations
 
@@ -11,6 +12,7 @@ from collections.abc import Iterable
 from suite.domain.checks import Check, Result, ScriptCheck, named
 from suite.domain.claims import Claim
 from suite.domain.ideas import Ideas
+from suite.domain.keys import Key
 from suite.domain.numbers import FromOutput, Sources
 from suite.domain.reviews import Review
 from suite.domain.shapes import Record
@@ -28,6 +30,7 @@ class ClaimSet(Record):
     ideas: Ideas | None = None
     sources: dict[str, Sources] = {}  # the declared sources of a text's numbers, by the file they are in
     reviews: tuple[Review, ...] = ()  # what other models, asked about a claim, objected to
+    key: Key | None = None  # the answer key to another claim set's items, if this folder holds one
     files: frozenset[str] = frozenset()  # every file of the folder, as paths from it
     headings: dict[str, tuple[str, ...]] = {}  # the headings of each Markdown file among them
 
@@ -75,6 +78,8 @@ def _of_claims(claim_set: ClaimSet) -> list[str]:
 
 def _of_checks(claim_set: ClaimSet) -> list[str]:
     used = {name for claim in claim_set.claims for name in claim.checks}
+    used |= set() if claim_set.key is None else set(claim_set.key.checks)
+    unused = "no claim's evidence names it" + ("" if claim_set.key is None else ", nor does the key")
     found = [f"the check '{name}' is there more than once" for name in _twice(c.id for c in claim_set.checks)]
     for check in claim_set.checks:
         found += [
@@ -83,7 +88,7 @@ def _of_checks(claim_set: ClaimSet) -> list[str]:
             if name not in claim_set.files
         ]
         if check.id not in used:
-            found.append(f"check {check.id}: no claim's evidence names it")
+            found.append(f"check {check.id}: {unused}")
     written = (name for check in claim_set.checks if isinstance(check, ScriptCheck) for name in check.writes)
     found += [f"the file '{name}' is written by more than one check" for name in _twice(written)]
     return found
@@ -117,6 +122,22 @@ def _of_reviews(claim_set: ClaimSet) -> list[str]:
     return found
 
 
+def _of_key(claim_set: ClaimSet, key: Key) -> list[str]:
+    """What is wrong with a key in its own folder. Whether it fits the items it is to is another question,
+    and needs those items (suite.domain.keys.mismatches)."""
+    checks = {check.id for check in claim_set.checks}
+    found = []
+    if claim_set.claims:
+        # Whatever shows a critic a claim reads a folder of claims; a key in one could be shown with them.
+        found.append("the key lies in a folder that holds claims; a key is kept in a folder that holds none")
+    found += [
+        f"the key, on {entry.item}: it names the check '{entry.planted.check}', which is not declared"
+        for entry in key.entries
+        if entry.planted and entry.planted.check not in checks
+    ]
+    return found
+
+
 def _of_ideas(ideas: Ideas) -> list[str]:
     found = [f"the idea '{name}' is there more than once" for name in _twice(idea.id for idea in ideas.ideas)]
     found += [
@@ -131,5 +152,6 @@ def problems(claim_set: ClaimSet) -> tuple[str, ...]:
     """What in a claim set does not hold together: a name used twice, or a pointer to something that is not
     there. Empty when it does. Each file's own shape is checked when it is read, not here."""
     of_ideas = [] if claim_set.ideas is None else _of_ideas(claim_set.ideas)
+    of_key = [] if claim_set.key is None else _of_key(claim_set, claim_set.key)
     of_records = (*_of_claims(claim_set), *_of_checks(claim_set), *_of_sources(claim_set))
-    return (*of_records, *_of_reviews(claim_set), *of_ideas)
+    return (*of_records, *_of_reviews(claim_set), *of_key, *of_ideas)

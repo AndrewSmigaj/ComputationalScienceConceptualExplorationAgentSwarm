@@ -22,6 +22,7 @@ from suite.domain.asking import (
 from suite.domain.checks import LeanCheck, Outcome, Result, ScriptCheck, Verdict, declaration, fingerprint
 from suite.domain.claims import Claim, Covers, Evidence, Kind, Place
 from suite.domain.claimsets import ClaimSet
+from suite.domain.keys import Entry, Key, Mistake, Planted
 from suite.models.standin import StandIn
 from suite.services.door import Door
 from suite.store.ledger import FileLedger
@@ -159,6 +160,34 @@ def a_claim_set(**changes: Any) -> ClaimSet:
         "checks": (A_SCRIPT,),
         "files": frozenset({"log.md", "count.py", "claims.json", "checks.json"}),
         "headings": {"log.md": ("A made-up log", "The statements")},
+    }
+    return ClaimSet(**(fields | changes))
+
+
+def a_planted(**changes: Any) -> Planted:
+    fields: dict[str, Any] = {
+        "kind": Mistake.ALGEBRA_SLIP,
+        "steps": (2,),
+        "wrong": "Step 2 adds a gear where it should add none.",
+        "sound": "A widget of size n has n - 1 gears.",
+        "check": A_SCRIPT.id,
+    }
+    return Planted(**(fields | changes))
+
+
+def a_key(*entries: Entry, to: str = "tasks/made-up") -> Key:
+    """The key to the made-up claim set. Unless entries are given, its one claim has a planted mistake."""
+    planted = Entry(item="C1", drawn_from="a made-up claim", planted=a_planted())
+    return Key(version=1, to=to, entries=entries or (planted,))
+
+
+def a_key_set(**changes: Any) -> ClaimSet:
+    """A folder that holds the key to the made-up claim set and the check behind it, and no claim."""
+    fields: dict[str, Any] = {
+        "id": "lab/keys",
+        "checks": (A_SCRIPT,),
+        "key": a_key(),
+        "files": frozenset({"count.py", "key.json", "checks.json"}),
     }
     return ClaimSet(**(fields | changes))
 

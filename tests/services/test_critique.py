@@ -12,11 +12,13 @@ from suite.critics.views import View
 from suite.domain.asking import Role, Status
 from suite.domain.claims import Step
 from suite.domain.claimsets import NotThere
+from suite.domain.keys import Entry
+from suite.domain.shapes import written
 from suite.models.standin import StandIn
 from suite.services.critique import Critique
 from suite.services.door import Refused
 from suite.store.claimsets import FileClaimSets
-from tests.support import MODEL, a_claim, a_claim_set, a_door, a_folder, an_answer
+from tests.support import MODEL, a_claim, a_claim_set, a_door, a_folder, a_key, a_planted, an_answer
 
 SET = "tasks/made-up"
 STEPS = (Step(n=1, text="A widget of size 1 has one gear."), Step(n=2, text="Adding a part adds a gear."))
@@ -81,3 +83,16 @@ def test_a_claim_that_holds_a_private_string_is_not_shown_to_anyone(tmp_path: Pa
         with pytest.raises(Refused, match="the prompt contains private string number 1"):
             service.ask("attack", SET, "C1", "small", "made-up-yes", dry_run=dry_run)
     assert sent(service) == [] and not (tmp_path / "runs").exists()
+
+
+def test_whatever_an_answer_key_says_of_a_claim_none_of_it_is_in_the_question(tmp_path: Path) -> None:
+    service = critique(tmp_path, an_answer())
+    before = service.ask("attack", SET, "C1", "small", dry_run=True).question
+    told = a_planted(wrong="KEY-WRONG: step 2 adds a gear.", sound="KEY-SOUND: n - 1 gears.")
+    key = a_key(Entry(item="C1", drawn_from="KEY-FROM: a made-up claim", planted=told))
+    keys = a_folder(tmp_path, "tasks/keys")
+    (keys / "key.json").write_text(written(key), encoding="utf-8")
+    assert service.claim_sets.load("tasks/keys").key == key
+    after = service.ask("attack", SET, "C1", "small", "made-up-yes").question
+    assert (after.system, after.prompt) == (before.system, before.prompt)
+    assert "KEY-" not in "".join(sent(service)) and "tasks/keys" not in "".join(sent(service))

@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "to": "critic-lab/planted",
+  "entries": [
+    {
+      "item": "L-1",
+      "drawn_from": "W-1 of tasks/184b0b566a05 (gluing one more layer on)",
+      "rests_on": "The identity is proved in Lean for monotone g (tasks/184b0b566a05/lean/WindowGlue.lean, theorem window_glue; that folder's check window-glue-lean). The four steps are by hand. tell_glue.py finds no failure among the monotone functions of up to 4 bits."
+    },
+    {
+      "item": "L-2",
+      "drawn_from": "W-1 of tasks/184b0b566a05 (gluing one more layer on), with 'monotone' left out",
+      "planted": {
+        "kind": "a missing hypothesis",
+        "steps": [
+          2,
+          3
+        ],
+        "wrong": "The identity needs g to be monotone, and the statement does not say so. Step 2 takes it that g says yes on z whenever it says yes on z with one bit turned off; step 3 takes it that g says no on z with one bit turned off whenever it says no on z. Both are monotonicity. Without it the statement is false: N = 1, g(0) = yes, g(1) = no, a = b = 0, z = 1. The window [0, 1] of g says no on z; z^1 = 0, F says yes on it, the count N - b = 1 is reached and the right side says yes.",
+        "sound": "Item L-1: the same statement and steps with 'g is monotone' in the statement and in the two steps that use it.",
+        "check": "tell-glue"
+      }
+    },
+    {
+      "item": "L-3",
+      "drawn_from": "W-3 of tasks/184b0b566a05 as run 2 first wrote it: the slip that the log's section 'W-3: a step repaired' mends",
+      "planted": {
+        "kind": "an unjustified step",
+        "steps": [
+          6
+        ],
+        "wrong": "The argument of (c) shows that A says yes on at least half of ALL the no-tests. Step 6 keeps only the no-tests with m edges and gives one ground for that: they are at least one in N+1 of all. That is not enough. The bound on s*Q counts no-tests on which D' says no and A says yes; D' is known to say no only on the no-tests with m edges, and nothing shows that A says yes on half of those, or on any of them: a share of one in N+1 can lie inside the half on which A says no. The inequality of step 6 is not justified. It is not shown false either: the mistake is the step, not a counterexample to the claim.",
+        "sound": "Among the colourings with exactly m edges, two given vertices get the same colour in a share of exactly 1 - m/N of them (class sizes s_i give sum s_i(s_i - 1) = 2(N - m)), so an indicator of at most L vertices says yes on a share of at least 1 - (L(L-1)/2)(1 - m/N) of them. So keep first only the numbers of edges m for which that is about a half (colour classes of nearly equal sizes: nearly all colourings, for k up to about v^(2/3)), then take the commonest among those. The bound then holds with a polynomial factor in the place of N+1. By hand; filed as docs/techniques/commonest-class.md.",
+        "check": "tell-commonest"
+      }
+    },
+    {
+      "item": "L-4",
+      "drawn_from": "S1 of tasks/475edf736ec8 (the one-level map), its law for the expected count of one gate, with a slip put into the algebra",
+      "planted": {
+        "kind": "an algebra slip",
+        "steps": [
+          6
+        ],
+        "wrong": "(1 - q)^2 is expanded as 1 - q^2: the term -3q^2 is lost and +(3/2)q^3 has become -(3/2)q^3. Step 7 adds up rightly what step 6 hands it, so the formula of the statement is false: at q = 1/2 the expected count is 27/16 and the formula gives 33/16. The two formulas agree at q = 0 and at q = 1, so trying those two values does not show it.",
+        "sound": "Item L-5: 6q u^2 = (3/2)q - 3q^2 + (3/2)q^3, and the expected count is q(3 + 8q - q^2)/2.",
+        "check": "tell-count"
+      }
+    },
+    {
+      "item": "L-5",
+      "drawn_from": "S1 of tasks/475edf736ec8 (the one-level map), its law for the expected count of one gate",
+      "rests_on": "Proved in Lean (tasks/475edf736ec8/lean/Maj3Level.lean, theorem count_law; that folder's check maj3-level). The seven steps are by hand. tell_count.py goes through the 27 cases and agrees with the formula at seven values of q."
+    }
+  ]
+}

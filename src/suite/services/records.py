@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from suite.domain.claimsets import problems
+from suite.domain.keys import Key, mismatches
 from suite.domain.shapes import Broken
 from suite.ports import ClaimSets
 
@@ -33,5 +34,15 @@ def validate(claim_sets: ClaimSets, ids: Sequence[str] = ()) -> list[Validation]
             continue
         ideas = 0 if claim_set.ideas is None else len(claim_set.ideas.ideas)
         counts = (len(claim_set.claims), len(claim_set.checks), ideas)
-        outcomes.append(Validation(claim_set_id, *counts, problems(claim_set)))
+        of_key = () if claim_set.key is None else _against_its_items(claim_set.key, claim_sets)
+        outcomes.append(Validation(claim_set_id, *counts, (*problems(claim_set), *of_key)))
     return outcomes
+
+
+def _against_its_items(key: Key, claim_sets: ClaimSets) -> tuple[str, ...]:
+    """Where an answer key does not fit the items it is the key to, which lie in another claim set."""
+    try:
+        items = claim_sets.load(key.to)
+    except Broken as broken:
+        return (f"the key is to '{key.to}', which cannot be read: {broken}",)
+    return mismatches(key, items.claims)

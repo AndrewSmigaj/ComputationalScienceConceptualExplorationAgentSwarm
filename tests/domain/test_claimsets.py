@@ -10,9 +10,10 @@ from suite.domain.asking import Role
 from suite.domain.claims import Covers, Evidence, Kind, Place, Step
 from suite.domain.claimsets import ClaimSet, NotThere, problems
 from suite.domain.ideas import Idea, Ideas
+from suite.domain.keys import Entry
 from suite.domain.numbers import FromOutput, Sources
 from suite.domain.reviews import Objection, Review
-from tests.support import A_PROOF, A_SCRIPT, a_claim, a_claim_set
+from tests.support import A_PROOF, A_SCRIPT, a_claim, a_claim_set, a_key, a_key_set, a_planted
 
 
 def an_idea(**changes: Any) -> Idea:
@@ -128,6 +129,28 @@ def test_each_thing_that_does_not_hold_together_is_found_and_named(
     changes: dict[str, Any], said: str
 ) -> None:
     assert problems(a_claim_set(**changes)) == (said,)
+
+
+def test_a_key_in_a_folder_of_its_own_holds_together_and_its_check_is_in_use() -> None:
+    assert problems(a_key_set()) == ()
+    sound = Entry(item="C1", drawn_from="a made-up claim", rests_on="Proved in Lean.")
+    assert problems(a_key_set(key=a_key(sound))) == (
+        "check count: no claim's evidence names it, nor does the key",
+    )
+
+
+def test_a_key_beside_claims_is_a_problem_for_what_shows_claims_could_show_it() -> None:
+    assert problems(a_claim_set(key=a_key())) == (
+        "the key lies in a folder that holds claims; a key is kept in a folder that holds none",
+    )
+
+
+def test_a_key_that_names_a_check_its_folder_does_not_declare_is_a_problem() -> None:
+    elsewhere = Entry(item="C1", drawn_from="a made-up claim", planted=a_planted(check="tell"))
+    assert problems(a_key_set(key=a_key(elsewhere))) == (
+        "check count: no claim's evidence names it, nor does the key",
+        "the key, on C1: it names the check 'tell', which is not declared",
+    )
 
 
 def test_a_claim_and_a_check_are_found_by_name_and_a_wrong_name_is_answered_with_those_there() -> None:

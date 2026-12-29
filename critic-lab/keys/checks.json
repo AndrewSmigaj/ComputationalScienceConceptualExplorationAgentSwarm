@@ -1,0 +1,281 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "kind": "script",
+      "id": "tell-glue",
+      "what": "Tells item L-2 from its sound version L-1: the window identity never fails for a monotone function of up to 4 bits, and fails for functions of 1 to 3 bits that are not monotone.",
+      "script": "tell_glue.py",
+      "seconds": 60,
+      "code": [
+        "tell_glue.py"
+      ],
+      "writes": [
+        "glue.json"
+      ],
+      "expects": [
+        {
+          "file": "glue.json",
+          "at": [
+            "monotone",
+            "cases"
+          ],
+          "equals": 1821
+        },
+        {
+          "file": "glue.json",
+          "at": [
+            "monotone",
+            "failures"
+          ],
+          "equals": 0
+        },
+        {
+          "file": "glue.json",
+          "at": [
+            "not_monotone",
+            "cases"
+          ],
+          "equals": 1447
+        },
+        {
+          "file": "glue.json",
+          "at": [
+            "not_monotone",
+            "failures"
+          ],
+          "equals": 1069
+        },
+        {
+          "file": "glue.json",
+          "at": [
+            "smallest_failure",
+            "N"
+          ],
+          "equals": 1
+        },
+        {
+          "file": "glue.json",
+          "at": [
+            "smallest_failure",
+            "z"
+          ],
+          "equals": "1"
+        },
+        {
+          "file": "glue.json",
+          "at": [
+            "smallest_failure",
+            "window"
+          ],
+          "equals": "no"
+        },
+        {
+          "file": "glue.json",
+          "at": [
+            "smallest_failure",
+            "right_side"
+          ],
+          "equals": "yes"
+        }
+      ]
+    },
+    {
+      "kind": "script",
+      "id": "tell-commonest",
+      "what": "Tells item L-3 from its sound version: classes of no-tests that hold one in N+1 of all and on which an indicator falls short of half exist, so the item's ground is not enough; the share the sound version rests on, 1 - m/N, is exact in every class.",
+      "script": "tell_commonest.py",
+      "seconds": 60,
+      "code": [
+        "tell_commonest.py"
+      ],
+      "writes": [
+        "commonest.json"
+      ],
+      "expects": [
+        {
+          "file": "commonest.json",
+          "at": [
+            "cases"
+          ],
+          "count": 15
+        },
+        {
+          "file": "commonest.json",
+          "at": [
+            "classes_where_the_share_is_exactly_1_minus_m_over_N"
+          ],
+          "equals": 73
+        },
+        {
+          "file": "commonest.json",
+          "at": [
+            "classes_where_it_is_not"
+          ],
+          "equals": 0
+        },
+        {
+          "file": "commonest.json",
+          "at": [
+            "classes_of_one_in_N_plus_1_where_the_indicator_falls_short_of_half"
+          ],
+          "count": 7
+        },
+        {
+          "file": "commonest.json",
+          "at": [
+            "classes_of_one_in_N_plus_1_where_the_indicator_falls_short_of_half",
+            0,
+            "vertices"
+          ],
+          "equals": 3
+        },
+        {
+          "file": "commonest.json",
+          "at": [
+            "classes_of_one_in_N_plus_1_where_the_indicator_falls_short_of_half",
+            0,
+            "colours"
+          ],
+          "equals": 2
+        },
+        {
+          "file": "commonest.json",
+          "at": [
+            "classes_of_one_in_N_plus_1_where_the_indicator_falls_short_of_half",
+            0,
+            "edges"
+          ],
+          "equals": 0
+        },
+        {
+          "file": "commonest.json",
+          "at": [
+            "classes_of_one_in_N_plus_1_where_the_indicator_falls_short_of_half",
+            0,
+            "share_of_all"
+          ],
+          "equals": "1/4"
+        },
+        {
+          "file": "commonest.json",
+          "at": [
+            "classes_of_one_in_N_plus_1_where_the_indicator_falls_short_of_half",
+            0,
+            "one_in_N_plus_1"
+          ],
+          "equals": "1/4"
+        },
+        {
+          "file": "commonest.json",
+          "at": [
+            "classes_of_one_in_N_plus_1_where_the_indicator_falls_short_of_half",
+            0,
+            "indicator_says_yes_on"
+          ],
+          "equals": "0"
+        },
+        {
+          "file": "commonest.json",
+          "at": [
+            "classes_of_one_in_N_plus_1_where_the_indicator_falls_short_of_half",
+            0,
+            "indicator_says_yes_on_of_all"
+          ],
+          "equals": "1/2"
+        },
+        {
+          "file": "commonest.json",
+          "at": [
+            "commonest_classes_short_of_half"
+          ],
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "kind": "script",
+      "id": "tell-count",
+      "what": "Tells item L-4 from its sound version L-5: the expected count, worked out case by case, is q(3 + 8q - q^2)/2 at seven values of q and is q(3 + 14q - 7q^2)/2 only at q = 0 and 1.",
+      "script": "tell_count.py",
+      "seconds": 60,
+      "code": [
+        "tell_count.py"
+      ],
+      "writes": [
+        "count.json"
+      ],
+      "expects": [
+        {
+          "file": "count.json",
+          "at": [
+            "occurrences_left_by_live_children",
+            "3"
+          ],
+          "equals": 5
+        },
+        {
+          "file": "count.json",
+          "at": [
+            "occurrences_left_by_live_children",
+            "2"
+          ],
+          "equals": 14
+        },
+        {
+          "file": "count.json",
+          "at": [
+            "occurrences_left_by_live_children",
+            "1"
+          ],
+          "equals": 6
+        },
+        {
+          "file": "count.json",
+          "at": [
+            "points"
+          ],
+          "count": 7
+        },
+        {
+          "file": "count.json",
+          "at": [
+            "sound_formula_agrees_at"
+          ],
+          "equals": 7
+        },
+        {
+          "file": "count.json",
+          "at": [
+            "planted_formula_agrees_at"
+          ],
+          "equals": 2
+        },
+        {
+          "file": "count.json",
+          "at": [
+            "at_one_half",
+            "worked_out"
+          ],
+          "equals": "27/16"
+        },
+        {
+          "file": "count.json",
+          "at": [
+            "at_one_half",
+            "sound_formula"
+          ],
+          "equals": "27/16"
+        },
+        {
+          "file": "count.json",
+          "at": [
+            "at_one_half",
+            "planted_formula"
+          ],
+          "equals": "33/16"
+        }
+      ]
+    }
+  ]
+}

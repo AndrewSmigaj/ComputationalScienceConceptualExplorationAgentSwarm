@@ -16,8 +16,9 @@
 
 ## State
 
-Steps 0 to 8 done. Step 9 (the planted-error set) is next and needs no model. Step 10 sends its first three
-questions and then stops for the owner's yes to the rest.
+Steps 0 to 9 done. Step 10 (the first critic experiment) is next: it settles the wording of `attack`, adds the
+second recipe (blind forecast) and a yes entry for the first three questions, sends those three, measures them,
+and then stops for the owner's yes to the rest.
 
 ## In flight
 
@@ -43,6 +44,15 @@ a critic would be sent and its estimate, and sends nothing; a dry run needs no y
 written as numbered steps (W-1 and W-3 today). Its worst-case estimate on W-3 for Opus 5.6 is about 10,400
 tokens. No yes in `config/yes.toml` covers a critic, so nothing can be sent before step 10 adds one.
 
+Where the lab stands (step 9): `critic-lab/planted/claims.json` holds the five items, L-1 to L-5;
+`critic-lab/keys/key.json` says which are sound (L-1, L-5) and what was planted in the others (L-2 a missing
+hypothesis, steps 2 and 3; L-3 the real slip of run 2 as an unjustified step, step 6; L-4 an algebra slip, step
+6). L-1 is the sound version of L-2 and L-5 of L-4, word for word but for the mistake. The three telling checks
+of `critic-lab/keys` pass and are fresh. A worst-case `attack` question on an item is estimated at 10,600 to
+11,300 tokens for Opus 5.6. For step 10 to decide: how a critic's answer is scored when it finds the mistake
+and names a later step that only carries it on (L-4: step 7 states the wrong formula that step 6 made); and
+where an experiment's records go (`critic-lab/experiments/` would be read as a claim set as things stand).
+
 Still open, for when a claim's own statement is traced (no plan covers that yet): these numbers of the claims
 are printed by the scripts and are in no output file, so no check holds them: the counts 208 and 20,732 and the
 pair value 3.5410 of S6, the size-by-size comparison of S7, the influence comparison and "majority of 5 needs
@@ -60,7 +70,7 @@ makes (about 8 minutes and a compiled C program); the trace lists them as given,
 - [x] 6 Number trace by declared sources
 - [x] 7 Trust status
 - [x] 8 Command line
-- [ ] 9 The planted-error set
+- [x] 9 The planted-error set
 - [ ] 10 The first critic experiment (first three questions, then the owner's yes)
 - [ ] 11 The first colleague round
 - [ ] The plan tier and its report in `docs/testing/reports/`
@@ -410,3 +420,62 @@ makes (about 8 minutes and a compiled C program); the trace lists them as given,
   slow suite and the whole plan tier were not run at this step (its three new record checks were each run by
   hand and end with 0); usage errors other than an unknown command; the text form of `suite ask` for an
   answered question (its JSON form is tested).
+
+### 2026-12-29, 15:40 — step 9, the planted-error set
+- **Five items, written by hand from our own claims** (`critic-lab/planted/claims.json`), each stating all it
+  uses, each with its proof in numbered steps:
+  - L-1, sound: gluing one more layer onto a window, for a monotone function (W-1; the identity is proved in
+    Lean). L-2, a missing hypothesis: the same without "monotone"; steps 2 and 3 use it silently, and the
+    statement is false (one bit, g = NOT).
+  - L-3, an unjustified step: free slices do not make clique easy (W-3) as run 2 first wrote it. What the
+    theorem's argument uses is written into the statement as given, so the item can be judged with nothing
+    else in view; step 6 keeps the commonest edge count because it holds one no-test in N+1 "and the argument
+    needs no more than that". While writing it a second loose end of the log's wording showed: on the
+    yes-tests a slice equals "at least l edges" and on the no-tests "at least l+1 edges", so one count per
+    slice needs the kept edge count to be above k(k-1)/2. The item supposes that and its step 3 chooses the
+    count, so that step 6 is its only fault. The real W-3 in `tasks/184b0b566a05` is not changed here.
+  - L-4, an algebra slip: the expected count of one majority-of-3 gate (the count law of S1), with (1 - q)^2
+    expanded as 1 - q^2 in step 6, which gives q(3 + 14q - 7q^2)/2. The wrong formula agrees with the right
+    one at q = 0 and q = 1, so the two easy checks do not show it. L-5, sound: the same with the right
+    expansion, q(3 + 8q - q^2)/2 (proved in Lean).
+- **Two matched pairs (Claude's design, D14, an experiment).** The plan asks for two sound items and three
+  with a mistake. The two sound ones are the sound versions of two of the three, word for word but for the
+  mistake, so that one critic's answers on a pair differ only by what the mistake does. The cost: three
+  subjects among five items where five were possible.
+- **The answer key** (`critic-lab/keys/key.json`; shape in `src/suite/domain/keys.py`): for each item, the
+  claim of ours it was drawn from, and either what its soundness rests on, or what was planted: the kind, the
+  faulty steps, what is wrong, what the sound version says, and the check that tells the two apart.
+- **A script for each planted mistake**, declared as research checks of `critic-lab/keys` and run through
+  the suite: `tell-glue` (every function of 1 to 3 bits and every monotone one of 4, on every window: 0
+  failures in 1,821 monotone cases, 1,069 in 1,447 others), `tell-count` (the 27 cases one by one: the sound
+  formula at seven values of q, the planted one only at 0 and 1; 27/16 against 33/16 at q = 1/2),
+  `tell-commonest` (every colouring of 3 to 7 vertices with 2 to 4 colours: 7 classes that hold one no-test
+  in N+1 and on which the pair indicator says yes on fewer than half, one of them on none; the share
+  1 - m/N the sound version rests on is exact in all 73 classes). `tell-commonest` does not show the claim
+  of L-3 false: in the small cases the commonest class does reach half. The mistake is the step.
+- **No view can read the key**, kept by three things: a view is a claim's statement and steps (step 8); the
+  key lies in a folder of its own that holds no claim, and `suite validate` reports a key beside claims;
+  and a new table in `pyproject.toml`, `[tool.suite.unseen]`, forbids the part that makes what a critic is
+  shown to import the key's shape or a whole claim set (`tests/meta/test_layers.py`).
+- In the suite: `critic-lab` is a second folder of claim sets (`app.py`); a claim set can hold a key
+  (`key.json`), whose checks count as used; `suite validate` holds a key against its items (every item keyed
+  once, every faulty step a step the item has). The five items show in `suite status` as claims with no
+  recorded evidence, all with one label, so that nothing but their mathematics tells them apart.
+- Check decision, unit, carried out: `tests/domain/test_keys.py`, `tests/critics/test_planted.py` (the real
+  lab: the key fits, two sound and three planted of three kinds, each telling check a script check that
+  passes and is fresh, every recipe can be asked of every item, no giveaway word in what is sent), and
+  additions to the claim-set, records, loader, critique and layer tests. 531 fast tests (35 more).
+- Shown to fail once, on a scratch copy, by the number of tests that then fail (unbroken: none): the view
+  also shows the typed label (5); the critics part imports the key (1) or a whole claim set (1); a key beside
+  claims is no problem (1); a key may name an undeclared check (1); a check only the key names counts as
+  unused (4); a planted mistake may leave out its check (1) or its steps (1); an entry may be neither sound
+  nor planted (1); a key may point at a step that is not there (4); an item without an entry goes unnoticed
+  (1); a key is never held against its items (2); `key.json` is not read (7). On the real records: an
+  item's statement says it was planted (1); one item carries a field the others do not (1); a telling
+  script is changed and not run again (1); the key says nothing of the last item (2); the key points at a
+  step the item does not have (1); the key is moved into the items' folder (5). And each telling check
+  fails when its script no longer tells: the planted formula made the sound one; every function taken for
+  monotone; "short of half" made "short of a third".
+- Not tested: whether the items are of a fair difficulty (no model has seen them; step 10's first three
+  questions are that look); the sound version of L-3 beyond the exact share the script confirms (it is by
+  hand); the by-hand steps of L-1 and L-5 beyond the Lean proofs of their statements and the scripts.

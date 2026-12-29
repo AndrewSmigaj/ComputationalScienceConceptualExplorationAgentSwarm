@@ -1,4 +1,4 @@
-"""Guards: the layer rule. No part of the suite imports a part its table forbids; pure parts stay pure."""
+"""Guards: the layer rule. No forbidden import; pure parts stay pure; a critic's view never imports a key."""
 
 from __future__ import annotations
 
@@ -16,11 +16,14 @@ PACKAGE = "suite"
 
 @dataclass(frozen=True)
 class Rules:
-    """The table in pyproject.toml: what each part may import, and which parts must stay pure."""
+    """The table in pyproject.toml: what each part may import, which parts must stay pure, and which
+    modules the parts that make a critic's view may never import."""
 
     layers: dict[str, frozenset[str]]
     pure: frozenset[str]
     forbidden: frozenset[str]
+    blind: frozenset[str] = frozenset()
+    unseen: frozenset[str] = frozenset()
 
 
 def read_rules(pyproject: Path) -> Rules:
@@ -29,6 +32,8 @@ def read_rules(pyproject: Path) -> Rules:
         layers={part: frozenset(allowed) for part, allowed in table["layers"].items()},
         pure=frozenset(table["purity"]["parts"]),
         forbidden=frozenset(table["purity"]["forbidden"]),
+        blind=frozenset(table["unseen"]["parts"]),
+        unseen=frozenset(table["unseen"]["modules"]),
     )
 
 
@@ -42,6 +47,10 @@ def table_problems(rules: Rules) -> list[str]:
     found += [
         f"the purity list names '{part}', which the table does not list"
         for part in sorted(rules.pure - rules.layers.keys())
+    ]
+    found += [
+        f"the unseen list names '{part}', which the table does not list"
+        for part in sorted(rules.blind - rules.layers.keys())
     ]
 
     def reaches(start: str, goal: str, seen: frozenset[str] = frozenset()) -> bool:
@@ -102,6 +111,9 @@ def violations(package_dir: Path, rules: Rules) -> list[str]:
                 found.append(f"{where}: '{part or PACKAGE}' may not import '{rest[0]}' ({name})")
             if part in rules.pure and top in rules.forbidden:
                 found.append(f"{where}: '{part}' holds rules only and may not import '{top}'")
+            hidden = next((one for one in sorted(rules.unseen) if f"{name}.".startswith(f"{one}.")), None)
+            if part in rules.blind and hidden:
+                found.append(f"{where}: '{part}' makes what a critic is shown and may not import '{hidden}'")
         if part in rules.pure and opens_a_file(tree):
             found.append(f"{where}: '{part}' holds rules only and may not open a file")
     return found
@@ -111,11 +123,14 @@ RULES = Rules(
     layers={
         "domain": frozenset(),
         "ports": frozenset({"domain"}),
+        "critics": frozenset({"domain"}),
         "store": frozenset({"domain", "ports"}),
-        "services": frozenset({"domain", "ports"}),
+        "services": frozenset({"domain", "ports", "critics"}),
     },
     pure=frozenset({"domain"}),
     forbidden=frozenset({"pathlib", "subprocess"}),
+    blind=frozenset({"critics"}),
+    unseen=frozenset({"suite.domain.keys", "suite.domain.claimsets"}),
 )
 
 
@@ -142,7 +157,9 @@ def test_imports_the_table_allows_pass(tmp_path: Path) -> None:
         "ports.py": "from suite.domain.shapes import Claim\n",
         "store/__init__.py": "from pathlib import Path\nfrom ..domain import shapes\n",
         "store/files.py": "from suite import ports\n",
-        "services.py": "from . import ports\nfrom .domain import shapes\nimport suite\n",
+        "services.py": "from . import ports\nfrom .domain import shapes, keys\nimport suite\n",
+        "critics/__init__.py": "",
+        "critics/views.py": "from suite.domain.claims import Claim\nfrom suite.domain import keyspace\n",
     }
     assert violations(made_up_suite(tmp_path, files), RULES) == []
 
@@ -169,6 +186,26 @@ def test_an_import_the_table_forbids_is_reported(
     assert f"'{part}' may not import '{target}'" in found[0]
 
 
+@pytest.mark.parametrize(
+    ("line", "hidden"),
+    [
+        ("from suite.domain.keys import Key", "suite.domain.keys"),
+        ("from suite.domain import keys", "suite.domain.keys"),
+        ("import suite.domain.keys", "suite.domain.keys"),
+        ("from ..domain import keys", "suite.domain.keys"),
+        ("from ..domain.keys import mismatches", "suite.domain.keys"),
+        ("from suite.domain.claimsets import ClaimSet", "suite.domain.claimsets"),
+    ],
+)
+def test_what_makes_a_critics_view_may_not_import_what_a_critic_must_not_see(
+    tmp_path: Path, line: str, hidden: str
+) -> None:
+    found = violations(made_up_suite(tmp_path, {"critics/views.py": line + "\n"}), RULES)
+    assert found == [
+        f"critics/views.py: 'critics' makes what a critic is shown and may not import '{hidden}'"
+    ]
+
+
 def test_a_part_the_table_does_not_list_is_reported(tmp_path: Path) -> None:
     found = violations(made_up_suite(tmp_path, {"helpers.py": "", "extras/__init__.py": ""}), RULES)
     assert [line.split(":")[0] for line in found] == ["extras/__init__.py", "helpers.py"]
@@ -190,10 +227,13 @@ def test_a_pure_part_that_touches_the_outside_is_reported(tmp_path: Path, text: 
 
 
 def test_a_table_that_is_not_a_layering_is_reported() -> None:
-    unknown = Rules({"domain": frozenset({"shapes"})}, frozenset({"rules"}), frozenset())
+    unknown = Rules(
+        {"domain": frozenset({"shapes"})}, frozenset({"rules"}), frozenset(), blind=frozenset({"critics"})
+    )
     assert table_problems(unknown) == [
         "the table lets 'domain' import 'shapes', which it does not list",
         "the purity list names 'rules', which the table does not list",
+        "the unseen list names 'critics', which the table does not list",
     ]
     circle = Rules(
         {"a": frozenset({"b"}), "b": frozenset({"c"}), "c": frozenset({"a"})}, frozenset(), frozenset()

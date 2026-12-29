@@ -1,0 +1,32 @@
+{
+ "bits": {
+  "every_function": [
+   1,
+   2,
+   3
+  ],
+  "monotone_only": [
+   4
+  ]
+ },
+ "monotone": {
+  "cases": 1821,
+  "failures": 0
+ },
+ "not_monotone": {
+  "cases": 1447,
+  "failures": 1069
+ },
+ "smallest_failure": {
+  "N": 1,
+  "g": {
+   "0": "yes",
+   "1": "no"
+  },
+  "a": 0,
+  "b": 0,
+  "z": "1",
+  "window": "no",
+  "right_side": "yes"
+ }
+}

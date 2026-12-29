@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from suite.domain.claimsets import ClaimSet
+from suite.domain.keys import Entry
 from suite.domain.shapes import Broken
 from suite.services.records import Validation, validate
-from tests.support import A_PROOF, A_SCRIPT, a_claim_set
+from tests.support import A_PROOF, A_SCRIPT, a_claim_set, a_key, a_key_set, a_planted
 
 
 class MadeUpClaimSets:
@@ -50,3 +51,25 @@ def test_only_the_named_claim_sets_are_read_and_an_unknown_name_is_a_problem() -
         Validation("tasks/other", 1, 1, 0, ()),
         Validation("tasks/nowhere", 0, 0, 0, ("there is no claim set 'tasks/nowhere'",)),
     ]
+
+
+def test_an_answer_key_is_held_against_the_items_it_is_the_key_to() -> None:
+    fits = a_key(Entry(item="C1", drawn_from="a made-up claim", rests_on="Proved in Lean."))
+    sound_only = a_key_set(key=fits, checks=(), files=frozenset({"key.json"}))
+    assert validate(MadeUpClaimSets(a_claim_set(), sound_only)) == [
+        Validation("lab/keys", 0, 0, 0, ()),
+        Validation("tasks/made-up", 1, 1, 0, ()),
+    ]
+    # The made-up claim has no steps, so a key that points at its step 2 does not fit it.
+    assert validate(MadeUpClaimSets(a_claim_set(), a_key_set()), ["lab/keys"]) == [
+        Validation("lab/keys", 0, 1, 0, ("the key points at step 2 of C1, whose proof has 0 steps",)),
+    ]
+
+
+def test_a_key_to_items_that_are_not_there_or_cannot_be_read_is_a_problem_of_the_key() -> None:
+    nowhere = a_key_set(key=a_key(Entry(item="C1", drawn_from="x", planted=a_planted()), to="lab/gone"))
+    assert validate(MadeUpClaimSets(nowhere)) == [
+        Validation("lab/keys", 0, 1, 0, (
+            "the key is to 'lab/gone', which cannot be read: there is no claim set 'lab/gone'",
+        )),
+    ]  # fmt: skip

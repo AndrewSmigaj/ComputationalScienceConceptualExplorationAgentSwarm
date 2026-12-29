@@ -25,8 +25,9 @@ from suite.store.claimsets import FileClaimSets
 from suite.store.ledger import FileLedger
 
 LAUNCHER = "python3 tools/devenv.py run suite"
-# The folders of the project whose sub-folders are claim sets.
-CLAIM_SET_FOLDERS = ("tasks",)
+# The folders of the project whose sub-folders are claim sets: the openings, and the critic lab (the items
+# tried on critics, and apart from them their answer key with its checks).
+CLAIM_SET_FOLDERS = ("tasks", "critic-lab")
 # A Lean compile against the whole library takes about two minutes here; this is where it is given up.
 LEAN_SECONDS = 900
 

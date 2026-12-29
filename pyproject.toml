@@ -63,3 +63,9 @@ __main__ = ["cli"]
 [tool.suite.purity]
 parts = ["domain", "critics", "colleagues"]
 forbidden = ["os", "pathlib", "subprocess", "shutil", "tempfile", "glob", "socket", "http", "urllib", "sys", "time", "io"]
+
+# Parts that make what a critic is shown. They may not import these modules, which hold what a critic must
+# never see: the answer key of the planted items, and a whole claim set, which can carry one.
+[tool.suite.unseen]
+parts = ["critics"]
+modules = ["suite.domain.keys", "suite.domain.claimsets"]

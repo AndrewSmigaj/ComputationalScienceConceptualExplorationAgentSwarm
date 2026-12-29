@@ -14,7 +14,7 @@ from suite.domain.numbers import FromFormula, Given, Sources
 from suite.domain.reviews import Review, ReviewsFile
 from suite.domain.shapes import Broken, written
 from suite.store.claimsets import FileClaimSets, headings_of
-from tests.support import A_SCRIPT, a_claim_set, a_folder, a_result, a_verdict
+from tests.support import A_SCRIPT, a_claim_set, a_folder, a_key, a_result, a_verdict
 
 PROJECT = Path(__file__).resolve().parents[2]
 REAL = ("tasks/184b0b566a05", "tasks/475edf736ec8", "tasks/ac06f268fe5f")
@@ -176,6 +176,16 @@ def test_reviews_are_read_when_they_are_there_and_broken_ones_refused_by_name(tm
     (folder / "reviews.json").write_text('{"version": 1, "reviews": [{"claim": "C1"}]}', encoding="utf-8")
     with pytest.raises(Broken, match=r"tasks/made-up/reviews.json: reviews.0.by: Field required"):
         store.load("tasks/made-up")
+
+
+def test_an_answer_key_is_read_when_it_is_there_and_a_broken_one_refused_by_name(tmp_path: Path) -> None:
+    folder, store = a_folder(tmp_path, "lab/keys"), FileClaimSets(tmp_path, ("tasks", "lab"))
+    assert store.load("lab/keys").key is None
+    (folder / "key.json").write_text(written(a_key()), encoding="utf-8")
+    assert store.load("lab/keys").key == a_key()
+    (folder / "key.json").write_text('{"version": 1, "to": "tasks/made-up"}', encoding="utf-8")
+    with pytest.raises(Broken, match=r"lab/keys/key.json: entries: Field required"):
+        store.load("lab/keys")
 
 
 def test_headings_are_read_without_their_marks() -> None:

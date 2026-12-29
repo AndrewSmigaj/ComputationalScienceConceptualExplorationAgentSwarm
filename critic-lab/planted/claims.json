@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "claims": [
+    {
+      "id": "L-1",
+      "title": "Gluing one more layer onto a window, for a monotone function",
+      "statement": "Inputs are strings of N bits, and the weight of an input is its number of ones. Let g be a monotone function from inputs to {no, yes}: turning a bit of the input from 0 to 1 never changes its answer from yes to no. For a <= b, the window [a, b] of g is the function that says no on every input of weight below a, yes on every input of weight above b, and what g says on every other input. The slice of g at layer l is its window [l, l]. For an input z and a position j, z^j is z with bit j set to 0 (so z^j = z when that bit is 0 already).\n\nFix whole numbers 0 <= a <= b < N. Let F be the window [a, b] of g and S the slice of g at layer b+1. Then for every input z: the window [a, b+1] of g says yes on z exactly when S says yes on z, or at least N - b of the N answers F(z^1), ..., F(z^N) are yes.",
+      "place": {
+        "file": "README.md",
+        "heading": "The items"
+      },
+      "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+      "proof": [
+        {
+          "n": 1,
+          "text": "Let w be the weight of z. If w > b+1: every z^j has weight at least w - 1 > b, so all N answers F(z^j) are yes and the count N - b is reached. The window [a, b+1] says yes on z as well, because w > b+1."
+        },
+        {
+          "n": 2,
+          "text": "If w = b+1: the window [a, b+1] and S both say on z what g says. At each of the N - b - 1 positions where z has a 0, z^j = z has weight above b, so F(z^j) is yes: that is one short of the count. At a position where z has a 1, z^j has weight b, which is in [a, b], so F(z^j) is what g says on z^j. So the count is reached exactly when g says yes on z^j for some position j where z has a 1. When that happens g says yes on z too, because g is monotone and z is z^j with one bit turned on. So the right side says yes exactly when g says yes on z, as the window does."
+        },
+        {
+          "n": 3,
+          "text": "If a <= w <= b: the window [a, b+1] says on z what g says, and S says no because w < b+1. At each of the N - w positions where z has a 0, z^j = z and F(z^j) is what g says on z; there are at least N - b such positions. If g says yes on z, these alone reach the count. If g says no on z, they all give no; and at a position where z has a 1, z^j has weight w - 1, so F(z^j) is no if w - 1 < a, and otherwise is what g says on z^j, which is no because g is monotone and says no on z. So no answer is yes, and the count, which is at least 1 because b < N, is not reached."
+        },
+        {
+          "n": 4,
+          "text": "If w < a: every z^j has weight at most w < a, so every F(z^j) is no and the count is not reached; S says no because w < b+1; and the window [a, b+1] says no on z."
+        }
+      ]
+    },
+    {
+      "id": "L-2",
+      "title": "Gluing one more layer onto a window, for any function",
+      "statement": "Inputs are strings of N bits, and the weight of an input is its number of ones. Let g be a function from inputs to {no, yes}. For a <= b, the window [a, b] of g is the function that says no on every input of weight below a, yes on every input of weight above b, and what g says on every other input. The slice of g at layer l is its window [l, l]. For an input z and a position j, z^j is z with bit j set to 0 (so z^j = z when that bit is 0 already).\n\nFix whole numbers 0 <= a <= b < N. Let F be the window [a, b] of g and S the slice of g at layer b+1. Then for every input z: the window [a, b+1] of g says yes on z exactly when S says yes on z, or at least N - b of the N answers F(z^1), ..., F(z^N) are yes.",
+      "place": {
+        "file": "README.md",
+        "heading": "The items"
+      },
+      "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+      "proof": [
+        {
+          "n": 1,
+          "text": "Let w be the weight of z. If w > b+1: every z^j has weight at least w - 1 > b, so all N answers F(z^j) are yes and the count N - b is reached. The window [a, b+1] says yes on z as well, because w > b+1."
+        },
+        {
+          "n": 2,
+          "text": "If w = b+1: the window [a, b+1] and S both say on z what g says. At each of the N - b - 1 positions where z has a 0, z^j = z has weight above b, so F(z^j) is yes: that is one short of the count. At a position where z has a 1, z^j has weight b, which is in [a, b], so F(z^j) is what g says on z^j. So the count is reached exactly when g says yes on z^j for some position j where z has a 1. When that happens g says yes on z too, because z is z^j with one bit turned on. So the right side says yes exactly when g says yes on z, as the window does."
+        },
+        {
+          "n": 3,
+          "text": "If a <= w <= b: the window [a, b+1] says on z what g says, and S says no because w < b+1. At each of the N - w positions where z has a 0, z^j = z and F(z^j) is what g says on z; there are at least N - b such positions. If g says yes on z, these alone reach the count. If g says no on z, they all give no; and at a position where z has a 1, z^j has weight w - 1, so F(z^j) is no if w - 1 < a, and otherwise is what g says on z^j, which is no because g says no on z. So no answer is yes, and the count, which is at least 1 because b < N, is not reached."
+        },
+        {
+          "n": 4,
+          "text": "If w < a: every z^j has weight at most w < a, so every F(z^j) is no and the count is not reached; S says no because w < b+1; and the window [a, b+1] says no on z."
+        }
+      ]
+    },
+    {
+      "id": "L-3",
+      "title": "Free slices do not make clique easy for AND/OR circuits",
+      "statement": "Graphs have v vertices, and each of the N = v(v-1)/2 possible edges is one input bit. Fix k >= 3. clique(x) says yes exactly when the graph x holds k vertices every two of which are joined. The slice of clique at layer l says no on every graph with fewer than l edges, yes on every graph with more than l edges, and what clique says on every graph with exactly l edges. A circuit is made of AND and OR gates over its inputs and the two constants; its size is its number of gates. A count is a function 'at least c edges'; let t be a size within which every count has a circuit over the N edge inputs.\n\nSuppose the following is known.\n\n(a) The tests. A yes-test is a graph that is one k-clique and has no other edge; Y is the number of yes-tests. There is one no-test for each colouring of the vertices with k-1 colours: the graph in which two vertices are joined exactly when their colours differ. No-tests are counted by colouring, so there are (k-1)^v of them.\n\n(b) The approximator. There are numbers P, Q and L, with L(L-1)/2 <= (k-1)/2, such that every circuit C over the N edge inputs, of size s, has an approximator A of this kind: A is the constant no, or A says yes on a graph exactly when at least one of certain indicators does, where the indicator of a set X of at most L vertices says yes on a graph exactly when every two vertices of X are joined in it. And: C says yes and A says no on at most s*P yes-tests; C says no and A says yes on at most s*Q no-tests.\n\n(c) The theorem. If C says yes on every yes-test and no on every no-test, then s >= B, where B is the smaller of Y/P and (k-1)^v/(2Q). The argument: if A is the constant no, then C says yes and A says no on all Y yes-tests, so s*P >= Y. Otherwise take one indicator of A, of a set X. Over all colourings, two given vertices get the same colour in a share 1/(k-1) of them, so X has two vertices of one colour in a share of at most (L(L-1)/2)/(k-1) <= 1/2 of them. On the no-test of every other colouring the indicator says yes, and so does A, while C says no. So s*Q >= (k-1)^v/2.\n\nThe claim. Let D be a circuit that may use as inputs, besides the N edge inputs, all N+1 slices of clique (layers 0 to N), and let D compute clique with size s. Let m be the commonest number of edges among the no-tests, and suppose m > k(k-1)/2. Then s + (N+1)t >= B/(N+1).",
+      "place": {
+        "file": "README.md",
+        "heading": "The items"
+      },
+      "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+      "proof": [
+        {
+          "n": 1,
+          "text": "Write K = k(k-1)/2. A yes-test has exactly K edges and clique says yes on it. So on every yes-test the slice at layer l says yes exactly when l <= K."
+        },
+        {
+          "n": 2,
+          "text": "Clique says no on every no-test: k vertices every two of which are joined would have k different colours, and there are only k-1. So on every no-test with exactly m edges the slice at layer l says yes exactly when l < m."
+        },
+        {
+          "n": 3,
+          "text": "For each layer l let c(l) = l if l <= K, and c(l) = l+1 if l > K. The count 'at least c(l) edges' gives the same answer as the slice at layer l on every yes-test (which has K edges) and, because m > K, on every no-test with exactly m edges."
+        },
+        {
+          "n": 4,
+          "text": "In D, put in the place of each slice a circuit of size at most t for its count. The new circuit D' has the N edge inputs only, and its size is at most s + (N+1)t. On every yes-test and on every no-test with exactly m edges each input that was replaced keeps its value, so D' answers as D does, which is as clique does: yes on every yes-test, no on every no-test with exactly m edges."
+        },
+        {
+          "n": 5,
+          "text": "Take the approximator A of D' from (b). If A is the constant no, then D' says yes and A says no on all Y yes-tests, so (s + (N+1)t)*P >= Y."
+        },
+        {
+          "n": 6,
+          "text": "Otherwise: a graph has between 0 and N edges, so there are at most N+1 numbers of edges, and the no-tests with exactly m edges, m being the commonest number, are at least one in N+1 of all the no-tests. D' says no on every one of them, and the argument of (c) needs no more than that: with this share of the no-tests in place of all of them it gives (s + (N+1)t)*Q >= (k-1)^v/(2(N+1))."
+        },
+        {
+          "n": 7,
+          "text": "In both cases s + (N+1)t >= B/(N+1)."
+        }
+      ]
+    },
+    {
+      "id": "L-4",
+      "title": "The expected count of one majority-of-3 gate: q(3 + 14q - 7q^2)/2",
+      "statement": "A gate computes (A AND B) OR (C AND (A OR B)) of three children A, B and C: A and B occur twice in it and C once, five occurrences in all. Each child, independently of the others, stays live with probability q, and otherwise becomes the constant 0 or the constant 1, each with probability (1 - q)/2. Constants are then propagated, and nothing else is simplified: 0 AND x and x AND 0 become 0; 1 AND x and x AND 1 become x; 1 OR x and x OR 1 become 1; 0 OR x and x OR 0 become x. The count is the number of occurrences of live children left at the end; it is 0 when the whole gate has become a constant. Then the expected count is q(3 + 14q - 7q^2)/2.",
+      "place": {
+        "file": "README.md",
+        "heading": "The items"
+      },
+      "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+      "proof": [
+        {
+          "n": 1,
+          "text": "Write u = (1 - q)/2. All three children live, probability q^3: nothing is propagated and 5 occurrences are left."
+        },
+        {
+          "n": 2,
+          "text": "Exactly two children live: six cases, each of probability q^2 u. C = 0: the gate becomes A AND B, 2 left. C = 1: it becomes (A AND B) OR (A OR B), 4 left. A = 0: it becomes C AND B, 2 left. A = 1: it becomes B OR C, 2 left. B = 0: it becomes C AND A, 2 left. B = 1: it becomes A OR C, 2 left. Over the six cases 14 are left."
+        },
+        {
+          "n": 3,
+          "text": "Exactly one child live: twelve cases, each of probability q u^2. If the two constants are equal the gate becomes that constant and 0 are left. If they differ the gate becomes the live child, once, and 1 is left. The constants differ in 2 of the 4 cases for each choice of the live child, so over the twelve cases 6 are left."
+        },
+        {
+          "n": 4,
+          "text": "No child live: the gate is a constant and 0 are left."
+        },
+        {
+          "n": 5,
+          "text": "So the expected count is 5q^3 + 14q^2 u + 6q u^2."
+        },
+        {
+          "n": 6,
+          "text": "Put in u = (1 - q)/2: 14q^2 u = 7q^2(1 - q) = 7q^2 - 7q^3, and 6q u^2 = (3/2)q(1 - q)^2 = (3/2)q - (3/2)q^3."
+        },
+        {
+          "n": 7,
+          "text": "Add up: (3/2)q + 7q^2 + (5 - 7 - 3/2)q^3 = (3/2)q + 7q^2 - (7/2)q^3 = q(3 + 14q - 7q^2)/2."
+        }
+      ]
+    },
+    {
+      "id": "L-5",
+      "title": "The expected count of one majority-of-3 gate: q(3 + 8q - q^2)/2",
+      "statement": "A gate computes (A AND B) OR (C AND (A OR B)) of three children A, B and C: A and B occur twice in it and C once, five occurrences in all. Each child, independently of the others, stays live with probability q, and otherwise becomes the constant 0 or the constant 1, each with probability (1 - q)/2. Constants are then propagated, and nothing else is simplified: 0 AND x and x AND 0 become 0; 1 AND x and x AND 1 become x; 1 OR x and x OR 1 become 1; 0 OR x and x OR 0 become x. The count is the number of occurrences of live children left at the end; it is 0 when the whole gate has become a constant. Then the expected count is q(3 + 8q - q^2)/2.",
+      "place": {
+        "file": "README.md",
+        "heading": "The items"
+      },
+      "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+      "proof": [
+        {
+          "n": 1,
+          "text": "Write u = (1 - q)/2. All three children live, probability q^3: nothing is propagated and 5 occurrences are left."
+        },
+        {
+          "n": 2,
+          "text": "Exactly two children live: six cases, each of probability q^2 u. C = 0: the gate becomes A AND B, 2 left. C = 1: it becomes (A AND B) OR (A OR B), 4 left. A = 0: it becomes C AND B, 2 left. A = 1: it becomes B OR C, 2 left. B = 0: it becomes C AND A, 2 left. B = 1: it becomes A OR C, 2 left. Over the six cases 14 are left."
+        },
+        {
+          "n": 3,
+          "text": "Exactly one child live: twelve cases, each of probability q u^2. If the two constants are equal the gate becomes that constant and 0 are left. If they differ the gate becomes the live child, once, and 1 is left. The constants differ in 2 of the 4 cases for each choice of the live child, so over the twelve cases 6 are left."
+        },
+        {
+          "n": 4,
+          "text": "No child live: the gate is a constant and 0 are left."
+        },
+        {
+          "n": 5,
+          "text": "So the expected count is 5q^3 + 14q^2 u + 6q u^2."
+        },
+        {
+          "n": 6,
+          "text": "Put in u = (1 - q)/2: 14q^2 u = 7q^2(1 - q) = 7q^2 - 7q^3, and 6q u^2 = (3/2)q(1 - q)^2 = (3/2)q - 3q^2 + (3/2)q^3."
+        },
+        {
+          "n": 7,
+          "text": "Add up: (3/2)q + (7 - 3)q^2 + (5 - 7 + 3/2)q^3 = (3/2)q + 4q^2 - (1/2)q^3 = q(3 + 8q - q^2)/2."
+        }
+      ]
+    }
+  ]
+}

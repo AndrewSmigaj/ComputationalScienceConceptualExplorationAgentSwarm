@@ -9,12 +9,14 @@ from suite.domain.checks import ChecksFile, Result, fingerprint
 from suite.domain.claims import ClaimsFile
 from suite.domain.claimsets import ClaimSet
 from suite.domain.ideas import Ideas
+from suite.domain.keys import Key
 from suite.domain.numbers import Sources
 from suite.domain.reviews import ReviewsFile
 from suite.domain.shapes import Broken, Record, line, read_as, written
 from suite.store.files import write_whole
 
 CLAIMS, CHECKS, IDEAS, REVIEWS = "claims.json", "checks.json", "ideas.json", "reviews.json"
+KEY = "key.json"
 RESULTS = "checks/results.jsonl"
 # The declared sources of the numbers of a text: findings/<name>.sources.json
 FINDINGS, SOURCES = "findings/", ".sources.json"
@@ -62,6 +64,7 @@ class FileClaimSets:
             results=self._results(claim_set_id),
             ideas=self._read(Ideas, folder, IDEAS),
             reviews=() if reviews is None else reviews.reviews,
+            key=self._read(Key, folder, KEY),
             sources={
                 name: read_as(Sources, (folder / name).read_text(encoding="utf-8"), f"{claim_set_id}/{name}")
                 for name in sorted(files)
