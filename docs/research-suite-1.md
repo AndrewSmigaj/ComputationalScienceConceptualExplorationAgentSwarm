@@ -8,17 +8,24 @@
   afresh), D15 (critics and colleagues).
 - What binds every step: no question to another model beyond what the plan names (step 3: three questions;
   step 10: the first three, then a stop for the owner's yes; step 11: two questions and at most one follow-up
-  each). No helper agents. No remote, nothing pushed. Nothing posted or taken on the hub. The owner's private
-  strings never in a question.
+  each). No helper agents. Nothing posted or taken on the hub. The owner's private strings never in a question.
+- Changed (approved, 2026-12-29, 12:39): the repository is linked to the owner's public repository on GitHub and
+  pushed. Because it is public, nothing private may be in a tracked file: what a carrying program prints word for
+  word stays in `runs/raw/` (not tracked), and every answer is cleaned of the private strings before it is written.
 - Each step ends with its check, a commit (files added by name) and this log ticked.
 
 ## State
 
-Steps 0 to 2 done. Step 3 (the one door, and the independence test with its three questions) is next.
+Steps 0 to 2 done. Step 3 is built and tested, and one of its three questions has been asked (Sonnet 5.6). The
+other two (Opus 5.6, Fable 5.2) wait for the owner's answer on the e-mail address (below, and in
+`docs/DECISIONS.md` under "Waiting for the owner"). Steps 4 to 9 need no model and can go on meanwhile; step 4
+(the records) is next.
 
 ## In flight
 
-Nothing is running.
+Nothing is running. Step 3 stopped after its first question, by the plan's own rule: stop and report if a start
+is not clean. To finish it once the owner has answered: `python3 tools/devenv.py run suite clean-start opus --yes
+plan-1-step-3`, then the same with `fable`; then tick step 3.
 
 ## Checklist
 
@@ -96,3 +103,50 @@ Nothing is running.
 - Not tested: `tools/verify.py` and `tools/devenv.py` have no tests of their own; they are small, and a fault in
   them shows on the next run. The plan tier has not run: there is no slow or command-line test yet, and the
   runner says "no tests yet" for those two, it does not count them as passed.
+
+### 2026-12-29, 12:50 — step 3, the one door and the clean-start test (one question of three asked)
+- **The door** (`src/suite/services.py`, rules in `src/suite/domain/asking.py`). It refuses a question that holds
+  a private string (without repeating it), that no yes of the owner's covers (`config/yes.toml`, in the words of
+  the decision log), or that would pass a yes's limits; it refuses everything while the private list is missing.
+  It writes every question to `runs/` (a dry run to `runs/previews/`, not tracked), removes the private strings
+  from every answer before writing, and works out for each record whether the start was clean. Model names are
+  in `config/models.toml` only; the outside program in `config/programs.toml` (the plan called it `tools.toml`;
+  renamed so it is not mistaken for the folder `tools/`).
+- **A second Claude, started clean** (`src/suite/models/claude_code.py`): `claude -p` with our own system text,
+  no tools, no tool servers, safe mode, restricted mode, no commands, no transcript; an environment of eight
+  variables and nothing of the caller's; an empty folder outside the home folder; the prompt on standard input.
+- **Check decision, unit**: 118 tests in the fast suite. The exact start-up line and environment; a real process
+  started as the launch says (a made-up program); the refusals; reading a recorded real answer. Shown to fail
+  once: with the private-strings refusal taken out, six tests failed; with the missing-yes refusal taken out, two.
+- **Check decision, measurement, question 1 of 3: Sonnet 5.6** (run `20261229-123259-probe-sonnet`, 11.6 s).
+  - It reached `claude-sonnet-5-6` under the subscription sign-in (the run reports no key in use).
+  - Tokens: 1,527 read, 1,965 written (337 of them thinking), 3,492 in all; the estimate before sending was at
+    most 8,834.
+  - Nothing of ours was loaded: no instruction file, no notes, no skills, no commands, no tool servers, no hooks.
+    The model's own word-for-word account of what it was shown agrees.
+  - Claude Code adds, by its own doing, about 1,100 tokens: a short standing text, the working folder (ours is a
+    neutral one), the date, the model's name, and **a block with the account's e-mail address**. That last one is
+    the only private thing that reached the model. No switch for it was found in the program or in its
+    documentation. The door removed the address from the stored answer and reports it as a finding.
+  - A fixed answer shape works with all tools off: Claude Code adds one answer tool for it (`StructuredOutput`),
+    and the answer came back in that shape. This raises the plan's 60% to seen once.
+- **What the measurement changed in the rules.** A start is judged against what Claude Code is now known to add
+  by itself (`CARRIER` in `claude_code.py`, with its standing text in `claude_code_standing.txt`): its answer
+  tool, its built-in agents and plug-ins, up to 1,300 tokens. Anything beyond that is a finding, so a new version
+  of Claude Code that attaches something new will show. The model's own account is compared piece by piece with
+  the known texts (a piece is known when at least 80% of its five-word runs are). Findings are worked out from a
+  record each time and not stored, so old records are judged by the rules as they stand
+  (`suite clean-start --run <id>`). With these rules the stored Sonnet answer has one finding: the address.
+- **Two slips of mine, both fixed.** The private list did not hold the account's e-mail address (only the one git
+  uses), so the first stored answer kept the end of it; the list now takes the address from Claude Code's own
+  sign-in status, `suite clean-runs` cleans stored answers again whenever the list grows, and that one record was
+  repaired by hand before anything was committed. And the first token allowance for a clean start (500) was a
+  guess; it is now the measured figure with a margin.
+- **A guard added because the repository is now public** (`tools/privacy.py`, in every tier and so in every
+  commit): no file git would take may hold one of the private strings; the owner's own manual, under their own
+  name, is the one exception. Shown to fail once on a planted file.
+- **Not tested**: Opus 5.6 and Fable 5.2 (waiting, see State). The limit on how much a model may write
+  (`CLAUDE_CODE_MAX_OUTPUT_TOKENS`) was set but never reached, so that it holds is not shown. The token check is
+  loose for a long question: text is counted at three characters a token, so a question of 30,000 characters
+  leaves room for about 3,000 unseen tokens; for a critic's short question it is tight. The usage-limit path is
+  tested on a made-up message only.

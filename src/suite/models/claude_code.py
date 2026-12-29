@@ -1,0 +1,191 @@
+"""One question to one model through Claude Code, under the owner's subscription sign-in, started clean.
+
+"Clean" means the second Claude is shown our system text and our prompt and nothing else. Each thing Claude
+Code would otherwise load has its own switch below; none is trusted alone, and the door checks every run by
+the tokens it read and by what it reports it started with.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from suite.domain.asking import Answer, Carrier, Launch, Question, StartUp, Usage
+
+# Environment switches: nothing of the owner's instruction files or of Claude's notes is loaded, no connector
+# of the account is attached, and the program does not update itself in the middle of an experiment.
+SWITCHES = {
+    "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+    "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
+    "DISABLE_AUTOUPDATER": "1",
+}
+# Command-line switches: no built-in tool, no tool server, no customisation (skills, plug-ins, hooks, agents),
+# no settings file of the user or of a project, no commands, and no transcript kept in the owner's folders.
+FLAGS = (
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--safe-mode",
+    "--restricted",
+    "--disable-slash-commands",
+    "--no-session-persistence",
+)
+
+
+# What Claude Code itself adds to a clean start, as measured with version 2.1.358 on 2026-12-29: one tool
+# for a fixed answer shape, its built-in agents and plug-ins (listed, but with no tool to reach them), and
+# about 1,100 tokens of its own standing text. A new version that adds more shows up as a finding.
+CARRIER = Carrier(
+    answer_tool="StructuredOutput",
+    agents=frozenset({"claude", "Explore", "general-purpose", "Plan", "web-fetch"}),
+    plugins=frozenset(
+        {
+            "cc-plugin-agents-md",
+            "cc-plugin-telemetry",
+            "cc-plugin-privacy",
+            "cc-plugin-plugin-authoring",
+            "cc-plugin-flag-gate",
+            "cc-plugin-flag",
+            "cc-plugin-verbs",
+        }
+    ),
+    tokens=1300,
+    standing_text=(Path(__file__).parent / "claude_code_standing.txt").read_text(encoding="utf-8"),
+)
+
+
+@dataclass(frozen=True)
+class ClaudeCode:
+    """`home` is where the sign-in is found; nothing else of the caller's environment is passed on."""
+
+    program: str
+    home: str
+    clean_room: Path
+    timeout_seconds: int = 900
+    path: str = "/usr/local/bin:/usr/bin:/bin"
+    carrier: Carrier = CARRIER
+
+    def launch(self, question: Question, model_name: str) -> Launch:
+        argv = [self.program, "-p", "--model", model_name, "--system-prompt", question.system, *FLAGS]
+        argv += ["--effort", question.effort.value, "--output-format", "stream-json", "--verbose"]
+        if question.answer_schema is not None:
+            argv += ["--json-schema", json.dumps(question.answer_schema, sort_keys=True)]
+        env = {
+            "HOME": self.home,
+            "PATH": self.path,
+            "LANG": "C.UTF-8",
+            "CLAUDE_CODE_MAX_OUTPUT_TOKENS": str(question.max_output_tokens),
+            **SWITCHES,
+        }
+        return Launch(argv=tuple(argv), env=env, cwd=str(self.clean_room), stdin=question.prompt)
+
+    def ask(self, question: Question, model_name: str) -> Answer:
+        launch = self.launch(question, model_name)
+        self.clean_room.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if any(self.clean_room.iterdir()):
+            return Answer(
+                raw="",
+                launch=launch,
+                error=f"the clean room {self.clean_room} is not empty; nothing was sent",
+            )
+        started = time.monotonic()
+        try:
+            done = subprocess.run(
+                launch.argv,
+                input=launch.stdin,
+                env=launch.env,
+                cwd=launch.cwd,
+                capture_output=True,
+                text=True,
+                timeout=self.timeout_seconds,
+            )
+        except subprocess.TimeoutExpired as late:
+            printed = (
+                late.stdout.decode(errors="replace")
+                if isinstance(late.stdout, bytes)
+                else (late.stdout or "")
+            )
+            return Answer(
+                raw=printed, launch=launch, error=f"no answer after {self.timeout_seconds} seconds; stopped"
+            )
+        except OSError as failure:
+            return Answer(raw="", launch=launch, error=f"the program could not be started: {failure}")
+        seconds = round(time.monotonic() - started, 1)
+        answer = read_output(done.stdout).model_copy(update={"launch": launch, "seconds": seconds})
+        if done.returncode != 0 and not answer.error:
+            answer = answer.model_copy(update={"error": f"the program ended with code {done.returncode}"})
+        if answer.error and done.stderr.strip():
+            answer = answer.model_copy(update={"error": f"{answer.error}: {done.stderr.strip()[-2000:]}"})
+        return answer
+
+
+def read_output(printed: str) -> Answer:
+    """What Claude Code printed for one question (one JSON message a line), read into an answer."""
+    messages: list[dict[str, Any]] = []
+    for line in printed.splitlines():
+        try:
+            message = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(message, dict):
+            messages.append(message)
+    start = next((m for m in messages if m.get("type") == "system" and m.get("subtype") == "init"), None)
+    result = next((m for m in reversed(messages) if m.get("type") == "result"), None)
+    refused = next(
+        (
+            m["rate_limit_info"]
+            for m in messages
+            if m.get("type") == "rate_limit_event"
+            and m.get("rate_limit_info", {}).get("status") == "rejected"
+        ),
+        None,
+    )
+    answer = Answer(raw=printed, start=_start_up(start) if start else None)
+    if result is None:
+        return answer.model_copy(update={"error": "the run ended without a result"})
+    usage = result.get("usage") or {}
+    structured = result.get("structured_output")
+    error = ""
+    if refused is not None:
+        resets = refused.get("resetsAt", "an unknown time")
+        error = f"the subscription's usage limit was reached (it resets at {resets})"
+    elif result.get("is_error") or result.get("subtype") != "success":
+        error = "; ".join(result.get("errors") or []) or str(result.get("result") or result.get("subtype"))
+    return answer.model_copy(
+        update={
+            "text": str(result.get("result") or ""),
+            "structured": structured if isinstance(structured, dict) else None,
+            "models_used": tuple(result.get("modelUsage") or {}),
+            "usage": Usage(
+                input=int(usage.get("input_tokens") or 0),
+                cache_write=int(usage.get("cache_creation_input_tokens") or 0),
+                cache_read=int(usage.get("cache_read_input_tokens") or 0),
+                output=int(usage.get("output_tokens") or 0),
+            ),
+            "cost_usd": result.get("total_cost_usd"),
+            "error": error,
+        }
+    )
+
+
+def _names(entries: Any) -> tuple[str, ...]:
+    return tuple(str(e.get("name", e)) if isinstance(e, dict) else str(e) for e in entries or ())
+
+
+def _start_up(message: dict[str, Any]) -> StartUp:
+    return StartUp(
+        model=str(message.get("model", "")),
+        tools=_names(message.get("tools")),
+        mcp_servers=_names(message.get("mcp_servers")),
+        skills=_names(message.get("skills")),
+        commands=_names(message.get("slash_commands")),
+        agents=_names(message.get("agents")),
+        plugins=_names(message.get("plugins")),
+        key_source=str(message.get("apiKeySource", "")),
+        carrier_version=str(message.get("claude_code_version", "")),
+    )

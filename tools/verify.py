@@ -2,8 +2,8 @@
 
     python3 tools/verify.py --tier commit|step|plan|release
 
-    commit   format, lint, types, the meta tests; the git pre-commit hook runs it
-    step     format, lint, types, the whole fast suite (it takes seconds, so it is never narrowed to an area)
+    commit   privacy, format, lint, types, the meta tests; the git pre-commit hook runs it
+    step     the same, with the whole fast suite (it takes seconds, so it is never narrowed to an area)
     plan     the step tier, then the slow suite (real Lean compiles) and the command-line tests
     release  the same as plan: no build leaves this computer yet
 
@@ -45,6 +45,7 @@ class Check:
 
 
 CHECKS: dict[str, Check] = {
+    "privacy": Check("python", ("tools/privacy.py",)),
     "format": Check("ruff", ("format", "--check", *CODE)),
     "lint": Check("ruff", ("check", *CODE)),
     "types": Check("mypy", ("src", "tests"), heavy=True),
@@ -56,7 +57,7 @@ CHECKS: dict[str, Check] = {
     "command-line tests": Check("pytest", ("tests/e2e",), heavy=True, tests="tests/e2e"),
 }
 
-STATIC = ("format", "lint", "types", "types of the tools")
+STATIC = ("privacy", "format", "lint", "types", "types of the tools")
 PLAN = (*STATIC, "fast tests", "slow tests", "command-line tests")
 TIERS: dict[str, tuple[str, ...]] = {
     "commit": (*STATIC, "meta tests"),

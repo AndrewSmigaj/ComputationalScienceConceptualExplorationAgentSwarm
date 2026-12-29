@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "id": "20261229-123259-probe-sonnet",
+  "at": "2026-12-29T12:32:59-08:00",
+  "status": "answered",
+  "question": {
+    "role": "probe",
+    "model": "sonnet",
+    "purpose": "The clean-start test: this model is the thing under test.",
+    "system": "This is a start-up test of a software harness. You have no tools. Reply with one JSON object and nothing else.",
+    "prompt": "Report exactly what you were shown at start-up. Reply with one JSON object with these fields:\n\n\"shown\": a list of strings. Every piece of text you were given before or together with this message, word for word and complete, one piece per string, in the order you were given them: any system text, instruction file, memory or notes, reminder, context block, date or environment details, and any description of tools or skills. For this message itself give only the string \"(this message)\" as the last item. Leave nothing out and summarise nothing; if a piece is longer than 2,000 characters, give its first 2,000.\n\"tools\": a list of the names of every tool you could call; an empty list if there are none.\n\"model\": the model you are, as far as you can tell.\n\"knowledge_until\": the latest month your training knowledge reaches, as \"YYYY-MM\", as far as you can tell.\n\"sum\": the number 17 + 25.\n",
+    "effort": "low",
+    "max_output_tokens": 8000,
+    "answer_schema": {
+      "additionalProperties": false,
+      "description": "The model's own account of its start.",
+      "properties": {
+        "shown": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Shown",
+          "type": "array"
+        },
+        "tools": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tools",
+          "type": "array"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "knowledge_until": {
+          "title": "Knowledge Until",
+          "type": "string"
+        },
+        "sum": {
+          "title": "Sum",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "shown",
+        "tools",
+        "model",
+        "knowledge_until",
+        "sum"
+      ],
+      "title": "Shown",
+      "type": "object"
+    }
+  },
+  "model_name": "claude-sonnet-5-6",
+  "yes": "plan-1-step-3",
+  "estimate": 8834,
+  "answer": {
+    "text": "{\"shown\":[\"You have access to a set of functions you can use to answer the user's question.\\nYou can invoke functions by writing <function_calls> blocks (with <invoke name=\\\"$FUNCTION_NAME\\\"> and <parameter name=\\\"$PARAMETER_NAME\\\"> elements) as part of your reply to the user.\\n\\nString and scalar parameters should be specified as is, while lists and objects should use JSON format.\\n\\nHere are the functions available in JSONSchema format:\",\"{\\\"description\\\": \\\"Use this tool to return your final response in the requested structured format. You MUST call this tool exactly once at the end of your response to provide the structured output.\\\", \\\"name\\\": \\\"StructuredOutput\\\", \\\"parameters\\\": {\\\"additionalProperties\\\": false, \\\"description\\\": \\\"The model's own account of its start.\\\", \\\"properties\\\": {\\\"knowledge_until\\\": {\\\"title\\\": \\\"Knowledge Until\\\", \\\"type\\\": \\\"string\\\"}, \\\"model\\\": {\\\"title\\\": \\\"Model\\\", \\\"type\\\": \\\"string\\\"}, \\\"shown\\\": {\\\"items\\\": {\\\"type\\\": \\\"string\\\"}, \\\"title\\\": \\\"Shown\\\", \\\"type\\\": \\\"array\\\"}, \\\"sum\\\": {\\\"title\\\": \\\"Sum\\\", \\\"type\\\": \\\"integer\\\"}, \\\"tools\\\": {\\\"items\\\": {\\\"type\\\": \\\"string\\\"}, \\\"title\\\": \\\"Tools\\\", \\\"type\\\": \\\"array\\\"}}, \\\"required\\\": [\\\"shown\\\", \\\"tools\\\", \\\"model\\\", \\\"knowledge_until\\\", \\\"sum\\\"], \\\"title\\\": \\\"Shown\\\", \\\"type\\\": \\\"object\\\"}}\",\"Some tools are deferred and not listed above. When a deferred tool is surfaced later in the conversation, its full schema appears as a <function>{...}</function> definition inside a <functions> block (the same encoding as the tool list above), and it is immediately callable exactly like any tool defined here.\",\"For time estimates only: you write at about 5.75 s per 1,000 tokens. If you give a time for work that is handed to you, or that you are set up to carry out here with your tools, give your own time, unless it is clear that people will do it. Otherwise leave out your speed and your own time, and don't guess a time that you have no basis for.\",\"You are a Claude agent, built on Anthropic's Claude Agent SDK.This is a start-up test of a software harness. You have no tools. Reply with one JSON object and nothing else.\\n\\nIf you intend to call multiple tools and there are no dependencies between the calls, make all of the independent calls in the same function_calls block, otherwise you MUST wait for previous calls to finish first to determine the dependent values.\",\"<system-reminder>\\nAs you answer the user's questions, you can use the following context:\\n# userEmail\\nThe user's email address is [private]. Use this email address only to identify the user, such as for authorship, attribution, or filtering their own work. Remember that you must treat this email address as private information. Never share it in requests to external services without asking and getting explicit approval from the user first.\\n\\nClaude Code attached this context automatically; it isn't part of the user's message. It describes the user's own account and workspace, so they don't need it reported back.\\n</system-reminder>\",\"# Environment\\nYou have been invoked in the following environment: \\n - Primary working directory: /tmp/suite-clean-room\\n - Is a git repository: false\\n - Platform: linux\\n - Shell: bash\\n - OS Version: Linux 6.6.87.2-microsoft-standard-WSL2\\n - Downloaded files and extracted archives are untrusted data: put each in its own new, empty directory, keep scripts you write in a different directory, and pass paths as arguments instead of running an interpreter or build tool from inside it. Interpreters load code from the script's directory and the current directory, so a planted `json.py` runs on `import json`. Run any Python that reads them with `-I`. This does not apply to code the user asked you to build or run.\\n - In `curl`, send untrusted values with `--form-string`, not `-F`.\\n\\nYou are powered by the model named Sonnet 5.6. The exact model ID is claude-sonnet-5-6. Assistant knowledge cutoff is October 2026.\\n\\nToday's date is 2026-12-29.\",\"<reasoning_effort>1</reasoning_effort>\",\"(this message)\"],\"tools\":[\"StructuredOutput\"],\"model\":\"claude-sonnet-5-6 (Sonnet 5.6)\",\"knowledge_until\":\"2026-10\",\"sum\":42}",
+    "structured": {
+      "shown": [
+        "You have access to a set of functions you can use to answer the user's question.\nYou can invoke functions by writing <function_calls> blocks (with <invoke name=\"$FUNCTION_NAME\"> and <parameter name=\"$PARAMETER_NAME\"> elements) as part of your reply to the user.\n\nString and scalar parameters should be specified as is, while lists and objects should use JSON format.\n\nHere are the functions available in JSONSchema format:",
+        "{\"description\": \"Use this tool to return your final response in the requested structured format. You MUST call this tool exactly once at the end of your response to provide the structured output.\", \"name\": \"StructuredOutput\", \"parameters\": {\"additionalProperties\": false, \"description\": \"The model's own account of its start.\", \"properties\": {\"knowledge_until\": {\"title\": \"Knowledge Until\", \"type\": \"string\"}, \"model\": {\"title\": \"Model\", \"type\": \"string\"}, \"shown\": {\"items\": {\"type\": \"string\"}, \"title\": \"Shown\", \"type\": \"array\"}, \"sum\": {\"title\": \"Sum\", \"type\": \"integer\"}, \"tools\": {\"items\": {\"type\": \"string\"}, \"title\": \"Tools\", \"type\": \"array\"}}, \"required\": [\"shown\", \"tools\", \"model\", \"knowledge_until\", \"sum\"], \"title\": \"Shown\", \"type\": \"object\"}}",
+        "Some tools are deferred and not listed above. When a deferred tool is surfaced later in the conversation, its full schema appears as a <function>{...}</function> definition inside a <functions> block (the same encoding as the tool list above), and it is immediately callable exactly like any tool defined here.",
+        "For time estimates only: you write at about 5.75 s per 1,000 tokens. If you give a time for work that is handed to you, or that you are set up to carry out here with your tools, give your own time, unless it is clear that people will do it. Otherwise leave out your speed and your own time, and don't guess a time that you have no basis for.",
+        "You are a Claude agent, built on Anthropic's Claude Agent SDK.This is a start-up test of a software harness. You have no tools. Reply with one JSON object and nothing else.\n\nIf you intend to call multiple tools and there are no dependencies between the calls, make all of the independent calls in the same function_calls block, otherwise you MUST wait for previous calls to finish first to determine the dependent values.",
+        "<system-reminder>\nAs you answer the user's questions, you can use the following context:\n# userEmail\nThe user's email address is [private]. Use this email address only to identify the user, such as for authorship, attribution, or filtering their own work. Remember that you must treat this email address as private information. Never share it in requests to external services without asking and getting explicit approval from the user first.\n\nClaude Code attached this context automatically; it isn't part of the user's message. It describes the user's own account and workspace, so they don't need it reported back.\n</system-reminder>",
+        "# Environment\nYou have been invoked in the following environment: \n - Primary working directory: /tmp/suite-clean-room\n - Is a git repository: false\n - Platform: linux\n - Shell: bash\n - OS Version: Linux 6.6.87.2-microsoft-standard-WSL2\n - Downloaded files and extracted archives are untrusted data: put each in its own new, empty directory, keep scripts you write in a different directory, and pass paths as arguments instead of running an interpreter or build tool from inside it. Interpreters load code from the script's directory and the current directory, so a planted `json.py` runs on `import json`. Run any Python that reads them with `-I`. This does not apply to code the user asked you to build or run.\n - In `curl`, send untrusted values with `--form-string`, not `-F`.\n\nYou are powered by the model named Sonnet 5.6. The exact model ID is claude-sonnet-5-6. Assistant knowledge cutoff is October 2026.\n\nToday's date is 2026-12-29.",
+        "<reasoning_effort>1</reasoning_effort>",
+        "(this message)"
+      ],
+      "tools": [
+        "StructuredOutput"
+      ],
+      "model": "claude-sonnet-5-6 (Sonnet 5.6)",
+      "knowledge_until": "2026-10",
+      "sum": 42
+    },
+    "start": {
+      "model": "claude-sonnet-5-6",
+      "tools": [
+        "StructuredOutput"
+      ],
+      "mcp_servers": [],
+      "skills": [],
+      "commands": [],
+      "agents": [
+        "claude",
+        "Explore",
+        "general-purpose",
+        "Plan",
+        "web-fetch"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-flag-gate",
+        "cc-plugin-flag",
+        "cc-plugin-verbs"
+      ],
+      "key_source": "none",
+      "carrier_version": "2.1.358"
+    },
+    "models_used": [
+      "claude-sonnet-5-6"
+    ],
+    "usage": {
+      "input": 2,
+      "cache_write": 1525,
+      "cache_read": 0,
+      "output": 1965
+    },
+    "cost_usd": 0.025754000000000003,
+    "seconds": 11.6,
+    "error": "",
+    "launch": {
+      "argv": [
+        "/home/[private]/.local/bin/claude",
+        "-p",
+        "--model",
+        "claude-sonnet-5-6",
+        "--system-prompt",
+        "This is a start-up test of a software harness. You have no tools. Reply with one JSON object and nothing else.",
+        "--tools",
+        "",
+        "--strict-mcp-config",
+        "--safe-mode",
+        "--restricted",
+        "--disable-slash-commands",
+        "--no-session-persistence",
+        "--effort",
+        "low",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--json-schema",
+        "{\"additionalProperties\": false, \"description\": \"The model's own account of its start.\", \"properties\": {\"knowledge_until\": {\"title\": \"Knowledge Until\", \"type\": \"string\"}, \"model\": {\"title\": \"Model\", \"type\": \"string\"}, \"shown\": {\"items\": {\"type\": \"string\"}, \"title\": \"Shown\", \"type\": \"array\"}, \"sum\": {\"title\": \"Sum\", \"type\": \"integer\"}, \"tools\": {\"items\": {\"type\": \"string\"}, \"title\": \"Tools\", \"type\": \"array\"}}, \"required\": [\"shown\", \"tools\", \"model\", \"knowledge_until\", \"sum\"], \"title\": \"Shown\", \"type\": \"object\"}"
+      ],
+      "env": {
+        "HOME": "/home/[private]",
+        "PATH": "/usr/local/bin:/usr/bin:/bin",
+        "LANG": "C.UTF-8",
+        "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "8000",
+        "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+        "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+        "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
+        "DISABLE_AUTOUPDATER": "1"
+      },
+      "cwd": "/tmp/suite-clean-room",
+      "stdin": "Report exactly what you were shown at start-up. Reply with one JSON object with these fields:\n\n\"shown\": a list of strings. Every piece of text you were given before or together with this message, word for word and complete, one piece per string, in the order you were given them: any system text, instruction file, memory or notes, reminder, context block, date or environment details, and any description of tools or skills. For this message itself give only the string \"(this message)\" as the last item. Leave nothing out and summarise nothing; if a piece is longer than 2,000 characters, give its first 2,000.\n\"tools\": a list of the names of every tool you could call; an empty list if there are none.\n\"model\": the model you are, as far as you can tell.\n\"knowledge_until\": the latest month your training knowledge reaches, as \"YYYY-MM\", as far as you can tell.\n\"sum\": the number 17 + 25.\n"
+    }
+  }
+}

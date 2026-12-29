@@ -5,6 +5,10 @@ __pycache__/
 .ruff_cache/
 .pytest_cache/
 test-results/
+# dry runs of questions to models: read before sending, not records
+runs/previews/
+# what the carrying program printed, word for word: session ids and account details are in it
+runs/raw/
 node_modules/
 # saved views of the hub: other accounts' text, large, kept out of history
 data/hub-snapshots/

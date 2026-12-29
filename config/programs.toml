@@ -1,0 +1,4 @@
+# The outside programs the suite starts, each by the name it is found under on the PATH.
+
+[programs]
+claude = "claude"

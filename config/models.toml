@@ -1,0 +1,17 @@
+# The models the suite may ask. This is the only place their full names are written; everywhere else a model
+# is named by its key here. `knowledge` is the end of training knowledge its maker states (read 2026-12-29).
+
+[models.fable]
+name = "claude-fable-5-2"
+title = "Claude Fable 5.2"
+knowledge = "2026-06"
+
+[models.opus]
+name = "claude-opus-5-6"
+title = "Claude Opus 5.6"
+knowledge = "2026-10"
+
+[models.sonnet]
+name = "claude-sonnet-5-6"
+title = "Claude Sonnet 5.6"
+knowledge = "2026-10"

@@ -5,7 +5,7 @@ side. So the environment (thousands of small files) and every cache live at ~/.l
 this file is the one place that says so.
 
     python3 tools/devenv.py sync               create or update the environment from uv.lock
-    python3 tools/devenv.py run <program> ...  run a program of the environment (python, pytest, ruff, mypy)
+    python3 tools/devenv.py run <program> ...  run a program of the environment (suite, python, pytest, ...)
 
 Everything in tools/ is started by the system's Python (3.10 or later) and uses the standard library only.
 """
@@ -27,6 +27,7 @@ def environ() -> dict[str, str]:
     """The variables a program of this project runs with: where the environment and each cache are."""
     env = dict(os.environ)
     env.update(
+        SUITE_ROOT=str(ROOT),
         SUITE_HOME=str(HOME),
         UV_PROJECT_ENVIRONMENT=str(VENV),
         PYTHONPYCACHEPREFIX=str(CACHE / "pycache"),

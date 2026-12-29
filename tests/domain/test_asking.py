@@ -1,0 +1,175 @@
+"""Guards: the door's rules. When a question is refused, how it is estimated, what makes a start not clean."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from suite.domain.asking import PRIVATE as MARK
+from suite.domain.asking import (
+    Answer,
+    Question,
+    Role,
+    Usage,
+    Yes,
+    estimate,
+    private_hits,
+    redact,
+    redacted,
+    refusal,
+    start_findings,
+    tokens_sent_at_most,
+)
+from tests.support import CARRIER, MODEL, PRIVATE, a_question, a_record, a_start, a_yes, an_answer
+
+SHAPE = {"type": "object", "properties": {"verdict": {"type": "string"}}, "required": ["verdict"]}
+
+
+def test_a_covered_question_is_not_refused() -> None:
+    assert refusal(a_question(), MODEL, a_yes(), [], PRIVATE, CARRIER) is None
+
+
+@pytest.mark.parametrize(
+    ("field", "text", "said"),
+    [
+        ("prompt", "As Jordan Example noted, step 2 fails.", "the prompt contains private string number 1"),
+        ("prompt", "Write to JEXAMPLE@example.org.", "the prompt contains private string number 2"),
+        ("system", "You read /home/jexample/notes.", "the system text contains private string number 3"),
+        ("purpose", "jordan example asked for it.", "the purpose contains private string number 1"),
+    ],
+)
+def test_a_question_holding_a_private_string_is_refused_without_repeating_it(
+    field: str, text: str, said: str
+) -> None:
+    reason = refusal(a_question(**{field: text}), MODEL, a_yes(), [], PRIVATE, CARRIER)
+    assert reason is not None and reason.startswith(said)
+    assert private_hits(reason, PRIVATE) == []
+
+
+def test_a_question_no_yes_covers_is_refused() -> None:
+    reason = refusal(a_question(), MODEL, None, [], PRIVATE, CARRIER)
+    assert reason is not None and reason.startswith("no yes of the owner's is named")
+
+
+@pytest.mark.parametrize(
+    ("question", "yes", "said"),
+    [
+        (a_question(role=Role.COLLEAGUE), a_yes(), "does not cover a colleague's question"),
+        (a_question(model="large"), a_yes(), "does not cover the model 'large'"),
+        (
+            a_question(max_output_tokens=20_000),
+            a_yes(),
+            "covers 10000 tokens; 0 are spent and this one may take",
+        ),
+    ],
+)
+def test_a_question_outside_what_the_yes_covers_is_refused(question: Question, yes: Yes, said: str) -> None:
+    reason = refusal(question, MODEL, yes, [], PRIVATE, CARRIER)
+    assert reason is not None and said in reason
+
+
+def test_a_model_that_is_not_listed_is_refused() -> None:
+    reason = refusal(a_question(model="unheard-of"), None, a_yes(), [], PRIVATE, CARRIER)
+    assert reason == "'unheard-of' is not a model in config/models.toml"
+
+
+def test_the_questions_a_yes_allows_run_out() -> None:
+    asked = [a_record(id="one"), a_record(id="two")]
+    assert refusal(a_question(), MODEL, a_yes(), asked[:1], PRIVATE, CARRIER) is None
+    reason = refusal(a_question(), MODEL, a_yes(), asked, PRIVATE, CARRIER)
+    assert reason == "the yes 'made-up-yes' covers 2 question(s) to 'small', and 2 were asked"
+
+
+def test_what_does_not_count_against_a_yes() -> None:
+    under_another_yes = a_record(id="one", yes="another-yes")
+    never_reached_a_model = a_record(id="two", answer=an_answer(usage=Usage(), error="it ended with code 1"))
+    to_another_model = a_record(id="three", question=a_question(model="large"))
+    earlier = [under_another_yes, never_reached_a_model, to_another_model]
+    yes = a_yes(questions_per_model=1, models=frozenset({"small", "large"}))
+    assert refusal(a_question(), MODEL, yes, earlier, PRIVATE, CARRIER) is None
+
+
+def test_the_tokens_a_yes_allows_run_out() -> None:
+    spent = a_record(answer=an_answer(usage=Usage(input=5_000, cache_read=2_000, output=1_600)))
+    needed = estimate(a_question(), CARRIER)
+    assert refusal(a_question(), MODEL, a_yes(tokens=8_600 + needed), [spent], PRIVATE, CARRIER) is None
+    reason = refusal(a_question(), MODEL, a_yes(tokens=8_600 + needed - 1), [spent], PRIVATE, CARRIER)
+    assert reason is not None and f"8600 are spent and this one may take {needed}" in reason
+
+
+def test_the_estimate_is_our_text_counted_generously_the_carriers_and_the_most_the_model_may_write() -> None:
+    question = a_question(system="s" * 300, prompt="p" * 301, max_output_tokens=4_000)
+    assert tokens_sent_at_most(question, CARRIER) == 201 + CARRIER.tokens
+    assert estimate(question, CARRIER) == 201 + CARRIER.tokens + 4_000
+    with_shape = a_question(system="s" * 300, prompt="p" * 300, answer_schema=SHAPE)
+    assert tokens_sent_at_most(with_shape, CARRIER) == 200 + -(-len(json.dumps(SHAPE)) // 3) + CARRIER.tokens
+
+
+def test_private_strings_are_replaced_whatever_their_capitals() -> None:
+    text = "From JORDAN EXAMPLE (jexample@example.org), in /home/jexample/x and /HOME/JEXAMPLE/y."
+    assert redact(text, PRIVATE) == f"From {MARK} ({MARK}), in {MARK}/x and {MARK}/y."
+    assert redact("Nothing here.", PRIVATE) == "Nothing here."
+
+
+def test_an_answer_is_written_down_without_private_strings_anywhere_in_it() -> None:
+    answer = an_answer(
+        raw='{"cwd": "/home/jexample/room"}',
+        text="Dear Jordan Example,",
+        structured={"notes": ["see /home/jexample/a"], "/home/jexample": 1},
+        start=a_start(plugins=("/home/jexample/plugin",)),
+    )
+    written = redacted(answer, PRIVATE)
+    assert private_hits(written.model_dump_json(), PRIVATE) == []
+    assert written.text == f"Dear {MARK},"
+    assert written.structured == {"notes": [f"see {MARK}/a"], MARK: 1}
+    assert redacted(an_answer(), PRIVATE) == an_answer()
+
+
+def test_a_clean_start_has_no_findings() -> None:
+    assert start_findings(a_record(), CARRIER) == ()
+    what_the_carrier_adds = a_start(
+        tools=("GiveAnswer",), agents=("built-in-agent",), plugins=("built-in-plugin",)
+    )
+    with_shape = a_record(
+        question=a_question(answer_schema=SHAPE), answer=an_answer(start=what_the_carrier_adds)
+    )
+    assert start_findings(with_shape, CARRIER) == ()
+
+
+def test_a_record_with_no_answer_has_no_findings() -> None:
+    assert start_findings(a_record(answer=None), CARRIER) == ()
+
+
+NOT_CLEAN = "a clean start does not have"
+
+
+@pytest.mark.parametrize(
+    ("answer", "said"),
+    [
+        (an_answer(start=None), "the run did not report what it started with"),
+        (an_answer(start=a_start(tools=("Bash", "Read"))), f"tools {NOT_CLEAN}: Bash, Read"),
+        (an_answer(start=a_start(tools=("GiveAnswer",))), f"tools {NOT_CLEAN}: GiveAnswer"),
+        (an_answer(start=a_start(mcp_servers=("drive",))), f"tool servers {NOT_CLEAN}: drive"),
+        (an_answer(start=a_start(skills=("explore",))), f"skills {NOT_CLEAN}: explore"),
+        (an_answer(start=a_start(commands=("compact",))), f"commands {NOT_CLEAN}: compact"),
+        (an_answer(start=a_start(agents=("built-in-agent", "helper"))), f"agents {NOT_CLEAN}: helper"),
+        (an_answer(start=a_start(plugins=("docs",))), f"plug-ins {NOT_CLEAN}: docs"),
+        (
+            an_answer(start=a_start(model="maker-large-1")),
+            "as the model 'maker-large-1', not 'maker-small-1'",
+        ),
+        (
+            an_answer(models_used=("maker-small-1", "maker-tiny-1")),
+            "other models were used as well: maker-tiny-1",
+        ),
+        (
+            an_answer(usage=Usage(input=10, cache_read=2_300)),
+            "it read 2310 tokens, and a clean start reads at most 114",
+        ),
+        (an_answer(text=f"You are {MARK}."), "its answer held a private string"),
+    ],
+)
+def test_each_sign_of_a_start_that_was_not_clean_is_found(answer: Answer, said: str) -> None:
+    found = start_findings(a_record(answer=answer), CARRIER)
+    assert len(found) == 1 and said in found[0]
