@@ -1,0 +1,3 @@
+# The tools are started by the system's Python, which is 3.10 here, so they are checked and formatted as 3.10.
+extend = "../pyproject.toml"
+target-version = "py310"

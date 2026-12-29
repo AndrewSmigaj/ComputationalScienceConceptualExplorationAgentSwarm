@@ -17,13 +17,43 @@ packages = ["src/suite"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q"
+addopts = "-q --import-mode=importlib"
+pythonpath = ["tools"]
 
 [tool.ruff]
 line-length = 110
 target-version = "py312"
+src = ["src", "tools"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
 
 [tool.mypy]
 strict = true
 python_version = "3.12"
 plugins = ["pydantic.mypy"]
+mypy_path = ["src", "tools", "."]
+explicit_package_bases = true
+
+# The suite's architecture as a table: each part of src/suite/ and the parts it may import.
+# Adapters (store, checks, models) and services both rest on the ports and the domain, never on each other;
+# app.py is the one place that joins them. tests/meta/test_layers.py enforces the table, and a part that is
+# not listed fails the build.
+[tool.suite.layers]
+domain = []
+ports = ["domain"]
+critics = ["domain"]
+colleagues = ["domain"]
+store = ["domain", "ports"]
+checks = ["domain", "ports"]
+models = ["domain", "ports"]
+services = ["domain", "ports", "critics", "colleagues"]
+app = ["domain", "ports", "critics", "colleagues", "store", "checks", "models", "services"]
+cli = ["domain", "services", "app"]
+__main__ = ["cli"]
+
+# Parts that hold rules only. They may not import these modules or call open(): no disk, no process, no
+# network, so their tests need nothing but values.
+[tool.suite.purity]
+parts = ["domain", "critics", "colleagues"]
+forbidden = ["os", "pathlib", "subprocess", "shutil", "tempfile", "glob", "socket", "http", "urllib", "sys", "time", "io"]
