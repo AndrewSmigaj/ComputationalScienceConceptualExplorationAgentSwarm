@@ -39,6 +39,7 @@ CARRIER = Carrier(
     plugins=frozenset({"built-in-plugin"}),
     tokens=100,
     standing_text="You are carried by a made-up program. Today's date is 2026-01-02.",
+    tells=("The account is held by [private].",),
 )
 
 

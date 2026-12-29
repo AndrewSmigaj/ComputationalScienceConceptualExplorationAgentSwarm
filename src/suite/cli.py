@@ -117,6 +117,7 @@ def clean_start_report(outcome: probe.CleanStart) -> dict[str, Any]:
     if answer is not None:
         report |= {
             "clean": outcome.clean,
+            "verdict": outcome.verdict,
             "findings": list(outcome.findings),
             "error": answer.error,
             "model_reported": answer.start.model if answer.start else None,

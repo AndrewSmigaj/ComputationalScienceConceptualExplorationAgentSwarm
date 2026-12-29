@@ -118,6 +118,10 @@ class Carrier(Record):
     plugins: frozenset[str] = frozenset()
     tokens: int = 0  # the most its own standing text takes
     standing_text: str = ""  # that text, as a reviewed clean start reported it
+    # Sentences in which the carrier itself tells the model something private, the private part written as
+    # the mark that replaces it. An answer that repeats one is not a finding: the owner accepted that the
+    # carrier does this (D16). A private string anywhere else in an answer still is.
+    tells: tuple[str, ...] = ()
 
 
 class Answer(Record):
@@ -239,6 +243,12 @@ def start_findings(record: RunRecord, carrier: Carrier) -> tuple[str, ...]:
     most = tokens_sent_at_most(question, carrier)
     if answer.usage.read > most:
         found.append(f"it read {answer.usage.read} tokens, and a clean start reads at most {most}")
-    if MARK in answer.text:
-        found.append("its answer held a private string (removed before it was written down)")
+    beyond = " ".join(answer.text.split())
+    for sentence in carrier.tells:
+        beyond = beyond.replace(" ".join(sentence.split()), "")
+    if MARK in beyond:
+        found.append(
+            "its answer held a private string the carrier does not tell it"
+            " (removed before it was written down)"
+        )
     return tuple(found)

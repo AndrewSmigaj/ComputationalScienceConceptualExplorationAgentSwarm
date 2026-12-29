@@ -16,15 +16,12 @@
 
 ## State
 
-Steps 0 to 2, 4 and 5 done. Step 3 is built and tested, and one of its three questions has been asked
-(Sonnet 5.6). The other two (Opus 5.6, Fable 5.2) wait for the owner: their answer of 2026-12-29, 13:08 on the
-e-mail address can be read two ways, and Claude asked which was meant (`docs/DECISIONS.md` under "Waiting for
-the owner"). Steps 6 to 9 need no model and can go on meanwhile; step 6 (the number trace) is next.
+Steps 0 to 5 done. Steps 6 to 9 need no model; step 6 (the number trace) is next. Step 10 sends its first three
+questions and then stops for the owner's yes to the rest.
 
 ## In flight
 
-Nothing is running. To finish step 3 once the owner has said yes to it: `python3 tools/devenv.py run suite
-clean-start opus --yes plan-1-step-3`, then the same with `fable`; then tick step 3.
+Nothing is running. The yes for step 3 (`plan-1-step-3`) is used up: one question to each of the three models.
 
 Where the checks stand (step 5): `python3 tools/devenv.py run suite checks` lists all ten real checks as passing
 and fresh. After a change to a script, a Lean file or a declaration: `suite check <claim set> --stale`.
@@ -40,7 +37,7 @@ influence comparison and "majority of 5 needs 14 leaves" of S8.
 - [x] 0 Records first
 - [x] 1 Git and the development template
 - [x] 2 Runner, tiers and the layer rule
-- [ ] 3 The one door, and the independence test (three questions): built; one of three asked; two wait for the owner
+- [x] 3 The one door, and the independence test (three questions)
 - [x] 4 Records: shapes, `claims.json` for the two openings, `suite validate`
 - [x] 5 Checks: lean compile with the axiom audit, script, results, staleness
 - [ ] 6 Number trace by declared sources
@@ -232,3 +229,37 @@ influence comparison and "majority of 5 needs 14 leaves" of S8.
   the audit; fingerprints are of the bytes on this computer, so a checkout with other line endings would show
   every check as stale; the numbers listed under "In flight" are in no output file and so are not held by any
   check.
+
+### 2026-12-29, 13:51 — step 3 finished: the other two clean-start questions
+- The owner accepted that Claude Code tells every model it starts the account's e-mail address (D16, 13:46).
+  The judgement now knows that one sentence as the carrier's own doing: a model that repeats it has no finding
+  for it; a private string anywhere else in an answer still is one. The stored Sonnet answer, judged again by
+  the rules as they stand, is clean.
+- Asked through the door, one at a time, under the same yes:
+
+  | Model | Tokens read | Tokens written | Seconds | Verdict |
+  |---|---|---|---|---|
+  | Sonnet 5.6 (12:33) | 1,527 | 1,965 | 11.6 | clean |
+  | Opus 5.6 (13:48) | 1,523 | 1,251 | 11.4 | clean |
+  | Fable 5.2 (13:49) | 1,524 | 454 | 5.9 | clean by the run's own record; the model's account does not confirm it |
+
+  8,244 tokens in all for the three, against an estimate of about 15,000 and a limit of 100,000.
+- **What the run itself reports is the same for all three**: the model asked for is the model that answered,
+  no tool but the carrier's answer tool, no tool servers, no skills, no commands, and the same number of
+  tokens read to within four. So the same text reached each of them, and nothing of ours is in it.
+- **The models' own accounts**: Sonnet 5.6 and Opus 5.6 repeated everything they were shown, and all of it is
+  our two texts and the carrier's standing text. Fable 5.2 declined to repeat its instructions word for word
+  (it said they stay private) and described them in outline: a start-up test, some details of the environment,
+  a date, and a block about the user's account. That matches the others, but it is not a word-for-word account,
+  so for Fable 5.2 only the run's record speaks. The verdict now says which of the two kinds of evidence it
+  rests on, in words; a test holds the three real records to these verdicts.
+- A fixed answer shape works with every tool off, on all three models. Each model gave 42 for 17 + 25 and its
+  knowledge date (Sonnet 5.6 and Opus 5.6: 2026-10; Fable 5.2: 2026-06).
+- What this means for step 10: a critic's start is judged by the run's record (the door's rule), which all
+  three models pass. The word-for-word account is asked only in this test.
+- Check decision, carried out: unit (269 fast tests; the new rule and the verdict words each have theirs) and
+  the measurement above.
+- Not tested: whether Fable 5.2 would give a word-for-word account if asked differently (that would be a new
+  question and needs a new yes); the limit on what a model may write was never reached; a usage limit of the
+  subscription was never met for real.
+

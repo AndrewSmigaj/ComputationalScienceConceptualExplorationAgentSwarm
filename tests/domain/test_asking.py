@@ -150,3 +150,12 @@ NOT_CLEAN = "a clean start does not have"
 def test_each_sign_of_a_start_that_was_not_clean_is_found(answer: Answer, said: str) -> None:
     found = start_findings(a_record(answer=answer), CARRIER)
     assert len(found) == 1 and said in found[0]
+
+
+def test_what_the_carrier_itself_tells_a_model_is_not_a_finding_when_the_model_repeats_it() -> None:
+    told = f"I was shown: The account is held by\n{MARK}. Nothing else."
+    assert start_findings(a_record(answer=an_answer(text=told)), CARRIER) == ()
+    more = an_answer(text=f"{told} Also, you live in {MARK}.")
+    assert len(start_findings(a_record(answer=more), CARRIER)) == 1
+    silent = CARRIER.model_copy(update={"tells": ()})
+    assert len(start_findings(a_record(answer=an_answer(text=told)), silent)) == 1

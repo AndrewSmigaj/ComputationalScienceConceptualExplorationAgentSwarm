@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from suite.domain.asking import Answer, Carrier, Launch, Question, StartUp, Usage
+from suite.domain.private import MARK
 
 # Environment switches: nothing of the owner's instruction files or of Claude's notes is loaded, no connector
 # of the account is attached, and the program does not update itself in the middle of an experiment.
@@ -56,6 +57,8 @@ CARRIER = Carrier(
     ),
     tokens=1300,
     standing_text=(Path(__file__).parent / "claude_code_standing.txt").read_text(encoding="utf-8"),
+    # Claude Code tells every session the account's e-mail address, and has no switch for it.
+    tells=(f"The user's email address is {MARK}.",),
 )
 
 

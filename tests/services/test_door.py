@@ -108,7 +108,9 @@ def test_a_start_that_was_not_clean_is_found_in_the_record(tmp_path: Path) -> No
 def test_private_strings_in_an_answer_are_found_and_never_written_down(tmp_path: Path) -> None:
     door = a_door(tmp_path, an_answer(text="You are Jordan Example.", raw='{"cwd": "/home/jexample/room"}'))
     record = door.ask(a_question(), "made-up-yes")
-    assert door.findings(record) == ("its answer held a private string (removed before it was written down)",)
+    assert door.findings(record) == (
+        "its answer held a private string the carrier does not tell it (removed before it was written down)",
+    )
     assert record.answer is not None and record.answer.text == f"You are {MARK}."
     for written in (tmp_path / "runs").rglob("*.*"):
         assert hits(written.read_text(encoding="utf-8"), PRIVATE) == []

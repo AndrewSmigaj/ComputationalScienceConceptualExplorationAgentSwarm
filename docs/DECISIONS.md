@@ -162,6 +162,19 @@ This log was started on 2026-12-29. D1 to D8 were made on 2026-12-28 and were ke
   exactly what is shown); the trust status; steps 3, 10 and 11 of `docs/plans/research-suite-1.md`.
 - **Why it was written down.** It sets what each kind of helper may be shown, and the software enforces that.
 
+### D16 — A second Claude may be told the account's e-mail address by Claude Code (2026-12-29)
+- **The decision.** Claude Code itself tells every model it starts the e-mail address of the account, and has
+  no switch for it. The owner accepts this: the address makes no difference to what a critic or a colleague
+  works out.
+- **Where it comes from.** Found on 2026-12-29, 12:33 by the first clean-start question (Sonnet 5.6), in which
+  nothing of ours reached the model. Put to the owner the same day. Their first answer (13:08) could be read
+  two ways, so Claude asked again; the owner's answer at 13:46 was a clear yes, and they said the first had
+  meant the same.
+- **What it binds.** The clean-start judgement: a model repeating that one sentence of Claude Code's is not a
+  finding; a private string anywhere else in an answer still is. The address is still removed from everything
+  the suite writes down, and a question that contains it is still refused. The two remaining questions of step 3
+  (Opus 5.6, Fable 5.2) may be sent.
+
 ## One-time go-aheads
 
 A yes for one action. It does not carry over to the next one.
@@ -178,8 +191,6 @@ A yes for one action. It does not carry over to the next one.
 
 ## Waiting for the owner
 
-- **A critic is told the account's e-mail address by Claude Code itself** (found on 2026-12-29 by the first clean-start question, to Sonnet 5.6). Nothing of ours reached the model: no instruction file, no notes, no skills, no connectors, no project files. But Claude Code attaches a short block of its own with the account's e-mail address, and no switch for it was found in the program or its documentation. The address goes only to the maker's own models under the owner's own sign-in, and the door removes it from every answer it writes down. To decide: accept that, or have Claude look for a way round it (a separate long-lived sign-in token that the owner would create, then one test question). Until decided, the other two clean-start questions (Opus 5.6, Fable 5.2) are not sent.
-  The owner answered on 2026-12-29, 13:08, in one sentence whose two halves point opposite ways: it can be read as accepting this (the address does not bear on what a critic works out) or as not accepting it. Claude did not guess: it asked which was meant, and the two remaining clean-start questions stay unsent until the answer.
 - The yes for the remaining questions of the first critic experiment (step 10 of the plan), once the first three
   are measured.
 - For the next plan: the screens (sketches first); the shape of `tasks/<id>/ideas.json` (a draft, read unchanged

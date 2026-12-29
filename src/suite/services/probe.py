@@ -8,18 +8,38 @@ from suite.domain import cleanstart
 from suite.domain.asking import RunRecord, Status
 from suite.services.door import Door
 
+CLEAN = "clean"
+NOT_CLEAN = "not clean"
+UNCONFIRMED = "clean by the run's own record; the model's account does not confirm it"
+NO_ANSWER = "no answer"
+
 
 @dataclass(frozen=True)
 class CleanStart:
-    """The outcome of the clean-start test for one model."""
+    """The outcome of the clean-start test for one model. It rests on two kinds of evidence: what the run
+    itself reports (the tools and servers it started with, the tokens it read), and the model's own account
+    of what it was shown, which a model may decline to give."""
 
     record: RunRecord
     account: cleanstart.Shown | None
-    findings: tuple[str, ...]  # the door's findings, then those from the model's own account
+    by_the_run: tuple[str, ...]  # the door's findings
+    by_its_account: tuple[str, ...] = ()  # those from the model's own account
+
+    @property
+    def findings(self) -> tuple[str, ...]:
+        return (*self.by_the_run, *self.by_its_account)
 
     @property
     def clean(self) -> bool:
-        return self.record.status is Status.ANSWERED and not self.findings
+        return self.verdict == CLEAN
+
+    @property
+    def verdict(self) -> str:
+        if self.record.status is not Status.ANSWERED:
+            return NO_ANSWER
+        if self.by_the_run:
+            return NOT_CLEAN
+        return UNCONFIRMED if self.by_its_account else CLEAN
 
 
 def check_clean_start(door: Door, model_key: str, yes_id: str, *, dry_run: bool = False) -> CleanStart:
@@ -33,5 +53,5 @@ def judge_clean_start(door: Door, record: RunRecord) -> CleanStart:
         return CleanStart(record, None, door.findings(record))
     account = cleanstart.read(record.answer)
     return CleanStart(
-        record, account, (*door.findings(record), *cleanstart.findings(account, door.runner.carrier))
+        record, account, door.findings(record), cleanstart.findings(account, door.runner.carrier)
     )

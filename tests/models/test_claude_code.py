@@ -211,6 +211,9 @@ def test_the_recorded_first_clean_start_is_read_and_judged_as_it_was_found() -> 
 
     question = cleanstart.question("sonnet")
     record = a_record(question=question, model_name="claude-sonnet-5-6", answer=redacted(answer, ()))
-    assert start_findings(record, CARRIER) == (
-        "its answer held a private string (removed before it was written down)",
+    # The model repeated the account's e-mail address, which Claude Code itself had told it. The owner
+    # accepted that (D16), so it is a finding only for a carrier that is not known to do so.
+    assert start_findings(record, CARRIER) == ()
+    assert start_findings(record, CARRIER.model_copy(update={"tells": ()})) == (
+        "its answer held a private string the carrier does not tell it (removed before it was written down)",
     )
