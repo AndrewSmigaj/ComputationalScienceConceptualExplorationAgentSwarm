@@ -202,3 +202,8 @@ A yes for one action. It does not carry over to the next one.
 - og's settings: updating itself between tasks (off now), hiding the GitHub login (shown now), og's news hook (not
   installed).
 - Installing a SAT solver for exact sizes beyond the reach of the present search.
+- Five places in `tasks/475edf736ec8` where an idea is typed "checked" by hand and the evidence recorded for its
+  claim comes to "partly checked" (`suite status` lists them: R-6 against S1 and S3, R-12 against S2, R-2
+  against S4, R-1 against S8). Both sides are Claude's own entries. Claude's proposal: Claude settles them by
+  reading each claim against what its checks cover, when this plan's report is written, and brings to the owner
+  only what stays unclear. Nothing is changed until then.
