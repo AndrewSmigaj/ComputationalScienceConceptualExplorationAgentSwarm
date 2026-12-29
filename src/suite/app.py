@@ -16,6 +16,7 @@ from suite.checks.script import ScriptRunner
 from suite.models.claude_code import ClaudeCode
 from suite.ports import CheckedClaimSets
 from suite.services.checking import Checking
+from suite.services.critique import Critique
 from suite.services.door import Door
 from suite.services.status import Status
 from suite.services.tracing import Tracing
@@ -107,3 +108,7 @@ class Suite:
     @cached_property
     def status(self) -> Status:
         return Status(self.claim_sets, self.checking.standing)
+
+    @cached_property
+    def critique(self) -> Critique:
+        return Critique(self.claim_sets, self.door)

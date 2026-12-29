@@ -13,8 +13,9 @@ from suite.domain.asking import (
     Status,
     Yes,
     estimate,
-    refusal,
     start_findings,
+    uncovered,
+    unsendable,
 )
 from suite.domain.private import redacted
 from suite.ports import Ledger, ModelRunner
@@ -36,13 +37,17 @@ class Door:
     private: tuple[str, ...]
     now: Callable[[], datetime]
 
-    def ask(self, question: Question, yes_id: str, *, dry_run: bool = False) -> RunRecord:
+    def ask(self, question: Question, yes_id: str = "", *, dry_run: bool = False) -> RunRecord:
+        """Send one question and write down what came of it. A dry run sends nothing and writes the question
+        where it can be read first; it needs no yes, because it is what a yes is asked for with."""
         if not self.private:
             raise Refused(
                 "the list of private strings is missing or empty, so nothing can be checked against it"
             )
-        model, yes = self.models.get(question.model), self.yeses.get(yes_id)
-        reason = refusal(question, model, yes, self.ledger.records(), self.private, self.runner.carrier)
+        model = self.models.get(question.model)
+        reason = unsendable(question, model, self.private)
+        if reason is None and not dry_run:
+            reason = self.uncovered(question, yes_id)
         if reason or model is None:
             raise Refused(reason)
         at = self.now()
@@ -65,6 +70,10 @@ class Door:
             )
         self.ledger.write(record)
         return record
+
+    def uncovered(self, question: Question, yes_id: str) -> str | None:
+        """Why this question would not be sent as things stand, or None when the yes named covers it."""
+        return uncovered(question, self.yeses.get(yes_id), self.ledger.records(), self.runner.carrier)
 
     def findings(self, record: RunRecord) -> tuple[str, ...]:
         """Why this record's start was not clean, by the rules as they stand; empty for a clean start."""

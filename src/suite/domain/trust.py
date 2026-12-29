@@ -157,8 +157,7 @@ def trust(
 ) -> Trust:
     """The trust status of a claim, given where each declared check stands now, the reviews of its claim
     set, and the ideas file whose typed status words it is compared with."""
-    named = sorted({one.check for one in claim.evidence if one.check})
-    each = {name: fresh(standings.get(name)) for name in named}
+    each = {name: fresh(standings.get(name)) for name in claim.checks}
     attack, objections = _attack([review for review in reviews if review.claim == claim.id])
     word = _in_a_word(claim.evidence)
     return Trust(
@@ -167,7 +166,7 @@ def trust(
         support=_support(claim.evidence),
         in_a_word=word,
         freshness=max(each.values(), key=_WORST_LAST.index, default=Freshness.NOTHING),
-        checks={name: standings[name].word if name in standings else "never run" for name in named},
+        checks={name: standings[name].word if name in standings else "never run" for name in claim.checks},
         attack=attack,
         objections=objections,
         known=_known(claim),

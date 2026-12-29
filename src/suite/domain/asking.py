@@ -174,15 +174,9 @@ def estimate(question: Question, carrier: Carrier) -> int:
     return tokens_sent_at_most(question, carrier) + question.max_output_tokens
 
 
-def refusal(
-    question: Question,
-    model: Model | None,
-    yes: Yes | None,
-    earlier: Sequence[RunRecord],
-    private: Sequence[str],
-    carrier: Carrier,
-) -> str | None:
-    """Why the door will not send this question, or None when it may. Never repeats a private string."""
+def unsendable(question: Question, model: Model | None, private: Sequence[str]) -> str | None:
+    """Why this question can go nowhere, not even into a dry run to be read, or None when it can. Never
+    repeats a private string."""
     for name, text in (
         ("system text", question.system),
         ("prompt", question.prompt),
@@ -192,6 +186,13 @@ def refusal(
             return f"the {name} contains private string number {number} of the list, at character {position}"
     if model is None:
         return f"'{question.model}' is not a model in config/models.toml"
+    return None
+
+
+def uncovered(
+    question: Question, yes: Yes | None, earlier: Sequence[RunRecord], carrier: Carrier
+) -> str | None:
+    """Why no yes of the owner's covers this question as things stand, or None when one does."""
     if yes is None:
         return "no yes of the owner's is named for this question, or the one named is not in config/yes.toml"
     if question.role not in yes.roles:
@@ -209,6 +210,18 @@ def refusal(
             f"the yes '{yes.id}' covers {yes.tokens} tokens; {spent} are spent and this one may take {needed}"
         )
     return None
+
+
+def refusal(
+    question: Question,
+    model: Model | None,
+    yes: Yes | None,
+    earlier: Sequence[RunRecord],
+    private: Sequence[str],
+    carrier: Carrier,
+) -> str | None:
+    """Why the door will not send this question, or None when it may."""
+    return unsendable(question, model, private) or uncovered(question, yes, earlier, carrier)
 
 
 def start_findings(record: RunRecord, carrier: Carrier) -> tuple[str, ...]:

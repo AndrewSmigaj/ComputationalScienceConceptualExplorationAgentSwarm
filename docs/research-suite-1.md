@@ -16,8 +16,8 @@
 
 ## State
 
-Steps 0 to 7 done. Steps 8 and 9 need no model; step 8 (the command line) is next. Step 10 sends its first
-three questions and then stops for the owner's yes to the rest.
+Steps 0 to 8 done. Step 9 (the planted-error set) is next and needs no model. Step 10 sends its first three
+questions and then stops for the owner's yes to the rest.
 
 ## In flight
 
@@ -30,12 +30,18 @@ Where the numbers stand (step 6): `python3 tools/devenv.py run suite numbers` tr
 their declared sources (`tasks/<opening>/findings/<name>.sources.json`); both hold. After a change to a text,
 a table or a script it says what no longer has its source.
 
-Where trust stands (step 7): the status of every claim is worked out by `Suite.status.of(<claim set>)`; it has
-no command yet (`suite status` is step 8). No claim has been attacked: `reviews.json` is in no folder until the
-first critic experiment. Five differences wait for a person: R-6 (against S1 and S3), R-12 (S2), R-2 (S4)
+Where trust stands (steps 7 and 8): `python3 tools/devenv.py run suite status` gives every claim's four answers
+beside its typed label, and `suite show <claim set> <claim>` one claim in full. No claim has been attacked:
+`reviews.json` is in no folder until the first critic experiment. Five differences wait for a person: R-6 (against S1 and S3), R-12 (S2), R-2 (S4)
 and R-1 (S8) are typed "checked" where the evidence recorded for the claim comes to "partly checked". Either
 the evidence entries understate what the scripts cover (they are Claude's reading of the logs), or the typed
 word overstates; not changed.
+
+Where asking stands (step 8): `suite ask attack <claim set> <claim> --model <model> --dry-run` prints all that
+a critic would be sent and its estimate, and sends nothing; a dry run needs no yes. The one recipe so far is
+`attack`, in its first wording (`src/suite/critics/attack.py`); it can be asked only of a claim whose proof is
+written as numbered steps (W-1 and W-3 today). Its worst-case estimate on W-3 for Opus 5.6 is about 10,400
+tokens. No yes in `config/yes.toml` covers a critic, so nothing can be sent before step 10 adds one.
 
 Still open, for when a claim's own statement is traced (no plan covers that yet): these numbers of the claims
 are printed by the scripts and are in no output file, so no check holds them: the counts 208 and 20,732 and the
@@ -53,7 +59,7 @@ makes (about 8 minutes and a compiled C program); the trace lists them as given,
 - [x] 5 Checks: lean compile with the axiom audit, script, results, staleness
 - [x] 6 Number trace by declared sources
 - [x] 7 Trust status
-- [ ] 8 Command line
+- [x] 8 Command line
 - [ ] 9 The planted-error set
 - [ ] 10 The first critic experiment (first three questions, then the owner's yes)
 - [ ] 11 The first colleague round
@@ -352,3 +358,55 @@ makes (about 8 minutes and a compiled C program); the trace lists them as given,
   `reviews.json` yet (step 10 will); that a review's run id is in `runs/` is not checked; the status has no
   command and no screen yet; whether "checked" should ask more than one script run by the same author is a
   question for the critic experiment, not answered here.
+
+### 2026-12-29, 15:07 — step 8, the command line
+- **Four commands, each also in JSON** (`src/suite/cli.py`): `suite status [<claim set>]` (each claim's four
+  answers on a line, then its support, its checks, the label typed by hand, objections and differences);
+  `suite show <claim set> <claim>` (statement, where it was written down, proof, evidence, and how it
+  stands); `suite check <claim set> --claim <claim> [--stale]` (the checks that claim's evidence names; a
+  claim by hand has nothing to run); `suite ask <recipe> <claim set> <claim> --model <model> [--yes <id>]
+  [--why <words>] [--dry-run]`. A command ends with 0 when all is well, 1 when something does not hold, 2
+  when it refuses, the reason on the error stream.
+- **What a critic is shown** (`src/suite/critics/views.py`, pure): a claim's statement and the numbered steps
+  of its proof, and nothing else. A recipe is handed that view and never the claim, so it cannot show more
+  by mistake. Recipes are one module each, listed in `critics/table.py`; `services/critique.py` turns claim
+  into view into question and hands it to the door.
+- **The first recipe, `attack`, in its first wording**: the critic is not told whether the proof is sound,
+  and is asked for the weakest step by its number, what is wrong or missing, a test a short program could
+  settle, and a counterexample if it has one; the answer has a fixed shape with a verdict of three (wrong,
+  gap, sound). Written now because a dry run needs something real to show. The wording is Claude's to
+  design (D14) and is an experiment: it is settled before the first question of step 10, where the second
+  recipe (blind forecast) is added.
+- **Changed in the door (step 3's work): a dry run no longer needs a yes.** The plan says a dry run is there
+  so that what a model would be shown "can always be read first"; as built in step 3 it was refused without
+  a covering yes, so it could not be read before the yes it is asked for with. Now a dry run is refused only
+  for what can go nowhere (a private string in it, a model that is not listed) and reports whether the yes
+  named covers it as things stand. Sending is unchanged: no yes, no question.
+- Smaller: a claim and a check are looked up through the claim set (`ClaimSet.claim`, `ClaimSet.check`), with
+  one error, `NotThere`, that lists what is there (it replaces `NoSuchCheck`); a claim says which checks its
+  evidence names (`Claim.checks`). The plan tier now also reads the real records: `suite validate`, `suite
+  checks` and `suite numbers` must each end with 0.
+- Check decision, e2e on a small made-up opening, carried out. The opening (`tests/project.py`): two claims,
+  one script check that really runs, two ideas (one typed differently from its evidence), a text with a
+  number from the check's table, and a program in the model's place that reaches no model: it writes down
+  what it was handed and prints the reply a test left for it. On it: 31 command-line tests in the fast
+  suite (`tests/cli/`, every command, in words and in JSON, with the endings), wired as the real suite is;
+  and 5 tests that start the suite as a real program (`tests/e2e/`, plan tier): refused without its two
+  folders, an unknown command, stale until the check is run again, a dry run that starts nothing, and the
+  launcher on the real records. The fast suite has 496 tests (50 more).
+- Shown to fail once, each on a scratch copy, by the number of tests that then fail (unbroken: none): the
+  view also shows the typed label (7) or the title (7); a dry run is sent all the same (7); a question no
+  yes covers is sent (7); a dry run still needs a yes (6); a private string is let into a dry run (8); the
+  command line sends where a dry run was asked for (4), or never sends (3); why a model is asked is put into
+  the prompt (4); a claim without steps can be attacked (3); a claim that is not there is taken to be the
+  first (7); for one claim every check is run (3); a failed check ends with 0 (1); one claim is shown without
+  where its checks stand now (3); a refusal is printed as if all were well (6).
+- By hand on the real records: `suite status` (14 claims, 5 differences, all fresh or nothing to run, all
+  untested), `suite show tasks/184b0b566a05 W-1`, and a dry run of `attack` on W-3 for Opus 5.6 (estimate
+  10,391 tokens; refused for S3, whose proof is not in steps; refused without `--dry-run`, with and without
+  the used-up yes of step 3). One preview was written to `runs/previews/`; nothing was sent.
+- Not tested: no question was sent to a model, so the real carrying program has not been handed an `attack`
+  question (step 10's first question is that test); reading a critic's answer into a review is step 10; the
+  slow suite and the whole plan tier were not run at this step (its three new record checks were each run by
+  hand and end with 0); usage errors other than an unknown command; the text form of `suite ask` for an
+  answered question (its JSON form is tested).

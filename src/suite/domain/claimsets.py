@@ -16,6 +16,10 @@ from suite.domain.reviews import Review
 from suite.domain.shapes import Record
 
 
+class NotThere(Exception):
+    """A claim or a check was named that its claim set does not hold. The message says which it does hold."""
+
+
 class ClaimSet(Record):
     id: str  # its folder, from the project's folder: tasks/475edf736ec8
     claims: tuple[Claim, ...] = ()
@@ -26,6 +30,20 @@ class ClaimSet(Record):
     reviews: tuple[Review, ...] = ()  # what other models, asked about a claim, objected to
     files: frozenset[str] = frozenset()  # every file of the folder, as paths from it
     headings: dict[str, tuple[str, ...]] = {}  # the headings of each Markdown file among them
+
+    def claim(self, claim_id: str) -> Claim:
+        for claim in self.claims:
+            if claim.id == claim_id:
+                return claim
+        held = ", ".join(claim.id for claim in self.claims) or "none"
+        raise NotThere(f"{self.id} holds no claim '{claim_id}' (it holds: {held})")
+
+    def check(self, check_id: str) -> Check:
+        for check in self.checks:
+            if check.id == check_id:
+                return check
+        declared = ", ".join(check.id for check in self.checks) or "none"
+        raise NotThere(f"{self.id} declares no check '{check_id}' (it declares: {declared})")
 
 
 def _twice(ids: Iterable[str]) -> list[str]:
@@ -42,10 +60,10 @@ def _of_claims(claim_set: ClaimSet) -> list[str]:
             found.append(f"claim {claim.id}: it points at '{place.file}', which is not in the folder")
         elif place.heading not in claim_set.headings.get(place.file, ()):
             found.append(f"claim {claim.id}: '{place.file}' has no heading '{place.heading}'")
-        named = {evidence.check for evidence in claim.evidence if evidence.check}
         found += [
             f"claim {claim.id}: it names the check '{name}', which is not declared"
-            for name in sorted(named - checks)
+            for name in claim.checks
+            if name not in checks
         ]
         found += [
             f"claim {claim.id}: it names the idea '{name}', which ideas.json does not hold"
@@ -56,7 +74,7 @@ def _of_claims(claim_set: ClaimSet) -> list[str]:
 
 
 def _of_checks(claim_set: ClaimSet) -> list[str]:
-    used = {evidence.check for claim in claim_set.claims for evidence in claim.evidence}
+    used = {name for claim in claim_set.claims for name in claim.checks}
     found = [f"the check '{name}' is there more than once" for name in _twice(c.id for c in claim_set.checks)]
     for check in claim_set.checks:
         found += [

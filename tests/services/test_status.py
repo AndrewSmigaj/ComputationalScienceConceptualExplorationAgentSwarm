@@ -4,8 +4,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from suite.checks.standin import StandIn
 from suite.domain.checks import Standing
+from suite.domain.claimsets import NotThere
 from suite.domain.trust import Attack, Freshness, InAWord
 from suite.services.checking import Checking
 from suite.services.status import Status
@@ -79,3 +82,15 @@ def test_every_real_claim_has_its_status() -> None:
     assert all(
         one.freshness in (Freshness.FRESH, Freshness.NOTHING) for one in (*m_k.values(), *windows.values())
     )
+
+
+def test_one_claim_is_given_with_its_status_and_where_its_checks_stand(tmp_path: Path) -> None:
+    service = status(tmp_path)
+    shown = service.claim(SET, "C1")
+    assert (shown.claim.id, shown.trust) == ("C1", service.of(SET)[0])
+    assert [(one.check, one.word) for one in shown.checks] == [("count", "pass")]
+    (tmp_path / SET / "count.py").write_text("print(4)\n", encoding="utf-8")
+    stale = service.claim(SET, "C1")
+    assert (stale.trust.freshness, stale.checks[0].word) == (Freshness.STALE, "pass, stale")
+    with pytest.raises(NotThere, match="holds no claim 'C7'"):
+        service.claim(SET, "C7")

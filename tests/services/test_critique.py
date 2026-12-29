@@ -1,0 +1,83 @@
+"""Guards: asking a critic about a claim. Only its view is sent, through the door; a dry run sends nothing."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from suite.critics import attack
+from suite.critics.views import View
+from suite.domain.asking import Role, Status
+from suite.domain.claims import Step
+from suite.domain.claimsets import NotThere
+from suite.models.standin import StandIn
+from suite.services.critique import Critique
+from suite.services.door import Refused
+from suite.store.claimsets import FileClaimSets
+from tests.support import MODEL, a_claim, a_claim_set, a_door, a_folder, an_answer
+
+SET = "tasks/made-up"
+STEPS = (Step(n=1, text="A widget of size 1 has one gear."), Step(n=2, text="Adding a part adds a gear."))
+
+
+def critique(root: Path, *answers: Any, **claim_changes: Any) -> Critique:
+    """The made-up claim set on disk, its claim C1 proved in two steps and a bare claim C2 beside it."""
+    a_folder(root)
+    store = FileClaimSets(root, ("tasks",))
+    proved = a_claim(label="Refuted in review", proof=STEPS, **claim_changes)
+    store.write(a_claim_set(claims=(proved, a_claim(id="C2"))))
+    return Critique(store, a_door(root, *answers))
+
+
+def sent(service: Critique) -> list[str]:
+    assert isinstance(service.door.runner, StandIn)
+    return [question.sent for question, _ in service.door.runner.asked]
+
+
+def test_a_dry_run_writes_out_what_the_critic_would_be_shown_and_sends_nothing(tmp_path: Path) -> None:
+    service = critique(tmp_path, an_answer())
+    record = service.ask("attack", SET, "C1", "small", dry_run=True)
+    assert (record.status, record.model_name, sent(service)) == (Status.DRY_RUN, MODEL.name, [])
+    assert record.question.role is Role.CRITIC
+    assert record.question.prompt.startswith("THE CLAIM\nEvery widget of size n has at most n gears.\n")
+    assert "Step 2. Adding a part adds a gear." in record.question.prompt
+    assert (tmp_path / "runs" / "previews" / f"{record.id}.json").exists()
+
+
+def test_a_covered_question_is_sent_and_holds_nothing_but_the_view_and_the_recipe(tmp_path: Path) -> None:
+    service = critique(tmp_path, an_answer())
+    record = service.ask("attack", SET, "C1", "small", "made-up-yes", why="The cheaper model first.")
+    assert record.status is Status.ANSWERED and service.door.ledger.records() == [record]
+    (shown,) = sent(service)
+    assert shown == attack.SYSTEM + attack.prompt(View(statement=a_claim().statement, steps=STEPS))
+    for kept_back in ("Refuted", "A made-up claim", "C1", "made-up", "cheaper", "log.md"):
+        assert kept_back not in shown
+    assert record.question.purpose.endswith("About C1 of tasks/made-up. The cheaper model first.")
+
+
+def test_without_a_yes_nothing_is_sent(tmp_path: Path) -> None:
+    service = critique(tmp_path, an_answer())
+    with pytest.raises(Refused, match="no yes of the owner's is named"):
+        service.ask("attack", SET, "C1", "small")
+    assert sent(service) == [] and not (tmp_path / "runs").exists()
+
+
+def test_a_recipe_or_a_claim_that_is_not_there_and_a_claim_without_steps_are_refused(tmp_path: Path) -> None:
+    service = critique(tmp_path, an_answer())
+    with pytest.raises(Refused, match=r"there is no recipe 'flatter' \(there are: attack\)"):
+        service.ask("flatter", SET, "C1", "small", "made-up-yes")
+    with pytest.raises(NotThere, match="holds no claim 'C9'"):
+        service.ask("attack", SET, "C9", "small", "made-up-yes")
+    with pytest.raises(Refused, match="'attack' cannot be asked about C2 of tasks/made-up: its proof is not"):
+        service.ask("attack", SET, "C2", "small", "made-up-yes")
+    assert sent(service) == []
+
+
+def test_a_claim_that_holds_a_private_string_is_not_shown_to_anyone(tmp_path: Path) -> None:
+    service = critique(tmp_path, an_answer(), statement="Jordan Example's widget has at most n gears.")
+    for dry_run in (True, False):
+        with pytest.raises(Refused, match="the prompt contains private string number 1"):
+            service.ask("attack", SET, "C1", "small", "made-up-yes", dry_run=dry_run)
+    assert sent(service) == [] and not (tmp_path / "runs").exists()

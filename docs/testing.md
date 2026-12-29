@@ -9,7 +9,9 @@ How this project is checked, and where everything lives. The rules behind it are
 |---|---|---|---|
 | fast tests | `tests/<area>/` | `python3 tools/verify.py --tier step` | the suite's logic, contracts and invariants; seconds |
 | slow tests | `tests/slow/` | `python3 tools/verify.py --tier plan` | real Lean compiles through `og lean` and `mlock heavy`; minutes |
-| e2e checks | `tests/e2e/` | part of the plan tier | the command line on a small made-up opening |
+| command-line tests | `tests/cli/` | part of the fast tests | every command on a small made-up opening (`tests/project.py`), wired as the real suite is, with a harmless program in the model's place |
+| e2e checks | `tests/e2e/` | part of the plan tier | the suite started as a real program: on the made-up opening, and by the launcher on the real records |
+| the real records | `tasks/` | part of the plan tier | `suite validate`, `suite checks`, `suite numbers`: they hold together, every declared check stands, every number has its source |
 | meta tests | `tests/meta/` | part of every tier | the layout itself and the rule that no part of the suite imports one above it |
 | research checks | `tasks/<opening>/checks.json` | `suite check` | the declared, re-runnable checks behind each claim; their results are in `checks/results.jsonl` |
 | critic gates | `docs/testing/critics/` | by hand | experience no test can judge (the screens, later) |
@@ -79,6 +81,27 @@ separate answers that do not move each other:
 The label typed by hand is kept beside it. Where an idea's typed status word differs from what the evidence
 recorded for its claim comes to, that is listed as a difference for a person to settle.
 
+## The command line
+
+    python3 tools/devenv.py run suite status [<claim set>]           each claim's four answers beside the typed label
+    python3 tools/devenv.py run suite show <claim set> <claim>       one claim: statement, proof, evidence, how it stands
+    python3 tools/devenv.py run suite check <claim set> --claim <claim> [--stale]   the checks one claim's evidence names
+    python3 tools/devenv.py run suite ask <recipe> <claim set> <claim> --model <model> --dry-run
+
+Every command answers in JSON with `--json`. It ends with 0 when all is well, with 1 when something does not
+hold, and with 2 when it refuses (the reason on the error stream).
+
+- **A dry run** of a question prints all that would be sent (the system text, the prompt, the shape the answer
+  must have), its estimate in tokens, and whether a yes of the owner's covers it as things stand. It is written
+  to `runs/previews/` and nothing is sent. It needs no yes: it is what a yes is asked for with. Without
+  `--dry-run` the door refuses a question that no yes covers.
+- **What a critic is shown** is made of a claim's statement and the numbered steps of its proof and of nothing
+  else (`src/suite/critics/views.py`): not its title, the label typed by hand, its evidence or where it was
+  written down. A recipe (`src/suite/critics/`, one module each, listed in `table.py`) is handed that view and
+  never the claim. The first recipe is `attack`.
+- **The command-line tests** never reach a model: the made-up project names a program of its own in the model's
+  place, which writes down what it was handed and prints a made-up answer.
+
 ## The tiers
 
 `python3 tools/verify.py --tier commit|step|plan|release` (the protocol, section 2).
@@ -87,7 +110,7 @@ recorded for its claim comes to, that is listed as a difference for a person to 
 |---|---|---|
 | commit | every commit (the git hook) | privacy, format, lint, types, the meta tests |
 | step | before a turn that changed code ends | privacy, format, lint, types, the whole fast suite |
-| plan | when a plan's checklist is done | the step tier, the slow suite, the command-line tests; then a report |
+| plan | when a plan's checklist is done | the step tier, the slow suite, the suite as a real program, the real records; then a report |
 | release | before a build leaves the computer | the same as plan: no build leaves this computer yet |
 
 The privacy check (`tools/privacy.py`) fails a tier when a file git would take holds one of the owner's private
@@ -121,6 +144,13 @@ the network. A new part of the suite is a new line in that table.
 | `tests/checks/test_lean.py` | the Lean check. The audit is added to a copy of the file, and og's answers are read as they are. |
 | `tests/checks/test_runner.py` | each kind of check goes to the runner of its kind. |
 | `tests/checks/test_script.py` | the script check. It runs on a copy of the declared files only, and leaves its files on a pass. |
+| `tests/cli/test_ask.py` | the ask command. A dry run shows all that would be sent and sends nothing; no yes, no question. |
+| `tests/cli/test_check.py` | the check command. It really runs a script, keeps the result, and can be aimed at one claim. |
+| `tests/cli/test_clean_start.py` | clean-start and clean-runs as commands. A start is judged, judged again unsent; records cleaned. |
+| `tests/cli/test_reading.py` | the commands that only read: validate, checks, numbers. In words and in JSON, with their ends. |
+| `tests/cli/test_status.py` | status and show. Each claim's four answers beside the typed label; a changed file shows stale. |
+| `tests/critics/test_attack.py` | the recipe "attack". Its question is made of the view alone, and it needs a proof in steps. |
+| `tests/critics/test_views.py` | what a critic is shown of a claim. The statement and the steps of its proof, and nothing else. |
 | `tests/domain/test_asking.py` | the door's rules. When a question is refused, how it is estimated, what makes a start not clean. |
 | `tests/domain/test_checks.py` | the rules of checks. What a check reads, when a value is as expected, when a result is stale. |
 | `tests/domain/test_claims.py` | the shape of a claim. Evidence fits its kind, steps are numbered, a broken file is refused. |
@@ -131,11 +161,13 @@ the network. A new part of the suite is a new line in that table.
 | `tests/domain/test_private.py` | private strings are found whatever their capitals and are gone from anything written down. |
 | `tests/domain/test_reviews.py` | the shape of a review. An objection says how it was settled; a probe cannot review. |
 | `tests/domain/test_trust.py` | trust status. Four answers worked out from the records; a colleague's agreement changes nothing. |
+| `tests/e2e/test_command_line.py` | the suite as a program. Started as the launcher starts it, it reads, runs, refuses and ends. |
 | `tests/meta/test_layers.py` | the layer rule. No part of the suite imports a part its table forbids; pure parts stay pure. |
 | `tests/meta/test_layout.py` | the layout. Each test says what it guards and lives in tests/; the generated pages are current. |
 | `tests/meta/test_privacy.py` | the privacy check. A private string in a file git would take is found, and never repeated. |
 | `tests/models/test_claude_code.py` | how a second Claude is started. The exact start-up line and environment; reading its output. |
 | `tests/services/test_checking.py` | running checks. Every run is kept with what it read; a changed file makes a pass stale. |
+| `tests/services/test_critique.py` | asking a critic about a claim. Only its view is sent, through the door; a dry run sends nothing. |
 | `tests/services/test_door.py` | the one door to models. It refuses, writes every question down, and never sends on a dry run. |
 | `tests/services/test_probe.py` | the clean-start test. The door's findings and the model's own account make one verdict. |
 | `tests/services/test_records.py` | validating the records. Every claim set is read; one that cannot be read does not hide the rest. |

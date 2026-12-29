@@ -16,6 +16,8 @@ from suite.domain.asking import (
     refusal,
     start_findings,
     tokens_sent_at_most,
+    uncovered,
+    unsendable,
 )
 from suite.domain.private import MARK, hits
 from tests.support import CARRIER, MODEL, PRIVATE, a_question, a_record, a_start, a_yes, an_answer
@@ -159,3 +161,16 @@ def test_what_the_carrier_itself_tells_a_model_is_not_a_finding_when_the_model_r
     assert len(start_findings(a_record(answer=more), CARRIER)) == 1
     silent = CARRIER.model_copy(update={"tells": ()})
     assert len(start_findings(a_record(answer=an_answer(text=told)), silent)) == 1
+
+
+def test_what_can_go_nowhere_and_what_no_yes_covers_are_told_apart() -> None:
+    private = a_question(prompt="Ask Jordan Example.")
+    assert unsendable(a_question(), MODEL, PRIVATE) is None
+    assert "private string number 1" in (unsendable(private, MODEL, PRIVATE) or "")
+    assert (
+        unsendable(a_question(model="huge"), None, PRIVATE) == "'huge' is not a model in config/models.toml"
+    )
+    # A question no yes covers can still be written out to be read: that is what a yes is asked for with.
+    assert uncovered(a_question(), a_yes(), [], CARRIER) is None
+    assert "no yes of the owner's is named" in (uncovered(a_question(), None, [], CARRIER) or "")
+    assert refusal(private, MODEL, None, [], PRIVATE, CARRIER) == unsendable(private, MODEL, PRIVATE)

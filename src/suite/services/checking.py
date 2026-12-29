@@ -7,7 +7,6 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from suite.domain.checks import (
-    Check,
     Result,
     Standing,
     could_not_run,
@@ -17,21 +16,8 @@ from suite.domain.checks import (
     matters,
     standing,
 )
-from suite.domain.claimsets import ClaimSet
 from suite.domain.private import redacted
 from suite.ports import CheckedClaimSets, CheckRunner
-
-
-class NoSuchCheck(Exception):
-    """A check was named that its claim set does not declare. The message says which are declared."""
-
-
-def declared(claim_set: ClaimSet, check_id: str) -> Check:
-    for check in claim_set.checks:
-        if check.id == check_id:
-            return check
-    known = ", ".join(check.id for check in claim_set.checks) or "none"
-    raise NoSuchCheck(f"{claim_set.id} declares no check '{check_id}' (it declares: {known})")
 
 
 @dataclass(frozen=True)
@@ -44,7 +30,7 @@ class Checking:
     def run(self, claim_set_id: str, check_id: str) -> Result:
         """Run one check now and add what came of it to the claim set's results, whatever it was."""
         claim_set = self.claim_sets.load(claim_set_id)
-        check = declared(claim_set, check_id)
+        check = claim_set.check(check_id)
         readable = inputs(check, claim_set.files)
         absent = sorted(set(readable) - claim_set.files)
         at = self.now().replace(microsecond=0)
@@ -73,13 +59,18 @@ class Checking:
         now = self.claim_sets.fingerprints(claim_set_id, names)
         return [standing(check, claim_set.results, claim_set.files, now) for check in claim_set.checks]
 
-    def chosen(self, claim_set_id: str, names: Sequence[str] = (), *, stale_only: bool = False) -> list[str]:
-        """The checks to run: those named, or all that are declared; with `stale_only`, only those among
-        them that have no result or whose result no longer speaks for them."""
+    def chosen(
+        self, claim_set_id: str, names: Sequence[str] = (), *, claim: str = "", stale_only: bool = False
+    ) -> list[str]:
+        """The checks to run: those named and those the evidence of `claim` names, or all that are declared
+        when neither is given; with `stale_only`, only those among them that have no result or whose result
+        no longer speaks for them."""
         claim_set = self.claim_sets.load(claim_set_id)
-        for name in names:
-            declared(claim_set, name)
-        wanted = list(names) or [check.id for check in claim_set.checks]
+        wanted = [claim_set.check(name).id for name in names]
+        if claim:
+            wanted += [name for name in claim_set.claim(claim).checks if name not in wanted]
+        elif not names:
+            wanted = [check.id for check in claim_set.checks]
         if not stale_only:
             return wanted
         fresh = {one.check for one in self.standing(claim_set_id) if one.fresh}

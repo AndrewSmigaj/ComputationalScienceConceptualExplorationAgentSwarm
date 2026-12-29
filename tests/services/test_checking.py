@@ -9,11 +9,13 @@ import pytest
 
 from suite.checks.standin import StandIn
 from suite.domain.checks import Outcome, ScriptCheck, Verdict, declaration, fingerprint
+from suite.domain.claims import Covers, Evidence, Kind
+from suite.domain.claimsets import NotThere
 from suite.domain.private import MARK
 from suite.domain.shapes import Broken
-from suite.services.checking import Checking, NoSuchCheck
+from suite.services.checking import Checking
 from suite.store.claimsets import FileClaimSets
-from tests.support import A_SCRIPT, COUNT_PY, NOON, PRIVATE, a_claim_set, a_folder, a_verdict
+from tests.support import A_SCRIPT, COUNT_PY, NOON, PRIVATE, a_claim, a_claim_set, a_folder, a_verdict
 
 SET = "tasks/made-up"
 FAILED = a_verdict(outcome=Outcome.FAILED, reasons=("it ended with exit code 1",))
@@ -84,9 +86,9 @@ def test_a_check_whose_file_is_not_there_is_not_started(tmp_path: Path) -> None:
 
 def test_a_check_that_is_not_declared_cannot_be_run(tmp_path: Path) -> None:
     service = checking(tmp_path)
-    with pytest.raises(NoSuchCheck, match=r"tasks/made-up declares no check 'gears' \(it declares: count\)"):
+    with pytest.raises(NotThere, match=r"tasks/made-up declares no check 'gears' \(it declares: count\)"):
         service.run(SET, "gears")
-    with pytest.raises(NoSuchCheck):
+    with pytest.raises(NotThere):
         service.chosen(SET, ["count", "gears"])
     with pytest.raises(Broken, match="there is no claim set 'tasks/elsewhere'"):
         service.run("tasks/elsewhere", "count")
@@ -145,3 +147,22 @@ def test_a_claim_set_with_no_checks_has_nothing_standing(tmp_path: Path) -> None
     a_folder(tmp_path)
     service = Checking(store, StandIn({}), PRIVATE, now=lambda: NOON)
     assert (service.standing(SET), service.chosen(SET)) == ([], [])
+
+
+def test_the_checks_of_one_claim_are_chosen_by_its_evidence(tmp_path: Path) -> None:
+    store = FileClaimSets(tmp_path, ("tasks",))
+    a_folder(tmp_path)
+    other = A_SCRIPT.model_copy(update={"id": "count-again"})
+    by_hand = a_claim(id="C2", evidence=(Evidence(kind=Kind.BY_HAND, covers=Covers.WHOLE),))
+    store.write(a_claim_set(claims=(a_claim(), by_hand), checks=(A_SCRIPT, other)))
+    service = Checking(
+        store, StandIn({"count": a_verdict(), "count-again": a_verdict()}), PRIVATE, lambda: NOON
+    )
+    assert service.chosen(SET) == ["count", "count-again"]
+    assert service.chosen(SET, claim="C1") == ["count"]
+    assert service.chosen(SET, ["count-again"], claim="C1") == ["count-again", "count"]
+    assert service.chosen(SET, claim="C2") == []  # by hand: it has nothing to run, and nothing else is run
+    service.run(SET, "count")
+    assert service.chosen(SET, claim="C1", stale_only=True) == []
+    with pytest.raises(NotThere, match=r"holds no claim 'C9' \(it holds: C1, C2\)"):
+        service.chosen(SET, claim="C9")

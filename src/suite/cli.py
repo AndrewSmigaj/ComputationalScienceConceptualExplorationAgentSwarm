@@ -1,12 +1,22 @@
 """The command line. Every command can answer in JSON (--json) for a program to read.
 
 suite validate [<claim set> ...]                   read the records and say whether they hold together
+suite status [<claim set> ...]                     how far each claim can be trusted, worked out each time
+suite show <claim set> <claim>                     one claim: what it says, what it rests on, how it stands
 suite checks [<claim set> ...]                     where each declared check stands; nothing is run
-suite check <claim set> [<check> ...] [--stale]    run checks (all when none is named) and keep the results
+suite check <claim set> [<check> ...] [--claim <claim>] [--stale]
+                                                   run checks (all when none is named) and keep the results
 suite numbers [<claim set> ...]                    trace each number of the texts to its declared source
+suite ask <recipe> <claim set> <claim> --model <model> [--yes <id>] [--why <words>] [--dry-run]
+                                                   put a recipe's question about a claim to a model; with
+                                                   --dry-run it is only written out, to be read first
 suite clean-start <model> --yes <id> [--dry-run]   ask a model what it was shown at start-up, and judge it
 suite clean-start --run <id>                       judge a stored answer to that question again; ask nothing
 suite clean-runs                                   rewrite stored answers that hold a private string
+
+A command ends with 0 when all is well; with 1 when something does not hold (a problem in the records, a check
+that does not pass, a number without its source, a start that was not clean); and with 2 when it refuses, the
+reason on the error stream.
 """
 
 from __future__ import annotations
@@ -19,15 +29,18 @@ from typing import Any
 
 from suite import app
 from suite.app import Suite
-from suite.domain.asking import Status
+from suite.domain.asking import RunRecord, Status
 from suite.domain.checks import Outcome, Result, Standing
+from suite.domain.claims import Evidence
+from suite.domain.claimsets import NotThere
 from suite.domain.shapes import Broken
-from suite.services import checking, door, probe, records
+from suite.domain.trust import Trust
+from suite.services import door, probe, records
 
 OK, NOT_OK, REFUSED = 0, 1, 2
 
 
-def show(report: dict[str, Any], as_json: bool) -> None:
+def put(report: dict[str, Any], as_json: bool) -> None:
     if as_json:
         print(json.dumps(report, indent=2))
         return
@@ -53,6 +66,83 @@ def validate(suite: Suite, args: argparse.Namespace) -> int:
     return NOT_OK if any(outcome.problems for outcome in outcomes) else OK
 
 
+def status(suite: Suite, args: argparse.Namespace) -> int:
+    table = {name: suite.status.of(name) for name in args.claim_sets or suite.claim_sets.ids()}
+    if args.json:
+        reports = {name: [one.model_dump(mode="json") for one in trusts] for name, trusts in table.items()}
+        print(json.dumps({"claim_sets": reports}, indent=2))
+    for name, trusts in () if args.json else table.items():
+        differing = sum(bool(one.differs) for one in trusts)
+        claims = f"{len(trusts)} claim{'' if len(trusts) == 1 else 's'}" if trusts else "no claims"
+        differ = f"; {differing} differ{'s' if differing == 1 else ''} from what is typed by hand"
+        print(f"{name}: {claims}" + (differ if differing else ""))
+        for one in trusts:
+            print("\n".join(trust_lines(one)))
+    return OK
+
+
+def trust_lines(one: Trust) -> list[str]:
+    """One claim's trust status: the four answers on a line, then what they rest on."""
+    answers = (one.in_a_word.value, one.freshness.value, one.attack.value, one.known)
+    lines = [f"  {one.claim}: {'; '.join(answers)}", f"    support: {one.support}"]
+    if one.checks:
+        lines.append("    checks: " + "; ".join(f"{name}: {word}" for name, word in one.checks.items()))
+    lines.append(f"    typed by hand: {one.label}")
+    lines += [f"    objection, {text}" for text in one.objections]
+    lines += [f"    differs: {text}" for text in one.differs]
+    return lines
+
+
+def evidence_line(one: Evidence) -> str:
+    line = f"{one.kind.value}, {one.covers.value}" + (f": {one.what}" if one.what else "")
+    if one.check:
+        line += f" (the check '{one.check}')"
+    if one.source:
+        opened = {True: ", opened", False: ", not opened: a summary only", None: ""}[one.opened]
+        line += f" (source: {one.source}{opened})"
+    return line
+
+
+def show(suite: Suite, args: argparse.Namespace) -> int:
+    shown = suite.status.claim(args.claim_set, args.claim)
+    claim, trust = shown.claim, shown.trust
+    if args.json:
+        report = {
+            "claim_set": args.claim_set,
+            "claim": claim.model_dump(mode="json"),
+            "trust": trust.model_dump(mode="json"),
+            "checks": [standing_report(one) for one in shown.checks],
+        }
+        print(json.dumps(report, indent=2))
+        return OK
+    print(f"{args.claim_set} {claim.id}: {claim.title}")
+    print(f"  statement: {claim.statement}")
+    print(f"  written down in: {claim.place.file}, under '{claim.place.heading}'")
+    print(f"  typed by hand: {claim.label}")
+    if claim.ideas:
+        print(f"  from the ideas: {', '.join(claim.ideas)}")
+    print("  proof:" + ("" if claim.proof else " not written as numbered steps"))
+    for step in claim.proof:
+        print(f"    {step.n}. {step.text}")
+    print("  evidence:" + ("" if claim.evidence else " none"))
+    for one in claim.evidence:
+        print(f"    - {evidence_line(one)}")
+    if claim.looked_in:
+        print(f"  looked for, and not found, in: {'; '.join(claim.looked_in)}")
+    print("  how far to trust it, worked out:")
+    print(f"    support: {trust.support} (in a word: {trust.in_a_word.value})")
+    print(f"    freshness: {trust.freshness.value}")
+    for standing in shown.checks:
+        print("\n".join(f"    {line}" for line in standing_lines(standing)))
+    print(f"    attack: {trust.attack.value}")
+    for text in trust.objections:
+        print(f"      - {text}")
+    print(f"    known: {trust.known}")
+    for text in trust.differs:
+        print(f"    differs: {text}")
+    return OK
+
+
 def standing_report(standing: Standing) -> dict[str, Any]:
     last = standing.last
     return {
@@ -76,11 +166,15 @@ def checks(suite: Suite, args: argparse.Namespace) -> int:
             f"{name}: " + (f"{held} of {len(standings)} checks hold" if standings else "no checks declared")
         )
         for one in standings:
-            when = f" ({one.last.at:%Y-%m-%d %H:%M})" if one.last else ""
-            print(f"  {one.check}: {one.word}{when}")
-            for line in (*one.changed, *(one.last.verdict.reasons if one.last else ())):
-                print(f"    - {line}")
+            print("\n".join(standing_lines(one)))
     return OK if all(one.holds for standings in table.values() for one in standings) else NOT_OK
+
+
+def standing_lines(one: Standing) -> list[str]:
+    """Where one check stands: its word and when it last ran, then what changed since and why it failed."""
+    when = f" ({one.last.at:%Y-%m-%d %H:%M})" if one.last else ""
+    reasons = one.last.verdict.reasons if one.last else ()
+    return [f"  {one.check}: {one.word}{when}", *(f"    - {line}" for line in (*one.changed, *reasons))]
 
 
 def said(result: Result) -> str:
@@ -92,7 +186,7 @@ def said(result: Result) -> str:
 
 
 def check(suite: Suite, args: argparse.Namespace) -> int:
-    names = suite.checking.chosen(args.claim_set, args.checks, stale_only=args.stale)
+    names = suite.checking.chosen(args.claim_set, args.checks, claim=args.claim, stale_only=args.stale)
     results = []
     for name in names:
         results.append(suite.checking.run(args.claim_set, name))
@@ -131,6 +225,54 @@ def numbers(suite: Suite, args: argparse.Namespace) -> int:
     return OK if all(one.holds for traces in table.values() for one in traces) else NOT_OK
 
 
+def asked_report(record: RunRecord, findings: Sequence[str], not_covered: str | None) -> dict[str, Any]:
+    """What became of one question. For a dry run: the whole of what would be sent, and whether a yes of the
+    owner's covers it as things stand."""
+    question, answer = record.question, record.answer
+    report: dict[str, Any] = {
+        "run": record.id,
+        "status": record.status.value,
+        "model_asked": record.model_name,
+        "purpose": question.purpose,
+        "estimate_tokens": record.estimate,
+    }
+    if answer is None:
+        return report | {
+            "yes": record.yes,
+            "covered_by_a_yes": not_covered is None,
+            "not_covered_because": not_covered or "",
+            "system": question.system,
+            "prompt": question.prompt,
+            "answer_shape": question.answer_schema,
+        }
+    return report | {
+        "yes": record.yes,
+        "clean": not findings,
+        "findings": list(findings),
+        "error": answer.error,
+        "tokens_read": answer.usage.read,
+        "tokens_written": answer.usage.output,
+        "answer": answer.structured if answer.structured is not None else answer.text,
+    }
+
+
+def ask(suite: Suite, args: argparse.Namespace) -> int:
+    record = suite.critique.ask(
+        args.recipe, args.claim_set, args.claim, args.model, args.yes, why=args.why, dry_run=args.dry_run
+    )
+    dry = record.status is Status.DRY_RUN
+    not_covered = suite.door.uncovered(record.question, args.yes) if dry else None
+    report = asked_report(record, suite.door.findings(record), not_covered)
+    if args.json or not dry:
+        put(report, args.json)
+    else:
+        long = {name: report.pop(name) for name in ("system", "prompt", "answer_shape")}
+        put(report, as_json=False)
+        print(f"--- the system text ---\n{long['system']}\n--- the prompt ---\n{long['prompt']}")
+        print(f"--- the shape its answer must have ---\n{json.dumps(long['answer_shape'], indent=2)}")
+    return OK if dry or (record.status is Status.ANSWERED and report["clean"]) else NOT_OK
+
+
 def clean_start_report(outcome: probe.CleanStart) -> dict[str, Any]:
     record, answer = outcome.record, outcome.record.answer
     report: dict[str, Any] = {
@@ -161,17 +303,17 @@ def clean_start(suite: Suite, args: argparse.Namespace) -> int:
         if not stored:
             raise door.Refused(f"there is no record '{args.run_id}' in runs/")
         outcome = probe.judge_clean_start(suite.door, stored[0])
-    elif args.model and args.yes:
+    elif args.model and (args.yes or args.dry_run):
         outcome = probe.check_clean_start(suite.door, args.model, args.yes, dry_run=args.dry_run)
     else:
         raise door.Refused("give a model and --yes <id> to ask, or --run <id> to judge a stored answer")
-    show(clean_start_report(outcome), args.json)
+    put(clean_start_report(outcome), args.json)
     return OK if outcome.clean or outcome.record.status is Status.DRY_RUN else NOT_OK
 
 
 def clean_runs(suite: Suite, args: argparse.Namespace) -> int:
     rewritten = door.remove_private_strings(suite.door.ledger, suite.door.private)
-    show({"rewritten": rewritten}, args.json)
+    put({"rewritten": rewritten}, args.json)
     return OK
 
 
@@ -184,9 +326,23 @@ def parser() -> argparse.ArgumentParser:
             "claim_sets", nargs="*", metavar="claim-set", help="such as tasks/475edf736ec8; all if none"
         )
 
+    def one_claim(command: argparse.ArgumentParser) -> None:
+        command.add_argument("claim_set", metavar="claim-set", help="such as tasks/475edf736ec8")
+        command.add_argument("claim", help="a claim's id in claims.json, such as S3")
+
     whole = commands.add_parser("validate", help="read the records and say whether they hold together")
     any_claim_sets(whole)
     whole.set_defaults(run=validate)
+
+    trusted = commands.add_parser(
+        "status", help="how far each claim can be trusted, worked out from the records"
+    )
+    any_claim_sets(trusted)
+    trusted.set_defaults(run=status)
+
+    claim = commands.add_parser("show", help="one claim: what it says, what it rests on, how it stands")
+    one_claim(claim)
+    claim.set_defaults(run=show)
 
     stand = commands.add_parser("checks", help="where each declared check stands; nothing is run")
     any_claim_sets(stand)
@@ -195,6 +351,7 @@ def parser() -> argparse.ArgumentParser:
     one = commands.add_parser("check", help="run checks of a claim set and keep the results")
     one.add_argument("claim_set", metavar="claim-set", help="such as tasks/475edf736ec8")
     one.add_argument("checks", nargs="*", metavar="check", help="a check's id in checks.json; all if none")
+    one.add_argument("--claim", default="", help="the checks this claim's evidence names")
     one.add_argument(
         "--stale", action="store_true", help="only those with no result, or whose files have changed since"
     )
@@ -204,9 +361,20 @@ def parser() -> argparse.ArgumentParser:
     any_claim_sets(traced)
     traced.set_defaults(run=numbers)
 
+    critic = commands.add_parser("ask", help="put a recipe's question about a claim to a model")
+    critic.add_argument("recipe", help="a way of asking a critic, such as attack")
+    one_claim(critic)
+    critic.add_argument("--model", required=True, help="a model's key in config/models.toml")
+    critic.add_argument("--yes", default="", help="the id of the owner's yes that covers the question")
+    critic.add_argument("--why", default="", help="why this model is asked; kept with the record, never sent")
+    critic.add_argument(
+        "--dry-run", action="store_true", help="write the question to runs/previews/; send nothing"
+    )
+    critic.set_defaults(run=ask)
+
     start = commands.add_parser("clean-start", help="ask a model what it was shown at start-up, and judge it")
     start.add_argument("model", nargs="?", help="a model's key in config/models.toml")
-    start.add_argument("--yes", help="the id of the owner's yes that covers the question")
+    start.add_argument("--yes", default="", help="the id of the owner's yes that covers the question")
     start.add_argument("--run", dest="run_id", help="judge this stored record again; nothing is sent")
     start.add_argument(
         "--dry-run", action="store_true", help="write the question to runs/previews/; send nothing"
@@ -216,7 +384,7 @@ def parser() -> argparse.ArgumentParser:
     runs = commands.add_parser("clean-runs", help="rewrite stored answers that hold a private string")
     runs.set_defaults(run=clean_runs)
 
-    for command in (whole, stand, one, traced, start, runs):
+    for command in (whole, trusted, claim, stand, one, traced, critic, start, runs):
         command.add_argument("--json", action="store_true", help="answer in JSON")
     return top
 
@@ -225,6 +393,6 @@ def main(argv: Sequence[str] | None = None, suite: Suite | None = None) -> int:
     args = parser().parse_args(argv)
     try:
         return int(args.run(suite or Suite(*app.places()), args))
-    except (door.Refused, app.NotSetUp, checking.NoSuchCheck, Broken) as stop:
+    except (door.Refused, app.NotSetUp, NotThere, Broken) as stop:
         print(f"refused: {stop}", file=sys.stderr)
         return REFUSED

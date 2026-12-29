@@ -8,7 +8,7 @@ import pytest
 
 from suite.domain.asking import Role
 from suite.domain.claims import Covers, Evidence, Kind, Place, Step
-from suite.domain.claimsets import ClaimSet, problems
+from suite.domain.claimsets import ClaimSet, NotThere, problems
 from suite.domain.ideas import Idea, Ideas
 from suite.domain.numbers import FromOutput, Sources
 from suite.domain.reviews import Objection, Review
@@ -128,3 +128,14 @@ def test_each_thing_that_does_not_hold_together_is_found_and_named(
     changes: dict[str, Any], said: str
 ) -> None:
     assert problems(a_claim_set(**changes)) == (said,)
+
+
+def test_a_claim_and_a_check_are_found_by_name_and_a_wrong_name_is_answered_with_those_there() -> None:
+    claim_set = a_claim_set(claims=(a_claim(), a_claim(id="C2")), checks=(A_SCRIPT, A_PROOF))
+    assert (claim_set.claim("C2").id, claim_set.check("gears")) == ("C2", A_PROOF)
+    with pytest.raises(NotThere, match=r"tasks/made-up holds no claim 'C9' \(it holds: C1, C2\)"):
+        claim_set.claim("C9")
+    with pytest.raises(NotThere, match=r"tasks/made-up declares no check 'c' \(it declares: count, gears\)"):
+        claim_set.check("c")
+    with pytest.raises(NotThere, match=r"holds no claim 'C1' \(it holds: none\)"):
+        ClaimSet(id="tasks/empty").claim("C1")

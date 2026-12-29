@@ -131,3 +131,23 @@ def test_two_questions_in_one_second_get_two_names(tmp_path: Path) -> None:
     door = a_door(tmp_path, an_answer(), an_answer())
     first, second = door.ask(a_question(), "made-up-yes"), door.ask(a_question(), "made-up-yes")
     assert (first.id, second.id) == ("20260102-120000-critic-small", "20260102-120000-critic-small-2")
+
+
+def test_a_dry_run_needs_no_yes_and_the_door_says_that_none_covers_it(tmp_path: Path) -> None:
+    door = a_door(tmp_path, an_answer())
+    record = door.ask(a_question(), dry_run=True)
+    assert (record.status, record.yes, asked(door)) == (Status.DRY_RUN, "", [])
+    assert (tmp_path / "runs" / "previews" / f"{record.id}.json").exists()
+    assert "no yes of the owner's is named" in (door.uncovered(record.question, record.yes) or "")
+    assert door.uncovered(record.question, "made-up-yes") is None
+    # Having read it changes nothing about sending it: without a yes it still does not go.
+    with pytest.raises(Refused, match="no yes of the owner's is named"):
+        door.ask(a_question())
+    assert asked(door) == [] and door.ledger.records() == []
+
+
+def test_a_dry_run_for_a_model_that_is_not_listed_is_refused(tmp_path: Path) -> None:
+    door = a_door(tmp_path)
+    with pytest.raises(Refused, match="'huge' is not a model in config/models.toml"):
+        door.ask(a_question(model="huge"), dry_run=True)
+    assert not (tmp_path / "runs").exists()

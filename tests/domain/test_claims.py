@@ -108,3 +108,12 @@ def test_a_check_of_a_kind_the_suite_does_not_know_is_refused() -> None:
     text = json.dumps({"version": 1, "checks": [{"kind": "tea leaves", "id": "t", "what": "Reads them."}]})
     with pytest.raises(Broken, match="checks.0"):
         read_as(ChecksFile, text, "checks.json")
+
+
+def test_a_claim_names_each_of_its_checks_once() -> None:
+    by_hand = Evidence(kind=Kind.BY_HAND, covers=Covers.WHOLE)
+    script = Evidence(kind=Kind.SCRIPT, covers=Covers.PART, what="even n", check="count")
+    again = Evidence(kind=Kind.SCRIPT, covers=Covers.INSTANCES, what="n up to 5", check="count")
+    lean = Evidence(kind=Kind.LEAN, covers=Covers.PART, what="the bound", check="bound")
+    assert a_claim(evidence=(by_hand, script, again, lean)).checks == ("bound", "count")
+    assert a_claim(evidence=(by_hand,)).checks == ()

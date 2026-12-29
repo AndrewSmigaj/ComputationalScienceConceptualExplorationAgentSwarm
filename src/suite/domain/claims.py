@@ -85,6 +85,11 @@ class Claim(Record):
     evidence: tuple[Evidence, ...] = ()
     looked_in: tuple[str, ...] = ()  # sources opened in which it was looked for and not found
 
+    @property
+    def checks(self) -> tuple[str, ...]:
+        """The checks its evidence names, each once."""
+        return tuple(sorted({one.check for one in self.evidence if one.check}))
+
     @model_validator(mode="after")
     def _steps_are_numbered_from_one(self) -> Self:
         if [step.n for step in self.proof] != list(range(1, len(self.proof) + 1)):
