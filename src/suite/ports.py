@@ -45,6 +45,14 @@ class ClaimSets(Protocol):
         ...
 
 
+class ReadableClaimSets(ClaimSets, Protocol):
+    """The claim sets as tracing a text's numbers needs them: what one of their files says."""
+
+    def text(self, claim_set_id: str, name: str) -> str | None:
+        """What one file of the claim set holds, or None when it is not there or is not text."""
+        ...
+
+
 class CheckedClaimSets(ClaimSets, Protocol):
     """The claim sets as running their checks needs them: what their files hold now, and a place for each
     result."""

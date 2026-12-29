@@ -7,7 +7,8 @@ Checks, all exact unless marked:
  2. the sharp exponents on [1/9, 1] with constant 3 reported on the hub for k = 2, 3;
  3. the same with the smallest monotone formula of each restricted function at k = 2 (sizes from atlas.py for
     the cases with at most 5 variables, and the hub's rule 2*sum - max for three live blocks);
- 4. what happens as k grows: the limit of the fixed-window exponent, and the scaling exponent ln 5 / ln 1.5;
+ 4. what happens as k grows: the limit of the fixed-window exponent, and the scaling exponent ln 5 / ln 1.5
+    (mk.json keeps the table of E_k / (5^k p^gamma) under "scaling", one entry for each x and k);
  5. every two-level formula built from 3-input gates: which shrinks slowest by the same yardstick.
 
   python3 mk.py        writes mk.json
@@ -172,6 +173,7 @@ def main():
           f"{math.log(4) / math.log(1.5):.6f} and {gam:.6f}")
     print("   E_k / (5^k p^gamma) at p = x / 1.5^k   (the same x on each row: the columns should agree)")
     print("       x      k = 8        k = 14       k = 20")
+    out["scaling"] = {}
     for x in (0.25, 1.0, 4.0):
         row = []
         for k in (8, 14, 20):
@@ -180,6 +182,7 @@ def main():
             for _ in range(k):
                 e, q = e * D(q), Q(q)
             row.append(e / (5 ** k * p ** gam))
+            out["scaling"][f"x={x:g},k={k}"] = {"x": x, "k": k, "ratio": row[-1]}
         print(f"     {x:5.2f}   " + "   ".join(f"{v:10.6f}" for v in row))
     # 5. every two-level formula of 3-input gates
     rows = []

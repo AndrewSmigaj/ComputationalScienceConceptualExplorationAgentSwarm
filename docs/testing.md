@@ -38,6 +38,27 @@ A claim's evidence names checks; each is declared once in its claim set's `check
 - **Stale**: a check stands by its latest result. That result no longer speaks for it once a file it read, a
   file it left, or its declaration has changed; `suite checks` says which.
 
+## The number trace
+
+A text that states numbers (a finding or a note before it is posted) has a file of declared sources beside it,
+`findings/<name>.sources.json`. Every decimal in the text must name where it comes from:
+
+- **output**: a value in a JSON file that a declared check wrote, by its address in the file. It holds only
+  while that check holds (passed, and not stale).
+- **formula**: a short formula such as `ln(5)/ln(1.5)`, worked out by the suite's own small reader
+  (`src/suite/domain/formulas.py`): numbers, `+ - * / ^`, brackets and `ln`, `log2`, `sqrt`. The text is never
+  run as code.
+- **given**: a number taken as given (a theorem's number, a figure from a table no check makes), with the
+  reason. Nothing checks it, and every report lists it as not checked.
+
+    python3 tools/devenv.py run suite numbers [<claim set>]          trace every text with declared sources
+
+A value gives a number when, rounded to the places the text writes, it is the number: 3.96936 gives 3.9694 and
+3.969, not 3.9693. A source says how many times the text holds its number, and can name the words it stands in
+when the same numeral means two things. Refused: a decimal with no source, a source whose value is not the
+number, a declared number that is no longer in the text, a file no declared check writes. A whole number
+needs no source and may have one. Nothing is stored: the trace is worked out from the files each time.
+
 ## The tiers
 
 `python3 tools/verify.py --tier commit|step|plan|release` (the protocol, section 2).
@@ -85,6 +106,8 @@ the network. A new part of the suite is a new line in that table.
 | `tests/domain/test_claims.py` | the shape of a claim. Evidence fits its kind, steps are numbered, a broken file is refused. |
 | `tests/domain/test_claimsets.py` | a claim set holds together. A name used twice or a pointer to nothing is found and named. |
 | `tests/domain/test_cleanstart.py` | the clean-start test. A model's own account of its start is read, and anything extra is found. |
+| `tests/domain/test_formulas.py` | the formula reader. It works out arithmetic and a few named functions, and refuses all else. |
+| `tests/domain/test_numbers.py` | the number trace. Each decimal of a text has a declared source that gives it as written. |
 | `tests/domain/test_private.py` | private strings are found whatever their capitals and are gone from anything written down. |
 | `tests/meta/test_layers.py` | the layer rule. No part of the suite imports a part its table forbids; pure parts stay pure. |
 | `tests/meta/test_layout.py` | the layout. Each test says what it guards and lives in tests/; the generated pages are current. |
@@ -94,6 +117,7 @@ the network. A new part of the suite is a new line in that table.
 | `tests/services/test_door.py` | the one door to models. It refuses, writes every question down, and never sends on a dry run. |
 | `tests/services/test_probe.py` | the clean-start test. The door's findings and the model's own account make one verdict. |
 | `tests/services/test_records.py` | validating the records. Every claim set is read; one that cannot be read does not hide the rest. |
+| `tests/services/test_tracing.py` | tracing numbers on disk. Texts, tables and checks are read as they stand; the real texts hold. |
 | `tests/slow/test_lean_checks.py` | a real Lean compile with the axiom audit. The real proof passes; one with a step left out fails. |
 | `tests/store/test_claimsets.py` | claim sets on disk. Written and read back unchanged; every file optional; the real folders load. |
 | `tests/store/test_ledger.py` | the log of questions. A record is read back as written; dry runs are kept apart, not counted. |

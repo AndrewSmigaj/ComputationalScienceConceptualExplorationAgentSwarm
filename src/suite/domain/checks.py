@@ -135,6 +135,11 @@ def inputs(check: Check, files: Iterable[str]) -> tuple[str, ...]:
     return tuple(sorted(set(named(check))))
 
 
+def writer(file: str, checks: Iterable[Check]) -> ScriptCheck | None:
+    """The declared check that writes a file, if one does."""
+    return next((one for one in checks if isinstance(one, ScriptCheck) and file in one.writes), None)
+
+
 def declaration(check: Check) -> str:
     """The fingerprint of what a check says is to be run. Its description is not part of that."""
     said = check.model_dump(mode="json", exclude={"what"}, exclude_defaults=True)

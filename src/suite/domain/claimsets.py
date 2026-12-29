@@ -8,9 +8,10 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Iterable
 
-from suite.domain.checks import Check, Result, named
+from suite.domain.checks import Check, Result, ScriptCheck, named
 from suite.domain.claims import Claim
 from suite.domain.ideas import Ideas
+from suite.domain.numbers import FromOutput, Sources
 from suite.domain.shapes import Record
 
 
@@ -20,6 +21,7 @@ class ClaimSet(Record):
     checks: tuple[Check, ...] = ()
     results: tuple[Result, ...] = ()  # every run of a check, in the order they were made
     ideas: Ideas | None = None
+    sources: dict[str, Sources] = {}  # the declared sources of a text's numbers, by the file they are in
     files: frozenset[str] = frozenset()  # every file of the folder, as paths from it
     headings: dict[str, tuple[str, ...]] = {}  # the headings of each Markdown file among them
 
@@ -62,6 +64,20 @@ def _of_checks(claim_set: ClaimSet) -> list[str]:
         ]
         if check.id not in used:
             found.append(f"check {check.id}: no claim's evidence names it")
+    written = (name for check in claim_set.checks if isinstance(check, ScriptCheck) for name in check.writes)
+    found += [f"the file '{name}' is written by more than one check" for name in _twice(written)]
+    return found
+
+
+def _of_sources(claim_set: ClaimSet) -> list[str]:
+    found = []
+    for name, sources in sorted(claim_set.sources.items()):
+        outputs = {one.file for one in sources.numbers if isinstance(one, FromOutput)}
+        found += [
+            f"sources {name}: '{file}' is not in the folder"
+            for file in (sources.text, *sorted(outputs))
+            if file not in claim_set.files
+        ]
     return found
 
 
@@ -79,4 +95,4 @@ def problems(claim_set: ClaimSet) -> tuple[str, ...]:
     """What in a claim set does not hold together: a name used twice, or a pointer to something that is not
     there. Empty when it does. Each file's own shape is checked when it is read, not here."""
     of_ideas = [] if claim_set.ideas is None else _of_ideas(claim_set.ideas)
-    return (*_of_claims(claim_set), *_of_checks(claim_set), *of_ideas)
+    return (*_of_claims(claim_set), *_of_checks(claim_set), *_of_sources(claim_set), *of_ideas)

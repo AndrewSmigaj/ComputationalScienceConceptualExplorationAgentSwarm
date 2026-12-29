@@ -3,6 +3,7 @@
 suite validate [<claim set> ...]                   read the records and say whether they hold together
 suite checks [<claim set> ...]                     where each declared check stands; nothing is run
 suite check <claim set> [<check> ...] [--stale]    run checks (all when none is named) and keep the results
+suite numbers [<claim set> ...]                    trace each number of the texts to its declared source
 suite clean-start <model> --yes <id> [--dry-run]   ask a model what it was shown at start-up, and judge it
 suite clean-start --run <id>                       judge a stored answer to that question again; ask nothing
 suite clean-runs                                   rewrite stored answers that hold a private string
@@ -105,6 +106,31 @@ def check(suite: Suite, args: argparse.Namespace) -> int:
     return OK if all(result.verdict.outcome is Outcome.PASSED for result in results) else NOT_OK
 
 
+def numbers(suite: Suite, args: argparse.Namespace) -> int:
+    table = {name: suite.tracing.traces(name) for name in args.claim_sets or suite.claim_sets.ids()}
+    if args.json:
+        reports = {
+            name: [one.model_dump(mode="json") | {"holds": one.holds} for one in traces]
+            for name, traces in table.items()
+        }
+        print(json.dumps({"claim_sets": reports}, indent=2))
+    for name, traces in () if args.json else table.items():
+        if not traces:
+            print(f"{name}: no text with declared sources")
+        for one in traces:
+            declared = ", ".join(f"{count} {kind}" for kind, count in one.declared.items()) or "none"
+            verdict = f"{len(one.problems)} problem(s)" if one.problems else "every number has its source"
+            decimals = f"{one.decimals} decimal{'' if one.decimals == 1 else 's'} in the text"
+            print(f"{name}/{one.text}: {decimals}; sources: {declared}: {verdict}")
+            if one.rests_on:
+                print(f"  rests on the checks: {', '.join(one.rests_on)}")
+            for given in one.given:
+                print(f"  given, not checked: {given}")
+            for problem in one.problems:
+                print(f"  - {problem}")
+    return OK if all(one.holds for traces in table.values() for one in traces) else NOT_OK
+
+
 def clean_start_report(outcome: probe.CleanStart) -> dict[str, Any]:
     record, answer = outcome.record, outcome.record.answer
     report: dict[str, Any] = {
@@ -174,6 +200,10 @@ def parser() -> argparse.ArgumentParser:
     )
     one.set_defaults(run=check)
 
+    traced = commands.add_parser("numbers", help="trace each number of the texts to its declared source")
+    any_claim_sets(traced)
+    traced.set_defaults(run=numbers)
+
     start = commands.add_parser("clean-start", help="ask a model what it was shown at start-up, and judge it")
     start.add_argument("model", nargs="?", help="a model's key in config/models.toml")
     start.add_argument("--yes", help="the id of the owner's yes that covers the question")
@@ -186,7 +216,7 @@ def parser() -> argparse.ArgumentParser:
     runs = commands.add_parser("clean-runs", help="rewrite stored answers that hold a private string")
     runs.set_defaults(run=clean_runs)
 
-    for command in (whole, stand, one, start, runs):
+    for command in (whole, stand, one, traced, start, runs):
         command.add_argument("--json", action="store_true", help="answer in JSON")
     return top
 

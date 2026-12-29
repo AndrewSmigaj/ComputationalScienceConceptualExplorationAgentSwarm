@@ -120,7 +120,7 @@ third rests on another account's size rule; that rule is confirmed here on its 6
   ln 5 / ln 1.5 = 3.9694. *By hand*; *checked by script* that the columns agree as k grows (197.2 against 198.0
   at x = 0.25 for k = 14 and 20).
 - The lead's fixed-window yardstick (window [1/9, 1], constant 3): 2.3154, 2.6389, 2.8892, 3.1425 at depth 2,
-  3, 4, 6, then 3.1448 from depth 10 on. From depth 6 the sharp point is no longer p = 1/9 but p near 0.19.
+  3, 4, 6, then 3.1448 from depth 10 on. From depth 6 the sharp point is no longer p = 1/9 but near p = 0.19 (depth 6) to 0.20 (from depth 10).
   *Checked by script*, in decimals.
 - Next to p = 1 the local exponent is 1 + 3/5 = 1.6. *By hand and by script.*
 - Comparisons: counting each majority gate as 3 leaves gives ln 3 / ln 1.5 = 2.7095; with smallest formulas the

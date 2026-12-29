@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "text": "draft-hub-note.txt",
+  "numbers": [
+    {
+      "number": "14.3",
+      "kind": "given",
+      "why": "the number of a theorem in Wegener's book (1987)"
+    },
+    {
+      "number": "9",
+      "where": "needs 9 gates",
+      "kind": "given",
+      "why": "read from window_table_results.json; no declared check makes that table (it takes about 8 minutes and a compiled C program)"
+    },
+    {
+      "number": "5",
+      "where": "5 on layer 4 alone",
+      "kind": "given",
+      "why": "read from window_table_results.json; no declared check makes that table (it takes about 8 minutes and a compiled C program)"
+    },
+    {
+      "number": "5",
+      "where": "5 for the 3 vs 4 separator",
+      "kind": "given",
+      "why": "read from window_table_results.json; no declared check makes that table (it takes about 8 minutes and a compiled C program)"
+    }
+  ]
+}

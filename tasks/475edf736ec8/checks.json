@@ -234,6 +234,37 @@
             2.3153655,
             2.3153665
           ]
+        },
+        {
+          "file": "mk.json",
+          "at": [
+            "scaling"
+          ],
+          "count": 9
+        },
+        {
+          "file": "mk.json",
+          "at": [
+            "scaling",
+            "x=0.25,k=14",
+            "ratio"
+          ],
+          "within": [
+            197.15,
+            197.25
+          ]
+        },
+        {
+          "file": "mk.json",
+          "at": [
+            "scaling",
+            "x=0.25,k=20",
+            "ratio"
+          ],
+          "within": [
+            197.95,
+            198.05
+          ]
         }
       ]
     },

@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "text": "draft-hub-finding.txt",
+  "numbers": [
+    {
+      "number": "27",
+      "kind": "formula",
+      "formula": "3^3"
+    },
+    {
+      "number": "19683",
+      "kind": "formula",
+      "formula": "3^9"
+    },
+    {
+      "number": "1.5",
+      "times": 8,
+      "kind": "formula",
+      "formula": "3/2"
+    },
+    {
+      "number": "3.9694",
+      "kind": "formula",
+      "formula": "ln(5)/ln(1.5)"
+    },
+    {
+      "number": "0.25",
+      "kind": "output",
+      "file": "mk.json",
+      "at": [
+        "scaling",
+        "x=0.25,k=14",
+        "x"
+      ]
+    },
+    {
+      "number": "197.2",
+      "kind": "output",
+      "file": "mk.json",
+      "at": [
+        "scaling",
+        "x=0.25,k=14",
+        "ratio"
+      ]
+    },
+    {
+      "number": "198.0",
+      "kind": "output",
+      "file": "mk.json",
+      "at": [
+        "scaling",
+        "x=0.25,k=20",
+        "ratio"
+      ]
+    },
+    {
+      "number": "2.3154",
+      "kind": "output",
+      "file": "mk.json",
+      "at": [
+        "window_cp_k2",
+        0
+      ]
+    },
+    {
+      "number": "2.6389",
+      "kind": "output",
+      "file": "mk.json",
+      "at": [
+        "window_cp_k3",
+        0
+      ]
+    },
+    {
+      "number": "2.8892",
+      "kind": "output",
+      "file": "mk.json",
+      "at": [
+        "window_cp_k4",
+        0
+      ]
+    },
+    {
+      "number": "3.1425",
+      "kind": "output",
+      "file": "mk.json",
+      "at": [
+        "window_cp_k6",
+        0
+      ]
+    },
+    {
+      "number": "3.1448",
+      "kind": "output",
+      "file": "mk.json",
+      "at": [
+        "window_cp_k10",
+        0
+      ]
+    },
+    {
+      "number": "0.19",
+      "kind": "output",
+      "file": "mk.json",
+      "at": [
+        "window_cp_k6",
+        1
+      ]
+    },
+    {
+      "number": "0.20",
+      "kind": "output",
+      "file": "mk.json",
+      "at": [
+        "window_cp_k10",
+        1
+      ]
+    },
+    {
+      "number": "1.6",
+      "kind": "formula",
+      "formula": "1 + 3/5"
+    },
+    {
+      "number": "2.7095",
+      "kind": "formula",
+      "formula": "ln(3)/ln(1.5)"
+    },
+    {
+      "number": "3.419",
+      "kind": "formula",
+      "formula": "ln(4)/ln(1.5)"
+    },
+    {
+      "number": "3.969",
+      "kind": "formula",
+      "formula": "ln(5)/ln(1.5)"
+    },
+    {
+      "number": "3.27",
+      "kind": "formula",
+      "formula": "1/log2(sqrt(5) - 1)"
+    }
+  ]
+}

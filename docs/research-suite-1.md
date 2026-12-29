@@ -16,7 +16,7 @@
 
 ## State
 
-Steps 0 to 5 done. Steps 6 to 9 need no model; step 6 (the number trace) is next. Step 10 sends its first three
+Steps 0 to 6 done. Steps 7 to 9 need no model; step 7 (trust status) is next. Step 10 sends its first three
 questions and then stops for the owner's yes to the rest.
 
 ## In flight
@@ -26,11 +26,15 @@ Nothing is running. The yes for step 3 (`plan-1-step-3`) is used up: one questio
 Where the checks stand (step 5): `python3 tools/devenv.py run suite checks` lists all ten real checks as passing
 and fresh. After a change to a script, a Lean file or a declaration: `suite check <claim set> --stale`.
 
-Noted for step 6: the log's S3 says the sharp point is "near 0.19" while `ideas.json` R-6 says "near 0.199"
-(the checked values are 0.1876 at depth 6 and 0.1987 from depth 10). These numbers of the claims are printed by
-the scripts and are in no output file, so no check can hold them yet: the columns of S3(a) (197.2 against
-198.0), the counts 208 and 20,732 of S6, the pair value 3.5410 of S6, the size-by-size comparison of S7, the
-influence comparison and "majority of 5 needs 14 leaves" of S8.
+Where the numbers stand (step 6): `python3 tools/devenv.py run suite numbers` traces both unposted texts to
+their declared sources (`tasks/<opening>/findings/<name>.sources.json`); both hold. After a change to a text,
+a table or a script it says what no longer has its source.
+
+Still open, for when a claim's own statement is traced (no plan covers that yet): these numbers of the claims
+are printed by the scripts and are in no output file, so no check holds them: the counts 208 and 20,732 and the
+pair value 3.5410 of S6, the size-by-size comparison of S7, the influence comparison and "majority of 5 needs
+14 leaves" of S8. The note's gate counts (9, 5, 5) are in `window_table_results.json`, which no declared check
+makes (about 8 minutes and a compiled C program); the trace lists them as given, not checked.
 
 ## Checklist
 
@@ -40,7 +44,7 @@ influence comparison and "majority of 5 needs 14 leaves" of S8.
 - [x] 3 The one door, and the independence test (three questions)
 - [x] 4 Records: shapes, `claims.json` for the two openings, `suite validate`
 - [x] 5 Checks: lean compile with the axiom audit, script, results, staleness
-- [ ] 6 Number trace by declared sources
+- [x] 6 Number trace by declared sources
 - [ ] 7 Trust status
 - [ ] 8 Command line
 - [ ] 9 The planted-error set
@@ -263,3 +267,47 @@ influence comparison and "majority of 5 needs 14 leaves" of S8.
   question and needs a new yes); the limit on what a model may write was never reached; a usage limit of the
   subscription was never met for real.
 
+### 2026-12-29, 14:28 — step 6, the number trace
+- **What a text's numbers now have**: a file of declared sources beside the text
+  (`findings/<name>.sources.json`). Each number names one of three kinds of source: a value in a JSON file that
+  a declared check wrote (by its address in the file), a short formula, or "given" with the reason. Every
+  decimal in the text must have one; a whole number may. `suite numbers` works the trace out from the files
+  each time; nothing is stored, so it cannot go stale.
+- **The rules** (`src/suite/domain/numbers.py`, pure): a value gives a number when, rounded to the places the
+  text writes, it is the number (3.96936 gives 3.9694 and 3.969, not 3.9693). A source says how many times the
+  text holds its number, so an added one has to be looked at; it can name the words it stands in when one
+  numeral means two things. A number from a file holds only while the check that wrote the file holds (passed,
+  not stale), and a file no declared check writes is not a checked output. "Given" numbers are listed in every
+  report as not checked.
+- **The formula reader** (`src/suite/domain/formulas.py`): numbers, `+ - * / ^`, brackets, `ln`, `log2`,
+  `sqrt`; at most 120 characters and 12 brackets deep. It reads the text itself and never hands it to Python;
+  a name outside its table is refused.
+- **Declared for the two unposted texts.** The finding: 24 decimals; 19 numbers declared, 10 from `mk.json`
+  and 9 by formula (27 and 19683 among them, as 3^3 and 3^9); it rests on the check `mk`. The note: its one
+  decimal is a theorem's number (given); its three gate counts are declared as given, with the reason that no
+  declared check makes their table.
+- **What the trace found**: the finding said the sharp point is "near p = 0.19" from k = 6 on. The table
+  holds 0.1876 at k = 6 and 0.1987 from k = 10, and 0.1987 is not 0.19 as written. Corrected to "near
+  p = 0.19 to 0.20" in the draft finding (now exactly 2,000 characters, the limit), in the log's S3 and in
+  S3's statement in `claims.json`. `ideas.json` (R-6, "near 0.199") is left as it is.
+- **Changed for it**: `mk.py` now keeps its scaling table in `mk.json` (under `scaling`, nine entries) and
+  no longer only prints it; everything else in `mk.json` is unchanged. The check `mk` gained three expected
+  values (the nine entries; 197.2 at k = 14 and 198.0 at k = 20 for x = 0.25, each within 0.05) and was run
+  again: pass. All ten checks hold.
+- **Noticed, not changed**: the draft quotes the scaling table's row x = 0.25 only, where k = 14 and k = 20
+  differ by 0.4%. In the rows x = 1 and x = 4 they differ by 1.7% and 6.8% (34.07 against 34.64; 26.86
+  against 28.69): still moving toward a limit at k = 20, more slowly for larger x. The text is on hold; what
+  it says about this row is right.
+- Check decision, unit, carried out: 381 tests in the fast suite (112 more). Shown to fail once, each on a
+  scratch copy, by the number of tests that then fail: every value counted as the number written (9); a
+  decimal without a source let through (4); a declared number missing from the text let through (3); the
+  count of occurrences not looked at (2); a number counted whatever its check's standing (6); a file no check
+  writes counted as a checked output (1); an unknown name in a formula read as 1 (5); a formula's leftover
+  text ignored (3). Unbroken, none fail. One test holds the two real texts to their sources against the
+  stored tables.
+- Not tested: `suite numbers` itself has no test until step 8 (run by hand: both texts hold, exit 0); that
+  test of the real texts takes every check as passed, so a stale check shows in `suite numbers`, not in the
+  fast suite; whole numbers without a declared source are not looked at (the finding's "4 values of p", the
+  years, the k values); numerals with a thousands comma or an exponent (20,732; 1e-6) are not read as one
+  numeral; a negative number is read without its sign; a claim's statement in `claims.json` is not traced,
+  only a text file.

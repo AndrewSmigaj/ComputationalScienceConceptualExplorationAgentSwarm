@@ -9,6 +9,7 @@ import pytest
 from suite.domain.claims import Covers, Evidence, Kind, Place
 from suite.domain.claimsets import ClaimSet, problems
 from suite.domain.ideas import Idea, Ideas
+from suite.domain.numbers import FromOutput, Sources
 from tests.support import A_PROOF, A_SCRIPT, a_claim, a_claim_set
 
 
@@ -58,6 +59,19 @@ def test_a_folder_with_no_records_is_a_claim_set_with_no_problems() -> None:
 
 
 by_proof = Evidence(kind=Kind.LEAN, covers=Covers.WHOLE, check="gears")
+by_both = (
+    Evidence(kind=Kind.SCRIPT, covers=Covers.WHOLE, check="count"),
+    Evidence(kind=Kind.SCRIPT, covers=Covers.WHOLE, check="again"),
+)
+TO_ONE_FILE = (
+    A_SCRIPT.model_copy(update={"writes": ("gears.json",)}),
+    A_SCRIPT.model_copy(update={"id": "again", "writes": ("gears.json",)}),
+)
+FROM_A_TABLE = FromOutput(kind="output", number="1.5", file="gears.json", at=("ratio",))
+
+
+def some_sources(text: str, *numbers: FromOutput) -> dict[str, Sources]:
+    return {"findings/note.sources.json": Sources(version=1, text=text, numbers=numbers)}
 
 
 @pytest.mark.parametrize(
@@ -80,6 +94,12 @@ by_proof = Evidence(kind=Kind.LEAN, covers=Covers.WHOLE, check="gears")
          "check gears: 'lean/Gears.lean' is not in the folder"),
         ({"checks": (A_SCRIPT, A_PROOF), "files": frozenset({"log.md", "count.py", "lean/Gears.lean"})},
          "check gears: no claim's evidence names it"),
+        ({"claims": (a_claim(evidence=by_both),), "checks": TO_ONE_FILE},
+         "the file 'gears.json' is written by more than one check"),
+        ({"sources": some_sources("note.txt")},
+         "sources findings/note.sources.json: 'note.txt' is not in the folder"),
+        ({"sources": some_sources("log.md", FROM_A_TABLE)},
+         "sources findings/note.sources.json: 'gears.json' is not in the folder"),
         ({"ideas": some_ideas(an_idea(), an_idea())}, "the idea 'R-1' is there more than once"),
         ({"ideas": some_ideas(an_idea(status="proved"))},
          "idea R-1: its status 'proved' is not one of the file's status words"),

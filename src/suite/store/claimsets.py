@@ -9,11 +9,14 @@ from suite.domain.checks import ChecksFile, Result, fingerprint
 from suite.domain.claims import ClaimsFile
 from suite.domain.claimsets import ClaimSet
 from suite.domain.ideas import Ideas
+from suite.domain.numbers import Sources
 from suite.domain.shapes import Broken, Record, line, read_as, written
 from suite.store.files import write_whole
 
 CLAIMS, CHECKS, IDEAS = "claims.json", "checks.json", "ideas.json"
 RESULTS = "checks/results.jsonl"
+# The declared sources of the numbers of a text: findings/<name>.sources.json
+FINDINGS, SOURCES = "findings/", ".sources.json"
 NOT_RECORDS = "__pycache__"
 
 
@@ -56,6 +59,11 @@ class FileClaimSets:
             checks=() if checks is None else checks.checks,
             results=self._results(claim_set_id),
             ideas=self._read(Ideas, folder, IDEAS),
+            sources={
+                name: read_as(Sources, (folder / name).read_text(encoding="utf-8"), f"{claim_set_id}/{name}")
+                for name in sorted(files)
+                if name.startswith(FINDINGS) and name.endswith(SOURCES)
+            },
             files=files,
             headings={
                 name: headings_of((folder / name).read_text(encoding="utf-8"))
@@ -70,6 +78,17 @@ class FileClaimSets:
         folder = self.root / claim_set.id
         write_whole(folder / CLAIMS, written(ClaimsFile(version=1, claims=claim_set.claims)))
         write_whole(folder / CHECKS, written(ChecksFile(version=1, checks=claim_set.checks)))
+
+    def write_sources(self, claim_set_id: str, name: str, sources: Sources) -> None:
+        """Write the declared sources of one text as findings/<name>.sources.json."""
+        write_whole(self.root / claim_set_id / f"{FINDINGS}{name}{SOURCES}", written(sources))
+
+    def text(self, claim_set_id: str, name: str) -> str | None:
+        path = self.root / claim_set_id / name
+        try:
+            return path.read_text(encoding="utf-8") if path.is_file() else None
+        except UnicodeDecodeError:
+            return None
 
     def fingerprints(self, claim_set_id: str, names: Iterable[str]) -> dict[str, str]:
         folder = self.root / claim_set_id

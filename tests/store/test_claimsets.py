@@ -9,6 +9,7 @@ import pytest
 
 from suite.domain.checks import Outcome, fingerprint
 from suite.domain.claimsets import problems
+from suite.domain.numbers import FromFormula, Given, Sources
 from suite.domain.shapes import Broken
 from suite.store.claimsets import FileClaimSets, headings_of
 from tests.support import A_SCRIPT, a_claim_set, a_folder, a_result, a_verdict
@@ -116,6 +117,54 @@ def test_a_result_that_cannot_be_read_is_refused_by_its_line(tmp_path: Path) -> 
         store.load("tasks/made-up")
 
 
+SOURCES = Sources(
+    version=1,
+    text="note.txt",
+    numbers=(
+        FromFormula(kind="formula", number="1.5", formula="3/2", times=2),
+        Given(kind="given", number="9", where="needs 9 gates", why="from a table"),
+    ),
+)
+
+
+def test_declared_sources_are_read_back_as_they_were_written(tmp_path: Path) -> None:
+    folder, store = a_folder(tmp_path), FileClaimSets(tmp_path, ("tasks",))
+    assert store.load("tasks/made-up").sources == {}
+    store.write_sources("tasks/made-up", "note", SOURCES)
+    assert store.load("tasks/made-up").sources == {"findings/note.sources.json": SOURCES}
+    on_disk = json.loads((folder / "findings" / "note.sources.json").read_text(encoding="utf-8"))
+    assert on_disk["numbers"][0] == {"number": "1.5", "times": 2, "kind": "formula", "formula": "3/2"}
+
+
+def test_only_the_files_named_as_sources_are_read_as_sources(tmp_path: Path) -> None:
+    folder, store = a_folder(tmp_path), FileClaimSets(tmp_path, ("tasks",))
+    (folder / "findings").mkdir()
+    for name in ("note.sources.json", "findings/note.json", "findings/note.txt"):
+        (folder / name).write_text("not a record", encoding="utf-8")
+    assert store.load("tasks/made-up").sources == {}
+
+
+def test_broken_sources_are_refused_by_name(tmp_path: Path) -> None:
+    folder, store = a_folder(tmp_path), FileClaimSets(tmp_path, ("tasks",))
+    (folder / "findings").mkdir()
+    (folder / "findings" / "note.sources.json").write_text(
+        '{"version": 1, "text": "n.txt", "numbers": [{"kind": "formula", "number": "1.5", "formula": "x"}]}',
+        encoding="utf-8",
+    )
+    said = r"tasks/made-up/findings/note.sources.json: numbers.0.formula.formula: .*'x' cannot be read"
+    with pytest.raises(Broken, match=said):
+        store.load("tasks/made-up")
+
+
+def test_the_text_of_a_file_is_read_and_what_is_not_text_or_not_there_is_none(tmp_path: Path) -> None:
+    folder, store = a_folder(tmp_path), FileClaimSets(tmp_path, ("tasks",))
+    (folder / "table.bin").write_bytes(b"\xff\xfe\x00")
+    assert store.text("tasks/made-up", "count.py") == "print(3)\n"
+    assert store.text("tasks/made-up", "table.bin") is None
+    assert store.text("tasks/made-up", "nothing.txt") is None
+    assert store.text("tasks/made-up", "findings") is None
+
+
 def test_headings_are_read_without_their_marks() -> None:
     assert headings_of("# One\ntext # not one\n\n### Three deep  \n#No space\n") == (
         "One",
@@ -140,6 +189,16 @@ def test_writing_the_real_claim_sets_again_changes_no_byte(tmp_path: Path) -> No
         copy.write(real.load(name))
         for file in ("claims.json", "checks.json"):
             assert (tmp_path / name / file).read_bytes() == (PROJECT / name / file).read_bytes()
+
+
+def test_writing_the_real_declared_sources_again_changes_no_byte(tmp_path: Path) -> None:
+    real, copy = FileClaimSets(PROJECT, ("tasks",)), FileClaimSets(tmp_path, ("tasks",))
+    held = {name: real.load(name).sources for name in REAL}
+    assert [len(sources) for sources in held.values()] == [1, 1, 0]
+    for name, file in ((name, file) for name, sources in held.items() for file in sources):
+        stem = file.removeprefix("findings/").removesuffix(".sources.json")
+        copy.write_sources(name, stem, held[name][file])
+        assert (tmp_path / name / file).read_bytes() == (PROJECT / name / file).read_bytes()
 
 
 def test_the_real_ideas_file_is_read_as_it_stands_with_nothing_lost() -> None:
