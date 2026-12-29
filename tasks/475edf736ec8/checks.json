@@ -15,7 +15,227 @@
       "kind": "script",
       "id": "mk",
       "what": "The hub's family M_k: the one-level map against brute force, the hub's numbers, the limit as the depth grows, and the table of two-level formulas.",
-      "script": "mk.py"
+      "script": "mk.py",
+      "seconds": 120,
+      "code": [
+        "atlas.py",
+        "mk.py"
+      ],
+      "writes": [
+        "mk.json"
+      ],
+      "expects": [
+        {
+          "file": "mk.json",
+          "at": [
+            "sharp_cp_k2"
+          ],
+          "within": [
+            2.3153655,
+            2.3153665
+          ]
+        },
+        {
+          "file": "mk.json",
+          "at": [
+            "sharp_cp_k3"
+          ],
+          "within": [
+            2.6388535,
+            2.6388545
+          ]
+        },
+        {
+          "file": "mk.json",
+          "at": [
+            "sharp_min_k2"
+          ],
+          "within": [
+            2.3711945,
+            2.3711955
+          ]
+        },
+        {
+          "file": "mk.json",
+          "at": [
+            "window_cp_k2",
+            0
+          ],
+          "within": [
+            2.31535,
+            2.31545
+          ]
+        },
+        {
+          "file": "mk.json",
+          "at": [
+            "window_cp_k3",
+            0
+          ],
+          "within": [
+            2.63885,
+            2.63895
+          ]
+        },
+        {
+          "file": "mk.json",
+          "at": [
+            "window_cp_k4",
+            0
+          ],
+          "within": [
+            2.88915,
+            2.88925
+          ]
+        },
+        {
+          "file": "mk.json",
+          "at": [
+            "window_cp_k6",
+            0
+          ],
+          "within": [
+            3.14245,
+            3.14255
+          ]
+        },
+        {
+          "file": "mk.json",
+          "at": [
+            "window_cp_k10",
+            0
+          ],
+          "within": [
+            3.14475,
+            3.14485
+          ]
+        },
+        {
+          "file": "mk.json",
+          "at": [
+            "window_cp_k20",
+            0
+          ],
+          "within": [
+            3.14475,
+            3.14485
+          ]
+        },
+        {
+          "file": "mk.json",
+          "at": [
+            "window_cp_k40",
+            0
+          ],
+          "within": [
+            3.14475,
+            3.14485
+          ]
+        },
+        {
+          "file": "mk.json",
+          "at": [
+            "window_cp_k4",
+            1
+          ],
+          "within": [
+            0.1111,
+            0.1112
+          ]
+        },
+        {
+          "file": "mk.json",
+          "at": [
+            "window_cp_k6",
+            1
+          ],
+          "within": [
+            0.18,
+            0.2
+          ]
+        },
+        {
+          "file": "mk.json",
+          "at": [
+            "window_cp_k10",
+            1
+          ],
+          "within": [
+            0.18,
+            0.2
+          ]
+        },
+        {
+          "file": "mk.json",
+          "at": [
+            "two_level"
+          ],
+          "count": 625
+        },
+        {
+          "file": "mk.json",
+          "at": [
+            "two_level",
+            0,
+            "exponent"
+          ],
+          "within": [
+            2.09475,
+            2.09485
+          ]
+        },
+        {
+          "file": "mk.json",
+          "at": [
+            "two_level",
+            297,
+            "top"
+          ],
+          "equals": "maj3"
+        },
+        {
+          "file": "mk.json",
+          "at": [
+            "two_level",
+            297,
+            "bottoms",
+            0
+          ],
+          "equals": "maj3"
+        },
+        {
+          "file": "mk.json",
+          "at": [
+            "two_level",
+            297,
+            "bottoms",
+            1
+          ],
+          "equals": "maj3"
+        },
+        {
+          "file": "mk.json",
+          "at": [
+            "two_level",
+            297,
+            "bottoms",
+            2
+          ],
+          "equals": "maj3"
+        },
+        {
+          "file": "mk.json",
+          "at": [
+            "two_level",
+            297,
+            "exponent"
+          ],
+          "within": [
+            2.3153655,
+            2.3153665
+          ]
+        }
+      ]
     },
     {
       "kind": "script",
@@ -24,6 +244,13 @@
       "script": "atlas.py",
       "args": [
         "check"
+      ],
+      "seconds": 60,
+      "code": [
+        "atlas.py"
+      ],
+      "reads": [
+        "atlas_mono5.json"
       ]
     },
     {
@@ -33,19 +260,210 @@
       "script": "atlas.py",
       "args": [
         "mono5"
+      ],
+      "seconds": 60,
+      "code": [
+        "atlas.py"
+      ],
+      "writes": [
+        "atlas_mono5.json"
+      ],
+      "expects": [
+        {
+          "file": "atlas_mono5.json",
+          "at": [
+            "n"
+          ],
+          "equals": 5
+        },
+        {
+          "file": "atlas_mono5.json",
+          "at": [
+            "negated_inputs"
+          ],
+          "equals": false
+        },
+        {
+          "file": "atlas_mono5.json",
+          "at": [
+            "rows"
+          ],
+          "count": 7579
+        }
+      ]
+    },
+    {
+      "kind": "script",
+      "id": "atlas-dm4",
+      "what": "The smallest formula size of every function of 4 variables, negated inputs free.",
+      "script": "atlas.py",
+      "args": [
+        "dm4"
+      ],
+      "seconds": 120,
+      "code": [
+        "atlas.py"
+      ],
+      "writes": [
+        "atlas_dm4.json"
+      ],
+      "expects": [
+        {
+          "file": "atlas_dm4.json",
+          "at": [
+            "n"
+          ],
+          "equals": 4
+        },
+        {
+          "file": "atlas_dm4.json",
+          "at": [
+            "negated_inputs"
+          ],
+          "equals": true
+        },
+        {
+          "file": "atlas_dm4.json",
+          "at": [
+            "rows"
+          ],
+          "count": 65534
+        }
       ]
     },
     {
       "kind": "script",
       "id": "profiles",
       "what": "Exact shrinkage and total influence of every small function, from the tables of sizes.",
-      "script": "profiles.py"
+      "script": "profiles.py",
+      "seconds": 120,
+      "code": [
+        "atlas.py",
+        "profiles.py"
+      ],
+      "reads": [
+        "atlas_dm4.json",
+        "atlas_mono5.json"
+      ],
+      "writes": [
+        "profiles.json"
+      ],
+      "expects": [
+        {
+          "file": "profiles.json",
+          "at": [
+            "mono5",
+            "n"
+          ],
+          "equals": 5
+        },
+        {
+          "file": "profiles.json",
+          "at": [
+            "mono5",
+            "rows"
+          ],
+          "count": 7579
+        },
+        {
+          "file": "profiles.json",
+          "at": [
+            "dm4",
+            "n"
+          ],
+          "equals": 4
+        },
+        {
+          "file": "profiles.json",
+          "at": [
+            "dm4",
+            "rows"
+          ],
+          "count": 65534
+        }
+      ]
     },
     {
       "kind": "script",
       "id": "towers",
       "what": "Every small monotone gate as a tower, alone and in pairs, and whether repeating a variable buys influence.",
-      "script": "towers.py"
+      "script": "towers.py",
+      "seconds": 180,
+      "code": [
+        "atlas.py",
+        "towers.py"
+      ],
+      "reads": [
+        "atlas_mono5.json"
+      ],
+      "writes": [
+        "towers.json"
+      ],
+      "expects": [
+        {
+          "file": "towers.json",
+          "at": [
+            "one_gate",
+            0,
+            "gamma"
+          ],
+          "within": [
+            3.27055,
+            3.27065
+          ]
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "one_gate",
+            0,
+            "read_once"
+          ],
+          "equals": true
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "two_gates",
+            0,
+            "gamma"
+          ],
+          "within": [
+            3.27055,
+            3.27065
+          ]
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "one_gate",
+            6,
+            "gamma"
+          ],
+          "within": [
+            3.82225,
+            3.82235
+          ]
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "one_gate",
+            6,
+            "read_once"
+          ],
+          "equals": false
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "one_gate",
+            5,
+            "read_once"
+          ],
+          "equals": true
+        }
+      ]
     }
   ]
 }

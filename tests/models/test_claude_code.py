@@ -11,7 +11,8 @@ from pathlib import Path
 import pytest
 
 from suite.domain import cleanstart
-from suite.domain.asking import Effort, Usage, redacted, start_findings
+from suite.domain.asking import Effort, Usage, start_findings
+from suite.domain.private import redacted
 from suite.models.claude_code import CARRIER, ClaudeCode, read_output
 from tests.support import a_question, a_record
 

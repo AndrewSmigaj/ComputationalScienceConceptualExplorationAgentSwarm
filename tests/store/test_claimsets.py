@@ -7,21 +7,14 @@ from pathlib import Path
 
 import pytest
 
+from suite.domain.checks import Outcome, fingerprint
 from suite.domain.claimsets import problems
 from suite.domain.shapes import Broken
 from suite.store.claimsets import FileClaimSets, headings_of
-from tests.support import a_claim_set
+from tests.support import A_SCRIPT, a_claim_set, a_folder, a_result, a_verdict
 
 PROJECT = Path(__file__).resolve().parents[2]
 REAL = ("tasks/184b0b566a05", "tasks/475edf736ec8", "tasks/ac06f268fe5f")
-
-
-def a_folder(root: Path, name: str = "tasks/made-up") -> Path:
-    folder = root / name
-    folder.mkdir(parents=True)
-    (folder / "log.md").write_text("# A made-up log\n\nSome words.\n\n## The statements\n", encoding="utf-8")
-    (folder / "count.py").write_text("print(3)\n", encoding="utf-8")
-    return folder
 
 
 def test_a_claim_set_is_read_back_as_it_was_written(tmp_path: Path) -> None:
@@ -89,6 +82,38 @@ def test_a_broken_file_is_refused_by_name(tmp_path: Path, name: str, text: str, 
     with pytest.raises(Broken) as stop:
         FileClaimSets(tmp_path, ("tasks",)).load("tasks/made-up")
     assert said in str(stop.value)
+
+
+def test_fingerprints_are_of_the_files_that_are_there_and_change_with_their_content(tmp_path: Path) -> None:
+    folder, store = a_folder(tmp_path), FileClaimSets(tmp_path, ("tasks",))
+    before = store.fingerprints("tasks/made-up", ["count.py", "log.md", "not-there.py"])
+    assert before == {name: fingerprint((folder / name).read_bytes()) for name in ("count.py", "log.md")}
+    (folder / "count.py").write_text("print(4)\n", encoding="utf-8")
+    after = store.fingerprints("tasks/made-up", ["count.py", "log.md"])
+    assert after["count.py"] != before["count.py"] and after["log.md"] == before["log.md"]
+
+
+def test_results_are_added_one_line_each_and_read_back_in_order(tmp_path: Path) -> None:
+    folder, store = a_folder(tmp_path), FileClaimSets(tmp_path, ("tasks",))
+    assert store.load("tasks/made-up").results == ()
+    first = a_result(verdict=a_verdict(outcome=Outcome.FAILED, reasons=("it ended with exit code 1",)))
+    second = a_result(verdict=a_verdict(wrote={"gears.json": fingerprint(b"{}")}))
+    store.add_result("tasks/made-up", first)
+    one_line = (folder / "checks" / "results.jsonl").read_text(encoding="utf-8")
+    store.add_result("tasks/made-up", second)
+    assert store.load("tasks/made-up").results == (first, second)
+    both = (folder / "checks" / "results.jsonl").read_text(encoding="utf-8")
+    assert both.startswith(one_line) and both.count("\n") == 2
+    assert json.loads(one_line)["check"] == A_SCRIPT.id
+
+
+def test_a_result_that_cannot_be_read_is_refused_by_its_line(tmp_path: Path) -> None:
+    folder, store = a_folder(tmp_path), FileClaimSets(tmp_path, ("tasks",))
+    store.add_result("tasks/made-up", a_result())
+    with (folder / "checks" / "results.jsonl").open("a", encoding="utf-8") as results:
+        results.write('{"check": "count"}\n')
+    with pytest.raises(Broken, match=r"tasks/made-up/checks/results.jsonl, line 2: at: Field required"):
+        store.load("tasks/made-up")
 
 
 def test_headings_are_read_without_their_marks() -> None:

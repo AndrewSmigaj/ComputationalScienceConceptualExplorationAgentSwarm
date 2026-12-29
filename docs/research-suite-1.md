@@ -16,16 +16,24 @@
 
 ## State
 
-Steps 0 to 2 and step 4 done. Step 3 is built and tested, and one of its three questions has been asked
-(Sonnet 5.6). The other two (Opus 5.6, Fable 5.2) wait for the owner's answer on the e-mail address (the entry
-for step 3 below, and `docs/DECISIONS.md` under "Waiting for the owner"). Steps 5 to 9 need no model and can go
-on meanwhile; step 5 (the checks) is next.
+Steps 0 to 2, 4 and 5 done. Step 3 is built and tested, and one of its three questions has been asked
+(Sonnet 5.6). The other two (Opus 5.6, Fable 5.2) wait for the owner: their answer of 2026-12-29, 13:08 on the
+e-mail address can be read two ways, and Claude asked which was meant (`docs/DECISIONS.md` under "Waiting for
+the owner"). Steps 6 to 9 need no model and can go on meanwhile; step 6 (the number trace) is next.
 
 ## In flight
 
-Nothing is running. Step 3 stopped after its first question, by the plan's own rule: stop and report if a start
-is not clean. To finish it once the owner has answered: `python3 tools/devenv.py run suite clean-start opus --yes
-plan-1-step-3`, then the same with `fable`; then tick step 3.
+Nothing is running. To finish step 3 once the owner has said yes to it: `python3 tools/devenv.py run suite
+clean-start opus --yes plan-1-step-3`, then the same with `fable`; then tick step 3.
+
+Where the checks stand (step 5): `python3 tools/devenv.py run suite checks` lists all ten real checks as passing
+and fresh. After a change to a script, a Lean file or a declaration: `suite check <claim set> --stale`.
+
+Noted for step 6: the log's S3 says the sharp point is "near 0.19" while `ideas.json` R-6 says "near 0.199"
+(the checked values are 0.1876 at depth 6 and 0.1987 from depth 10). These numbers of the claims are printed by
+the scripts and are in no output file, so no check can hold them yet: the columns of S3(a) (197.2 against
+198.0), the counts 208 and 20,732 of S6, the pair value 3.5410 of S6, the size-by-size comparison of S7, the
+influence comparison and "majority of 5 needs 14 leaves" of S8.
 
 ## Checklist
 
@@ -34,7 +42,7 @@ plan-1-step-3`, then the same with `fable`; then tick step 3.
 - [x] 2 Runner, tiers and the layer rule
 - [ ] 3 The one door, and the independence test (three questions): built; one of three asked; two wait for the owner
 - [x] 4 Records: shapes, `claims.json` for the two openings, `suite validate`
-- [ ] 5 Checks: lean compile with the axiom audit, script, results, staleness
+- [x] 5 Checks: lean compile with the axiom audit, script, results, staleness
 - [ ] 6 Number trace by declared sources
 - [ ] 7 Trust status
 - [ ] 8 Command line
@@ -178,3 +186,49 @@ plan-1-step-3`, then the same with `fable`; then tick step 3.
 - **Not tested**: the declared checks are not run yet (step 5), so nothing here says a claim's evidence still
   passes. Whether the evidence entries say the right thing about the mathematics is my reading of the logs; no
   one else has looked. The command itself has no test of its own until step 8.
+
+### 2026-12-29, 13:31 — step 5, the checks
+- **Declared checks grew**: a script check states its time limit, the Python files it uses (left out, every
+  Python file of the claim set counts), the other files it reads, the files it writes, and the values it must
+  produce, each at an address in a file it writes (exactly, within a band, or a count). A name in a check
+  cannot leave its claim set, and a theorem's name must be a plain Lean name, since it is written into a file.
+- **Running**: `src/suite/checks/`. A check runs on a copy of the files it declares and nothing else, so a file
+  it reads without declaring is not there; it goes through `mlock heavy` and a time limit that starts when
+  the command does. Lean: a copy of the file with an audit added (each named theorem must exist and rest on the
+  three standard axioms only), compiled by `og lean --warnings --json`. Script: the system's Python, the order
+  of sets fixed; a passing run leaves the files it wrote in the claim set, a failing one leaves them alone.
+- **Results**: pass, fail or could not run, one line each in `tasks/<opening>/checks/results.jsonl`, with the
+  fingerprint (sha256) of every file the check could read, of its declaration, and of every file it left; what
+  a program printed is cleaned of private strings first. **Staleness** is worked out, never stored: a check
+  stands by its latest result, which stops speaking for it when a file it read, a file it left or its
+  declaration changes.
+- **Commands** (early; step 8 adds the rest and their tests): `suite checks`, `suite check <claim set>
+  [<check> ...] [--stale]`.
+- **Why the audit**: tried on the real `Maj3Level.lean` with the last proof replaced by `sorry`. Without the
+  audit `og lean` passes it (a warning only); with the audit it is refused: "Maj3Level.count_law rests on the
+  axiom sorryAx". Four real answers of og's are kept in `tests/fixtures/og/`; a fifth form (warnings listed
+  among the errors of a refused file) was found by the slow test and recorded too.
+- **Two scripts fixed**: `mk.py` and `atlas.py check` printed a failed self-check in words and still ended
+  without an error. They now stop with one. Their outputs are unchanged.
+- **The real checks**: 7 for `475edf736ec8` (one more than before: `atlas-dm4`, the table that `profiles`
+  reads, now named by S8's evidence) and 3 for `184b0b566a05`, with 36 expected values. All ten pass, the three
+  Lean files each with its audit; every script rewrote its table byte for byte. Times: scripts 0.5 to 7 s,
+  a Lean compile 4 to 12 s once the image is warm (140 s the first time). The two window files compile with
+  warnings (deprecated names), kept as notes.
+- Moved without change: the private-string helpers, from the question rules to `src/suite/domain/private.py`,
+  since results use them too.
+- Check decision, carried out. Unit: 93 new fast test cases (266 in all). On a scratch copy, seven rules were broken
+  one at a time and each was caught: a result never out of date (10 tests fail), every value counted as
+  expected (12), a script seeing every file of the folder (1), a failing script's files left in the claim set
+  (2), the Lean file compiled without its audit (1), a program's words written down uncleaned (1), a path
+  allowed to leave the claim set (6). Slow, e2e: two real compiles through the real wiring, 8 s: the real proof
+  passes with its audit; the same proof with its last steps left out fails, naming the theorem and `sorryAx`.
+  By hand on the real folder: a touched script showed as "pass, stale" with the file named, `--stale` ran that
+  check alone, and all ten hold again. The results file of `184b0b566a05` keeps the run made on the touched
+  file: results are never removed.
+- Not tested: a check that runs into its time limit for real (only a one-second made-up script); og's other
+  refusals (image stale, no runtime) are read by the same rule but were never seen; the two commands have no
+  tests of their own until step 8; a Lean file that does not import all of Lean's own library might not accept
+  the audit; fingerprints are of the bytes on this computer, so a checkout with other line endings would show
+  every check as stale; the numbers listed under "In flight" are in no output file and so are not held by any
+  check.

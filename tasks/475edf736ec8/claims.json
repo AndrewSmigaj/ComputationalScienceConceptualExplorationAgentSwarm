@@ -213,6 +213,12 @@
         },
         {
           "kind": "script",
+          "covers": "a part",
+          "what": "the table of smallest sizes on 4 variables with negated inputs free, which the comparison reads",
+          "check": "atlas-dm4"
+        },
+        {
+          "kind": "script",
           "covers": "instances only",
           "what": "the tables' method: a slow independent search on 3 variables, and eight known values",
           "check": "atlas-check"

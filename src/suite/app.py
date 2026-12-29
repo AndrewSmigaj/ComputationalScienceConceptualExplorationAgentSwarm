@@ -9,7 +9,13 @@ from datetime import datetime
 from functools import cached_property
 from pathlib import Path
 
+from suite.checks.commands import Commands
+from suite.checks.lean import LeanRunner
+from suite.checks.runner import Runners
+from suite.checks.script import ScriptRunner
 from suite.models.claude_code import ClaudeCode
+from suite.ports import CheckedClaimSets
+from suite.services.checking import Checking
 from suite.services.door import Door
 from suite.store import settings
 from suite.store.claimsets import FileClaimSets
@@ -18,6 +24,8 @@ from suite.store.ledger import FileLedger
 LAUNCHER = "python3 tools/devenv.py run suite"
 # The folders of the project whose sub-folders are claim sets.
 CLAIM_SET_FOLDERS = ("tasks",)
+# A Lean compile against the whole library takes about two minutes here; this is where it is given up.
+LEAN_SECONDS = 900
 
 
 class NotSetUp(Exception):
@@ -53,6 +61,24 @@ def door(root: Path, home: Path) -> Door:
     )
 
 
+def checking(root: Path, home: Path, claim_sets: CheckedClaimSets) -> Checking:
+    programs = settings.programs(root / "config" / "programs.toml")
+    timeout = shutil.which(programs["timeout"])
+    if timeout is None:
+        raise NotSetUp(f"the program '{programs['timeout']}' (config/programs.toml) is not on the PATH")
+    commands = Commands(timeout=timeout, mlock=shutil.which(programs["mlock"]))
+    return Checking(
+        claim_sets=claim_sets,
+        # A check whose own program is missing is reported as one that could not run, when it is run.
+        runner=Runners(
+            lean=LeanRunner(root, commands, og=programs["og"], seconds=LEAN_SECONDS),
+            script=ScriptRunner(root, commands, python=programs["python"]),
+        ),
+        private=settings.private_strings(home / "private-strings.txt"),
+        now=lambda: datetime.now().astimezone(),
+    )
+
+
 class Suite:
     """What a face works with. Each part is made when it is first asked for, so a command that only reads
     records needs none of the programs a question to a model needs."""
@@ -67,3 +93,7 @@ class Suite:
     @cached_property
     def claim_sets(self) -> FileClaimSets:
         return FileClaimSets(self.root, CLAIM_SET_FOLDERS)
+
+    @cached_property
+    def checking(self) -> Checking:
+        return checking(self.root, self.home, self.claim_sets)

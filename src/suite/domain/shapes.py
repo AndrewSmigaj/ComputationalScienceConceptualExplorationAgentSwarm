@@ -35,6 +35,11 @@ def written(record: Record) -> str:
     return record.model_dump_json(indent=2, exclude_defaults=True) + "\n"
 
 
+def line(record: Record) -> str:
+    """A record as one line of a file that is only ever added to."""
+    return record.model_dump_json(exclude_defaults=True) + "\n"
+
+
 def map_strings(value: Any, change: Callable[[str], str]) -> Any:
     """`value` with `change` applied to every string in it, however deep in lists and tables."""
     if isinstance(value, str):

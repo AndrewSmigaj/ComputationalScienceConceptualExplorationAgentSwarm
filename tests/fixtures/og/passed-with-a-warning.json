@@ -1,0 +1,1 @@
+{"ok": true, "verb": "lean", "cause": "pnp", "file": "Maj3Level.lean", "image": "images.opengoat.com/judge/pnp@sha256:908cb6fbb3e89a62cc0d2ab63f9bc11f2ef7236c7264fa6cd01b753a70e62abb", "warnings": [{"file": "Maj3Level.lean", "line": 80, "col": 8, "severity": "warning", "message": "declaration uses `sorry`"}], "hub": "pnp"}

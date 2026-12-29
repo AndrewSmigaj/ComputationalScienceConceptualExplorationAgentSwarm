@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from suite.domain.asking import PRIVATE as MARK
-from suite.domain.asking import Answer, Status, Usage, private_hits
+from suite.domain.asking import Answer, Status, Usage
+from suite.domain.private import MARK, hits
 from suite.services.door import Refused, remove_private_strings
 from tests.support import MODEL, PRIVATE, a_door, a_question, a_start, an_answer, asked
 
@@ -43,7 +43,7 @@ def test_a_question_holding_a_private_string_is_not_sent_and_not_written_down(tm
     door = a_door(tmp_path, an_answer())
     with pytest.raises(Refused) as stop:
         door.ask(a_question(prompt="Jordan Example thinks step 2 fails."), "made-up-yes")
-    assert "private string number 1" in str(stop.value) and private_hits(str(stop.value), PRIVATE) == []
+    assert "private string number 1" in str(stop.value) and hits(str(stop.value), PRIVATE) == []
     assert asked(door) == []
     assert not (tmp_path / "runs").exists()
 
@@ -111,7 +111,7 @@ def test_private_strings_in_an_answer_are_found_and_never_written_down(tmp_path:
     assert door.findings(record) == ("its answer held a private string (removed before it was written down)",)
     assert record.answer is not None and record.answer.text == f"You are {MARK}."
     for written in (tmp_path / "runs").rglob("*.*"):
-        assert private_hits(written.read_text(encoding="utf-8"), PRIVATE) == []
+        assert hits(written.read_text(encoding="utf-8"), PRIVATE) == []
 
 
 def test_records_are_cleaned_again_when_the_private_list_has_grown(tmp_path: Path) -> None:
@@ -121,7 +121,7 @@ def test_records_are_cleaned_again_when_the_private_list_has_grown(tmp_path: Pat
     grown = (*PRIVATE, "Robin Sample")
     assert remove_private_strings(door.ledger, grown) == ["20260102-120000-critic-small"]
     for written in (tmp_path / "runs").rglob("*.*"):
-        assert private_hits(written.read_text(encoding="utf-8"), grown) == []
+        assert hits(written.read_text(encoding="utf-8"), grown) == []
     assert remove_private_strings(door.ledger, grown) == []
 
 

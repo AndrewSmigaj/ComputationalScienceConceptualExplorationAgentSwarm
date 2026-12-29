@@ -19,7 +19,7 @@ from suite.domain.asking import (
     Usage,
     Yes,
 )
-from suite.domain.checks import LeanCheck, ScriptCheck
+from suite.domain.checks import LeanCheck, Outcome, Result, ScriptCheck, Verdict, declaration, fingerprint
 from suite.domain.claims import Claim, Covers, Evidence, Kind, Place
 from suite.domain.claimsets import ClaimSet
 from suite.models.standin import StandIn
@@ -142,8 +142,9 @@ def a_claim(**changes: Any) -> Claim:
 
 
 A_SCRIPT = ScriptCheck(
-    kind="script", id="count", what="Counts the gears of every small widget.", script="count.py"
+    kind="script", id="count", what="Counts the gears of every small widget.", script="count.py", seconds=20
 )
+COUNT_PY = "print(3)\n"
 A_PROOF = LeanCheck(
     kind="lean compile", id="gears", what="The gear bound.", file="lean/Gears.lean", theorems=("Gears.bound",)
 )
@@ -159,3 +160,29 @@ def a_claim_set(**changes: Any) -> ClaimSet:
         "headings": {"log.md": ("A made-up log", "The statements")},
     }
     return ClaimSet(**(fields | changes))
+
+
+def a_folder(root: Path, name: str = "tasks/made-up") -> Path:
+    """The files of that claim set on disk, without its records."""
+    folder = root / name
+    folder.mkdir(parents=True)
+    (folder / "log.md").write_text("# A made-up log\n\nSome words.\n\n## The statements\n", encoding="utf-8")
+    (folder / "count.py").write_text(COUNT_PY, encoding="utf-8")
+    return folder
+
+
+def a_verdict(**changes: Any) -> Verdict:
+    fields: dict[str, Any] = {"outcome": Outcome.PASSED, "seconds": 1.5, "by": "Python 3.10.12"}
+    return Verdict(**(fields | changes))
+
+
+def a_result(**changes: Any) -> Result:
+    """The made-up claim set's script check, run at noon on the files as `a_folder` makes them."""
+    fields: dict[str, Any] = {
+        "check": A_SCRIPT.id,
+        "at": NOON,
+        "declared": declaration(A_SCRIPT),
+        "read": {"count.py": fingerprint(COUNT_PY.encode())},
+        "verdict": a_verdict(),
+    }
+    return Result(**(fields | changes))

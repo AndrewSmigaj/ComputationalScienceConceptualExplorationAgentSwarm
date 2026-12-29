@@ -102,6 +102,8 @@ def main():
         ok &= (e1, q1) == E_k(1, p) and (e2, q2) == E_k(2, p)
     print("1. one-level map against brute force over 27 and 19683 restrictions, 4 values of p:",
           "exactly equal" if ok else "DIFFERENT")
+    if not ok:
+        raise SystemExit("the one-level map differs from brute force")
     # 2. the hub's sharp exponents
     for k, hub in ((2, 2.315366), (3, 2.638854)):
         g, at = sharp(5 ** k, lambda p: E_k(k, p)[0], Fr(1, 9))

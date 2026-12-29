@@ -2,17 +2,18 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 
-from suite.domain.checks import ChecksFile
+from suite.domain.checks import ChecksFile, Result, fingerprint
 from suite.domain.claims import ClaimsFile
 from suite.domain.claimsets import ClaimSet
 from suite.domain.ideas import Ideas
-from suite.domain.shapes import Broken, Record, read_as, written
+from suite.domain.shapes import Broken, Record, line, read_as, written
 from suite.store.files import write_whole
 
 CLAIMS, CHECKS, IDEAS = "claims.json", "checks.json", "ideas.json"
+RESULTS = "checks/results.jsonl"
 NOT_RECORDS = "__pycache__"
 
 
@@ -53,6 +54,7 @@ class FileClaimSets:
             id=claim_set_id,
             claims=() if claims is None else claims.claims,
             checks=() if checks is None else checks.checks,
+            results=self._results(claim_set_id),
             ideas=self._read(Ideas, folder, IDEAS),
             files=files,
             headings={
@@ -68,6 +70,28 @@ class FileClaimSets:
         folder = self.root / claim_set.id
         write_whole(folder / CLAIMS, written(ClaimsFile(version=1, claims=claim_set.claims)))
         write_whole(folder / CHECKS, written(ChecksFile(version=1, checks=claim_set.checks)))
+
+    def fingerprints(self, claim_set_id: str, names: Iterable[str]) -> dict[str, str]:
+        folder = self.root / claim_set_id
+        there = (name for name in names if (folder / name).is_file())
+        return {name: fingerprint((folder / name).read_bytes()) for name in sorted(there)}
+
+    def add_result(self, claim_set_id: str, result: Result) -> None:
+        path = self.root / claim_set_id / RESULTS
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8", newline="\n") as results:
+            results.write(line(result))
+
+    def _results(self, claim_set_id: str) -> tuple[Result, ...]:
+        path = self.root / claim_set_id / RESULTS
+        if not path.exists():
+            return ()
+        lines = enumerate(path.read_text(encoding="utf-8").splitlines(), start=1)
+        return tuple(
+            read_as(Result, text, f"{claim_set_id}/{RESULTS}, line {number}")
+            for number, text in lines
+            if text.strip()
+        )
 
     def _read[Shape: Record](self, shape: type[Shape], folder: Path, name: str) -> Shape | None:
         path = folder / name

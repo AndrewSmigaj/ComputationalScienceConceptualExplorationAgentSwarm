@@ -1,6 +1,8 @@
 """The command line. Every command can answer in JSON (--json) for a program to read.
 
 suite validate [<claim set> ...]                   read the records and say whether they hold together
+suite checks [<claim set> ...]                     where each declared check stands; nothing is run
+suite check <claim set> [<check> ...] [--stale]    run checks (all when none is named) and keep the results
 suite clean-start <model> --yes <id> [--dry-run]   ask a model what it was shown at start-up, and judge it
 suite clean-start --run <id>                       judge a stored answer to that question again; ask nothing
 suite clean-runs                                   rewrite stored answers that hold a private string
@@ -17,7 +19,9 @@ from typing import Any
 from suite import app
 from suite.app import Suite
 from suite.domain.asking import Status
-from suite.services import door, probe, records
+from suite.domain.checks import Outcome, Result, Standing
+from suite.domain.shapes import Broken
+from suite.services import checking, door, probe, records
 
 OK, NOT_OK, REFUSED = 0, 1, 2
 
@@ -46,6 +50,59 @@ def validate(suite: Suite, args: argparse.Namespace) -> int:
         for problem in outcome.problems:
             print(f"  - {problem}")
     return NOT_OK if any(outcome.problems for outcome in outcomes) else OK
+
+
+def standing_report(standing: Standing) -> dict[str, Any]:
+    last = standing.last
+    return {
+        "check": standing.check,
+        "stands": standing.word,
+        "holds": standing.holds,
+        "last_run": last.at.isoformat() if last else None,
+        "changed_since": list(standing.changed),
+        "reasons": list(last.verdict.reasons) if last else [],
+    }
+
+
+def checks(suite: Suite, args: argparse.Namespace) -> int:
+    table = {name: suite.checking.standing(name) for name in args.claim_sets or suite.claim_sets.ids()}
+    if args.json:
+        reports = {name: [standing_report(one) for one in standings] for name, standings in table.items()}
+        print(json.dumps({"claim_sets": reports}, indent=2))
+    for name, standings in () if args.json else table.items():
+        held = sum(one.holds for one in standings)
+        print(
+            f"{name}: " + (f"{held} of {len(standings)} checks hold" if standings else "no checks declared")
+        )
+        for one in standings:
+            when = f" ({one.last.at:%Y-%m-%d %H:%M})" if one.last else ""
+            print(f"  {one.check}: {one.word}{when}")
+            for line in (*one.changed, *(one.last.verdict.reasons if one.last else ())):
+                print(f"    - {line}")
+    return OK if all(one.holds for standings in table.values() for one in standings) else NOT_OK
+
+
+def said(result: Result) -> str:
+    verdict = result.verdict
+    lines = [f"{result.check}: {verdict.outcome.value} ({verdict.seconds:.1f} s)"]
+    lines += [f"  - {reason}" for reason in verdict.reasons]
+    lines += [f"  note: {note}" for note in verdict.notes]
+    return "\n".join(lines)
+
+
+def check(suite: Suite, args: argparse.Namespace) -> int:
+    names = suite.checking.chosen(args.claim_set, args.checks, stale_only=args.stale)
+    results = []
+    for name in names:
+        results.append(suite.checking.run(args.claim_set, name))
+        if not args.json:
+            print(said(results[-1]), flush=True)
+    if args.json:
+        ran = [result.model_dump(mode="json") for result in results]
+        print(json.dumps({"claim_set": args.claim_set, "results": ran}, indent=2))
+    elif not names:
+        print(f"{args.claim_set}: nothing to run")
+    return OK if all(result.verdict.outcome is Outcome.PASSED for result in results) else NOT_OK
 
 
 def clean_start_report(outcome: probe.CleanStart) -> dict[str, Any]:
@@ -95,11 +152,26 @@ def parser() -> argparse.ArgumentParser:
     top = argparse.ArgumentParser(prog="suite", description="The research suite.")
     commands = top.add_subparsers(dest="command", required=True)
 
-    check = commands.add_parser("validate", help="read the records and say whether they hold together")
-    check.add_argument(
-        "claim_sets", nargs="*", metavar="claim-set", help="such as tasks/475edf736ec8; all of them if none"
+    def any_claim_sets(command: argparse.ArgumentParser) -> None:
+        command.add_argument(
+            "claim_sets", nargs="*", metavar="claim-set", help="such as tasks/475edf736ec8; all if none"
+        )
+
+    whole = commands.add_parser("validate", help="read the records and say whether they hold together")
+    any_claim_sets(whole)
+    whole.set_defaults(run=validate)
+
+    stand = commands.add_parser("checks", help="where each declared check stands; nothing is run")
+    any_claim_sets(stand)
+    stand.set_defaults(run=checks)
+
+    one = commands.add_parser("check", help="run checks of a claim set and keep the results")
+    one.add_argument("claim_set", metavar="claim-set", help="such as tasks/475edf736ec8")
+    one.add_argument("checks", nargs="*", metavar="check", help="a check's id in checks.json; all if none")
+    one.add_argument(
+        "--stale", action="store_true", help="only those with no result, or whose files have changed since"
     )
-    check.set_defaults(run=validate)
+    one.set_defaults(run=check)
 
     start = commands.add_parser("clean-start", help="ask a model what it was shown at start-up, and judge it")
     start.add_argument("model", nargs="?", help="a model's key in config/models.toml")
@@ -113,7 +185,7 @@ def parser() -> argparse.ArgumentParser:
     runs = commands.add_parser("clean-runs", help="rewrite stored answers that hold a private string")
     runs.set_defaults(run=clean_runs)
 
-    for command in (check, start, runs):
+    for command in (whole, stand, one, start, runs):
         command.add_argument("--json", action="store_true", help="answer in JSON")
     return top
 
@@ -122,6 +194,6 @@ def main(argv: Sequence[str] | None = None, suite: Suite | None = None) -> int:
     args = parser().parse_args(argv)
     try:
         return int(args.run(suite or Suite(*app.places()), args))
-    except (door.Refused, app.NotSetUp) as stop:
+    except (door.Refused, app.NotSetUp, checking.NoSuchCheck, Broken) as stop:
         print(f"refused: {stop}", file=sys.stderr)
         return REFUSED

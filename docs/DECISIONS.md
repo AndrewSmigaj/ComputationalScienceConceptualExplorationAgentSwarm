@@ -179,6 +179,7 @@ A yes for one action. It does not carry over to the next one.
 ## Waiting for the owner
 
 - **A critic is told the account's e-mail address by Claude Code itself** (found on 2026-12-29 by the first clean-start question, to Sonnet 5.6). Nothing of ours reached the model: no instruction file, no notes, no skills, no connectors, no project files. But Claude Code attaches a short block of its own with the account's e-mail address, and no switch for it was found in the program or its documentation. The address goes only to the maker's own models under the owner's own sign-in, and the door removes it from every answer it writes down. To decide: accept that, or have Claude look for a way round it (a separate long-lived sign-in token that the owner would create, then one test question). Until decided, the other two clean-start questions (Opus 5.6, Fable 5.2) are not sent.
+  The owner answered on 2026-12-29, 13:08, in one sentence whose two halves point opposite ways: it can be read as accepting this (the address does not bear on what a critic works out) or as not accepting it. Claude did not guess: it asked which was meant, and the two remaining clean-start questions stay unsent until the answer.
 - The yes for the remaining questions of the first critic experiment (step 10 of the plan), once the first three
   are measured.
 - For the next plan: the screens (sketches first); the shape of `tasks/<id>/ideas.json` (a draft, read unchanged

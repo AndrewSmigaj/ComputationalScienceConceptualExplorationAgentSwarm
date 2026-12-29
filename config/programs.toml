@@ -2,3 +2,9 @@
 
 [programs]
 claude = "claude"
+# checks: the offline Lean compile, the Python that runs a claim set's scripts, the time limit, and the
+# lock that shares this computer between sessions (left out of a command where the computer has none)
+og = "og"
+python = "python3"
+timeout = "timeout"
+mlock = "mlock"

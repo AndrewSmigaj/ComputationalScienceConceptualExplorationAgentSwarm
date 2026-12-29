@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Iterable
 
-from suite.domain.checks import Check, files_of
+from suite.domain.checks import Check, Result, named
 from suite.domain.claims import Claim
 from suite.domain.ideas import Ideas
 from suite.domain.shapes import Record
@@ -18,6 +18,7 @@ class ClaimSet(Record):
     id: str  # its folder, from the project's folder: tasks/475edf736ec8
     claims: tuple[Claim, ...] = ()
     checks: tuple[Check, ...] = ()
+    results: tuple[Result, ...] = ()  # every run of a check, in the order they were made
     ideas: Ideas | None = None
     files: frozenset[str] = frozenset()  # every file of the folder, as paths from it
     headings: dict[str, tuple[str, ...]] = {}  # the headings of each Markdown file among them
@@ -56,7 +57,7 @@ def _of_checks(claim_set: ClaimSet) -> list[str]:
     for check in claim_set.checks:
         found += [
             f"check {check.id}: '{name}' is not in the folder"
-            for name in files_of(check)
+            for name in named(check)
             if name not in claim_set.files
         ]
         if check.id not in used:

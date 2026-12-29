@@ -6,7 +6,6 @@ import json
 
 import pytest
 
-from suite.domain.asking import PRIVATE as MARK
 from suite.domain.asking import (
     Answer,
     Question,
@@ -14,13 +13,11 @@ from suite.domain.asking import (
     Usage,
     Yes,
     estimate,
-    private_hits,
-    redact,
-    redacted,
     refusal,
     start_findings,
     tokens_sent_at_most,
 )
+from suite.domain.private import MARK, hits
 from tests.support import CARRIER, MODEL, PRIVATE, a_question, a_record, a_start, a_yes, an_answer
 
 SHAPE = {"type": "object", "properties": {"verdict": {"type": "string"}}, "required": ["verdict"]}
@@ -44,7 +41,7 @@ def test_a_question_holding_a_private_string_is_refused_without_repeating_it(
 ) -> None:
     reason = refusal(a_question(**{field: text}), MODEL, a_yes(), [], PRIVATE, CARRIER)
     assert reason is not None and reason.startswith(said)
-    assert private_hits(reason, PRIVATE) == []
+    assert hits(reason, PRIVATE) == []
 
 
 def test_a_question_no_yes_covers_is_refused() -> None:
@@ -104,26 +101,6 @@ def test_the_estimate_is_our_text_counted_generously_the_carriers_and_the_most_t
     assert estimate(question, CARRIER) == 201 + CARRIER.tokens + 4_000
     with_shape = a_question(system="s" * 300, prompt="p" * 300, answer_schema=SHAPE)
     assert tokens_sent_at_most(with_shape, CARRIER) == 200 + -(-len(json.dumps(SHAPE)) // 3) + CARRIER.tokens
-
-
-def test_private_strings_are_replaced_whatever_their_capitals() -> None:
-    text = "From JORDAN EXAMPLE (jexample@example.org), in /home/jexample/x and /HOME/JEXAMPLE/y."
-    assert redact(text, PRIVATE) == f"From {MARK} ({MARK}), in {MARK}/x and {MARK}/y."
-    assert redact("Nothing here.", PRIVATE) == "Nothing here."
-
-
-def test_an_answer_is_written_down_without_private_strings_anywhere_in_it() -> None:
-    answer = an_answer(
-        raw='{"cwd": "/home/jexample/room"}',
-        text="Dear Jordan Example,",
-        structured={"notes": ["see /home/jexample/a"], "/home/jexample": 1},
-        start=a_start(plugins=("/home/jexample/plugin",)),
-    )
-    written = redacted(answer, PRIVATE)
-    assert private_hits(written.model_dump_json(), PRIVATE) == []
-    assert written.text == f"Dear {MARK},"
-    assert written.structured == {"notes": [f"see {MARK}/a"], MARK: 1}
-    assert redacted(an_answer(), PRIVATE) == an_answer()
 
 
 def test_a_clean_start_has_no_findings() -> None:

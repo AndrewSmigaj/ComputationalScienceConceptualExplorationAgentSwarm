@@ -176,7 +176,10 @@ def main():
         save(info, os.path.join(HERE, "atlas_dm4.json"), 4, True)
     elif what == "check":
         n, info = load("atlas_mono5.json")
-        print("PASS" if check(info) else "FAIL")
+        ok = check(info)
+        print("PASS" if ok else "FAIL")
+        if not ok:
+            raise SystemExit(1)
     elif what == "break":
         info = build(var_tables(5), 7579, 32, use_or=False)
         print("built without OR:", len(info), "functions")

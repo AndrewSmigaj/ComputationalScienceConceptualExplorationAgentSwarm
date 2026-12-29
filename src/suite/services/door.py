@@ -13,10 +13,10 @@ from suite.domain.asking import (
     Status,
     Yes,
     estimate,
-    redacted,
     refusal,
     start_findings,
 )
+from suite.domain.private import redacted
 from suite.ports import Ledger, ModelRunner
 
 

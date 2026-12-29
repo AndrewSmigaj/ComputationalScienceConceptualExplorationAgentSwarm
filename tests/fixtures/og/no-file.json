@@ -1,0 +1,1 @@
+{"ok": false, "verb": "lean", "refused": "no-file", "fact": "there is no file at /tmp/suite-check-recorded/lean/Nothing.lean", "fix": "og lean <file> [--warnings]   (one .lean file, compiled against this machine's judge image)", "exit": 2}

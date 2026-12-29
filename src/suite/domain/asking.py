@@ -12,11 +12,11 @@ from collections.abc import Sequence
 from enum import StrEnum
 from typing import Any, Literal
 
-from suite.domain.shapes import Record, map_strings
+from suite.domain.private import MARK, hits
+from suite.domain.shapes import Record
 
 # A token is at least about three characters of English or mathematics, so this never counts too few.
 CHARS_PER_TOKEN = 3
-PRIVATE = "[private]"
 
 
 class Role(StrEnum):
@@ -170,34 +170,6 @@ def estimate(question: Question, carrier: Carrier) -> int:
     return tokens_sent_at_most(question, carrier) + question.max_output_tokens
 
 
-def private_hits(text: str, private: Sequence[str]) -> list[tuple[int, int]]:
-    """Where `text` contains a private string: (its number in the list from 1, the character position)."""
-    lowered = text.lower()
-    return [
-        (number, lowered.index(entry.lower()))
-        for number, entry in enumerate(private, start=1)
-        if entry and entry.lower() in lowered
-    ]
-
-
-def redact(text: str, private: Sequence[str]) -> str:
-    """`text` with every private string replaced, whatever its capitals."""
-    for entry in sorted((e for e in private if e), key=len, reverse=True):
-        lowered, needle, kept, at = text.lower(), entry.lower(), [], 0
-        while (found := lowered.find(needle, at)) >= 0:
-            kept += [text[at:found], PRIVATE]
-            at = found + len(needle)
-        text = "".join([*kept, text[at:]])
-    return text
-
-
-def redacted(answer: Answer, private: Sequence[str]) -> Answer:
-    """The answer as it may be written down: no private string anywhere in it."""
-    return Answer.model_validate(
-        map_strings(answer.model_dump(mode="json"), lambda text: redact(text, private))
-    )
-
-
 def refusal(
     question: Question,
     model: Model | None,
@@ -212,7 +184,7 @@ def refusal(
         ("prompt", question.prompt),
         ("purpose", question.purpose),
     ):
-        for number, position in private_hits(text, private):
+        for number, position in hits(text, private):
             return f"the {name} contains private string number {number} of the list, at character {position}"
     if model is None:
         return f"'{question.model}' is not a model in config/models.toml"
@@ -267,6 +239,6 @@ def start_findings(record: RunRecord, carrier: Carrier) -> tuple[str, ...]:
     most = tokens_sent_at_most(question, carrier)
     if answer.usage.read > most:
         found.append(f"it read {answer.usage.read} tokens, and a clean start reads at most {most}")
-    if PRIVATE in answer.text:
+    if MARK in answer.text:
         found.append("its answer held a private string (removed before it was written down)")
     return tuple(found)

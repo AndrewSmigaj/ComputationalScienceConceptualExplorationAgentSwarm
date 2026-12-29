@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from typing import Protocol
 
 from suite.domain.asking import Answer, Carrier, Question, RunRecord
+from suite.domain.checks import Check, Result, Verdict
 from suite.domain.claimsets import ClaimSet
 
 
@@ -42,3 +43,23 @@ class ClaimSets(Protocol):
         """The claim set as its folder holds it now. Raises `Broken` when there is no such folder or one of
         its files cannot be read as its shape."""
         ...
+
+
+class CheckedClaimSets(ClaimSets, Protocol):
+    """The claim sets as running their checks needs them: what their files hold now, and a place for each
+    result."""
+
+    def fingerprints(self, claim_set_id: str, names: Iterable[str]) -> dict[str, str]:
+        """The fingerprint of each named file of the claim set that is there now."""
+        ...
+
+    def add_result(self, claim_set_id: str, result: Result) -> None:
+        """Add one result to the claim set's results. Earlier results are never changed."""
+        ...
+
+
+class CheckRunner(Protocol):
+    """Runs one check of a claim set on a copy of the files it may read, `inputs`, and no others. It never
+    raises for a check that fails or cannot be run: the verdict says so."""
+
+    def run(self, claim_set_id: str, check: Check, inputs: Sequence[str]) -> Verdict: ...

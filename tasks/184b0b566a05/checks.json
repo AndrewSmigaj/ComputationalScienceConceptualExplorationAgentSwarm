@@ -24,7 +24,11 @@
       "kind": "script",
       "id": "window-glue",
       "what": "Four claims about clamped windows on every small case: W-1, W-2 in one instance, claim 3 and W-4.",
-      "script": "check_window_glue.py"
+      "script": "check_window_glue.py",
+      "seconds": 60,
+      "code": [
+        "check_window_glue.py"
+      ]
     }
   ]
 }
