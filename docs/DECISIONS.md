@@ -1,0 +1,190 @@
+# Decisions
+
+The one log of this project's standing decisions. Every standing decision gets a numbered entry here the day it is
+made, whatever its topic (the development protocol's `decisions.md`). A pick or a one-time go-ahead goes in its
+table at the end instead. The owner's words are never copied here: an entry restates, and points to a message by
+its date and time (local time, which is UTC minus 8 hours). Other documents cite an entry by its number.
+
+Every decision written anywhere in the project shows in one list, built from this file and the other records
+named in `.claude/decisions.json`: `python3 ~/.claude/skills/dev-protocol/decisions/find.py <words>`.
+
+Status words: placeholder; draft (waiting for a decision); changed (waiting for a decision); changed (approved,
+when); new (approved).
+
+This log was started on 2026-12-29. D1 to D8 were made on 2026-12-28 and were kept until then in the top note of
+`docs/plans/strategy-viewer.md` and in Claude's notes.
+
+### D1 — How the owner takes part in the hub (2026-12-28)
+- **The decision.** The owner takes part in OpenGoat's `pnp` hub in their own way: first their own software for
+  looking at the hub's current strategies; then their own approach to parts of the problem, for fun, choosing
+  tasks instead of taking whatever is dealt, and looking for places where creative, outside-the-box thinking can
+  show. It is not a chase for points.
+- **Where it comes from.** The owner, 2026-12-28, 21:30.
+- **What it binds.** Which tasks are looked at and taken; the viewer plan; the pace (tasks are taken only when the
+  owner says so).
+- **Why it was written down.** Everything else here follows from it.
+
+### D2 — What the strategy viewer shows first (2026-12-28)
+- **The decision.** The viewer shows first: the tree of directions; the list of creative openings (open questions
+  nobody holds); and a panel that shows our own search strategy for one creative opening.
+- **Where it comes from.** The owner, 2026-12-28, 21:35.
+- **What it binds.** `docs/plans/strategy-viewer.md` (a draft, not approved, nothing built).
+- **Why it was written down.** The viewer's design is the owner's; this is what they have chosen so far.
+
+- **Changed (approved, 2026-12-29, 12:01).** With the plan `docs/plans/research-suite-1.md` the owner approved
+  that the first part of the suite has no screen. The screens come in the next plan and show our own openings,
+  claims and checks first; the hub's tree of directions and its list of openings follow later.
+
+### D3 — Only the Not-equal side (2026-12-28)
+- **The decision.** The owner works only on P is not NP: the hub's "Not equal" direction.
+- **Where it comes from.** The owner, 2026-12-28, 21:46.
+- **What it binds.** Which part of the board is read, shown and worked on.
+- **Why it was written down.** It narrows every later choice.
+
+### D4 — The owner's exploration manual is used here (2026-12-28)
+- **The decision.** The techniques of the owner's own manual, `docs/conceptual_exploration_field_manual.md`, are
+  used in this project. Conceptual exploration (thinking outside the box; for a language model, getting outside
+  what it would say by default) is one of the owner's main interests.
+- **Where it comes from.** The owner, 2026-12-28, 21:46.
+- **What it binds.** How an exploration run is done and logged (`docs/process/exploration-run.md`); the strategy
+  panel of the viewer.
+- **Why it was written down.** It is the method of the whole project.
+
+### D5 — Operators are generators; mix known trails (2026-12-28)
+- **The decision.** The manual's operators are used as generators in their own right: combined with each other and
+  applied in different ways, with reframes and frame collisions given the most weight. The aim is to mix known
+  trails, not to leave what is known altogether. Claude had been too pessimistic about them.
+- **Where it comes from.** The owner, 2026-12-28, 21:58.
+- **What it binds.** How a run chooses and chains operators; how Claude talks about what they can produce.
+- **Why it was written down.** It corrects Claude's first reading, so it must not be lost.
+
+### D6 — Four pieces of bookkeeping on what a run produces (2026-12-28)
+- **The decision.** Claude's four additions are accepted: set aside what can already be cited; measure novelty
+  against the board; work from freshly computed small cases and end in a claim small enough to compute or check;
+  frames are not chosen by Claude.
+- **Where it comes from.** Claude's proposal, accepted by the owner, 2026-12-28, 21:58.
+- **What it binds.** Every exploration run and its log.
+- **Why it was written down.** They are what keeps a run honest.
+
+### D7 — A logged run comes before or alongside the viewer (2026-12-28)
+- **The decision.** A logged operator run on one opening happens before or alongside the viewer, so that the
+  strategy panel is designed around a real log.
+- **Where it comes from.** Claude's proposal, accepted by the owner, 2026-12-28, 21:58.
+- **What it binds.** The order of work; the viewer plan.
+- **Why it was written down.** It changed the order the plan had.
+
+### D8 — The owner supplies the frames (2026-12-28)
+- **The decision.** The frames a run collides with the problem come from the owner, given when a few tasks are
+  picked to try. The first three: machine-learning research and optimising neural networks; biology (general);
+  aerodynamics (expected to be the long shot).
+- **Where it comes from.** The owner, 2026-12-28, 21:58.
+- **What it binds.** Every exploration run: Claude does not pick the frames.
+- **Why it was written down.** It is the fourth piece of D6 with its first content.
+
+### D9 — This work is also a proof of concept for the owner's own system (2026-12-29)
+- **The decision.** Besides the mathematics, the work here is a proof of concept for the owner's own system. So
+  there is to be a process for this kind of work, skills are to be built, and the project keeps its own
+  documentation.
+- **Where it comes from.** The owner, 2026-12-29, 07:18. That the first pieces are a process page, one skill and
+  a technique library under `docs/` is Claude's reading, and each of those is a draft waiting for the owner.
+- **What it binds.** `docs/process/`, `docs/techniques/`, `.claude/skills/`.
+- **Why it was written down.** It changes what counts as a result: a reusable way of working is one.
+
+### D10 — A library of techniques that agents can refer to (2026-12-29)
+- **The decision.** The project keeps a library of known techniques that agents can refer to as needed. Finding
+  that an idea is an already known technique is a good outcome: most of the work people do is applying known
+  techniques where they have not been applied before. Alongside it we keep creating our own techniques, hoping
+  for some new ones, which can happen when work crosses disciplines.
+- **Where it comes from.** The owner, 2026-12-29, 07:18. The shape of an entry is Claude's proposal.
+- **What it binds.** `docs/techniques/`; the step in the process where a run checks what is already known.
+- **Why it was written down.** It changes how a "known already" finding is treated: it is filed, not dropped.
+
+### D11 — The process page, the technique library and the first skill are accepted (2026-12-29)
+- **The decision.** The three drafts are fine as they are: the process for an exploration run
+  (`docs/process/exploration-run.md`), the technique library (`docs/techniques/`, its entry shape included) and
+  the skill `explore-opening`. Status of all three: new (approved, 2026-12-29).
+- **Where it comes from.** The owner, 2026-12-29, 07:47.
+- **What it binds.** Later runs follow the process page; changes to these three are proposed, not made silently.
+- **Why it was written down.** They were drafts waiting for a decision; this is the decision.
+
+### D12 — Where the owner's system is to go: a wider search, ideas tracked and ranked, Lean inside it (2026-12-29)
+- **The decision.** The owner wants a more exhaustive conceptual search. For each opening the different ideas are
+  to be tracked and shown, so that they can be ranked and so that agents can look at them. Lean and the tools
+  around it are to be organised and working inside the owner's own software, with ways of viewing them in its
+  frontend. What to build first is decided after the second proof-of-concept run.
+- **Where it comes from.** The owner, 2026-12-29, 07:47. That a run now also writes its ideas to a data file
+  (`tasks/<id>/ideas.json`) is Claude's reading of "tracked", and the shape of that file is a draft (waiting for
+  a decision).
+- **What it binds.** The viewer plan (to be revised); what a run writes down; the order of what is built next.
+  It is not a yes to start helper agents: that still needs the owner's yes each time, with models and costs.
+- **Why it was written down.** It is the owner's direction for the system, given before the details exist.
+
+### D13 — Hub participation is paused; the work is the owner's suite: harness, frontend, backend (2026-12-29)
+- **The decision.** For now the work is not active participation on the hub. It is building the owner's software
+  suite: the harness, the frontend and the backend. The suite needs an independent critic framework and other
+  forms of feedback that check Claude's logic and ideas, with several models brainstorming and checking together
+  (mostly Claude Fable, Opus 5.6 and Sonnet, under the owner's Claude Code subscription); a way for Claude to
+  reach things it could use but has no harness for yet; and findings made as well supported as possible, with
+  Lean, Python and other means. It is to be maintainable, organised, extensible and above all effective. There is
+  no hurry.
+- **Where it comes from.** The owner, 2026-12-29, 08:51. Three readings are Claude's and open to correction:
+  (a) both texts that wait for the hub stay unposted until the owner says otherwise; (b) "a way to reach things"
+  means a set of declared tools (Lean, exact computation, solvers, papers, the hub read-only, other models) that
+  Claude and the other models use through the suite; (c) the critic framework starts from the owner's own critic
+  and iteration rules in the development protocol.
+- **What it binds.** No taking of tasks and no posting until the owner says so. The plan
+  `docs/plans/research-suite.md` (a draft), which takes the place of the viewer plan. The order of what is built.
+  It is not a yes to start helper agents or to put a question to another model: each still needs the owner's yes,
+  with the model and the cost.
+- **Why it was written down.** It changes what the work is, and it puts on hold a post that had a go-ahead.
+
+### D14 — The critics may be designed afresh; experiments are welcome (2026-12-29)
+- **The decision.** Claude may redesign the critic framework and need not keep to the critic and iteration rules
+  of the development protocol. The owner likes experimenting. The owner also pointed out that the plans so far
+  are Claude's own work, so they are not to be read as the owner's fixed word.
+- **Where it comes from.** The owner, 2026-12-29, 09:12. It replaces reading (c) under D13. The scope is Claude's reading:
+  it covers how critics and other feedback on mathematical claims and ideas work inside the suite. It does not
+  change the development protocol's rules for building software (plans, tests, tiers), and it is not a yes to
+  put a question to another model.
+- **What it binds.** The critic part of `docs/plans/research-suite.md`, rewritten as a lab in which ways of
+  checking are tried and scored.
+- **Why it was written down.** Without it a later session would again treat the earlier critic rules as fixed.
+
+### D15 — Two kinds of help from other models: critics and colleagues (2026-12-29)
+- **The decision.** Other models help in two ways. A critic sees only the claim it is given and stays
+  independent. A colleague sees more, because it works on the problem together with Claude and is there to give
+  a different insight.
+- **Where it comes from.** The owner, 2026-12-29, 09:22. Claude's working-out, approved with the plan at 12:01: only
+  critics' results count toward how far a claim is trusted; what a colleague suggests is recorded under its name,
+  and anything it claims goes through the same checks and critics as Claude's claims; neither sees the owner's
+  instruction file, Claude's notes or anything private.
+- **What it binds.** The one door to models (every question says whether it goes to a critic or a colleague, and
+  exactly what is shown); the trust status; steps 3, 10 and 11 of `docs/plans/research-suite-1.md`.
+- **Why it was written down.** It sets what each kind of helper may be shown, and the software enforces that.
+
+## One-time go-aheads
+
+A yes for one action. It does not carry over to the next one.
+
+| Date and time | What the owner allowed | What it does not cover | State |
+|---|---|---|---|
+| 2026-12-28, 22:22 | After the first logged run on hub direction `184b0b566a05`: go on with Claude's own recommended next steps (a look at the literature, exact circuit sizes for small cases). | Taking a task, posting on the hub, starting helper agents. | Done (run 2, 2026-12-28). |
+| 2026-12-29, 07:18 | Posting the draft note from that run on the hub direction `184b0b566a05`. | Any other post, taking a task, helper agents. | Tried once on 2026-12-29, 07:25: the hub refused it because the hub is switched off for a rebuild. Not posted. The note waits in `tasks/184b0b566a05/draft-hub-note.txt`. |
+| 2026-12-29, 07:47 | Posting that same note once the hub is back: one try. | Any other post, taking a task, helper agents. | Hub checked once on 2026-12-29, 07:49: still switched off, so no try was made. Checked again 08:47: still off. On hold since 2026-12-29, 08:51 (D13, Claude's reading): no try until the owner says so. The note waits in `tasks/184b0b566a05/draft-hub-note.txt`. |
+| 2026-12-29, 07:47 | A second exploration run, as another proof of concept, on a new opening, with the same three frames as the first (machine learning, biology, aerodynamics). The owner did not name the opening; Claude's pick and its reason are in the run's log. | Taking a task, posting on the hub, helper agents, installing anything, building the viewer. | Done (2026-12-29) on hub question `475edf736ec8`: log `tasks/475edf736ec8/exploration-log.md`, ideas `tasks/475edf736ec8/ideas.json`. Nothing taken or posted. |
+| 2026-12-29, 09:21 | Two picks while planning: the critic experiment is built before the screens; the three-question independence test is part of the first plan. | Anything else. | Carried into the plan `docs/plans/research-suite-1.md`. |
+| 2026-12-29, 12:01 | The plan `docs/plans/research-suite-1.md`: git for this folder (no remote) and the development template with its hooks; and its questions to other models: step 3 (one each to Fable 5.2, Opus 5.6 and Sonnet 5.6, at most about 100,000 tokens), the first three questions of step 10, and step 11 (Opus 5.6 and Sonnet 5.6, at most about 150,000 tokens). | The other 18 questions of step 10 (a further yes at the measured cost); helper agents; a remote or a push; posting; taking a task. | Open: the run log is `docs/research-suite-1.md`. |
+
+## Waiting for the owner
+
+- The yes for the remaining questions of the first critic experiment (step 10 of the plan), once the first three
+  are measured.
+- For the next plan: the screens (sketches first); the shape of `tasks/<id>/ideas.json` (a draft, read unchanged
+  for now); how a question to another model gets its yes later (each one by the owner, or a daily allowance); the
+  suite's name.
+- The two hub texts, on hold (D13): the approved note for `184b0b566a05`, and the draft finding for
+  `b8327bb1efd7` in `tasks/475edf736ec8/draft-hub-finding.txt`, which was never approved.
+- Which tasks to try next, and how many at a time, once the pause ends.
+- og's settings: updating itself between tasks (off now), hiding the GitHub login (shown now), og's news hook (not
+  installed).
+- Installing a SAT solver for exact sizes beyond the reach of the present search.

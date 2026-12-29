@@ -1,0 +1,60 @@
+{
+  "_readme": "The project's records of decisions, and the reader for each shape (the shared development protocol: ~/.claude/skills/dev-protocol/decisions.md). The Decisions list is BUILT from these every time (`python3 ~/.claude/skills/dev-protocol/decisions/find.py <words>`). Nobody writes to the list. A new standing decision gets its number in the first record below, the day it is made.",
+  "records": [
+    {
+      "name": "Decision log",
+      "key": "log",
+      "reader": "entries",
+      "path": "docs/DECISIONS.md",
+      "entry": "^### (?P<id>D\\d+) \u2014 (?P<title>.+)$",
+      "kind": "standing",
+      "topic_from": "words"
+    },
+    {
+      "name": "Rule pages",
+      "key": "rule",
+      "reader": "entries",
+      "path": ".claude/rules/*.md",
+      "_note": "The owner's own rules that are always in view. A line marked `from: derived` is Claude's working-out, so it is left off the list of decisions.",
+      "entry": "^- \\*\\*(?P<id>[A-Z]+-\\d+)\\*\\* (?P<title>.+)$",
+      "skip": "from: derived",
+      "kind": "standing",
+      "topic_from": "words"
+    }
+  ],
+  "sweep": {
+    "_readme": "`also`: what else a sweep of this project reads besides the owner's saved messages.",
+    "also": []
+  },
+  "compact": {
+    "_readme": "`keep`: this project's own lines for what a compaction's summary must keep.",
+    "keep": [
+      "docs/DECISIONS.md and its two tables at the end",
+      "the plan docs/plans/research-suite-1.md and its run log docs/research-suite-1.md: the step in hand and where it stopped",
+      "which questions to other models are still covered by the owner's yes, and the tokens used so far",
+      "the hub is paused (D13): two texts on hold, nothing posted or taken"
+    ]
+  },
+  "topics": [
+    {
+      "name": "The suite",
+      "words": "suite|critic|colleague|\\bchecks?\\b|trust|claim|\\blean\\b|model|screen"
+    },
+    {
+      "name": "The hub",
+      "words": "\\bhub\\b|\\bog\\b|task|post|board"
+    },
+    {
+      "name": "Exploration",
+      "words": "operator|frame|manual|technique|explor|library|run\\b"
+    },
+    {
+      "name": "The viewer",
+      "words": "viewer|panel|tree|openings"
+    },
+    {
+      "name": "How we work",
+      "words": "decision|\\bplans?\\b|process|record|skill|documentation|compact|agent"
+    }
+  ]
+}

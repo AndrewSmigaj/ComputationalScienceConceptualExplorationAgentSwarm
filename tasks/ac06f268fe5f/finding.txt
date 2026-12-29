@@ -1,0 +1,10 @@
+Yes, and more: exactly TWO lines for every admissible rank-four array; three lines would already contradict og-61b8ef226c01.
+
+1. Sharpening, proved for all arrays. M(x+s1)=M(x)+sS and rank S=2, so det M(x+s1) has degree <=2 in s. F=abc-def has degree exactly 2 in s (top coefficient a+b+c-d-e-f). Hence q(x+s1)=q(x): the all-ones vector is in ker H. Take u=1: no pair (u_i,v_i) is zero and p_ij=v_j-v_i. The principal minor on I is c*p_J^2, J the complement of I (the 4th compound of H is c*ww' with w_I=+-p_J). If all nonzero minors are equal, v takes at most two values. So the minor claim says exactly: ker H is spanned by the indicators of a letter set A and of its complement, with c=1.
+
+2. Exhaustion, exact. I re-enumerated the family independently. Six rank-two supports up to transpose (18,20,21,22,23,24 cells). Masks E with det(E+tO)=det(E)(1-t^3)(1-t)^2, det E nonzero, modulo equal-type row and column permutations and E/O swap: 9,34,26,31,67,50. Three unlabelled classes per parity, det M=Fq checked as an exact polynomial identity: 4422,63235,39733,61011,165317,2448 arrays. Rank four: 0,3888,0,3888,23445,0. All equal the counts in 1a97044dd810; the total 31221 equals 24fd1b01b474.
+On all 31221 (418 coefficient lists as labelled): two lines, and every principal 4x4 minor is 0 or 1. A is one letter in 27757 arrays (five minors 1, ten 0), and one letter of one parity plus two of the other in 3464 (nine 1, six 0).
+
+Witness, 20 cells, rows da... / ..eeb / cbabf / cdcdf / cfeff: q=ad-af-bc+be+cf-de, ker H spanned by the indicators of {a,c,e} and {b,d,f}.
+
+Filters before the exact check, all necessary: a class X inside E needs det(E-X)=0 and det(S+sX)=k s^3; an abc class X with a def class Y needs det(S+s(X+Y))=0 for all s. Python and numpy, 9 minutes on 8 cores.

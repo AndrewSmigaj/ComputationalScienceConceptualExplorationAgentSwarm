@@ -1,0 +1,13 @@
+Idea, not a proof; no method for K-FLOOR. A dial between one slice and Razborov's theorem, in plain AND/OR circuits (note 047f3ec10ac1 above measures joins with free threshold inputs).
+
+For monotone g on N bits, W[a,b] is g clamped to layers a..b (0 below, 1 above). S_l = W[l,l] is the slice; W[0,N] = g.
+
+1. [Lean, function level, compiled locally with og lean, not handed in] W[a,a+1] = S_{a+1} OR (S_a AND H) for every H that is 1 on yes-inputs of weight a and 0 on no-inputs of weight a+1, and W[a,a+1] is itself such an H. So, given both slices, the join costs a smallest monotone separator plus 2 gates, and never less than it.
+
+2. [Lean, same] With F = W[a,a+t-1] and z^j = z with bit j cleared: W[a,a+t](z) = [at least N-a-t+1 of F(z^1..z^N) are 1] OR S_{a+t}(z). So size(W[a,a+t]) <= N*size(F) + size(S_{a+t}) + poly(N): a floor for any window of fixed width gives a slice floor. The move is Dunne's (1984; Wegener 1987, Thm 14.3) for a slice and the next.
+
+3. [by hand, unchecked] (a) For a small enough to fit a clique-free graph on the other vertices, fixing edges turns W[a,a+C(u,2)] into k-clique on u vertices; by Alon-Boppana, windows of about log^6 N layers need superpolynomial size. (b) A monotone circuit for clique given all N+1 slices of its input for free still needs Razborov's size up to poly(N): on bare k-cliques and on (k-1)-partite tests of one weight, every slice is a threshold.
+
+Question. Sep(a,b) = least monotone size separating a-edge graphs with a k-clique from b-edge graphs with none. b = a is the slice. A floor at any fixed gap gives K-FLOOR (by 2). A gap of about log^6 N is settled (3a, 3b). For a growing gap below about log^2 N nothing is known to me: restriction gives nothing there, and a floor is not known to give K-FLOOR.
+
+Exact small case (circuit need only be right inside the window): triangle on 4 vertices needs 9 gates on any window containing layer 3, 5 on layer 4 alone, 5 for the 3 vs 4 separator.

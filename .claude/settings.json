@@ -1,0 +1,99 @@
+{
+  "$comment": "The dev-protocol hooks (~/.claude/skills/dev-protocol). Each one does nothing where the skill is not installed (a collaborator's clone), so the project still works there. The plan, stop and session hooks follow SKILL.md and need .claude/testing.json; the decisions hooks (decisions_gate, decisions_sweep, compact_keep, memory_write, rules_to_helpers) follow decisions.md and need .claude/decisions.json. A hook added here is only certain to be read when Claude Code starts.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.claude/skills/dev-protocol/hooks/helper_model.py\"; [ -f \"$f\" ] || exit 0; python3 \"$f\"",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "ExitPlanMode",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.claude/skills/dev-protocol/hooks/plan_gate.py\"; [ -f \"$f\" ] || exit 0; python3 \"$f\"",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.claude/skills/dev-protocol/hooks/decisions_gate.py\"; [ -f \"$f\" ] || exit 0; python3 \"$f\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.claude/skills/dev-protocol/hooks/stop_gate.py\"; [ -f \"$f\" ] || exit 0; python3 \"$f\"",
+            "timeout": 60
+          },
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.claude/skills/dev-protocol/hooks/decisions_sweep.py\"; [ -f \"$f\" ] || exit 0; python3 \"$f\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.claude/skills/dev-protocol/hooks/session_context.py\"; [ -f \"$f\" ] || exit 0; python3 \"$f\"",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.claude/skills/dev-protocol/hooks/decisions_sweep.py\"; [ -f \"$f\" ] || exit 0; python3 \"$f\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.claude/skills/dev-protocol/hooks/compact_keep.py\"; [ -f \"$f\" ] || exit 0; python3 \"$f\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.claude/skills/dev-protocol/hooks/memory_write.py\"; [ -f \"$f\" ] || exit 0; python3 \"$f\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "^(Explore|Plan)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.claude/skills/dev-protocol/hooks/rules_to_helpers.py\"; [ -f \"$f\" ] || exit 0; python3 \"$f\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

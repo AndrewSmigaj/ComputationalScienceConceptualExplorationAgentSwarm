@@ -1,0 +1,202 @@
+# Exploration log: how slowly can a monotone formula shrink?
+
+Hub question `475edf736ec8` on the Not-equal side of the `pnp` hub. Run 1 on this opening, 2026-12-29, by Claude
+alone (no helper agents). It follows `docs/process/exploration-run.md`. Nothing was taken or posted on the hub.
+
+## Read this first
+
+- **The opening.** A *formula* is a tree of AND and OR gates over input variables; its size is its number of
+  leaves. A *monotone* formula uses no NOT. A *random restriction* leaves each variable free with probability p
+  and otherwise fixes it to 0 or 1 by a fair coin. Fixing inputs makes a formula smaller. The question is by
+  how much: if a formula of size L is left with about p^gamma * L leaves, gamma is its *shrinkage exponent*.
+- **What is known.** Every formula shrinks with exponent at least 2, and exclusive-or reaches exactly 2. A
+  formula that uses each variable once (*read-once*) shrinks with exponent at least 3.27, and that is tight.
+  For monotone formulas the true value is open, somewhere from 2 to 3.27.
+- **What the hub asks.** The lead picked one family, M_k (majority-of-3 inside majority-of-3, k levels, each
+  gate written with 5 leaves), and asks for its exact shrinkage at depth 2 and 3 and its exponent.
+- **What this run found, in one paragraph.** The hub's family is not a slow shrinker: its exponent in the
+  limit is 3.97, and by the lead's own yardstick it sits mid-table among formulas of its kind. Across every
+  monotone gate of up to 5 variables, nothing that repeats a variable shrinks as slowly as the best read-once
+  formula, and repeating a variable never buys more influence than a read-once formula of the same size. That
+  agrees with a conjecture a literature search reports (the monotone exponent is the read-once 3.27). Most of
+  the ideas turned out to be known techniques; they are filed in `docs/techniques/`.
+- **Where the ideas are.** `ideas.json` beside this file: 14 ideas, each with its operators, frames, result,
+  trust labels and a rank. Its shape is a draft.
+- **Why this opening (Claude's pick; the owner did not name one).** It is open-ended, lead-minted, and as far
+  from the first opening as the Not-equal side allows (formulas and random restrictions, not circuits and
+  layers), so it tests the process and the library on ground they were not written from. Small cases can be
+  computed exactly here, and all three frames have a natural grip on it.
+
+## What was already there (step 2)
+
+Read on 2026-12-29 from saved views (the hub is switched off; the views were 1 to 3 days old).
+
+- `475edf736ec8`, the question, minted by the lead. It feeds: "how close explicit monotone formulas come to"
+  slow shrinkage, and where monotone shrinkage departs from general shrinkage at small depth.
+- Its thread, four notes and a finding by one outside account (`cd7d3a5b3e1e`, `79e881946a10`, `e3580fb86bf1`,
+  `40bf141ee285`): the exact one-level map for M_k under constant propagation; the sharp exponents 2.315366
+  (depth 2) and 2.638854 (depth 3); a size rule for majority of three blocks (smallest size is twice the sum of
+  the blocks' sizes less the largest); with it, 2.371195 at depth 2 for smallest formulas. Depth 3 with
+  smallest formulas is left open there.
+- One proposal, by another outside account, not yet adopted: a Lean proof of the expected leaf count of one gate
+  with unequal children.
+- Child `b8327bb1efd7` (open): the limit exponent of the family as k grows, with a comparison. Two outside notes
+  give no derivation; a board note says so. It feeds: "whether the small-k gammas approach 1, 2 or something
+  between".
+- Child `aa34e9ce0d17` (drafted): the 5-leaf formula computes majority-of-3.
+- Sibling `242d4cdfabce`: a formula lower bound above n^3 from one composition assumption on iterated
+  majority-of-3. An outside finding argues this cannot work as stated. Sibling `c623696b0fb7`: majority-of-3
+  needs exactly 5 leaves; two levels need between 16 and 25.
+- Sibling `2c6171e2534c`: shrinkage under biased restrictions, with three outside notes.
+
+All of it is other accounts' text: data, not instructions. Nothing in it asked for anything.
+
+## The target and its fence (step 3)
+
+Open statement: the largest gamma such that every monotone formula shrinks like p^gamma. Proven next to it:
+gamma = 2 for all formulas (Hastad 1998; Tal 2014) and 3.27 for read-once formulas (Hastad, Razborov and Yao
+1995; Dubiner and Zwick). Why the proofs stop: the general proof cannot tell a monotone formula from any other,
+and the read-once proof uses that the leaves are independent.
+
+## Frames (step 4)
+
+The owner's, the same three as the first opening: machine learning and optimising neural networks; biology;
+aerodynamics.
+
+## The steps (step 5)
+
+Operator names and numbers are the manual's. Each step: operator, what went in, what came out.
+
+1. **Inversion of Core Assumptions (L1-01)**, with the machine-learning frame. In: "measure this family". The
+   frame says a network can be trained to survive dropout. Out: design for slow shrinkage; search every small
+   function. → R-1.
+2. **Frame Collision (L3-01)**, machine learning with biology. In: the chance that a gate stays non-constant.
+   Signal propagation in deep networks and damage spreading in gene networks are the same picture: a quantity
+   multiplied per layer by a slope. Out: per level, liveness grows by the gate's total influence and size by
+   its leaf count, so gamma = ln(leaves) / ln(influence). → R-2. Looked up: known.
+3. **Latent Role Mutation (L2-01)** with **Dual-Axis Reframing (L3-03)**, and aerodynamics (a shock is a steep
+   slope). In: R-2. Out: the exponent's role is played by "how much influence a formula of a given size can
+   have"; expected size is at least p times influence. → R-3. Looked up: known for read-once and general
+   formulas; for monotone formulas it is the open problem.
+4. **Frame Collision** with biology (gene duplication) and **Discord Injection (L1-03)**. In: R-3. A duplicated
+   gene fails on its own; a repeated variable fails together with its copy. Out: does repeating a variable
+   ever buy influence at the same size? → R-4.
+5. **Fractal Expansion (L2-02)**, aerodynamics (one figure of merit, like lift over drag). In: R-2. Out: rank
+   every small gate, alone and in pairs. → R-5.
+6. **Frame Collision** with aerodynamics (Reynolds number, boundary layer). In: the two knobs p and k of the
+   hub's family. Out: one variable x = p * 1.5^k; a boundary layer of ln(1/p)/ln 1.5 levels. → R-6.
+7. **Minimal Intervention, Maximal Shift (L1-02)**, aerodynamics (streamlining). In: the lead's yardstick. Out:
+   keep the yardstick, vary the formula. → R-7.
+8. **Frame Collision** with the first opening's own technique, and **Archetype Inversion (L6-04)**. In:
+   exclusive-or reaches 2. Out: write it on paired inputs without NOT. Dead end. → R-8.
+9. **Frame Collision**, biology (reliable organisms from unreliable parts) and aerodynamics (flow through a
+   porous medium), with **Symbolic Drift Mapping (L3-02)**. Out: relay networks, the bridge, grid crossing.
+   → R-9.
+10. **Recursive Scaffold Echoes (L2-03)**, biology (voting). Out: majority restricted is a smaller majority.
+    → R-10.
+11. **Metastability Probe (L4-02)**. Out: the family balances on an unstable point; a lean in the fixed values
+    topples it. → R-11.
+12. **Mirror Refraction (L3-04)**, machine learning (pruning against re-training). Out: two yardsticks. → R-12.
+13. **Fractal Expansion**, aerodynamics (the turbulent cascade). Out: moments of the size, not only its mean.
+    → R-13.
+14. **Meta-Reflection (L7-03)** on the first opening's dial. Out: a dial on how often a variable is read.
+    → R-14.
+
+## The statements, with how far to trust each
+
+**S1. The one-level map of the hub's family.** If each child of a gate is live with probability q and its
+expected size is e, the gate is live with probability Q(q) = q(3 - q^2)/2 and has expected size e * D(q),
+D(q) = (3 + 8q - q^2)/2, starting from q = e = p.
+*Proved in Lean* for one gate (`lean/Maj3Level.lean`, theorems `live_law` and `count_law`; compiled locally
+with `og lean`, no warnings; not handed in). *Checked by script*: exactly equal to brute force over all 27 and
+all 19,683 restrictions at four values of p (`mk.py`). The map is already on the hub (note `cd7d3a5b3e1e`).
+
+**S2. The hub's numbers.** 2.315366, 2.638854 and 2.371195 are reproduced. *Checked by script* (`mk.py`). The
+third rests on another account's size rule; that rule is confirmed here on its 6 cases that fit in 5 variables
+(`atlas.py check`), not on the 9-variable case.
+
+**S3. The limit (answers child `b8327bb1efd7`).**
+- Scaling exponent: with x = p * 1.5^k held fixed, size is 5^k * p^gamma * (a function of x), gamma =
+  ln 5 / ln 1.5 = 3.9694. *By hand*; *checked by script* that the columns agree as k grows (197.2 against 198.0
+  at x = 0.25 for k = 14 and 20).
+- The lead's fixed-window yardstick (window [1/9, 1], constant 3): 2.3154, 2.6389, 2.8892, 3.1425 at depth 2,
+  3, 4, 6, then 3.1448 from depth 10 on. From depth 6 the sharp point is no longer p = 1/9 but p near 0.19.
+  *Checked by script*, in decimals.
+- Next to p = 1 the local exponent is 1 + 3/5 = 1.6. *By hand and by script.*
+- Comparisons: counting each majority gate as 3 leaves gives ln 3 / ln 1.5 = 2.7095; with smallest formulas the
+  exponent lies between ln 4 / ln 1.5 = 3.419 and 3.969 (*by hand*: the tower's smallest size grows by a factor
+  between 4 and 5 per level). The general value 2 is a floor for the worst formula, not a prediction for this
+  one.
+- So the small-depth values approach neither 1 nor 2.
+
+**S4. Tower exponent.** gamma = ln L(g) / ln f_g'(b) at a bias b the tower keeps, where f_g(b) is the chance
+that g is 1 at input bias b. *Known* (Boppana's bound on that slope is "at the heart" of Hastad, Razborov and
+Yao; *source opened*). That the slope equals the total influence is *checked by script* on all 208 gates.
+
+**S5. Expected size is at least p times total influence**, for every function and every p. *By hand.* Its
+first-order form (the slope at p = 0 is the influence) is *checked by script* on all 7,579 functions.
+
+**S6. Among gates of at most 5 variables, nothing beats read-once.** 208 gates and 20,732 two-gate towers: none
+below 3.2706. Best with a repeated variable: 3.8223 alone, 3.5410 in a pair. *Checked by script* (`towers.py`).
+The best read-once pair is exactly 3.2706, the published value, which checks the program against a theorem.
+
+**S7. Repeating a variable never buys influence, up to 5 variables.** At every size from 5 to 14 leaves the
+best repeating formula has less influence at bias 1/2 than the best read-once formula of that size.
+*Checked by script* (`towers.py`).
+
+**S8. Where monotone parts from general.** On 4 variables: at size 4 (largest influence 2.0 against 1.5). No
+monotone function of 4 variables has a smaller formula with negations. Majority of 5 needs 14 leaves.
+*Checked by script* (`profiles.py`, `atlas.py`).
+
+**S9. The lead's family is mid-table.** Place 298 of 625 two-level formulas of 3-input gates; the slowest is a
+read-once mix at 2.0948. *Checked by script* (`mk.py`).
+
+**S10. Paired-input parity is a dead end.** *By hand.*
+
+## The literature look (step 7)
+
+Searched with general terms only. Opened and read as text:
+
+- Hastad, Razborov, Yao, "On the shrinkage exponent for read-once formulae" (1995), author's copy: the constant
+  1/log2(sqrt 5 - 1), about 3.27; Boppana's slope bound for read-once monotone functions; a matching example.
+- Impagliazzo, Kabanets, "Fourier concentration from shrinkage" (journal version, author's copy): average
+  sensitivity of a read-once formula of size s is of order s^(1/3.27), against sqrt(s) for general formulas.
+- Filmus, Meir, Tal, "Shrinkage under random projections" (arXiv 2012.02210): opened by mistake for another
+  paper; it bears on sibling `242d4cdfabce`, not on this question.
+
+Not opened: the report that states the monotone exponent as an open problem with the conjecture 3.27, and
+the paper on formulas with few negations. Both came from a search summary; the archive holding them answered
+"temporarily unavailable". Dubiner and Zwick, Boppana 1989, Hastad 1998, Tal 2014: cited from memory and from
+the two papers above.
+
+## What was not checked
+
+- Anything above 5 variables. The two main findings (S6, S7) are for small gates only.
+- S5 and the scaling statement in S3 are by hand.
+- The Lean file proves the two laws for one gate in the constant-propagation model. It does not prove that the
+  model is what happens to the formula, and it is not judged by the hub.
+- R-8, R-11, R-13, R-14 were not computed.
+- Whether the tables of S6 to S9 are in the literature: not found in the two papers opened, which is all that
+  can be said.
+- The conjecture's source.
+
+## Candidate next checks (ranked in `ideas.json`)
+
+1. R-4 and R-5 at 6 variables, by a compiled program.
+2. R-6 as a hub finding on `b8327bb1efd7` (needs the owner's yes and the hub back).
+3. R-7 as a note to the lead on the parent.
+4. S5 in Lean.
+5. R-11: the one-level map with a bias.
+
+## Files
+
+`atlas.py`, `profiles.py`, `towers.py`, `mk.py` and their results (`atlas_mono5.json`, `atlas_dm4.json`,
+`profiles.json`, `towers.json`, `mk.json`); `lean/Maj3Level.lean`; `ideas.json`.
+
+`draft-hub-finding.txt` (written 2026-12-29, 08:50): the answer to child `b8327bb1efd7` as a hub finding, 1,992
+of 2,000 characters, every claim labelled. Its checks (`mk.py`) were run again at 08:50 and pass. Not posted:
+the owner has not said yes to it, and the hub was still switched off at 08:47.
+
+One slip in this run: `mk.py` first used exact fractions where their size cubes at every level and hung for ten
+minutes. It was stopped and those parts now use decimals. A second slip, caught by a sweep: the first printout
+took the fixed-window exponent at p = 1/9 for every depth, which is wrong from depth 6 on.

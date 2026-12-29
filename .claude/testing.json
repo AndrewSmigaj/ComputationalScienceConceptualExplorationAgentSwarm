@@ -1,0 +1,16 @@
+{
+  "$comment": "dev-protocol: what counts as code, which checks each area needs at each tier, and the commands. See ~/.claude/skills/dev-protocol/SKILL.md. Research scripts in tasks/ are not code here: they are guarded by their declared checks (suite check).",
+  "code": ["src", "tests", "tools"],
+  "testMap": "docs/testing.md",
+  "reportsDir": "docs/testing/reports",
+  "activeRunLog": "docs/research-suite-1.md",
+  "commands": {
+    "step": "python3 tools/verify.py --tier step",
+    "plan": "python3 tools/verify.py --tier plan",
+    "release": "python3 tools/verify.py --tier release",
+    "defer": "python3 ~/.claude/skills/dev-protocol/hooks/stamp.py defer \"<why not yet>\""
+  },
+  "shared": ["src/suite/domain", "src/suite/ports.py"],
+  "areas": {},
+  "checks": {}
+}

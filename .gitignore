@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+test-results/
+node_modules/
+# saved views of the hub: other accounts' text, large, kept out of history
+data/hub-snapshots/
+.claude/settings.local.json
+.claude/testing.local.json

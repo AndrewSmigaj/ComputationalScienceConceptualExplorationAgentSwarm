@@ -1,0 +1,13 @@
+# <The area>: the rules always in view
+
+Rename this file to `<area>.md` when the area has rules an agent must never work without (how the player is drawn,
+how money is handled). Until then it is not loaded. Keep it to 15 rules of one sentence each; the rest live in the
+decision log. No folder list at the top: a page without one is loaded at every start and after every compaction.
+
+How to read a line: its number, the rule, where it comes from, and what checks it. `from:` with a date and time is
+the owner's own message (a fresh reader confirmed the line says what they said; `.claude/rules/traces.jsonl`,
+written by `python3 ~/.claude/skills/dev-protocol/decisions/rule_pages.py trace`). `derived` is Claude's
+working-out of how to carry a rule out, and carries no authority of the owner's.
+
+- **AR-1** <the rule, one sentence>. · from: <YYYY-MM-DD HH:MM:SS> · check: <a test file that exists>
+- **AR-2** <how AR-1 is carried out>. · from: derived (AR-1) · judged by: <a yes/no question>

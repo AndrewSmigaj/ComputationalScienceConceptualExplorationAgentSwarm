@@ -1,0 +1,21 @@
+#!/bin/sh
+# dev-protocol: the commit tier (fast static checks only; tests belong to the step tier).
+# Activate once per clone, repo-local, never global:  git config core.hooksPath .githooks
+# Skipping it (git commit --no-verify) needs the owner's OK.
+ROOT="$(git rev-parse --show-toplevel)"
+if [ -f "$ROOT/tools/verify.py" ]; then
+  python3 "$ROOT/tools/verify.py" --tier commit || exit 1
+fi
+
+# Rule pages (decisions.md), where the shared skill is installed; a collaborator without it is left alone.
+# A commit that changes a page is refused while a page has a problem; any other commit is told and let through.
+RULES="$HOME/.claude/skills/dev-protocol/decisions/rule_pages.py"
+if [ -f "$RULES" ] && [ -d "$ROOT/.claude/rules" ]; then
+  if git diff --cached --name-only | grep -q '^\.claude/rules/'; then
+    python3 "$RULES" validate --repo "$ROOT" || exit 1
+  else
+    python3 "$RULES" validate --repo "$ROOT" \
+      || echo "rule pages: no page is in this commit, so it goes through; fix the above before a page changes" >&2
+  fi
+fi
+exit 0
