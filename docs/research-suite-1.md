@@ -53,6 +53,12 @@ of `critic-lab/keys` pass and are fresh. A worst-case `attack` question on an it
 and names a later step that only carries it on (L-4: step 7 states the wrong formula that step 6 made); and
 where an experiment's records go (`critic-lab/experiments/` would be read as a claim set as things stand).
 
+Found while writing L-3, not changed yet: the real W-3 (`tasks/184b0b566a05/claims.json`, steps 2 to 4) says
+each slice "equals a count" on the yes-tests and on the no-tests kept, and swaps the slice for "that count".
+They are two counts, one apart ("at least l edges" on a bare clique, "at least l+1 edges" on a no-test with m
+edges), and one count that fits both exists only when m is not k(k-1)/2. That holds for the edge counts W-3
+keeps (far more edges than a k-clique has), so the claim stands; its wording should say so. For the report.
+
 Still open, for when a claim's own statement is traced (no plan covers that yet): these numbers of the claims
 are printed by the scripts and are in no output file, so no check holds them: the counts 208 and 20,732 and the
 pair value 3.5410 of S6, the size-by-size comparison of S7, the influence comparison and "majority of 5 needs
