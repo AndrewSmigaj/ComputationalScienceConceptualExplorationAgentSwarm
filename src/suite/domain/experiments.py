@@ -106,6 +106,7 @@ class Outcome(StrEnum):
     DIFFERS = "differs from ours"
     TO_READ = "to be read"  # an objection nobody has read against the key yet
     NOT_SCORED = "not scored"  # there is no key and no number of ours to hold it against
+    DECLINED = "declined by the model asked"  # its maker's safeguards flagged the question
     NO_ANSWER = "no answer"
     NOT_ASKED = "not asked"
 

@@ -18,10 +18,13 @@ from suite.domain.asking import Answer, Carrier, Launch, Question, StartUp, Usag
 from suite.domain.private import MARK
 
 # Environment switches: nothing of the owner's instruction files or of Claude's notes is loaded, no connector
-# of the account is attached, and the program does not update itself in the middle of an experiment.
+# of the account is attached, the program does not update itself in the middle of an experiment, and it
+# never hands a question to another model than the one named (it does so by itself when the model's maker
+# declines a question in the model's place; seen on 2026-12-29, when Opus 5.5 answered for Opus 5.6).
 SWITCHES = {
     "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
     "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+    "CLAUDE_CODE_NO_MODEL_FALLBACK": "1",
     "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
     "DISABLE_AUTOUPDATER": "1",
 }
@@ -148,31 +151,68 @@ def read_output(printed: str) -> Answer:
         ),
         None,
     )
+    refusal = next(
+        (m for m in messages if m.get("type") == "system" and str(m.get("subtype")).startswith(REFUSAL)), None
+    )
     answer = Answer(raw=printed, start=_start_up(start) if start else None)
     if result is None:
         return answer.model_copy(update={"error": "the run ended without a result"})
-    usage = result.get("usage") or {}
     structured = result.get("structured_output")
+    declined = _declined(refusal) if refusal else ""
+    if not declined and result.get("stop_reason") == "refusal":
+        declined = "the run stopped as a refusal, with no reason given"
     error = ""
     if refused is not None:
         resets = refused.get("resetsAt", "an unknown time")
         error = f"the subscription's usage limit was reached (it resets at {resets})"
     elif result.get("is_error") or result.get("subtype") != "success":
         error = "; ".join(result.get("errors") or []) or str(result.get("result") or result.get("subtype"))
+    elif declined and (refusal or {}).get("subtype") != HANDED_ON:
+        error = f"the model asked declined to answer ({declined})"
     return answer.model_copy(
         update={
             "text": str(result.get("result") or ""),
             "structured": structured if isinstance(structured, dict) else None,
             "models_used": tuple(result.get("modelUsage") or {}),
-            "usage": Usage(
-                input=int(usage.get("input_tokens") or 0),
-                cache_write=int(usage.get("cache_creation_input_tokens") or 0),
-                cache_read=int(usage.get("cache_read_input_tokens") or 0),
-                output=int(usage.get("output_tokens") or 0),
-            ),
+            "usage": _usage(result),
             "cost_usd": result.get("total_cost_usd"),
             "error": error,
+            "declined": declined,
         }
+    )
+
+
+# The notices Claude Code prints when a model's maker declines a question in the model's place: one when it
+# hands the question on to another model, another when it does not.
+REFUSAL, HANDED_ON = "model_refusal", "model_refusal_fallback"
+
+
+def _declined(refusal: dict[str, Any]) -> str:
+    """Why the model asked declined, in the carrier's words: the safeguard's name and what it says."""
+    said = (refusal.get("api_refusal_category"), refusal.get("api_refusal_explanation"))
+    return ": ".join(str(part) for part in said if part) or str(refusal.get("content") or "no reason given")
+
+
+def _usage(result: dict[str, Any]) -> Usage:
+    """Every token the question took. Where more than one model was used the run's own count is the last
+    model's alone, so the table by model is added up; a run without figures there gives its own count."""
+    by_model = [table for table in (result.get("modelUsage") or {}).values() if isinstance(table, dict)]
+    summed = Usage(
+        input=sum(int(table.get("inputTokens") or 0) for table in by_model),
+        cache_write=sum(int(table.get("cacheCreationInputTokens") or 0) for table in by_model),
+        cache_read=sum(int(table.get("cacheReadInputTokens") or 0) for table in by_model),
+        output=sum(int(table.get("outputTokens") or 0) for table in by_model),
+    )
+    own = result.get("usage") or {}
+    return (
+        summed
+        if summed.total
+        else Usage(
+            input=int(own.get("input_tokens") or 0),
+            cache_write=int(own.get("cache_creation_input_tokens") or 0),
+            cache_read=int(own.get("cache_read_input_tokens") or 0),
+            output=int(own.get("output_tokens") or 0),
+        )
     )
 
 

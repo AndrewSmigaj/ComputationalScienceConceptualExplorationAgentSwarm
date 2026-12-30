@@ -9,7 +9,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from suite.critics.table import RECIPES
-from suite.domain.asking import RunRecord, Status, read_as_shape
+from suite.domain.asking import RunRecord, Status, others_used, read_as_shape
 from suite.domain.claims import Claim
 from suite.domain.claimsets import ClaimSet
 from suite.domain.experiments import (
@@ -150,8 +150,16 @@ def _score(question: Asked, claim: Claim | None, record: RunRecord | None, entry
         written=answer.usage.output,
         seconds=answer.seconds,
     )
+    others = others_used(record)
+    if answer.declined:
+        # Whatever another model wrote in its place is not an answer of the model that was asked.
+        instead = (f"answered in its place, and not counted: {', '.join(others)}",) if others else ()
+        return score.model_copy(update={"outcome": Outcome.DECLINED, "notes": (answer.declined, *instead)})
     if record.status is not Status.ANSWERED:
         return score.model_copy(update={"notes": (answer.error,)})
+    if others:
+        note = f"other models were used, so it is not this model's answer: {', '.join(others)}"
+        return score.model_copy(update={"notes": (note,)})
     reply = read_as_shape(recipe.answer, answer)
     if reply is None:
         return score.model_copy(update={"notes": ("its answer is not in the shape that was asked for",)})

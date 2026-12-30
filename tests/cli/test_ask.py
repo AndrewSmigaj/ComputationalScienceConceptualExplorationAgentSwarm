@@ -101,6 +101,7 @@ def test_a_covered_question_hands_the_carrying_program_the_view_and_nothing_of_o
         "CLAUDE_CODE_DISABLE_AUTO_MEMORY",
         "CLAUDE_CODE_DISABLE_CLAUDE_MDS",
         "CLAUDE_CODE_MAX_OUTPUT_TOKENS",
+        "CLAUDE_CODE_NO_MODEL_FALLBACK",
         "DISABLE_AUTOUPDATER",
         "ENABLE_CLAUDEAI_MCP_SERVERS",
         "HOME",

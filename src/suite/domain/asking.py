@@ -139,6 +139,9 @@ class Answer(Record):
     cost_usd: float | None = None
     seconds: float = 0.0
     error: str = ""  # empty when the question was answered
+    # Why the model that was asked declined the question, as the carrier reports it; empty when it did not.
+    # A carrier may then have handed the question to another model, which `models_used` shows.
+    declined: str = ""
     launch: Launch | None = None
 
 
@@ -184,6 +187,13 @@ class RunRecord(Record):
     @property
     def spent(self) -> int:
         return self.answer.usage.total if self.answer else 0
+
+
+def others_used(record: RunRecord) -> tuple[str, ...]:
+    """The models used for a question other than the one that was asked. What such a run gives back is not
+    the answer of the model asked."""
+    used = record.answer.models_used if record.answer else ()
+    return tuple(name for name in used if name != record.model_name)
 
 
 def tokens_sent_at_most(question: Question, carrier: Carrier) -> int:
@@ -274,7 +284,9 @@ def start_findings(record: RunRecord, carrier: Carrier) -> tuple[str, ...]:
                 found.append(f"it started with {what} a clean start does not have: {', '.join(extra)}")
         if start.model != record.model_name:
             found.append(f"it started as the model '{start.model}', not '{record.model_name}'")
-    others = [name for name in answer.models_used if name != record.model_name]
+    if answer.declined:
+        found.append(f"the model asked declined to answer ({answer.declined})")
+    others = others_used(record)
     if others:
         found.append(f"other models were used as well: {', '.join(others)}")
     most = tokens_sent_at_most(question, carrier)

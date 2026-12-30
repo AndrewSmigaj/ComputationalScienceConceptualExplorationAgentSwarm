@@ -65,6 +65,7 @@ def test_the_environment_is_exactly_this_and_nothing_of_the_callers(
         "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "1234",
         "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
         "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+        "CLAUDE_CODE_NO_MODEL_FALLBACK": "1",
         "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
         "DISABLE_AUTOUPDATER": "1",
     }
@@ -217,3 +218,65 @@ def test_the_recorded_first_clean_start_is_read_and_judged_as_it_was_found() -> 
     assert start_findings(record, CARRIER.model_copy(update={"tells": ()})) == (
         "its answer held a private string the carrier does not tell it (removed before it was written down)",
     )
+
+
+def test_the_model_asked_answers_or_nobody_does(tmp_path: Path) -> None:
+    """Claude Code would otherwise hand a question its model declines to another model, and a critic's
+    answer would be written by a model nobody asked."""
+    launch = a_carrier(tmp_path).launch(a_question(), "maker-small-1")
+    assert launch.env["CLAUDE_CODE_NO_MODEL_FALLBACK"] == "1"
+    assert "--fallback-model" not in launch.argv
+
+
+def test_the_recorded_question_that_the_model_asked_declined_is_read_as_declined() -> None:
+    """The real output of the first critic question put to Opus 5.6 (Claude Code 2.1.358, before the switch
+    above was set), with ids and account details taken out. Its maker's safeguards flagged the question,
+    Claude Code switched to Opus 5.5 without being asked to, and that model wrote the answer."""
+    answer = read_output((RECORDED / "attack-opus-declined-fell-back.jsonl").read_text(encoding="utf-8"))
+    assert answer.declined.startswith(
+        "cryptanalysis: Claude's cryptanalysis classifiers flagged this message."
+    )
+    assert answer.models_used == ("claude-opus-5-6", "claude-opus-5-5")
+    # What both models took is counted: the one that declined had read the question too.
+    assert answer.usage == Usage(input=4, cache_write=6551, output=3576)
+    assert answer.error == "" and answer.structured is not None  # another model did answer
+
+    record = a_record(question=a_question(model="large"), model_name="claude-opus-5-6", answer=answer)
+    findings = start_findings(record, CARRIER)
+    assert "other models were used as well: claude-opus-5-5" in findings
+    assert any(
+        finding.startswith("the model asked declined to answer (cryptanalysis: ") for finding in findings
+    )
+
+
+def test_a_question_declined_with_nobody_in_the_models_place_is_an_answer_with_an_error() -> None:
+    printed = "\n".join(
+        json.dumps(message)
+        for message in (
+            {"type": "system", "subtype": "init", "model": "maker-small-1", "tools": []},
+            {
+                "type": "system",
+                "subtype": "model_refusal_no_fallback",
+                "original_model": "maker-small-1",
+                "api_refusal_category": "locksmithing",
+                "api_refusal_explanation": "The locksmithing classifiers flagged this message.",
+            },
+            {
+                "type": "result",
+                "subtype": "success",
+                "is_error": False,
+                "result": "",
+                "usage": {"input_tokens": 900, "output_tokens": 0},
+                "modelUsage": {"maker-small-1": {"inputTokens": 900, "outputTokens": 0}},
+            },
+        )
+    )
+    answer = read_output(printed)
+    assert answer.declined == "locksmithing: The locksmithing classifiers flagged this message."
+    assert answer.error == f"the model asked declined to answer ({answer.declined})"
+    assert (answer.usage.read, answer.usage.output, answer.models_used) == (900, 0, ("maker-small-1",))
+
+
+def test_without_a_table_by_model_the_usage_is_the_runs_own() -> None:
+    result = {"type": "result", "subtype": "success", "usage": {"input_tokens": 7, "output_tokens": 5}}
+    assert read_output(json.dumps(result)).usage == Usage(input=7, output=5)

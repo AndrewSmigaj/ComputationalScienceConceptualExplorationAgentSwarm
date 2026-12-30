@@ -147,7 +147,11 @@ def test_a_forecast_is_held_against_our_numbers_and_an_attack_without_a_key_is_n
     questions = (asked("C3", "forecast"), asked("C3", "forecast", "large"), asked("C3", "attack"))
     nine = {"working": "w", "values": [9.0], "forms": ["3^2"]}
     service = lab(
-        tmp_path, questions, answering(nine), answering(nine | {"values": [8.0]}), answering(OBJECTS)
+        tmp_path,
+        questions,
+        answering(nine),
+        answering(nine | {"values": [8.0]}, models_used=("maker-large-1",)),
+        answering(OBJECTS),
     )
     for _ in questions:
         service.ask_next(LOOK, "made-up-yes")
@@ -167,6 +171,30 @@ def test_an_answer_that_is_not_in_the_shape_asked_for_is_no_answer(tmp_path: Pat
     assert shapeless.outcome is Outcome.NO_ANSWER
     assert shapeless.notes == ("its answer is not in the shape that was asked for",)
     assert read_from_text.outcome is Outcome.PASSED
+
+
+def test_an_answer_the_model_asked_declined_is_not_its_answer_whoever_wrote_one(tmp_path: Path) -> None:
+    """A model's maker can decline a question in the model's place, and the carrying program may then hand
+    it to another model. What that model wrote is not an answer of the model that was asked."""
+    flagged = "locksmithing: The locksmithing classifiers flagged this message."
+    fell_back = answering(OBJECTS, declined=flagged, models_used=("maker-small-1", "maker-other-1"))
+    nobody = answering(
+        None, declined=flagged, error=f"the model asked declined to answer ({flagged})", text=""
+    )
+    another = answering(OBJECTS, models_used=("maker-small-1", "maker-other-1"))
+    service = lab(tmp_path, (asked("C1"), asked("C2"), asked("C3")), fell_back, nobody, another)
+    for _ in range(3):
+        service.ask_next(LOOK, "made-up-yes")
+    read(service, 0, Reading.THE_MISTAKE, "the check 'count'")  # even read, it is nobody's catch
+    first, second, third = service.board(LOOK).scores
+    assert (first.outcome, second.outcome) == (Outcome.DECLINED, Outcome.DECLINED)
+    assert first.notes == (flagged, "answered in its place, and not counted: maker-other-1")
+    assert second.notes == (flagged,)
+    assert (third.outcome, third.notes) == (
+        Outcome.NO_ANSWER,
+        ("other models were used, so it is not this model's answer: maker-other-1",),
+    )
+    assert first.said is None and (first.read, first.written) == (700, 300)
 
 
 def test_what_in_an_experiment_does_not_fit_the_records_is_listed(tmp_path: Path) -> None:
