@@ -222,6 +222,22 @@ This log was started on 2026-12-29. D1 to D8 were made on 2026-12-28 and were ke
 - **Why it was written down.** Without it a later session would again cap a colleague, or refuse a
   question at a ceiling, in the owner's name, when the owner never asked for either (W-4).
 
+### D19 — Nothing is handed in with an error or a made-up fact; how that is ensured is designed together, in a document (2026-12-29)
+- **The decision.** The owner does not want anything handed in that has an error in it, something a model
+  made up (a fact, a source), or the like. When a text is ready and how much review it gets is important
+  enough to be designed together in a document of its own: Claude explains there, in plain technical English,
+  the strategy it recommends and helps the owner decide. The owner decides.
+- **Where it comes from.** The owner, 2026-12-29, 22:20, in answer to Claude's proposal on the waiting list.
+- **Claude's readings, open to correction.** (a) "Handed in" is every text posted to the hub: a task's
+  result, a milestone, a note, a finding. (b) The document is `docs/design/hand-in-and-review.md`. It is a
+  working paper: nothing in it is decided, and nothing in it is built. Its last section but one lists the
+  questions that are the owner's to answer. (c) Until the rule is decided nothing is posted; the hub is
+  paused in any case (D13).
+- **What it binds.** Both hub texts on hold; what the next plan builds for handing in; every later choice
+  about how much review a text gets, which is measured against this.
+- **Why it was written down.** It is the standard the rule for handing in has to meet, said before the rule
+  exists.
+
 ## One-time go-aheads
 
 A yes for one action. It does not carry over to the next one.
@@ -245,17 +261,12 @@ A yes for one action. It does not carry over to the next one.
   for now); how a question to another model gets its yes later (each one by the owner, or a daily allowance),
   and whether a critic's question is to be without limits of Claude's as a colleague's now is (D18);
   the suite's name.
-- When a text is ready to be handed in, how much review it gets, and what coordinates the work (the owner
-  asked for Claude's view on 2026-12-29; this is Claude's proposal, nothing is decided). Ready when, worked
-  out by the suite: every number traces to a passing check; no claim it uses has an open objection; each
-  claim it leans on was seen by one colleague and one critic, on different models; "is this known?" is
-  answered with a source opened, or labelled as not looked up; and the owner says yes. Review by what the text
-  claims: a number, machine checks and one critic; a new claim or a reading, two colleagues and then a critic
-  on the repaired text; novelty or support for a conjecture, the same with sources opened; at most two rounds,
-  stopping after a round with no new objection that stands. One more reviewer: a critic shown only the text
-  to be posted and asked what a reader would wrongly conclude. The coordinator for now: rules and one screen
-  that lists every claim and text with where it stands and what waits for the owner; no coordinating agent
-  until the review has been run by hand on two or three real texts.
+- When a text is ready to be handed in, how much review it gets, and what coordinates the work (D19). Claude's
+  recommended strategy is worked out in `docs/design/hand-in-and-review.md`; nothing in it is decided. Its
+  section 11 has nine questions for the owner, each with Claude's recommendation: what counts as handed in;
+  the six words for how we know a thing; whether the literature may be spoken of from memory; how many
+  reviewers and from which makers; how much to spend on a text; the coordinator; the owner's own reading of
+  every text; a first trial with nothing posted; corrections after posting.
 - What becomes of a colleague's suggestion that is taken: round 1's are recorded with Claude's answers in
   `tasks/475edf736ec8/colleagues/round-1.json` and are in no list of ideas (the shape of `ideas.json` waits,
   above).
@@ -271,5 +282,6 @@ A yes for one action. It does not carry over to the next one.
 - Five places in `tasks/475edf736ec8` where an idea is typed "checked" by hand and the evidence recorded for its
   claim comes to "partly checked" (`suite status` lists them: R-6 against S1 and S3, R-12 against S2, R-2
   against S4, R-1 against S8). Both sides are Claude's own entries. Claude's proposal: Claude settles them by
-  reading each claim against what its checks cover, when this plan's report is written, and brings to the owner
-  only what stays unclear. Nothing is changed until then.
+  reading each claim against what its checks cover, and brings to the owner only what stays unclear. Not done
+  with the plan's report (2026-12-29): round 1 has since put open objections on S2 and S3, which two of the
+  five are about, so they are settled when those statements are restated. Nothing is changed until then.

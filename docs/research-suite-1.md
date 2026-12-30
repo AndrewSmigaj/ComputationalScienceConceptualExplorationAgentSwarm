@@ -19,17 +19,20 @@
 
 ## State
 
-Steps 0 to 11 done. The first colleague round (step 11) is asked and answered: Opus 5.5 and Fable 5.2 gave
+The plan is done: steps 0 to 11, the plan tier (passed 2026-12-29, 22:23) and its report
+(`docs/testing/reports/research-suite-1.md`). The first colleague round (step 11) is asked and answered: Opus 5.5 and Fable 5.2 gave
 14 points each, Claude answered all 28 in `tasks/475edf736ec8/colleagues/round-1.json` with a first check of
 23 of them, and five statements (S2, S3, S6, S7, S9) now carry open objections in
-`tasks/475edf736ec8/reviews.json` (the entry of 22:11 below). What is left of the plan: the plan tier and
-its report.
+`tasks/475edf736ec8/reviews.json` (the entry of 22:11 below). Nothing of the plan is left.
 
 ## In flight
 
-Nothing is being asked, and every yes is used up (`config/yes.toml`). Next: the plan tier
-(`python3 tools/verify.py --tier plan`, its slow suite through `mlock heavy`) and the report
-`docs/testing/reports/research-suite-1.md`.
+Nothing is being asked, every yes is used up (`config/yes.toml`), and no plan is running. What comes next
+is the owner's to choose. First their answers to the nine questions at the end of
+`docs/design/hand-in-and-review.md`: the working paper on when a text is ready to hand in and how much
+review it gets (D19: nothing is handed in with an error or a made-up fact). It holds Claude's recommended
+strategy; nothing in it is decided and nothing in it is built. Then which plan follows: the screens, what
+handing in needs from the suite, or the restating that round 1 calls for (below).
 
 `suite round tasks/475edf736ec8 round-1` prints the round: each colleague's points, Claude's answer to each
 and the tally. Opus 5.6 and Sonnet 5.6 are not asked (D17).
@@ -107,7 +110,7 @@ makes (about 8 minutes and a compiled C program); the trace lists them as given,
 - [x] 9 The planted-error set
 - [x] 10 The first critic experiment (16 questions; the rest by Fable 5.2 and Opus 5.5, D17)
 - [x] 11 The first colleague round (Opus 5.5 and Fable 5.2, D17 and D18)
-- [ ] The plan tier and its report in `docs/testing/reports/`
+- [x] The plan tier and its report in `docs/testing/reports/`
 
 ## Entries
 
@@ -950,3 +953,40 @@ the unweighted bound, on the 40 stored towers only, not on all 208 gates; the me
 leaves and two merges. The identity fable/weak/1 gives for a merge's effect was not checked by itself. That
 the bound multiplies under composition is from memory (two models' and Claude's). The 2.5 characters a
 token is measured on the 20 answered questions in the log; a denser one would again be called not clean.
+
+### 2026-12-29, 22:27 — the plan tier and its report; the owner's standard for handing in (D19)
+
+**The plan tier** (`python3 tools/verify.py --tier plan`) passed on the clean tree of `190ee1b`, stamped
+2026-12-29, 22:23:40: privacy 13.3 s; format, lint and both type checks 1.1 s; 692 fast tests 20.9 s; the
+slow suite 78.4 s (two real Lean compiles, each through `mlock heavy`: `Maj3Level.lean` passes with its axiom
+audit, the broken copy is refused); 5 command-line tests on the real program 10.9 s; `suite validate` on the
+5 claim sets; all 13 declared checks hold (10 of the tasks, 3 of the lab); both unposted texts trace every
+number to its source.
+
+**The report** is `docs/testing/reports/research-suite-1.md`: what changed, each step's check decision and
+how it was carried out, what ran, what was not tested, and what is deferred. Questions to models took about
+453,000 tokens over the whole plan (estimate 350,000, ceiling 650,000); step 11 alone about 351,000 against
+its own ceiling of 150,000.
+
+**Not done with the report, and said so in it.** The five places where an idea is typed "checked" and its
+evidence comes to "partly checked" were to be settled now. Round 1 has since put open objections on S2 and
+S3, which two of the five are about, so they wait for the restating; the waiting list says so. Claim W-3's
+wording (one count where there are two) is unchanged.
+
+**The owner's answer on handing in (22:20), recorded as D19.** Nothing is to be handed in with an error or a
+made-up fact, and how that is ensured is to be designed together in a document in which Claude explains what
+it recommends. The document is `docs/design/hand-in-and-review.md`, a working paper: twelve kinds of error
+with what catches each and whether we have it; what plan 1 measured; a strategy in eight rules (a hand-in is
+built from claims and says of each how we know it; machines first; three views, colleagues, critics and a
+reader of the final text; an objection is tested before it changes anything and one that stands narrows the
+claim; nothing about the literature from memory; a review goes out of date as a check does; the last yes is
+the owner's on the exact text; after posting, watch and correct in the open); how much review by what a
+sentence asserts, with rough costs; the conditions for "ready"; who does what, with rules and a screen as the
+coordinator for now; experiments worth trying; what it cannot promise; nine questions for the owner; what
+would have to be built. Nothing in it is decided or built.
+
+**Check decision:** the plan's own verification, carried out as above. The documents written after the tier
+ran are records only; the commit tier ran on them in the commit hook.
+
+**Not tested:** see the report's own list. The working paper's costs are estimates from one experiment and one
+round, and none of its rules has been tried on a real text.
