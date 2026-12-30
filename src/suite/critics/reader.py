@@ -14,7 +14,6 @@ from suite.critics import recipe
 from suite.critics.recipe import Recipe
 from suite.critics.subjects import Written
 from suite.critics.views import Read, read
-from suite.domain.asking import Effort
 from suite.domain.reviews import Gathered, Said
 from suite.domain.shapes import Record
 
@@ -90,7 +89,4 @@ RECIPE = Recipe(
     prompt=prompt,
     lacks=lacks,
     answer=Reply,
-    effort=Effort.HIGH,
-    # As for "scope": the limit is wide until what a question really takes has been measured.
-    max_output_tokens=32_000,
 )

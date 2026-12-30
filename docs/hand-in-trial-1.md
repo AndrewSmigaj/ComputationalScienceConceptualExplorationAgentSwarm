@@ -9,9 +9,15 @@
 - What binds every step:
   - **Nothing is posted and no task is taken.** The hub is read once, in step 7.
   - **Questions to other models:** only Fable 5.2 and Opus 5.5, as critics, single questions with no tools, one
-    at a time through the door; at most 20 to each; the door stops the trial at 450,000 tokens (the entry
-    `hand-in-trial-1` of `config/yes.toml`). A question that is declined or fails is not asked again, and none
-    is reworded to get past a safeguard. Opus 5.6 and Sonnet 5.6 are not asked; Sonnet 5.5 is not used.
+    at a time through the door (the entry `hand-in-trial-1` of `config/yes.toml`). **No limit of Claude's
+    making (D22, 2026-12-30):** no count, no ceiling on tokens, no cap on what a critic writes. The
+    thinking setting is `high`, one below Claude's own: the owner's choice. What each question took is
+    reported. A question that is declined or fails is not
+    asked again, and none is reworded to get past a safeguard. Opus 5.6 and Sonnet 5.6 are not asked;
+    Sonnet 5.5 is not used.
+  - **The two models are set beside each other (D22):** every question goes to both, and the report says
+    what each caught, its false alarms and what it took, so that the owner can see where the cheaper one
+    does as well.
   - **No agents.** So no source is opened: a sentence about the literature stays only if a passage was kept.
   - The owner's private strings never in a question; nothing private in a tracked file (the repository is
     public).
@@ -55,16 +61,21 @@ How step 4 is to be built (Claude's design, not yet built):
   given below, a dry run of each of the eighteen of step 4, and only then the first question.
 
 **The count.** Step 4: nine items to both models, 18. Step 5: `scope` on S1 and S4 (S3 and S11 are among the
-nine, word for word), `attack` on S1, S3 and S4, `reader` on the text, each to both models: 12. Together 15
-to each model, which leaves 5 each for the second pass under the limit of 20.
+nine, word for word), `attack` on S1, S3 and S4, `reader` on the text, each to both models: 12. Together 30,
+15 to each model; then the second pass on what changed.
 
-**The cost, from the dry runs.** At the very most a `scope` question can take 36,000 to 38,000 tokens, an
-`attack` 20,000, the `reader` 35,000; nearly all of that is the room each may write in. All thirty at their
-most would be about 990,000, far over the limit of 450,000. What critics' questions really took so far was
-3,000 to 13,000 each, which would put the thirty at 250,000 to 350,000. So the limit may be met before the
-last questions: the door sends a question only while its most still fits. The first questions of step 4 are
-measured before the rest are asked, and the order is: step 4 first, then `attack` and `scope` on the claims
-of the text, then the reader.
+**The cost.** Expected: 200,000 to 400,000 tokens for the thirty. A question sends 2,000 to 5,000 tokens;
+at `high` a critic's question took 3,000 to 13,400 in all in the first experiment, with a cap of 16,000
+that is now gone. The two new looks are not measured. What each question takes is reported, by model.
+
+**How they are asked (Claude's choice, told to the owner).** One after another, never two at once: the
+critics do not see each other, so nothing is gained by sending them together, and two writers at once could
+spoil the records. But not one for each step of Claude's: every step of Claude's re-reads the whole
+conversation, which would cost more than the questions. So: the first two by hand, one to each model,
+because the new answer shape has never met a real model; then the rest as one run in the background, a loop
+over `suite experiment hand-in-trial-1 --ask-next` that stops by itself at the first question that fails,
+is declined or is refused; then all the answers are read together. The order is: step 4 first, then
+`attack` and `scope` on the claims of the text, then the reader.
 
 ## Checklist
 
@@ -255,3 +266,33 @@ to each, 450,000 tokens. The dry runs say it covers each question as things stan
   yet; they are dry-run when they do, before the first question is sent.
 - Whether a fixed answer shape that holds a list of objects works through the carrier was tried only with
   the stand-in.
+
+### 2026-12-30, 08:40 — the limits were Claude's own and are taken out (D22)
+
+The owner asked who had put the limit of 450,000 tokens on the trial. Claude had: it wrote the count of 20
+and the ceiling into the plan and into the line it gave the owner to send as approval, and in the report on
+step 3 it called the ceiling the owner's. The owner had said the evening before that they asked for no
+limits (D18), and said it again. Recorded as D22.
+
+**Changed:**
+
+- `config/yes.toml`, `hand-in-trial-1`: no count and no ceiling. A go-ahead can now say in so many words
+  that the owner named no count, as it already could for tokens.
+- Every critic's question is asked with no cap of ours on what the model writes; the one limit left is its
+  maker's. A recipe has no place to write a setting or a cap any more: the critics have one setting
+  (`EFFORT` in `suite.critics.recipe`), the colleagues theirs (`AS_CLAUDE_WORKS`).
+- **The thinking setting (the owner's choice, about 08:58):** critics at `high`, one below Claude's own.
+  The owner feared both a cap that cripples and a run that uses up their tokens, and chose after seeing
+  what was measured: 3,000 to 13,400 tokens and 15 to 94 seconds for a critic's question at `high`; about
+  88,000 and 119,000 tokens, 11 and 17 minutes, for the colleague question at Claude's own setting. What a
+  critic at `high` misses on the lab's items can then be put to the higher setting.
+- The plan and this log say so. The first experiment (`first-look`) was at the same setting, with a cap of
+  16,000 tokens that no answer reached.
+
+**What stays, and is not Claude's:** a run cut off at the maker's most is stopped and not started again; a
+run that hangs is stopped after an hour; if the subscription's usage limit is met the work stops and is
+reported. No agents without the owner's yes.
+
+**Also from the owner:** fewer tokens where quality does not suffer, and at some point a comparison of
+Opus 5.5 with Fable 5.2. The trial asks every question of both, so its report sets them beside each other.
+

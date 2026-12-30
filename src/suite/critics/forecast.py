@@ -11,7 +11,6 @@ from suite.critics import recipe
 from suite.critics.recipe import Recipe
 from suite.critics.subjects import Claimed
 from suite.critics.views import Blind, blind
-from suite.domain.asking import Effort
 from suite.domain.reviews import Numbers, Said
 
 SYSTEM = (
@@ -60,6 +59,4 @@ RECIPE = Recipe(
     prompt=prompt,
     lacks=lacks,
     answer=Reply,
-    effort=Effort.HIGH,
-    max_output_tokens=16_000,
 )

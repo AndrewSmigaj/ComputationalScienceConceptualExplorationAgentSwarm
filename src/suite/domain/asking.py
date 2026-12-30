@@ -38,6 +38,14 @@ class Effort(StrEnum):
     MAX = "max"
 
 
+# The thinking setting Claude itself runs at. A colleague's question is asked at it (the owner's decision
+# D18); a critic's is asked one setting lower, which the owner chose after seeing what each had taken
+# (suite.critics.recipe, D22). Neither has a limit of ours on what the model may write: the one limit left
+# is its maker's. A limit of ours was tried once, 24,000 tokens: the model thought past it four times and
+# never answered.
+AS_CLAUDE_WORKS = Effort.XHIGH
+
+
 class Model(Record):
     """A model the suite may ask. Its full name is written in config/models.toml and nowhere else."""
 
@@ -77,7 +85,8 @@ class Yes(Record):
     covers: str  # what it covers, in plain words
     roles: frozenset[Role]
     models: frozenset[str]
-    questions_per_model: int
+    # How many questions it covers to each model, or in so many words that the owner named no count.
+    questions_per_model: int | Literal["no ceiling"]
     # The most its questions may take together, or in so many words that the owner named no ceiling: then
     # nothing is refused for what it may take, and what each question took is reported (D18). It is never
     # left out, so that a forgotten line cannot stand for "no ceiling".
@@ -303,7 +312,7 @@ def uncovered(
         return f"the yes '{yes.id}' does not cover the model '{question.model}'"
     under_this_yes = [r for r in earlier if r.yes == yes.id and r.spent > 0]
     asked = sum(1 for r in under_this_yes if r.question.model == question.model)
-    if asked >= yes.questions_per_model:
+    if yes.questions_per_model != NO_CEILING and asked >= yes.questions_per_model:
         allowed = f"{yes.questions_per_model} question(s) to '{question.model}'"
         return f"the yes '{yes.id}' covers {allowed}, and {asked} were asked"
     spent, needed = sum(r.spent for r in under_this_yes), estimate(question, carrier)

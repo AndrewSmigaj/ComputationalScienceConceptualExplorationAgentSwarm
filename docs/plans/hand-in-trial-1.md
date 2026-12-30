@@ -45,13 +45,17 @@ Each step ends with its check, the step tier, a commit (files added by name), a 
 
 - **Who:** Fable 5.2 and Opus 5.5 (D17; two Claude models, D21 answer 4), as critics: single questions with
   no tools, one at a time through the door, each started clean. No colleague round: the opening has had one.
-- **How many:** steps 4 to 6 come to about 30 questions on the first pass and at most 10 on the second. The
-  yes covers at most 20 to each model.
-- **Tokens:** a critic's question took 3,000 to 13,000 so far. Expected for the trial: 200,000 to 300,000. The
-  door stops the trial at 450,000 and it is reported.
-- **Settings:** the two existing looks as they are (the thinking setting `high`, at most 16,000 tokens
-  written). The two new looks may write up to 32,000, because how much they need is not yet known and a run
-  that is cut off is lost: it is stopped and not asked again.
+- **Changed on 2026-12-30 by the owner's word (D22):** the plan as approved said at most 20 questions to
+  each model, a stop at 450,000 tokens, the thinking setting `high` and caps of 16,000 and 32,000 tokens on
+  what a critic writes. All of that was Claude's own and is taken out. The three points below are as they
+  stand now.
+- **How many:** as many as the trial's list comes to: 30 on the first pass, then the second pass on what
+  changed.
+- **Tokens:** no ceiling. What each question took is reported, and the two models are set beside each other:
+  what each caught and what each took.
+- **Settings:** every critic is asked at the thinking setting `high`, one below Claude's own (the owner's
+  choice), with no cap of Claude's on what it writes. A run cut off at the maker's own most is stopped and not asked again; a run that hangs
+  is stopped after an hour; if the subscription's usage limit is met the work stops and is reported.
 - A question that is declined or fails is not asked again, and none is reworded to get past a safeguard.
 - No agents. So no source is opened in this trial, and the report says what the text lost by that.
 
@@ -83,7 +87,7 @@ docs/process/handing-in.md                                the process page, a dr
 | The reader's look finds something the others miss | 50% | Untried | Step 5 |
 | The two looks fit the suite as the first two did | 80% | A recipe is one module and one line; no recipe has yet taken a text in place of a claim | Step 3 and its tests |
 | The rebuilt text still says something worth posting | 70% | It loses its from-memory sentence and perhaps its citations; its numbers stay, relabelled | Step 2 |
-| The trial stays under 450,000 tokens | 80% | 40 questions at the measured 3,000 to 13,000 each | Step 3's dry runs |
+| What the trial takes in tokens | about 200,000 to 400,000 for the thirty | The ceiling of 450,000 is gone (D22). At `high` a critic's question took 3,000 to 13,400 with a cap of 16,000 that is now gone; the two new looks are not measured | The first questions of step 4 |
 | The owner's page is clear to the owner | 50% | Never made; the owner was unsure what it is | The owner reads it (step 7) |
 | The design stays maintainable and extensible | 85% | The same layers and tests; the gate itself is built only after the trial has shown what it needs | The plan tier |
 
@@ -100,8 +104,10 @@ docs/process/handing-in.md                                the process page, a dr
 - **D19, D21:** carried out as a trial. Answer 7 (the owner's page) is shown to the owner for the first time.
 - **D14:** two new looks for critics, as experiments. **D15:** both are critics' looks; a critic still sees
   only a claim's own fields, or only the text.
-- **D17:** Fable 5.2 and Opus 5.5 only. **D18:** not changed; critics keep their own setting, which is
-  Claude's judgement under answer 5 of D21.
+- **D22 (2026-12-30):** no limit of Claude's making; it replaces what this plan said of counts, ceilings
+  and critics' settings.
+- **D17:** Fable 5.2 and Opus 5.5 only. **D18:** this plan first said that critics keep a setting of their
+  own; D22 ends that.
 - **D13:** nothing posted, no task taken; the hub is only read. **D11:** the approved process page is not
   changed; a new one is proposed.
 - **D12, D20:** not touched. No screen, and nothing of the gate is built into the suite here.

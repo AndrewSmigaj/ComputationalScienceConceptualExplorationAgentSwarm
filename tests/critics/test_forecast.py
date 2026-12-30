@@ -8,12 +8,13 @@ from suite.critics.table import RECIPES
 from suite.critics.views import Blind, blind
 from suite.domain.asking import Effort, Role
 from suite.domain.reviews import Numbers
+from tests.support import MODEL
 
 SHOWN = Blind(question="How many gears can a widget of size 7 have at most?", wanted=("gears", "ratio"))
 
 
 def test_the_question_is_made_of_the_blind_view_and_the_recipes_own_words() -> None:
-    asked = question(forecast.RECIPE, SHOWN, "small", "About C1 of tasks/made-up.")
+    asked = question(forecast.RECIPE, SHOWN, MODEL, "About C1 of tasks/made-up.")
     assert (asked.role, asked.model, asked.effort) == (Role.CRITIC, "small", Effort.HIGH)
     assert asked.system == forecast.SYSTEM
     assert asked.prompt == (

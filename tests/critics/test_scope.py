@@ -10,6 +10,7 @@ from suite.critics.views import Scoped, Support, scoped
 from suite.domain.asking import Effort, Role
 from suite.domain.claims import Covers, Kind, Step
 from suite.domain.reviews import Finding
+from tests.support import MODEL
 
 STEPS = (Step(n=1, text="A widget of size 1 has one gear."), Step(n=2, text="Adding a part adds a gear."))
 BY_HAND = Support(kind=Kind.BY_HAND, covers=Covers.WHOLE)
@@ -35,7 +36,7 @@ SHOWN = Scoped(
 
 
 def test_the_question_is_the_claim_each_piece_of_its_evidence_and_the_argument_by_hand() -> None:
-    asked = question(scope.RECIPE, SHOWN, "small", "About C1 of tasks/made-up.")
+    asked = question(scope.RECIPE, SHOWN, MODEL, "About C1 of tasks/made-up.")
     assert (asked.role, asked.model, asked.effort) == (Role.CRITIC, "small", Effort.HIGH)
     assert asked.system == scope.SYSTEM
     assert asked.prompt == (
@@ -87,9 +88,9 @@ def test_the_critic_is_not_told_whether_the_claim_says_more_and_takes_the_eviden
     assert "says no more than its evidence covers: say so" in task and "do not invent one" in task
 
 
-def test_it_is_shown_the_scoped_view_of_a_claim_and_may_write_enough_to_think() -> None:
+def test_it_is_shown_the_scoped_view_of_a_claim() -> None:
     assert scope.RECIPE.shows is scoped and scope.RECIPE.of is Claimed
-    assert scope.RECIPE.max_output_tokens == 32_000 and RECIPES["scope"] is scope.RECIPE
+    assert RECIPES["scope"] is scope.RECIPE
 
 
 def test_a_reply_comes_to_an_objection_at_no_step_or_to_none() -> None:
@@ -102,7 +103,7 @@ def test_a_reply_comes_to_an_objection_at_no_step_or_to_none() -> None:
 
 
 def test_the_answer_is_a_verdict_of_two_and_the_places_each_with_how_it_would_have_to_read() -> None:
-    shape = question(scope.RECIPE, SHOWN, "small", "").answer_schema
+    shape = question(scope.RECIPE, SHOWN, MODEL, "").answer_schema
     assert shape is not None
     assert shape["properties"]["verdict"]["enum"] == ["says more", "covered"]
     place = shape["properties"]["excess"]["items"]

@@ -10,6 +10,7 @@ from suite.critics.views import View, view
 from suite.domain.asking import Effort, Role
 from suite.domain.claims import Step
 from suite.domain.reviews import Finding
+from tests.support import MODEL
 
 SHOWN = View(
     statement="Every widget of size n has at most n gears.",
@@ -18,7 +19,7 @@ SHOWN = View(
 
 
 def test_the_question_is_a_critics_and_is_made_of_the_view_and_the_recipes_own_words() -> None:
-    asked = question(attack.RECIPE, SHOWN, "small", "About C1 of tasks/made-up. The cheaper model first.")
+    asked = question(attack.RECIPE, SHOWN, MODEL, "About C1 of tasks/made-up. The cheaper model first.")
     assert (asked.role, asked.model, asked.effort) == (Role.CRITIC, "small", Effort.HIGH)
     assert asked.system == attack.SYSTEM
     assert asked.prompt == (
@@ -41,9 +42,15 @@ def test_it_is_asked_for_the_step_where_a_mistake_is_made_not_one_that_carries_i
     assert "carried on by later ones, name the step where it is made" in " ".join(attack.TASK.split())
 
 
-def test_it_is_shown_the_view_of_a_proof_reader_and_may_write_enough_to_think() -> None:
+def test_it_is_shown_the_view_of_a_proof_reader() -> None:
     assert attack.RECIPE.shows is view and attack.RECIPE.of is Claimed
-    assert attack.RECIPE.max_output_tokens == 16_000
+
+
+def test_a_critic_is_asked_at_the_setting_the_owner_chose_with_no_limit_of_ours_on_what_it_writes() -> None:
+    asked = question(attack.RECIPE, SHOWN, MODEL, "")
+    assert (asked.effort, asked.max_output_tokens) == (Effort.HIGH, MODEL.most_written)
+    # No recipe can set a thinking setting or a limit of its own: there is no place to write one.
+    assert not {"effort", "max_output_tokens"} & set(attack.RECIPE.__dataclass_fields__)
 
 
 def test_a_reply_comes_to_an_objection_at_its_step_or_to_none() -> None:

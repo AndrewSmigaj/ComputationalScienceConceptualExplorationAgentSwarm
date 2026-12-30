@@ -11,15 +11,14 @@ from __future__ import annotations
 from typing import Literal
 
 from suite.colleagues.views import Shown
-from suite.domain.asking import Effort, Model, Question, Role, answer_shape
+from suite.domain.asking import AS_CLAUDE_WORKS, Model, Question, Role, answer_shape
 from suite.domain.rounds import Kind, Point, point_id
 from suite.domain.shapes import Record
 
 WHAT = "what to try that is not there, where the reasoning is weakest, what known result it resembles"
 # A colleague works as Claude itself does (the owner's decision D18): at the thinking setting Claude runs
-# at, and with no limit of ours on what it may write. The one limit left is its maker's. A limit of ours,
-# 24,000 tokens, was tried first (2026-12-29): the model thought past it four times and never answered.
-EFFORT = Effort.XHIGH
+# at, and with no limit of ours on what it may write. The one limit left is its maker's.
+EFFORT = AS_CLAUDE_WORKS
 
 SYSTEM = (
     "You are a colleague on a piece of mathematical research. Another researcher, Claude, has explored an "

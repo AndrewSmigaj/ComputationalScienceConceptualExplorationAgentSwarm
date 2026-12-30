@@ -16,6 +16,7 @@ from suite.domain.keys import Key, Mistake
 from suite.services.checking import Checking
 from suite.services.records import Validation, validate
 from suite.store.claimsets import FileClaimSets
+from tests.support import MODEL
 
 PROJECT = Path(__file__).resolve().parents[2]
 ITEMS, KEYS = "critic-lab/planted", "critic-lab/keys"
@@ -76,7 +77,7 @@ def test_every_item_can_be_attacked_and_what_any_recipe_sends_of_one_gives_nothi
             shown = recipe.shows(Claimed(claim=claim))
             if recipe.lacks(shown):
                 continue
-            asked = question(recipe, shown, "opus", f"About {claim.id}.")
+            asked = question(recipe, shown, MODEL, f"About {claim.id}.")
             assert asked.sent == recipe.system + recipe.prompt(shown)
             told = shown.model_dump_json().lower()
             assert [word for word in GIVEAWAYS if word.lower() in told] == [], claim.id

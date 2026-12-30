@@ -45,8 +45,11 @@ class Critique:
         lacking = recipe.lacks(shown)
         if lacking:
             raise Refused(f"'{recipe_id}' cannot be asked about {about} of {claim_set_id}: {lacking}")
+        model = self.door.models.get(model_key)
+        if model is None:
+            raise Refused(f"'{model_key}' is not a model in config/models.toml")
         told = f"About {about} of {claim_set_id}. {why}".strip()
-        return self.door.ask(question(recipe, shown, model_key, told), yes_id, dry_run=dry_run)
+        return self.door.ask(question(recipe, shown, model, told), yes_id, dry_run=dry_run)
 
     def _text(self, held: ClaimSet, name: str) -> Written:
         """One file of the claim set as a text. Only a file the claim set holds, so a name cannot lead out

@@ -7,9 +7,16 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from suite.critics.subjects import Claimed, Written
-from suite.domain.asking import Effort, Question, Role, answer_shape
+from suite.domain.asking import Effort, Model, Question, Role, answer_shape
 from suite.domain.reviews import Said
 from suite.domain.shapes import Record
+
+# The thinking setting every critic is asked at: one below Claude's own, by the owner's choice (D22). It is
+# a setting and not a cap: the model still ends its answer itself, and nothing limits what it may write but
+# its maker. Measured before the choice: at this setting a critic's question took 3,000 to 13,400 tokens
+# and both models caught every planted mistake of the first experiment; at Claude's own setting the one
+# colleague question took 88,000 and 119,000.
+EFFORT = Effort.HIGH
 
 
 class Reply(Record):
@@ -30,22 +37,21 @@ class Recipe[Laid: (Claimed, Written), Shown]:
     prompt: Callable[[Shown], str]  # the question, made of that view and of nothing else
     lacks: Callable[[Shown], str | None]  # what is lacking for this recipe to be asked of it, if anything
     answer: type[Reply]  # the shape the answer must have
-    effort: Effort
-    max_output_tokens: int  # the most the critic may write, its thinking included
 
 
 def question[Laid: (Claimed, Written), Shown](
-    recipe: Recipe[Laid, Shown], shown: Shown, model_key: str, why: str
+    recipe: Recipe[Laid, Shown], shown: Shown, model: Model, why: str
 ) -> Question:
     """The question this recipe puts about what is seen as `shown`. `why` says what it is asked about and
     why this model is asked; it goes into the record and is never sent."""
     return Question(
         role=Role.CRITIC,
-        model=model_key,
+        model=model.key,
         purpose=f"The recipe '{recipe.id}' ({recipe.what}). {why}".strip(),
         system=recipe.system,
         prompt=recipe.prompt(shown),
-        effort=recipe.effort,
-        max_output_tokens=recipe.max_output_tokens,
+        effort=EFFORT,
+        # No limit of ours on what a critic writes: a reply cut off at one is lost, and paid for.
+        max_output_tokens=model.most_written,
         answer_schema=answer_shape(recipe.answer),
     )

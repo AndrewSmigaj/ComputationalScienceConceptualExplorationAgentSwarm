@@ -285,6 +285,44 @@ This log was started on 2026-12-29. D1 to D8 were made on 2026-12-28 and were ke
   plan; what a later plan builds for handing in; the process page, written after the trial.
 - **Why it was written down.** They are the owner's choices on the rule that D19 asked for.
 
+### D22 — No limit of Claude's making on questions to other models; fewer tokens only where quality does not suffer (2026-12-30)
+- **The decision.** A question to another model carries no limit that Claude made up: no ceiling on tokens,
+  no count of questions and no cap on what the model may write. This holds for critics as it already held
+  for colleagues (D18). The owner had said it before and does not want it argued again at every step.
+- **The thinking setting, which is not a cap.** Colleagues are asked at Claude's own setting (D18). Critics
+  are tried at the setting one below it, `high`: the owner's choice of 2026-12-30, about 08:58.
+- **What the owner also wants.** Fewer tokens, as long as quality does not suffer. Opus 5.5 takes far fewer
+  tokens than Fable 5.2, and the owner wants to know, at some point, how the two compare in quality.
+- **Where it comes from.** Claude wrote "at most 20 questions to each model, stop at 450,000 tokens" into
+  the plan of the first hand-in trial and into the line it gave the owner to send as the approval, and then
+  called it the owner's limit. The owner asked who had put it there (2026-12-30, 08:34). Claude's answer: it
+  had, against what the owner said on 2026-12-29 at 21:03 and 21:09 (D18) and in answer 5 of D21; and it had
+  left the critics at a lower thinking setting, with caps of 16,000 and 32,000 tokens on what they write.
+  The owner's answer (2026-12-30, about 08:40): no limits, as was said. The owner then asked whether a model
+  was expected to think for hours, and said they feared both a cap that cripples a model and a run that
+  uses up their tokens. Claude gave what was measured: a critic's question at `high` took 3,000 to 13,400
+  tokens and 15 to 94 seconds; the colleague question at Claude's own setting took about 88,000 and 119,000
+  tokens and 11 and 17 minutes; one question is one reply with no tools, which its maker ends at 128,000
+  tokens written; the hour is only for a program that hangs. The owner chose `high` for the critics.
+- **Claude's reading.** (a) What stays is not of Claude's making: the most its maker lets a model write (a
+  run cut off there is stopped and not started again), a run that hangs is stopped after an hour, and when
+  the subscription's usage limit is met the work stops and is reported. These are the three safeguards of
+  D18. (b) A go-ahead still says which models, in which role and for what. It names a count or a ceiling only
+  when the owner named one. (c) A plan says what Claude expects a batch of questions to take, and afterwards
+  what it took. An estimate is not a limit; this replaces "and at most" in Claude's reading of answer 5 of
+  D21. (d) The owner's rule on agents is their own and is not touched: no agent without their yes in the
+  same message, its model named and its cost stated. (e) What a critic at `high` misses on the items of
+  the lab can be put to Claude's own setting, to see whether more thinking would have caught it: Claude
+  offered this with the choice and reads the owner's choice as taking it. (f) The comparison of Opus 5.5 with Fable 5.2: the
+  hand-in trial asks every question of both, so it gives the first figures (what each caught, its false
+  alarms, its tokens). Which model answers what stays the owner's choice (D17).
+- **What it binds.** Every critic's recipe (one setting for all of them, `EFFORT` in
+  `suite.critics.recipe`; a recipe has no place to write a setting or a cap of its own) and every
+  colleague's question (`AS_CLAUDE_WORKS`); every go-ahead in
+  `config/yes.toml`; every plan; the trial's go-ahead, from which the count and the ceiling are taken out.
+- **Why it was written down.** It was said three times and not kept. It also answers a question that stood
+  on the waiting list.
+
 ## One-time go-aheads
 
 A yes for one action. It does not carry over to the next one.
@@ -301,15 +339,17 @@ A yes for one action. It does not carry over to the next one.
 | 2026-12-29, 17:59 | The rest of the first critic experiment (step 10 of the plan) is answered by Fable 5.2 and Opus 5.5: Fable 5.2 its six remaining questions, and Opus 5.5 seven in the place of Opus 5.6 (the six planned for Opus 5.6, and the one Opus 5.6 was declined, asked afresh). The door holds each to the sum of its questions' worst cases: 111,300 tokens for Fable 5.2 and 130,700 for Opus 5.5. This changes the models the plan names for step 10; the twelve other questions planned for Opus 5.6 and Sonnet 5.6 are not asked. | Any further question to Opus 5.6 or Sonnet 5.6; Sonnet 5.5; asking again a question that was declined or that failed; rewording a question to get past a safeguard; helper agents; posting; taking a task. The colleague round (step 11): by Claude's reading (c) under D17 the same two models are its colleagues, and no colleague question is sent until the owner has seen that reading (the waiting list below). | Used up: all thirteen questions were asked on 2026-12-29, 18:05 to 18:11, each answered by the model asked: 24,979 tokens by Fable 5.2 and 38,295 by Opus 5.5 (the entries `step-10-rest-fable` and `step-10-rest-opus-5-5` of `config/yes.toml`; run log `docs/research-suite-1.md`, the entry of 18:14). No question is covered now. |
 | 2026-12-29, 19:14 | The colleagues of step 11 of the plan are Fable 5.2 and Opus 5.5, both: one question each about the opening `475edf736ec8`, and at most one follow-up each, within the limit the plan gave that step (at most about 150,000 tokens for all of it; the door holds the round to 150,000). This changes the models the plan names for step 11. | Any question to Opus 5.6 or Sonnet 5.6; Sonnet 5.5; a third question to either colleague; asking again a question that was declined or that failed; rewording a question to get past a safeguard; helper agents; posting; taking a task. | Used up in real terms, with no answer. One question was sent (Fable 5.2, 2026-12-29, 19:31): the model thought to its limit of written tokens four times over without answering, the suite stopped it after 900 seconds, and by the program's own output it took about 145,000 tokens. The suite's record of it says 0 tokens, which is a fault of the suite's (run log `docs/research-suite-1.md`, the entry of 19:50). Opus 5.5 is not asked. No further question was sent until the owner's word of 21:09 (the next row). |
 | 2026-12-29, 21:09 | The colleague question of step 11 about the opening `475edf736ec8`, once to Opus 5.5 and once more to Fable 5.2 (whose first try brought no answer), each at the highest thinking setting and with no limit of Claude's on what it may write (D18), after the three faults the first try showed are mended. | A follow-up question to either; asking again if one of the two fails or is declined; any question to Opus 5.6 or Sonnet 5.6; Sonnet 5.5; rewording a question to get past a safeguard; a colleague with tools (that is an agent); helper agents; posting; taking a task. | Used up, 2026-12-29: Opus 5.5 answered at 21:40 (14,268 tokens read, 73,562 written) and Fable 5.2 at 21:59 (14,268 read, 104,295 written); no follow-up was asked. |
-| 2026-12-29, 23:22 | The plan `docs/plans/hand-in-trial-1.md` (the first hand-in trial: one text walked through the whole path by hand), and its questions to other models: Fable 5.2 and Opus 5.5 as critics, single questions with no tools, one at a time, at most 20 to each model; the suite stops the trial at 450,000 tokens. | Posting anything on the hub; taking a task; helper agents of any kind, so no source is opened; a colleague round; any question to Opus 5.6 or Sonnet 5.6; Sonnet 5.5; asking again a question that was declined or that failed; rewording a question to get past a safeguard; a 21st question to either model or anything past 450,000 tokens. | Open: the run log is `docs/hand-in-trial-1.md` (the entry `hand-in-trial-1` of `config/yes.toml`). No question asked yet. |
+| 2026-12-29, 23:22 | The plan `docs/plans/hand-in-trial-1.md` (the first hand-in trial: one text walked through the whole path by hand), and its questions to other models: Fable 5.2 and Opus 5.5 as critics, single questions with no tools, one at a time, at most 20 to each model; the suite stops the trial at 450,000 tokens. | Posting anything on the hub; taking a task; helper agents of any kind, so no source is opened; a colleague round; any question to Opus 5.6 or Sonnet 5.6; Sonnet 5.5; asking again a question that was declined or that failed; rewording a question to get past a safeguard; a 21st question to either model or anything past 450,000 tokens. | Open: the run log is `docs/hand-in-trial-1.md` (the entry `hand-in-trial-1` of `config/yes.toml`). No question asked yet. The count and the ceiling of this row were Claude's own, not the owner's; the row of 2026-12-30, 08:40 takes them out. |
+| 2026-12-30, 08:40 | The questions of the first hand-in trial run with no limit of Claude's making (D22): the count of 20 to each model and the ceiling of 450,000 tokens are taken out, and the critics are asked with no cap of Claude's on what they write, at the thinking setting `high`, one below Claude's own (the owner's choice, about 08:58). | Posting anything on the hub; taking a task; helper agents of any kind; a colleague round; any question to Opus 5.6 or Sonnet 5.6; Sonnet 5.5; asking again a question that was declined or that failed; rewording a question to get past a safeguard. | Open: the entry `hand-in-trial-1` of `config/yes.toml` names no count and no ceiling. No question asked yet. |
 
 ## Waiting for the owner
 
 - For the next plan: the screens (sketches first), and where the pages for following the development
   (D20) belong; the shape of `tasks/<id>/ideas.json` (a draft, read unchanged
-  for now); how a question to another model gets its yes later (each one by the owner, or a daily allowance),
-  and whether a critic's question is to be without limits of Claude's as a colleague's now is (D18);
+  for now); how a question to another model gets its yes later (each one by the owner, or a standing one);
   the suite's name.
+- Opus 5.5 beside Fable 5.2 (D22): the trial gives the first figures on what each catches and what each
+  takes. Whether Opus 5.5 then answers more of the questions is the owner's choice.
 - Handing in (D19, D21): the nine questions are answered and the trial's plan is approved (2026-12-29,
   23:22; run log `docs/hand-in-trial-1.md`). What still waits: the owner's word on the page they read
   before a text goes, once they have seen the first one (answer 7; the trial makes it); whether a model of
@@ -326,9 +366,3 @@ A yes for one action. It does not carry over to the next one.
 - og's settings: updating itself between tasks (off now), hiding the GitHub login (shown now), og's news hook (not
   installed).
 - Installing a SAT solver for exact sizes beyond the reach of the present search.
-- Five places in `tasks/475edf736ec8` where an idea is typed "checked" by hand and the evidence recorded for its
-  claim comes to "partly checked" (`suite status` lists them: R-6 against S1 and S3, R-12 against S2, R-2
-  against S4, R-1 against S8). Both sides are Claude's own entries. Claude's proposal: Claude settles them by
-  reading each claim against what its checks cover, and brings to the owner only what stays unclear. Not done
-  with the plan's report (2026-12-29): round 1 has since put open objections on S2 and S3, which two of the
-  five are about, so they are settled when those statements are restated. Nothing is changed until then.

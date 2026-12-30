@@ -9,12 +9,13 @@ from suite.critics.table import RECIPES
 from suite.critics.views import Read, read
 from suite.domain.asking import Effort, Role
 from suite.domain.reviews import Gathered
+from tests.support import MODEL
 
 SHOWN = Read(text="Finding: every widget of size n has at most n gears. [argued]\n")
 
 
 def test_the_question_is_the_text_and_the_recipes_own_words() -> None:
-    asked = question(reader.RECIPE, SHOWN, "small", "About note.txt of tasks/made-up.")
+    asked = question(reader.RECIPE, SHOWN, MODEL, "About note.txt of tasks/made-up.")
     assert (asked.role, asked.model, asked.effort) == (Role.CRITIC, "small", Effort.HIGH)
     assert asked.system == reader.SYSTEM
     assert asked.prompt == (
@@ -33,7 +34,7 @@ def test_the_reader_is_a_stranger_and_is_not_asked_whether_the_text_is_true() ->
 
 def test_it_is_shown_a_text_and_no_claim() -> None:
     assert reader.RECIPE.shows is read and reader.RECIPE.of is Written
-    assert reader.RECIPE.max_output_tokens == 32_000 and RECIPES["reader"] is reader.RECIPE
+    assert RECIPES["reader"] is reader.RECIPE
 
 
 def test_a_reply_comes_to_what_the_reader_took_the_text_to_claim() -> None:
@@ -58,7 +59,7 @@ def test_a_reply_comes_to_what_the_reader_took_the_text_to_claim() -> None:
 
 
 def test_the_answer_says_of_each_claim_how_firmly_it_is_taken_and_on_which_words() -> None:
-    shape = question(reader.RECIPE, SHOWN, "small", "").answer_schema
+    shape = question(reader.RECIPE, SHOWN, MODEL, "").answer_schema
     assert shape is not None and "$defs" not in shape
     taken = shape["properties"]["claims"]["items"]
     assert taken["properties"]["how_firmly"]["enum"] == ["proved", "argued", "computed", "cited", "asserted"]

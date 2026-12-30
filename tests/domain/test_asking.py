@@ -28,7 +28,17 @@ from suite.domain.asking import (
 )
 from suite.domain.private import MARK, hits
 from suite.domain.shapes import Record
-from tests.support import CARRIER, MODEL, PRIVATE, a_question, a_record, a_start, a_yes, an_answer
+from tests.support import (
+    CARRIER,
+    MODEL,
+    OTHER_MODEL,
+    PRIVATE,
+    a_question,
+    a_record,
+    a_start,
+    a_yes,
+    an_answer,
+)
 
 SHAPE = {"type": "object", "properties": {"verdict": {"type": "string"}}, "required": ["verdict"]}
 
@@ -125,6 +135,20 @@ def test_what_does_not_count_against_a_yes() -> None:
     earlier = [under_another_yes, never_reached_a_model, to_another_model]
     yes = a_yes(questions_per_model=1, models=frozenset({"small", "large"}))
     assert refusal(a_question(), MODEL, yes, earlier, PRIVATE, CARRIER) is None
+
+
+def test_a_yes_for_which_the_owner_named_no_count_refuses_no_question_for_how_many_were_asked() -> None:
+    earlier = [a_record(id=f"run-{n}") for n in range(40)]
+    counted = a_yes(questions_per_model=40, tokens="no ceiling")
+    assert "covers 40 question(s) to 'small', and 40 were asked" in (
+        refusal(a_question(), MODEL, counted, earlier, PRIVATE, CARRIER) or ""
+    )
+    open_ended = a_yes(questions_per_model="no ceiling", tokens="no ceiling")
+    assert refusal(a_question(), MODEL, open_ended, earlier, PRIVATE, CARRIER) is None
+    # What it does not cover is still refused: here, another model.
+    assert "does not cover the model" in (
+        refusal(a_question(model="large"), OTHER_MODEL, open_ended, earlier, PRIVATE, CARRIER) or ""
+    )
 
 
 def test_the_tokens_a_yes_allows_run_out() -> None:

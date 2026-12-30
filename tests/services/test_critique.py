@@ -89,6 +89,8 @@ def test_a_recipe_or_a_claim_that_is_not_there_and_a_claim_without_steps_are_ref
         service.ask("attack", SET, "C9", "small", "made-up-yes")
     with pytest.raises(Refused, match="'attack' cannot be asked about C2 of tasks/made-up: its proof is not"):
         service.ask("attack", SET, "C2", "small", "made-up-yes")
+    with pytest.raises(Refused, match="'huge' is not a model in config/models.toml"):
+        service.ask("attack", SET, "C1", "huge", "made-up-yes")
     assert sent(service) == []
 
 

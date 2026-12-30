@@ -17,7 +17,6 @@ from suite.critics import recipe
 from suite.critics.recipe import Recipe
 from suite.critics.subjects import Claimed
 from suite.critics.views import Scoped, Support, scoped
-from suite.domain.asking import Effort
 from suite.domain.claims import Covers, Kind
 from suite.domain.reviews import Finding, Said
 from suite.domain.shapes import Record
@@ -159,9 +158,4 @@ RECIPE = Recipe(
     prompt=prompt,
     lacks=lacks,
     answer=Reply,
-    effort=Effort.HIGH,
-    # How much this look needs to write is not known yet, and a reply that is cut off is lost: its run is
-    # stopped and not started again. So the limit is set wide for the first trial, to be drawn in once
-    # what a question really takes has been measured.
-    max_output_tokens=32_000,
 )

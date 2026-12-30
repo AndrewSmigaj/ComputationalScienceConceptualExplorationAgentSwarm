@@ -32,7 +32,8 @@ def test_the_projects_own_settings_load() -> None:
     assert len({model.name for model in models.values()}) == len(models)
     for yes in settings.yeses(CONFIG / "yes.toml").values():
         assert yes.models <= models.keys()
-        assert (yes.tokens == "no ceiling" or yes.tokens > 0) and yes.questions_per_model > 0
+        assert yes.tokens == "no ceiling" or yes.tokens > 0
+        assert yes.questions_per_model == "no ceiling" or yes.questions_per_model > 0
     assert "claude" in settings.programs(CONFIG / "programs.toml")
 
 

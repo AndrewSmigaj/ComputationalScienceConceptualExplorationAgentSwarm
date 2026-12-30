@@ -14,7 +14,6 @@ from suite.critics import recipe
 from suite.critics.recipe import Recipe
 from suite.critics.subjects import Claimed
 from suite.critics.views import View, view
-from suite.domain.asking import Effort
 from suite.domain.reviews import Finding, Said
 
 SYSTEM = (
@@ -81,8 +80,4 @@ RECIPE = Recipe(
     prompt=prompt,
     lacks=lacks,
     answer=Reply,
-    effort=Effort.HIGH,
-    # A critic that thinks a proof through at high effort writes most of its tokens as thinking. The limit is
-    # set where a careful answer is not cut off; what a question really takes is measured, not assumed.
-    max_output_tokens=16_000,
 )

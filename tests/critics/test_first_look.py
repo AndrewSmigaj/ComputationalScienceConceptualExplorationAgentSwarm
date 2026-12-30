@@ -15,7 +15,7 @@ from suite.services.lab import Lab
 from suite.store.claimsets import FileClaimSets
 from suite.store.experiments import FileExperiments
 from suite.store.ledger import FileLedger
-from tests.support import a_door
+from tests.support import MODEL, a_door
 
 PROJECT = Path(__file__).resolve().parents[2]
 ITEMS, OPENING = "critic-lab/planted", "tasks/475edf736ec8"
@@ -73,7 +73,7 @@ def test_a_forecast_of_ours_shows_the_question_and_none_of_our_answer() -> None:
         claim = opening.claim(name)
         assert claim.forecast is not None
         asked = question(
-            forecast.RECIPE, forecast.RECIPE.shows(Claimed(claim=claim)), "opus", f"About {name}."
+            forecast.RECIPE, forecast.RECIPE.shows(Claimed(claim=claim)), MODEL, f"About {name}."
         )
         assert claim.statement not in asked.sent
         assert [text for text in kept_back if text in asked.sent] == [], name

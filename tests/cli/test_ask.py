@@ -77,7 +77,8 @@ def test_a_dry_run_in_json_holds_the_whole_question_and_its_estimate(run: Run) -
     assert report["answer_shape"] == attack.Reply.model_json_schema()
     assert report["purpose"].endswith(f"About C2 of {SET}. The cheap one first.")
     sent = len(report["system"]) + len(report["prompt"])
-    assert report["estimate_tokens"] > sent / 3 + attack.RECIPE.max_output_tokens
+    # The made-up model may write 9,000 tokens at its maker's most, and no limit of ours is set below that.
+    assert report["estimate_tokens"] > sent / 3 + 9000
 
 
 def test_without_a_yes_no_question_is_sent(project: Project, run: Run) -> None:
