@@ -1,6 +1,7 @@
 # Plan: the first hand-in trial — one text walked through the whole path, nothing posted
 
-Status: **draft, not approved (2026-12-29)**. On approval its run log is `docs/hand-in-trial-1.md`.
+Status: **approved by the owner on 2026-12-29, 23:22**, with its questions to other models (the table of
+go-aheads in `docs/DECISIONS.md`). Its run log is `docs/hand-in-trial-1.md`.
 
 ## Context
 

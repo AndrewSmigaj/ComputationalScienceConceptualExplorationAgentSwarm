@@ -7,7 +7,7 @@
   ],
   "testMap": "docs/testing.md",
   "reportsDir": "docs/testing/reports",
-  "activeRunLog": "docs/research-suite-1.md",
+  "activeRunLog": "docs/hand-in-trial-1.md",
   "commands": {
     "step": "python3 tools/verify.py --tier step",
     "plan": "python3 tools/verify.py --tier plan",
