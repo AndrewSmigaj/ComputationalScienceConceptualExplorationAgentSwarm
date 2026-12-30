@@ -379,18 +379,25 @@ A yes for one action. It does not carry over to the next one.
   still waits: whether a later text's looks are by one model or by two (answer 4 of D21 said two);
   the draft process page of the trial puts it in plain words. Which model explores is settled when
   an exploration is planned.
-- Handing in (D19, D21): the nine questions are answered and the trial's plan is approved (2026-12-29,
-  23:22; run log `docs/hand-in-trial-1.md`). What still waits: the owner's word on the page they read
-  before a text goes, once they have seen the first one (answer 7; the trial makes it); whether a model of
-  another maker is ever tried for the last look.
+- Handing in (D19, D21): the first trial is finished (2026-12-30; report
+  `docs/testing/reports/hand-in-trial-1.md`, run log `docs/hand-in-trial-1.md`). Nothing was posted. What
+  waits: the owner's word on the page they read before a text goes, now that the first one exists
+  (`tasks/475edf736ec8/hand-in/trial-1/page.md`; answer 7); the draft process page
+  `docs/process/handing-in.md`, in force only when the owner says so; whether the reader's look should be
+  shown the hub's question beside the text; whether a model of another maker is ever tried for the last
+  look.
 - What becomes of a colleague's suggestion that is taken: round 1's are recorded with Claude's answers in
   `tasks/475edf736ec8/colleagues/round-1.json` and are in no list of ideas (the shape of `ideas.json` waits,
   above).
 - Opening the sources round 1 named (first the 2018 report on compositions with majority, then Boppana 1989,
   Dubiner and Zwick, Mossel and O'Donnell, Laplante, Lee and Szegedy): Claude cannot read a web page here
   without a page-reading agent, which needs the owner's yes each time (the cheapest model would do).
+  The hub's question `b8327bb1efd7` asks for sources for any known value, and the trial's text has none
+  (2026-12-30).
 - The two hub texts, on hold (D13): the approved note for `184b0b566a05`, and the draft finding for
   `b8327bb1efd7` in `tasks/475edf736ec8/draft-hub-finding.txt`, which was never approved.
+  The trial's text for the same question (`tasks/475edf736ec8/hand-in/trial-1/text.txt`) is not approved
+  either; which of the two goes, if any, is the owner's to say.
 - Which tasks to try next, and how many at a time, once the pause ends.
 - og's settings: updating itself between tasks (off now), hiding the GitHub login (shown now), og's news hook (not
   installed).
