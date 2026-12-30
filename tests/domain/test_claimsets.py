@@ -176,3 +176,12 @@ def test_a_claim_and_a_check_are_found_by_name_and_a_wrong_name_is_answered_with
         claim_set.check("c")
     with pytest.raises(NotThere, match=r"holds no claim 'C1' \(it holds: none\)"):
         ClaimSet(id="tasks/empty").claim("C1")
+
+
+def test_a_check_declared_in_another_claim_set_is_not_looked_for_in_this_one() -> None:
+    theirs = Evidence(kind=Kind.SCRIPT, covers=Covers.WHOLE, check="tally", declared_in="tasks/widgets")
+    drawn = a_claim_set(claims=(a_claim(evidence=(theirs,)),), checks=())
+    assert problems(drawn) == ()
+    assert problems(a_claim_set(claims=(a_claim(evidence=(theirs,)),))) == (
+        "check count: no claim's evidence names it",
+    )

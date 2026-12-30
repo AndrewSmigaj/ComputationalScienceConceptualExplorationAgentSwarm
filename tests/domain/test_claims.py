@@ -19,6 +19,7 @@ GOOD: list[dict[str, Any]] = [
     {"kind": Kind.BY_HAND, "covers": Covers.PART, "what": "the bound for even n"},
     {"kind": Kind.LITERATURE, "covers": Covers.WHOLE, "source": "A. Author, 'Gears' (1990)", "opened": False},
     {"kind": Kind.HUB, "covers": Covers.WHOLE, "source": "note 0123456789ab"},
+    {"kind": Kind.SCRIPT, "covers": Covers.WHOLE, "check": "count", "declared_in": "tasks/widgets"},
 ]
 
 
@@ -46,6 +47,10 @@ def test_evidence_that_fits_its_kind_is_accepted(fields: dict[str, Any]) -> None
             "no other kind does",
         ),
         ({"kind": Kind.BY_HAND, "covers": Covers.WHOLE, "source": "my notebook"}, "no other kind does"),
+        (
+            {"kind": Kind.BY_HAND, "covers": Covers.WHOLE, "declared_in": "tasks/widgets"},
+            "only evidence that names a check says which claim set declares it",
+        ),
     ],
 )
 def test_evidence_that_does_not_fit_its_kind_is_refused(fields: dict[str, Any], said: str) -> None:
@@ -117,3 +122,9 @@ def test_a_claim_names_each_of_its_checks_once() -> None:
     lean = Evidence(kind=Kind.LEAN, covers=Covers.PART, what="the bound", check="bound")
     assert a_claim(evidence=(by_hand, script, again, lean)).checks == ("bound", "count")
     assert a_claim(evidence=(by_hand,)).checks == ()
+
+
+def test_a_check_declared_in_another_claim_set_is_not_one_of_the_claims_own() -> None:
+    own = Evidence(kind=Kind.SCRIPT, covers=Covers.PART, what="even n", check="count")
+    theirs = Evidence(kind=Kind.LEAN, covers=Covers.WHOLE, check="bound", declared_in="tasks/widgets")
+    assert a_claim(evidence=(own, theirs)).checks == ("count",)

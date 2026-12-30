@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+from suite.domain.claims import Covers, Evidence, Kind
 from suite.domain.claimsets import ClaimSet
 from suite.domain.keys import Entry
 from suite.domain.shapes import Broken
 from suite.services.records import Validation, validate
-from tests.support import A_PROOF, A_SCRIPT, a_claim_set, a_key, a_key_set, a_planted
+from tests.support import A_PROOF, A_SCRIPT, a_claim, a_claim_set, a_key, a_key_set, a_planted
 
 
 class MadeUpClaimSets:
@@ -73,3 +74,21 @@ def test_a_key_to_items_that_are_not_there_or_cannot_be_read_is_a_problem_of_the
             "the key is to 'lab/gone', which cannot be read: there is no claim set 'lab/gone'",
         )),
     ]  # fmt: skip
+
+
+def test_a_check_named_in_another_claim_set_must_be_declared_there() -> None:
+    def drawn(check: str, other: str) -> ClaimSet:
+        rests = Evidence(kind=Kind.SCRIPT, covers=Covers.WHOLE, check=check, declared_in=other)
+        return a_claim_set(id="lab/items", claims=(a_claim(evidence=(rests,)),), checks=())
+
+    def found(items: ClaimSet) -> tuple[str, ...]:
+        return validate(MadeUpClaimSets(a_claim_set(), items), ["lab/items"])[0].problems
+
+    assert found(drawn("count", "tasks/made-up")) == ()
+    assert found(drawn("tally", "tasks/made-up")) == (
+        "claim C1: it names the check 'tally' of tasks/made-up, which does not declare it",
+    )
+    assert found(drawn("count", "tasks/gone")) == (
+        "claim C1: its check 'count' is of 'tasks/gone', which cannot be read: "
+        "there is no claim set 'tasks/gone'",
+    )

@@ -110,6 +110,17 @@ def test_a_question_is_read_only_once_answered_and_a_reading_says_what_settles_i
         asked(**changes)
 
 
+def test_a_question_is_about_a_claim_or_about_a_text_and_not_about_both() -> None:
+    of_a_text = asked(recipe="reader", claim="", text="note.txt")
+    assert (asked().about, of_a_text.about) == ("C1", "note.txt")
+    assert of_a_text.name == "'reader' on note.txt of lab/items by 'small'"
+    for wrong in ({"text": "note.txt"}, {"claim": ""}):
+        with pytest.raises(ValidationError, match="about a claim or about a text, and not about both"):
+            asked(**wrong)
+    with pytest.raises(ValidationError, match="asks each question"):
+        Experiment(version=1, id="a-look", what="A look.", questions=(of_a_text, of_a_text))
+
+
 def test_an_experiment_asks_each_question_once_and_knows_the_next_one() -> None:
     first, second = asked(), asked(model="large")
     experiment = Experiment(version=1, id="made-up", what="A look.", questions=(first, second))

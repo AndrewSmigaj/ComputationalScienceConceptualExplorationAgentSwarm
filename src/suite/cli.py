@@ -7,9 +7,10 @@ suite checks [<claim set> ...]                     where each declared check sta
 suite check <claim set> [<check> ...] [--claim <claim>] [--stale]
                                                    run checks (all when none is named) and keep the results
 suite numbers [<claim set> ...]                    trace each number of the texts to its declared source
-suite ask <recipe> <claim set> <claim> --model <model> [--yes <id>] [--why <words>] [--dry-run]
-                                                   put a recipe's question about a claim to a model; with
-                                                   --dry-run it is only written out, to be read first
+suite ask <recipe> <claim set> <claim or text> --model <model> [--yes <id>] [--why <words>] [--dry-run]
+                                                   put a recipe's question about a claim, or about a text
+                                                   of the claim set, to a model; with --dry-run it is only
+                                                   written out, to be read first
 suite experiment <experiment>                      an experiment of the critic lab: what each question came
                                                    to, and the scoreboard by recipe and model
 suite experiment <experiment> --ask-next [--yes <id>] [--dry-run]
@@ -43,7 +44,7 @@ from suite.domain.checks import Outcome, Result, Standing
 from suite.domain.claims import Evidence
 from suite.domain.claimsets import NotThere
 from suite.domain.experiments import Line, Score
-from suite.domain.reviews import Finding, Numbers
+from suite.domain.reviews import Finding, Gathered, Numbers
 from suite.domain.rounds import Count, Entry, Heard, Try
 from suite.domain.shapes import Broken
 from suite.domain.trust import Trust
@@ -273,7 +274,7 @@ def asked_report(record: RunRecord, findings: Sequence[str], not_covered: str | 
 
 def ask(suite: Suite, args: argparse.Namespace) -> int:
     record = suite.critique.ask(
-        args.recipe, args.claim_set, args.claim, args.model, args.yes, why=args.why, dry_run=args.dry_run
+        args.recipe, args.claim_set, args.about, args.model, args.yes, why=args.why, dry_run=args.dry_run
     )
     return put_asked(suite, record, args.yes, args.json)
 
@@ -296,9 +297,12 @@ def put_asked(suite: Suite, record: RunRecord, yes_id: str, as_json: bool) -> in
 def said_in_words(score: Score) -> str:
     said = score.said
     if isinstance(said, Finding):
-        return f"it objects at step {said.step}" if said.objects else "it does not object"
+        where = f" at step {said.step}" if said.step is not None else ""
+        return f"it objects{where}" if said.objects else "it does not object"
     if isinstance(said, Numbers):
         return "it gives " + ", ".join(f"{value:.6g}" for value in said.values)
+    if isinstance(said, Gathered):
+        return f"it takes the text to make {len(said.claims)} claims"
     return ""
 
 
@@ -539,9 +543,14 @@ def parser() -> argparse.ArgumentParser:
     any_claim_sets(traced)
     traced.set_defaults(run=numbers)
 
-    critic = commands.add_parser("ask", help="put a recipe's question about a claim to a model")
+    critic = commands.add_parser("ask", help="put a recipe's question about a claim or a text to a model")
     critic.add_argument("recipe", help="a way of asking a critic, such as attack")
-    one_claim(critic)
+    critic.add_argument("claim_set", metavar="claim-set", help="such as tasks/475edf736ec8")
+    critic.add_argument(
+        "about",
+        metavar="claim-or-text",
+        help="a claim's id, such as S3; for a recipe that reads a text, a file of the claim set",
+    )
     critic.add_argument("--model", required=True, help="a model's key in config/models.toml")
     critic.add_argument("--yes", default="", help="the id of the owner's yes that covers the question")
     critic.add_argument("--why", default="", help="why this model is asked; kept with the record, never sent")

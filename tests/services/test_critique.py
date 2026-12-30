@@ -7,10 +7,10 @@ from typing import Any
 
 import pytest
 
-from suite.critics import attack, forecast
-from suite.critics.views import Blind, View
+from suite.critics import attack, forecast, reader, scope
+from suite.critics.views import Blind, Read, View
 from suite.domain.asking import Role, Status
-from suite.domain.claims import Step
+from suite.domain.claims import Covers, Evidence, Kind, Step
 from suite.domain.claimsets import NotThere
 from suite.domain.forecasts import Forecast, Quantity
 from suite.domain.keys import Entry
@@ -19,7 +19,18 @@ from suite.models.standin import StandIn
 from suite.services.critique import Critique
 from suite.services.door import Refused
 from suite.store.claimsets import FileClaimSets
-from tests.support import MODEL, a_claim, a_claim_set, a_door, a_folder, a_key, a_planted, an_answer
+from tests.support import (
+    A_PROOF,
+    A_SCRIPT,
+    MODEL,
+    a_claim,
+    a_claim_set,
+    a_door,
+    a_folder,
+    a_key,
+    a_planted,
+    an_answer,
+)
 
 SET = "tasks/made-up"
 STEPS = (Step(n=1, text="A widget of size 1 has one gear."), Step(n=2, text="Adding a part adds a gear."))
@@ -70,7 +81,9 @@ def test_without_a_yes_nothing_is_sent(tmp_path: Path) -> None:
 
 def test_a_recipe_or_a_claim_that_is_not_there_and_a_claim_without_steps_are_refused(tmp_path: Path) -> None:
     service = critique(tmp_path, an_answer())
-    with pytest.raises(Refused, match=r"there is no recipe 'flatter' \(there are: attack, forecast\)"):
+    with pytest.raises(
+        Refused, match=r"there is no recipe 'flatter' \(there are: attack, forecast, scope, reader\)"
+    ):
         service.ask("flatter", SET, "C1", "small", "made-up-yes")
     with pytest.raises(NotThere, match="holds no claim 'C9'"):
         service.ask("attack", SET, "C9", "small", "made-up-yes")
@@ -116,3 +129,97 @@ def test_a_forecast_sends_the_question_written_for_the_claim_and_nothing_of_our_
     assert record.question.purpose.startswith("The recipe 'forecast' (answer the question the claim answers")
     with pytest.raises(Refused, match="'forecast' cannot be asked about C2 of tasks/made-up: no question is"):
         service.ask("forecast", SET, "C2", "small", "made-up-yes")
+
+
+def test_scope_shows_the_claim_beside_what_each_check_says_of_itself_and_none_of_our_names(
+    tmp_path: Path,
+) -> None:
+    by_hand = Evidence(kind=Kind.BY_HAND, covers=Covers.WHOLE)
+    counted = Evidence(kind=Kind.SCRIPT, covers=Covers.INSTANCES, what="sizes up to five", check="count")
+    service = critique(tmp_path, an_answer(), evidence=(by_hand, counted))
+    record = service.ask("scope", SET, "C1", "small", "made-up-yes")
+    (shown,) = sent(service)
+    assert shown == scope.SYSTEM + record.question.prompt
+    assert (
+        "Said to cover instances only: sizes up to five.\nWhat the script is declared to do: Counts the"
+        in shown
+    )
+    assert "Step 2. Adding a part adds a gear." in shown
+    for kept_back in ("Refuted", "A made-up claim", "C1", "made-up", "log.md", "count.py", "'count'"):
+        assert kept_back not in shown
+    assert record.question.purpose.startswith("The recipe 'scope' (hold the claim against what it rests on")
+
+
+def test_a_proof_in_lean_is_shown_as_its_file_is_written(tmp_path: Path) -> None:
+    a_folder(tmp_path)
+    lean = tmp_path / SET / "lean" / "Gears.lean"
+    lean.parent.mkdir()
+    lean.write_text("theorem Gears.bound (n : Nat) : gears n <= n := by omega\n", encoding="utf-8")
+    proved = Evidence(kind=Kind.LEAN, covers=Covers.WHOLE, check="gears")
+    store = FileClaimSets(tmp_path, ("tasks",))
+    store.write(a_claim_set(claims=(a_claim(evidence=(proved,)),), checks=(A_PROOF,)))
+    service = Critique(store, a_door(tmp_path, an_answer(), tokens=100_000))
+    asked = service.ask("scope", SET, "C1", "small", dry_run=True).question.prompt
+    assert "What the file is declared to prove: The gear bound.\n" in asked
+    assert "The theorems it is checked for: Gears.bound\n" in asked
+    assert (
+        "The Lean file as it is written:\ntheorem Gears.bound (n : Nat) : gears n <= n := by omega\n" in asked
+    )
+    lean.unlink()
+    with pytest.raises(Refused, match="'scope' cannot be asked about C1 of tasks/made-up: the Lean file"):
+        service.ask("scope", SET, "C1", "small", dry_run=True)
+
+
+def test_an_item_drawn_from_another_claim_set_is_shown_with_that_claim_sets_word_on_its_check(
+    tmp_path: Path,
+) -> None:
+    service = critique(tmp_path, an_answer())
+    theirs = Evidence(kind=Kind.SCRIPT, covers=Covers.WHOLE, check="count", declared_in=SET)
+    items = a_claim_set(id="tasks/items", claims=(a_claim(id="L-1", evidence=(theirs,)),), checks=())
+    a_folder(tmp_path, "tasks/items")
+    FileClaimSets(tmp_path, ("tasks",)).write(items)
+    asked = service.ask("scope", "tasks/items", "L-1", "small", dry_run=True).question
+    assert f"What the script is declared to do: {A_SCRIPT.what}\n" in asked.prompt
+    assert "tasks/" not in asked.sent and "L-1" not in asked.sent
+    gone = Evidence(kind=Kind.SCRIPT, covers=Covers.WHOLE, check="tally", declared_in=SET)
+    FileClaimSets(tmp_path, ("tasks",)).write(
+        items.model_copy(update={"claims": (a_claim(evidence=(gone,)),)})
+    )
+    with pytest.raises(NotThere, match="tasks/made-up declares no check 'tally'"):
+        service.ask("scope", "tasks/items", "C1", "small", dry_run=True)
+
+
+def test_a_reader_is_sent_one_text_of_the_claim_set_and_nothing_of_any_claim(tmp_path: Path) -> None:
+    service = critique(tmp_path, an_answer())
+    note = tmp_path / SET / "hand-in" / "note.txt"
+    note.parent.mkdir()
+    note.write_text("Finding: a widget of size 3 has 3 gears. [computed]\n", encoding="utf-8")
+    record = service.ask("reader", SET, "hand-in/note.txt", "small", "made-up-yes")
+    (shown,) = sent(service)
+    assert shown == reader.SYSTEM + reader.prompt(Read(text=note.read_text(encoding="utf-8")))
+    for kept_back in (
+        "at most n gears",
+        "Adding a part",
+        "Refuted",
+        "A made-up claim",
+        "made-up",
+        "note.txt",
+    ):
+        assert kept_back not in shown
+    assert record.question.purpose.endswith("About hand-in/note.txt of tasks/made-up.")
+
+
+def test_a_text_that_is_not_a_file_of_the_claim_set_is_refused_whatever_its_name_leads_to(
+    tmp_path: Path,
+) -> None:
+    service = critique(tmp_path, an_answer())
+    (tmp_path / "secret.txt").write_text("Not of any claim set.\n", encoding="utf-8")
+    for name in ("gone.txt", "../../secret.txt", "C1"):
+        with pytest.raises(Refused, match="tasks/made-up holds no text"):
+            service.ask("reader", SET, name, "small", "made-up-yes")
+    (tmp_path / SET / "empty.txt").write_text("\n", encoding="utf-8")
+    with pytest.raises(Refused, match="'reader' cannot be asked about empty.txt of tasks/made-up: the text"):
+        service.ask("reader", SET, "empty.txt", "small", "made-up-yes")
+    with pytest.raises(NotThere, match="holds no claim 'log.md'"):
+        service.ask("scope", SET, "log.md", "small", "made-up-yes")
+    assert sent(service) == []

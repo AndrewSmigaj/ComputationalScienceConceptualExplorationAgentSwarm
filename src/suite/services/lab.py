@@ -8,6 +8,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+from suite.critics.subjects import Written
 from suite.critics.table import RECIPES
 from suite.domain.asking import RunRecord, not_an_answer, read_as_shape
 from suite.domain.claims import Claim
@@ -55,7 +56,7 @@ class Lab:
         record = self.critique.ask(
             question.recipe,
             question.claim_set,
-            question.claim,
+            question.about,
             question.model,
             yes_id,
             why=why,
@@ -75,10 +76,10 @@ class Lab:
         scores = []
         for question in experiment.questions:
             held = sets.get(question.claim_set)
-            claim = None if held is None else _claim(held, question.claim)
-            entry = entries.get((question.claim_set, question.claim))
-            if held is not None and claim is None:
-                problems.append(f"{question.name}: {held.id} holds no claim '{question.claim}'")
+            claim = None if held is None or not question.claim else _claim(held, question.claim)
+            entry = entries.get((question.claim_set, question.claim)) if question.claim else None
+            if held is not None:
+                problems += _not_there(question, held, claim)
             problems += self._problems(question, runs, entry)
             scores.append(_score(question, claim, runs.get(question.run), entry))
         return Board(experiment, tuple(scores), tuple(problems))
@@ -106,8 +107,12 @@ class Lab:
 
     def _problems(self, question: Asked, runs: Mapping[str, RunRecord], entry: Entry | None) -> list[str]:
         found = []
-        if question.recipe not in RECIPES:
+        recipe = RECIPES.get(question.recipe)
+        if recipe is None:
             found.append(f"{question.name}: there is no recipe '{question.recipe}'")
+        elif (recipe.of is Written) != bool(question.text):
+            wanted, named = ("a text", "a claim") if recipe.of is Written else ("a claim", "a text")
+            found.append(f"{question.name}: '{recipe.id}' is asked about {wanted}, and it names {named}")
         if question.model not in self.critique.door.models:
             found.append(f"{question.name}: '{question.model}' is not a model in config/models.toml")
         if question.run and question.run not in runs:
@@ -122,13 +127,23 @@ def _claim(held: ClaimSet, claim_id: str) -> Claim | None:
     return next((claim for claim in held.claims if claim.id == claim_id), None)
 
 
+def _not_there(question: Asked, held: ClaimSet, claim: Claim | None) -> list[str]:
+    """What a question is about that its claim set does not hold."""
+    if question.claim and claim is None:
+        return [f"{question.name}: {held.id} holds no claim '{question.claim}'"]
+    if question.text and question.text not in held.files:
+        return [f"{question.name}: {held.id} holds no text '{question.text}'"]
+    return []
+
+
 def _is_the_question(record: RunRecord, question: Asked) -> bool:
-    """Whether a run is of this recipe, about this claim, to this model, as far as its record says."""
+    """Whether a run is of this recipe, about this claim or text, to this model, as far as its record
+    says."""
     purpose = record.question.purpose
     return (
         record.question.model == question.model
         and purpose.startswith(f"The recipe '{question.recipe}' ")
-        and f"About {question.claim} of {question.claim_set}." in purpose
+        and f"About {question.about} of {question.claim_set}." in purpose
     )
 
 

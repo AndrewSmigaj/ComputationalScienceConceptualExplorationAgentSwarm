@@ -1,11 +1,12 @@
 """An experiment of the critic lab: questions put to models by recipes, and what each answer came to.
 
-An experiment is a list of questions (a recipe, a claim, a model), each with the run that answered it. What an
-answer came to is worked out each time from the run, from the answer key and from our own numbers; it is not
-stored. One thing cannot be worked out: whether an objection is the mistake the key names. A step number alone
-does not say so, because a critic can point at the right step for a wrong reason, or at a later step that only
-carries the mistake on. So every objection is read by hand against the key, and the reading is kept with the
-question, with what settles it. Until an objection is read it counts as nothing.
+An experiment is a list of questions (a recipe, a claim or a text, a model), each with the run that answered
+it. What an answer came to is worked out each time from the run, from the answer key and from our own
+numbers; it is not stored. One thing cannot be worked out: whether an objection is the mistake the key
+names. A step number alone does not say so, because a critic can point at the right step for a wrong
+reason, or at a later step that only carries the mistake on. So every objection is read by hand against the
+key, and the reading is kept with the question, with what settles it. Until an objection is read it counts
+as nothing.
 
 The rules, for an item the key speaks of:
 - no objection: "passed as sound" when the item is sound, "missed" when a mistake was planted;
@@ -45,18 +46,26 @@ class Asked(Record):
 
     recipe: str
     claim_set: str
-    claim: str
+    claim: str = ""  # the claim it is about
+    text: str = ""  # or, for a recipe that reads a text, the file of the claim set it is about
     model: str  # a key of config/models.toml
     run: str = ""  # the run that answered it, by its id in runs/; empty until it is asked
     reading: Reading | None = None  # what its objection came to, once that is read
     settled_by: str = ""  # what settles the reading: a check by its name, or the argument in a line
 
     @property
+    def about(self) -> str:
+        """What it is about: its claim, or its text."""
+        return self.claim or self.text
+
+    @property
     def name(self) -> str:
-        return f"'{self.recipe}' on {self.claim} of {self.claim_set} by '{self.model}'"
+        return f"'{self.recipe}' on {self.about} of {self.claim_set} by '{self.model}'"
 
     @model_validator(mode="after")
     def _is_read_only_once_answered(self) -> Self:
+        if bool(self.claim) == bool(self.text):
+            raise ValueError("a question is about a claim or about a text, and not about both")
         if self.reading is not None and not self.run:
             raise ValueError("a question that was not asked has no answer to read")
         if (self.reading is None) != (not self.settled_by):
@@ -86,9 +95,9 @@ class Experiment(Record):
 
     @model_validator(mode="after")
     def _asks_each_question_once(self) -> Self:
-        asked = [(one.recipe, one.claim_set, one.claim, one.model) for one in self.questions]
+        asked = [(one.recipe, one.claim_set, one.about, one.model) for one in self.questions]
         if len(set(asked)) != len(asked):
-            raise ValueError("an experiment asks each question (recipe, claim, model) once")
+            raise ValueError("an experiment asks each question (recipe, claim or text, model) once")
         return self
 
 

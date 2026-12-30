@@ -40,6 +40,9 @@ class Evidence(Record):
     covers: Covers
     what: str = ""  # which part or which instances, in words; needed unless it covers the whole statement
     check: str = ""  # lean, script: the check's id in checks.json
+    # lean, script: the claim set that declares the check, when it is not the claim's own. An item drawn from
+    # a claim of another claim set rests on that claim's checks, which are run there and not here.
+    declared_in: str = ""
     source: str = ""  # literature: the work; hub: the note or task
     opened: bool | None = None  # literature: whether the source itself was opened and read
 
@@ -50,6 +53,8 @@ class Evidence(Record):
             wrong.append("evidence for a part or for instances says which, in 'what'")
         if (self.kind in RUNNABLE) != bool(self.check):
             wrong.append("lean and script evidence names a check, and no other kind does")
+        if self.declared_in and not self.check:
+            wrong.append("only evidence that names a check says which claim set declares it")
         if (self.kind in {Kind.LITERATURE, Kind.HUB}) != bool(self.source):
             wrong.append("evidence from the literature or the hub names its source, and no other kind does")
         if (self.kind is Kind.LITERATURE) != (self.opened is not None):
@@ -89,8 +94,9 @@ class Claim(Record):
 
     @property
     def checks(self) -> tuple[str, ...]:
-        """The checks its evidence names, each once."""
-        return tuple(sorted({one.check for one in self.evidence if one.check}))
+        """The checks of its own claim set that its evidence names, each once. A check declared in another
+        claim set is run there, and how it stands is said there."""
+        return tuple(sorted({one.check for one in self.evidence if one.check and not one.declared_in}))
 
     @model_validator(mode="after")
     def _steps_are_numbered_from_one(self) -> Self:

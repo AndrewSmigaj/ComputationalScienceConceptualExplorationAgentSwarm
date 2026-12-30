@@ -98,6 +98,10 @@ def test_a_dry_run_of_a_question_starts_no_program_and_a_refusal_goes_to_the_err
     dry = suite(project, "ask", "attack", SET, "C2", "--model", "small", "--dry-run", "--json")
     assert dry.code == 0 and dry.json["status"] == "dry run"
     assert dry.json["prompt"].startswith("THE CLAIM\nEvery widget of size n has at most n gears.\n")
+    held = suite(project, "ask", "scope", SET, "C1", "--model", "small", "--dry-run", "--json")
+    assert held.code == 0 and "What the script is declared to do: Counts the gears" in held.json["prompt"]
+    read = suite(project, "ask", "reader", SET, "note.txt", "--model", "small", "--dry-run", "--json")
+    assert read.code == 0 and read.json["prompt"].startswith("THE TEXT\nA widget of size 3 has 3 gears")
     refused = suite(project, "ask", "attack", SET, "C2", "--model", "small")
     assert (refused.code, refused.out) == (2, "")
     assert refused.err.startswith("refused: no yes of the owner's is named for this question")

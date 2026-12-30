@@ -5,8 +5,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from suite.critics import attack
-from tests.project import AN_ATTACK, SET, Project
+from suite.critics import attack, reader, scope
+from tests.project import AN_ATTACK, NOTE, SET, Project
 from tests.support import PRIVATE
 
 Run = Callable[..., Any]
@@ -38,6 +38,25 @@ def test_a_dry_run_prints_all_that_would_be_sent_and_starts_nothing(project: Pro
     for kept_back in ("By hand", "one case counted", "The gear bound", "C2", "widgets", "I-2", "handbook"):
         assert kept_back not in shown
     assert (len(files(project, "previews")), files(project)) == (1, [])
+
+
+def test_a_dry_run_of_each_new_look_prints_what_it_would_show(project: Project, run: Run) -> None:
+    held = run("ask", "scope", SET, "C1", "--model", "small", "--dry-run", "--json").json
+    assert held["system"] == scope.SYSTEM and held["prompt"] == (
+        "THE CLAIM\nThe widget of size 3 has 3 gears.\n\n"
+        "WHAT IT RESTS ON\n"
+        "Evidence 1. A script: a program that was run, and whose results were kept. "
+        "Said to cover the whole claim.\n"
+        "What the script is declared to do: Counts the gears of the widget of size 3.\n\n" + scope.TASK
+    )
+    for kept_back in ("Checked by script", "The gear count", "C1", "widgets", "I-1", "count.py"):
+        assert kept_back not in held["system"] + held["prompt"]
+    text = run("ask", "reader", SET, "note.txt", "--model", "small", "--dry-run", "--json").json
+    assert (text["system"], text["prompt"]) == (reader.SYSTEM, f"THE TEXT\n{NOTE}\n{reader.TASK}")
+    assert text["purpose"].endswith(f"About note.txt of {SET}.")
+    refused = run("ask", "reader", SET, "C1", "--model", "small", "--dry-run")
+    assert (refused.code, refused.err) == (2, f"refused: {SET} holds no text 'C1'\n")
+    assert project.handed() is None
 
 
 def test_a_dry_run_says_whether_the_yes_named_covers_the_question(run: Run) -> None:
@@ -73,7 +92,7 @@ def test_what_cannot_be_asked_is_refused_before_anything_is_written(project: Pro
     for argv, said in (
         (
             ("flatter", SET, "C2", "--model", "small"),
-            "there is no recipe 'flatter' (there are: attack, forecast)",
+            "there is no recipe 'flatter' (there are: attack, forecast, scope, reader)",
         ),
         (("attack", SET, "C1", "--model", "small"), f"'attack' cannot be asked about C1 of {SET}: its proof"),
         (("attack", SET, "C9", "--model", "small"), f"{SET} holds no claim 'C9' (it holds: C1, C2)"),

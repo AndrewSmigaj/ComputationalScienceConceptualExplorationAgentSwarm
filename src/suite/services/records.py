@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from suite.domain.claimsets import problems
+from suite.domain.claimsets import ClaimSet, NotThere, problems
 from suite.domain.keys import Key, mismatches
 from suite.domain.shapes import Broken
 from suite.ports import ClaimSets
@@ -35,8 +35,29 @@ def validate(claim_sets: ClaimSets, ids: Sequence[str] = ()) -> list[Validation]
         ideas = 0 if claim_set.ideas is None else len(claim_set.ideas.ideas)
         counts = (len(claim_set.claims), len(claim_set.checks), ideas)
         of_key = () if claim_set.key is None else _against_its_items(claim_set.key, claim_sets)
-        outcomes.append(Validation(claim_set_id, *counts, (*problems(claim_set), *of_key)))
+        elsewhere = _checks_declared_elsewhere(claim_set, claim_sets)
+        outcomes.append(Validation(claim_set_id, *counts, (*problems(claim_set), *elsewhere, *of_key)))
     return outcomes
+
+
+def _checks_declared_elsewhere(claim_set: ClaimSet, claim_sets: ClaimSets) -> tuple[str, ...]:
+    """Where a claim's evidence names a check of another claim set that is not declared there."""
+    named = {
+        (claim.id, one.declared_in, one.check)
+        for claim in claim_set.claims
+        for one in claim.evidence
+        if one.declared_in
+    }
+    found = []
+    for claim, other, check in sorted(named):
+        try:
+            claim_sets.load(other).check(check)
+        except Broken as broken:
+            unread = f"its check '{check}' is of '{other}', which cannot be read: {broken}"
+            found.append(f"claim {claim}: {unread}")
+        except NotThere:
+            found.append(f"claim {claim}: it names the check '{check}' of {other}, which does not declare it")
+    return tuple(found)
 
 
 def _against_its_items(key: Key, claim_sets: ClaimSets) -> tuple[str, ...]:

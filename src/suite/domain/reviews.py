@@ -65,8 +65,14 @@ class Numbers(Record):
     values: tuple[float, ...]
 
 
+class Gathered(Record):
+    """What a critic who read a text as a stranger would took it to claim, one sentence for each claim."""
+
+    claims: tuple[str, ...]
+
+
 # What a critic's reply comes to, whatever recipe asked for it.
-Said = Finding | Numbers
+Said = Finding | Numbers | Gathered
 
 
 class ReviewsFile(Record):

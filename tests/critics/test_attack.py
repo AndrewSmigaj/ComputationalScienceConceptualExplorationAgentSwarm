@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from suite.critics import attack
 from suite.critics.recipe import question
+from suite.critics.subjects import Claimed
 from suite.critics.table import RECIPES
 from suite.critics.views import View, view
 from suite.domain.asking import Effort, Role
@@ -41,7 +42,7 @@ def test_it_is_asked_for_the_step_where_a_mistake_is_made_not_one_that_carries_i
 
 
 def test_it_is_shown_the_view_of_a_proof_reader_and_may_write_enough_to_think() -> None:
-    assert attack.RECIPE.shows is view
+    assert attack.RECIPE.shows is view and attack.RECIPE.of is Claimed
     assert attack.RECIPE.max_output_tokens == 16_000
 
 
@@ -81,5 +82,6 @@ def test_a_claim_whose_proof_is_not_in_steps_cannot_be_attacked() -> None:
 
 
 def test_the_table_lists_each_recipe_under_its_own_name() -> None:
-    assert RECIPES["attack"] is attack.RECIPE and list(RECIPES) == ["attack", "forecast"]
+    assert RECIPES["attack"] is attack.RECIPE
+    assert list(RECIPES) == ["attack", "forecast", "scope", "reader"]
     assert all(name == recipe.id for name, recipe in RECIPES.items())

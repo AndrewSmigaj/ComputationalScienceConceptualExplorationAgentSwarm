@@ -1167,7 +1167,7 @@
     {
       "kind": "script",
       "id": "round-1-first-checks",
-      "what": "First checks of round 1's points: the lead's yardstick under another constant and another way of charging a majority gate, and the slope next to p = 1 (part A); the one-level map with a lean (B); the entropy inequality on a grid (C); floors for the stored one-gate towers (D).",
+      "what": "The lead's yardstick under another constant and another way of charging a majority gate, and the slope next to p = 1 (part A); the one-level map with a lean (B); the entropy inequality on a grid (C); floors for the stored one-gate towers (D).",
       "script": "colleagues/round-1-checks/first_checks.py",
       "seconds": 300,
       "code": [
@@ -2031,7 +2031,7 @@
     {
       "kind": "script",
       "id": "argued-steps",
-      "what": "The steps of the arguments by hand behind S1, S3 and S4 that a script can settle, and a second route for the numbers that rest on those arguments: one gate state by state, the bounds of the scaling argument, the exponents as slopes of the limit curve, the slope at p = 1 by exact differentiation, and a tower's influence counted input by input.",
+      "what": "The steps of three arguments by hand that a script can settle (the one-level map of the majority-of-3 family, its scaling exponent, and a tower's influence against its size), and a second route for the numbers that rest on those arguments: one gate state by state, the bounds of the scaling argument, the exponents as slopes of the limit curve, the slope at p = 1 by exact differentiation, and a tower's influence counted input by input.",
       "script": "steps.py",
       "seconds": 120,
       "code": [

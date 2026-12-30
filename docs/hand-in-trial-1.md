@@ -21,31 +21,42 @@
 
 ## State
 
-Steps 1 and 2 are done. The five statements with objections are restated and every objection has its
+Steps 1 to 3 are done. The five statements with objections are restated and every objection has its
 answer. The text is rebuilt from the claims: `tasks/475edf736ec8/hand-in/trial-1/text.txt` (1,991
-characters), with `trace.md` beside it, and every one of its decimals has its source. The opening's 12
-declared checks hold. Nothing asked of any model yet.
+characters), with `trace.md` beside it, and every one of its decimals has its source. The two new looks for
+critics, `scope` and `reader`, are built and tested, and the trial's yes is in `config/yes.toml`
+(`hand-in-trial-1`). The opening's 12 declared checks hold. Nothing asked of any model yet.
 
 ## In flight
 
-Step 3, the two new looks for critics (`scope` and `reader`), is next and not started. It is code: a
-module each in `src/suite/critics/`, a line each in `table.py`, their views in `views.py`, tests in
-`tests/critics/`, then a dry run of every question of steps 4 and 5 for the cost.
+Step 4 is next and not started: the statements as they stood join the lab's items, with their key.
 
-The questions those steps need, as the text now stands: step 4, the four statements as they stood and
-their four repaired versions, each to both models: 16. Step 5: `scope` on the four claims the text uses
-(S1, S3, S4, S11), `attack` on the three with a proof (S1, S3, S4), `reader` on the text, each to both
-models: 16. Together 16 to each model, which leaves at most 4 each for the second pass under the limit of
-20. The yes is not yet in `config/yes.toml`; it goes in with step 3.
+**The items of step 4.** The four statements as they stood (S2, S3, S6, S7, from
+`git show 52a2bf0:tasks/475edf736ec8/claims.json`) and the five statements that replace them (S2, S3, S6,
+S7 and S11, because the old S3 became S3 and S11): nine items in `critic-lab/planted/claims.json`, each with
+the evidence of the claim as it stands today, named as declared in the opening (`declared_in`). So an item
+as it stood and its repaired version are shown beside the same evidence and differ only in what they say.
+The key (`critic-lab/keys/key.json`) needs a kind of mistake that is in the statement and at no step; the
+key's record and its scoring (`against_key`) expect a step today.
 
-The statements as they stood before repair, for step 4: `git show 52a2bf0:tasks/475edf736ec8/claims.json`.
+**The count.** Step 4: nine items to both models, 18. Step 5: `scope` on S1 and S4 (S3 and S11 are among the
+nine, word for word), `attack` on S1, S3 and S4, `reader` on the text, each to both models: 12. Together 15
+to each model, which leaves 5 each for the second pass under the limit of 20.
+
+**The cost, from the dry runs.** At the very most a `scope` question can take 36,000 to 38,000 tokens, an
+`attack` 20,000, the `reader` 35,000; nearly all of that is the room each may write in. All thirty at their
+most would be about 990,000, far over the limit of 450,000. What critics' questions really took so far was
+3,000 to 13,000 each, which would put the thirty at 250,000 to 350,000. So the limit may be met before the
+last questions: the door sends a question only while its most still fits. The first questions of step 4 are
+measured before the rest are asked, and the order is: step 4 first, then `attack` and `scope` on the claims
+of the text, then the reader.
 
 ## Checklist
 
 - [x] 1. Repair the claims (S2, S3, S6, S7, S9; ideas R-3, R-10, R-11; the five differences; round-1 scripts
       declared as checks; answers in `reviews.json`)
 - [x] 2. Rebuild the text from the claims, each sentence with its word
-- [ ] 3. Two new looks for critics (`scope`, `reader`), with dry runs of every question
+- [x] 3. Two new looks for critics (`scope`, `reader`), with dry runs of the questions on the real claims
 - [ ] 4. Is `scope` any good: the four statements as they stood, both models
 - [ ] 5. The looks this text needs
 - [ ] 6. Read, test, repair; one more look at what changed
@@ -181,3 +192,51 @@ sources is now two (`tests/services/test_tracing.py`, `tests/store/test_claimset
 - The pointer to the hub note in the text rests on views saved on 2026-12-29; step 7 reads the hub.
 - The old draft `draft-hub-finding.txt` and its sources are left as they were.
 
+### 2026-12-30, 07:38 — step 3: the two new looks for critics
+
+**`scope`** (`src/suite/critics/scope.py`): the critic is shown one claim beside everything it is said to
+rest on, and is asked only where the claim says more. It takes the evidence at its word. For each piece it
+sees what kind it is, how much of the claim we say it covers, and what the evidence says of itself: for a
+script, what its check is declared to do; for a proof in Lean, the file as it is written and the theorems it
+is checked for; for an argument by hand, its numbered steps (it is asked which assertions they reach, not
+whether they are right); for a source, whether it was opened. It gives back the places, each with the words
+of the claim, what covers them, and how they would have to read.
+
+**`reader`** (`src/suite/critics/reader.py`): the critic is shown a text and nothing else, and says what a
+careful stranger would take it to claim: each claim in a sentence that stands by itself, how firmly it reads
+as established (proved, argued, computed, cited, asserted), and the words it rests on; then the places that
+can be read two ways and the terms it leaves unexplained. We hold its list against our claims by hand.
+
+**What had to change for them to fit** (all with tests):
+
+- A recipe now says what it is asked about, a claim or a text, and whoever asks lays that out for it
+  (`critics/subjects.py`). The part that makes what a critic is shown still cannot read a claim set, a key
+  or an experiment.
+- **A departure from the plan's wording, in the critics' design (D14):** the plan said a critic still sees
+  only a claim's own fields. `scope` also sees what each check its evidence names says of itself, and the
+  Lean file. Without that it would have only our own word on what the evidence covers, which is the thing
+  it is there to doubt. It sees no check's name, no title, label, idea, place, review or log.
+- An experiment's question can be about a text (`text` in the place of `claim`).
+- A claim's evidence can name a check declared in another claim set (`declared_in`), for lab items drawn
+  from our claims. Such a check is run where it is declared; `suite validate` says when it is not there.
+- What a reader's reply comes to is a third kind beside an objection and numbers; it is not scored against
+  a key.
+
+**Shown to fail once:** with the claim's label and a check's name let into the scoped view, and with the
+guard taken off that a text must be a file of the claim set, four tests failed; restored, they pass.
+
+**Found by reading the dry runs, before any question:** two statements and two check descriptions carried
+our own names, which a critic cannot know: S3 said "By S1", S11 said "of S3 (a)", and two checks were
+described by "S1, S3 and S4" and "round 1's points". All four reworded; the checks still hold.
+
+**The yes is in `config/yes.toml`** as `hand-in-trial-1`: critics only, Fable 5.2 and Opus 5.5, 20 questions
+to each, 450,000 tokens. The dry runs say it covers each question as things stand.
+
+**Not done, not tested:**
+
+- No model has been asked anything, so whether either look is any good is not known. Step 4 measures
+  `scope`; nothing in the plan measures `reader` except what it finds on the one text.
+- The dry runs are of the questions on the real claims and the text. The nine items of step 4 do not exist
+  yet; they are dry-run when they do, before the first question is sent.
+- Whether a fixed answer shape that holds a list of objects works through the carrier was tried only with
+  the stand-in.

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from suite.critics import recipe
 from suite.critics.recipe import Recipe
+from suite.critics.subjects import Claimed
 from suite.critics.views import Blind, blind
 from suite.domain.asking import Effort
 from suite.domain.reviews import Numbers, Said
@@ -54,6 +55,7 @@ RECIPE = Recipe(
     id="forecast",
     what="answer the question the claim answers, without having seen our answer",
     system=SYSTEM,
+    of=Claimed,
     shows=blind,
     prompt=prompt,
     lacks=lacks,

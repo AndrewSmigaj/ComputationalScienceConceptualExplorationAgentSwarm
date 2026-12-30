@@ -7,6 +7,7 @@ from pathlib import Path
 
 from suite.checks.standin import StandIn
 from suite.critics.recipe import question
+from suite.critics.subjects import Claimed
 from suite.critics.table import RECIPES
 from suite.domain.checks import ScriptCheck
 from suite.domain.claims import Place
@@ -68,10 +69,11 @@ def test_each_planted_mistake_is_told_by_a_script_check_that_passes_and_is_fresh
 
 def test_every_item_can_be_attacked_and_what_any_recipe_sends_of_one_gives_nothing_away() -> None:
     items, _, _ = the_lab()
-    assert all(RECIPES["attack"].lacks(RECIPES["attack"].shows(claim)) is None for claim in items.claims)
-    for recipe in RECIPES.values():
+    laid = [Claimed(claim=claim) for claim in items.claims]
+    assert all(RECIPES["attack"].lacks(RECIPES["attack"].shows(one)) is None for one in laid)
+    for recipe in (one for one in RECIPES.values() if one.of is Claimed):
         for claim in items.claims:
-            shown = recipe.shows(claim)
+            shown = recipe.shows(Claimed(claim=claim))
             if recipe.lacks(shown):
                 continue
             asked = question(recipe, shown, "opus", f"About {claim.id}.")

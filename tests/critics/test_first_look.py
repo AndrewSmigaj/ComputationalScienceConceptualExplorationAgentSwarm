@@ -7,6 +7,7 @@ from pathlib import Path
 from suite import app
 from suite.critics import forecast
 from suite.critics.recipe import question
+from suite.critics.subjects import Claimed
 from suite.critics.table import RECIPES
 from suite.domain.forecasts import differences
 from suite.services.critique import Critique
@@ -56,7 +57,7 @@ def test_every_question_of_it_can_be_asked_as_the_records_stand() -> None:
     experiment = FileExperiments(PROJECT / app.EXPERIMENTS).load("first-look")
     for one in experiment.questions:
         recipe = RECIPES[one.recipe]
-        shown = recipe.shows(STORE.load(one.claim_set).claim(one.claim))
+        shown = recipe.shows(Claimed(claim=STORE.load(one.claim_set).claim(one.claim)))
         assert recipe.lacks(shown) is None, one.name
 
 
@@ -71,7 +72,9 @@ def test_a_forecast_of_ours_shows_the_question_and_none_of_our_answer() -> None:
     ):
         claim = opening.claim(name)
         assert claim.forecast is not None
-        asked = question(forecast.RECIPE, forecast.RECIPE.shows(claim), "opus", f"About {name}.")
+        asked = question(
+            forecast.RECIPE, forecast.RECIPE.shows(Claimed(claim=claim)), "opus", f"About {name}."
+        )
         assert claim.statement not in asked.sent
         assert [text for text in kept_back if text in asked.sent] == [], name
         assert [

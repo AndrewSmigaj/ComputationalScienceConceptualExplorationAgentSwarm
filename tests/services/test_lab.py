@@ -13,7 +13,7 @@ from suite.domain.claims import Step
 from suite.domain.experiments import Asked, Experiment, Outcome, Reading
 from suite.domain.forecasts import Forecast, Quantity
 from suite.domain.keys import Entry
-from suite.domain.reviews import Finding, Numbers
+from suite.domain.reviews import Finding, Gathered, Numbers
 from suite.domain.shapes import written
 from suite.models.standin import StandIn
 from suite.services.critique import Critique
@@ -236,3 +236,38 @@ def test_a_claim_set_that_cannot_be_read_is_a_problem_and_its_questions_have_no_
         f"the claim set '{ITEMS}' cannot be read"
     )
     assert board.scores[0].outcome is Outcome.NOT_ASKED
+
+
+def test_a_question_about_a_text_is_put_about_the_text_and_is_held_against_no_key(tmp_path: Path) -> None:
+    takes = {
+        "headline": "Widgets have gears.",
+        "claims": [{"says": "A widget has gears.", "how_firmly": "asserted", "words": "Some words."}],
+        "two_ways": [],
+        "unexplained": [],
+    }
+    reads = Asked(recipe="reader", claim_set=ITEMS, text="log.md", model="small")
+    service = lab(tmp_path, (reads,), answering(takes))
+    record = service.ask_next(LOOK, "made-up-yes")
+    assert record.question.prompt.startswith("THE TEXT\n# A made-up log\n")
+    assert record.question.purpose.endswith(
+        f"About log.md of {ITEMS}. Question 1 of the experiment 'a-look'."
+    )
+    board = service.board(LOOK)
+    (score,) = board.scores
+    assert (score.outcome, score.planted) == (Outcome.NOT_SCORED, None)
+    assert score.said == Gathered(claims=("A widget has gears.",)) and board.problems == ()
+
+
+def test_a_question_that_names_what_its_recipe_is_not_asked_about_or_what_is_not_there_is_a_problem(
+    tmp_path: Path,
+) -> None:
+    wrong = (
+        Asked(recipe="reader", claim_set=ITEMS, claim="C1", model="small"),
+        Asked(recipe="attack", claim_set=ITEMS, text="log.md", model="small"),
+        Asked(recipe="reader", claim_set=ITEMS, text="gone.txt", model="small"),
+    )
+    assert lab(tmp_path, wrong).board(LOOK).problems == (
+        f"'reader' on C1 of {ITEMS} by 'small': 'reader' is asked about a text, and it names a claim",
+        f"'attack' on log.md of {ITEMS} by 'small': 'attack' is asked about a claim, and it names a text",
+        f"'reader' on gone.txt of {ITEMS} by 'small': {ITEMS} holds no text 'gone.txt'",
+    )

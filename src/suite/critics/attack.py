@@ -12,6 +12,7 @@ from typing import Literal
 
 from suite.critics import recipe
 from suite.critics.recipe import Recipe
+from suite.critics.subjects import Claimed
 from suite.critics.views import View, view
 from suite.domain.asking import Effort
 from suite.domain.reviews import Finding, Said
@@ -75,6 +76,7 @@ RECIPE = Recipe(
     id="attack",
     what="find the weakest step of the proof and say how a program could settle it",
     system=SYSTEM,
+    of=Claimed,
     shows=view,
     prompt=prompt,
     lacks=lacks,

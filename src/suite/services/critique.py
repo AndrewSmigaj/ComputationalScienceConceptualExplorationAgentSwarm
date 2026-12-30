@@ -1,41 +1,73 @@
-"""Asking a critic about one claim by a recipe. The claim becomes the view of it that the recipe is made
-for, the recipe makes the question of that view, and the door decides whether it goes."""
+"""Asking a critic about one claim, or about one text, by a recipe. What the question is about is laid
+out as the recipe is made for, the recipe makes its question of its view of that, and the door decides
+whether it goes."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
 from suite.critics.recipe import question
+from suite.critics.subjects import Claimed, Rests, Written
 from suite.critics.table import RECIPES
 from suite.domain.asking import RunRecord
-from suite.ports import ClaimSets
+from suite.domain.checks import LeanCheck
+from suite.domain.claims import Evidence
+from suite.domain.claimsets import ClaimSet
+from suite.ports import ReadableClaimSets
 from suite.services.door import Door, Refused
 
 
 @dataclass(frozen=True)
 class Critique:
-    claim_sets: ClaimSets
+    claim_sets: ReadableClaimSets
     door: Door
 
     def ask(
         self,
         recipe_id: str,
         claim_set_id: str,
-        claim_id: str,
+        about: str,
         model_key: str,
         yes_id: str = "",
         *,
         why: str = "",
         dry_run: bool = False,
     ) -> RunRecord:
-        """Put one recipe's question about one claim to one model, or with `dry_run` only write it where it
-        can be read. `why` says why this model is asked; it is kept with the record and never sent."""
+        """Put one recipe's question to one model, or with `dry_run` only write it where it can be read.
+        `about` is a claim of the claim set, or for a recipe that reads a text one of its files. `why` says
+        why this model is asked; it is kept with the record and never sent."""
         recipe = RECIPES.get(recipe_id)
         if recipe is None:
             raise Refused(f"there is no recipe '{recipe_id}' (there are: {', '.join(RECIPES)})")
-        shown = recipe.shows(self.claim_sets.load(claim_set_id).claim(claim_id))
+        held = self.claim_sets.load(claim_set_id)
+        laid = self._text(held, about) if recipe.of is Written else self._claim(held, about)
+        shown = recipe.shows(laid)
         lacking = recipe.lacks(shown)
         if lacking:
-            raise Refused(f"'{recipe_id}' cannot be asked about {claim_id} of {claim_set_id}: {lacking}")
-        about = f"About {claim_id} of {claim_set_id}. {why}".strip()
-        return self.door.ask(question(recipe, shown, model_key, about), yes_id, dry_run=dry_run)
+            raise Refused(f"'{recipe_id}' cannot be asked about {about} of {claim_set_id}: {lacking}")
+        told = f"About {about} of {claim_set_id}. {why}".strip()
+        return self.door.ask(question(recipe, shown, model_key, told), yes_id, dry_run=dry_run)
+
+    def _text(self, held: ClaimSet, name: str) -> Written:
+        """One file of the claim set as a text. Only a file the claim set holds, so a name cannot lead out
+        of its folder."""
+        text = self.claim_sets.text(held.id, name) if name in held.files else None
+        if text is None:
+            raise Refused(f"{held.id} holds no text '{name}'")
+        return Written(text=text)
+
+    def _claim(self, held: ClaimSet, claim_id: str) -> Claimed:
+        claim = held.claim(claim_id)
+        return Claimed(claim=claim, rests=tuple(self._rests(held, one) for one in claim.evidence))
+
+    def _rests(self, held: ClaimSet, evidence: Evidence) -> Rests:
+        """A piece of evidence with what the check it names says of itself, read where that check is
+        declared: in the claim's own claim set, or in the one the evidence names."""
+        if not evidence.check:
+            return Rests(evidence=evidence)
+        owner = self.claim_sets.load(evidence.declared_in) if evidence.declared_in else held
+        check = owner.check(evidence.check)
+        if isinstance(check, LeanCheck):
+            written = self.claim_sets.text(owner.id, check.file) or ""
+            return Rests(evidence=evidence, declared=check.what, theorems=check.theorems, lean=written)
+        return Rests(evidence=evidence, declared=check.what)
