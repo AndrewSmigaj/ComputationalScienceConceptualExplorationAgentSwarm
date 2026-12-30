@@ -153,6 +153,30 @@ read-once mix at 2.0948. *Checked by script* (`mk.py`).
 
 **S10. Paired-input parity is a dead end.** *By hand.*
 
+### Restated after round 1 (2026-12-29)
+
+The statements above are as they were first written. Round 1 of the colleagues put objections on S2, S3, S6,
+S7 and S9 that stood, and each was met by saying less. **The present wording of every statement is kept
+in the opening's records** (`suite show` prints it), with what became of each objection. In short:
+
+- **S2**: the third value, 2.371195, is conditional on another account's size rule, which is open at 9
+  variables.
+- **S3**: the yardstick's values (3.1448 and the rest) are properties of the window and the constant, not
+  exponents of the family; the slope 1.6 describes p next to 1 only. The sentence on smallest formulas
+  ("between 3.419 and 3.969") and the one on the general value 2 are taken out: the first rests on another
+  account's finding, the second on a source that was not opened.
+- **S6**: "towers as written"; the exponent is ln(leaves) / ln(slope), and the tower's function may have a
+  smaller formula.
+- **S7**: on at most 5 variables the comparison holds for 5 to 8 leaves only. New: every formula with one
+  variable read twice, 3 to 11 leaves, is behind the read-once best (`one_repeat.py`, every case). Two pairs:
+  a sample only (`colleagues/round-1-checks/merges.py`).
+- **S9**: the place depends on how a majority gate is charged; at 3 inputs a gate M_2 scores 1.9233.
+
+Found while restating, by Claude and by no reviewer: for a gate that repeats a variable, ln(leaves) / ln(slope)
+is not what constant propagation does to the tower as written (two copies of one live child can survive, so
+the size grows faster than the slope in the lowest levels). It measures the tower's influence against its
+size. S4 is to be restated to say so.
+
 ## The literature look (step 7)
 
 Searched with general terms only. Opened and read as text:

@@ -417,7 +417,7 @@
     {
       "kind": "script",
       "id": "towers",
-      "what": "Every small monotone gate as a tower, alone and in pairs, and whether repeating a variable buys influence.",
+      "what": "Every small monotone gate as a tower as written, alone and in pairs: its leaves against its slope at a bias it keeps. And, on at most 5 variables, the most influence of a function that is not read-once against the best read-once formula of as many leaves.",
       "script": "towers.py",
       "seconds": 180,
       "code": [
@@ -493,6 +493,1486 @@
             "read_once"
           ],
           "equals": true
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "summary",
+            "gates"
+          ],
+          "equals": 208
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "summary",
+            "one_gate_towers"
+          ],
+          "equals": 136
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "summary",
+            "two_gate_towers"
+          ],
+          "equals": 20732
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "summary",
+            "one_gate_below_read_once"
+          ],
+          "equals": 0
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "summary",
+            "two_gate_below_read_once"
+          ],
+          "equals": 0
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "summary",
+            "best_one_gate"
+          ],
+          "within": [
+            3.27055,
+            3.27065
+          ]
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "summary",
+            "best_repeating_one_gate"
+          ],
+          "within": [
+            3.82225,
+            3.82235
+          ]
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "summary",
+            "best_read_once_pair"
+          ],
+          "within": [
+            3.27055,
+            3.27065
+          ]
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "summary",
+            "best_repeating_pair"
+          ],
+          "within": [
+            3.54095,
+            3.54105
+          ]
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "summary",
+            "read_once_value"
+          ],
+          "within": [
+            3.27055,
+            3.27065
+          ]
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "repeating_best_by_size",
+            "5",
+            0
+          ],
+          "within": [
+            1.4999995,
+            1.5000005
+          ]
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "repeating_best_by_size",
+            "6",
+            0
+          ],
+          "within": [
+            1.5624995,
+            1.5625005
+          ]
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "repeating_best_by_size",
+            "7",
+            0
+          ],
+          "within": [
+            1.6249995,
+            1.6250005
+          ]
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "repeating_best_by_size",
+            "8",
+            0
+          ],
+          "within": [
+            1.6249995,
+            1.6250005
+          ]
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "repeating_best_by_size",
+            "14",
+            0
+          ],
+          "within": [
+            1.8749995,
+            1.8750005
+          ]
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "read_once_frontier_bias_half",
+            "5"
+          ],
+          "within": [
+            1.5624995,
+            1.5625005
+          ]
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "read_once_frontier_bias_half",
+            "6"
+          ],
+          "within": [
+            1.6874995,
+            1.6875005
+          ]
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "read_once_frontier_bias_half",
+            "7"
+          ],
+          "within": [
+            1.7343745,
+            1.7343755
+          ]
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "read_once_frontier_bias_half",
+            "8"
+          ],
+          "within": [
+            1.8437495,
+            1.8437505
+          ]
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "read_once_frontier_bias_half",
+            "9"
+          ],
+          "within": [
+            1.91015575,
+            1.91015675
+          ]
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "repeating_best_by_size",
+            "9",
+            0
+          ],
+          "within": [
+            1.7499995,
+            1.7500005
+          ]
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "repeating_best_by_size",
+            "10",
+            0
+          ],
+          "within": [
+            1.6874995,
+            1.6875005
+          ]
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "repeating_best_by_size",
+            "11",
+            0
+          ],
+          "within": [
+            1.7499995,
+            1.7500005
+          ]
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "repeating_best_by_size",
+            "12",
+            0
+          ],
+          "within": [
+            1.8124995,
+            1.8125005
+          ]
+        },
+        {
+          "file": "towers.json",
+          "at": [
+            "repeating_best_by_size"
+          ],
+          "count": 9
+        }
+      ]
+    },
+    {
+      "kind": "script",
+      "id": "one-repeat",
+      "what": "Every formula of 3 to 11 leaves in which one variable is read twice and every other once: its influence at bias 1/2 against the best read-once formula of as many leaves. Every case, by going through every read-once formula and every pair of its leaves.",
+      "script": "one_repeat.py",
+      "args": [
+        "11"
+      ],
+      "seconds": 600,
+      "code": [
+        "one_repeat.py"
+      ],
+      "writes": [
+        "one_repeat.json"
+      ],
+      "expects": [
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "most_leaves"
+          ],
+          "equals": 11
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "3",
+            "formulas"
+          ],
+          "equals": 4
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "3",
+            "read_once_best"
+          ],
+          "within": [
+            1.2499995,
+            1.2500005
+          ]
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "3",
+            "one_repeat_best"
+          ],
+          "within": [
+            0.9999995,
+            1.0000005
+          ]
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "3",
+            "read_once_ahead"
+          ],
+          "equals": true
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "4",
+            "formulas"
+          ],
+          "equals": 10
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "4",
+            "read_once_best"
+          ],
+          "within": [
+            1.4999995,
+            1.5000005
+          ]
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "4",
+            "one_repeat_best"
+          ],
+          "within": [
+            1.2499995,
+            1.2500005
+          ]
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "4",
+            "read_once_ahead"
+          ],
+          "equals": true
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "5",
+            "formulas"
+          ],
+          "equals": 24
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "5",
+            "read_once_best"
+          ],
+          "within": [
+            1.5624995,
+            1.5625005
+          ]
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "5",
+            "one_repeat_best"
+          ],
+          "within": [
+            1.4999995,
+            1.5000005
+          ]
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "5",
+            "read_once_ahead"
+          ],
+          "equals": true
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "6",
+            "formulas"
+          ],
+          "equals": 66
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "6",
+            "read_once_best"
+          ],
+          "within": [
+            1.6874995,
+            1.6875005
+          ]
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "6",
+            "one_repeat_best"
+          ],
+          "within": [
+            1.5624995,
+            1.5625005
+          ]
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "6",
+            "read_once_ahead"
+          ],
+          "equals": true
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "7",
+            "formulas"
+          ],
+          "equals": 180
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "7",
+            "read_once_best"
+          ],
+          "within": [
+            1.7343745,
+            1.7343755
+          ]
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "7",
+            "one_repeat_best"
+          ],
+          "within": [
+            1.6874995,
+            1.6875005
+          ]
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "7",
+            "read_once_ahead"
+          ],
+          "equals": true
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "8",
+            "formulas"
+          ],
+          "equals": 522
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "8",
+            "read_once_best"
+          ],
+          "within": [
+            1.8437495,
+            1.8437505
+          ]
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "8",
+            "one_repeat_best"
+          ],
+          "within": [
+            1.7656245,
+            1.7656255
+          ]
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "8",
+            "read_once_ahead"
+          ],
+          "equals": true
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "9",
+            "formulas"
+          ],
+          "equals": 1532
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "9",
+            "read_once_best"
+          ],
+          "within": [
+            1.91015575,
+            1.91015675
+          ]
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "9",
+            "one_repeat_best"
+          ],
+          "within": [
+            1.8437495,
+            1.8437505
+          ]
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "9",
+            "read_once_ahead"
+          ],
+          "equals": true
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "10",
+            "formulas"
+          ],
+          "equals": 4624
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "10",
+            "read_once_best"
+          ],
+          "within": [
+            1.94921825,
+            1.94921925
+          ]
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "10",
+            "one_repeat_best"
+          ],
+          "within": [
+            1.92578075,
+            1.92578175
+          ]
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "10",
+            "read_once_ahead"
+          ],
+          "equals": true
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "11",
+            "formulas"
+          ],
+          "equals": 14136
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "11",
+            "read_once_best"
+          ],
+          "within": [
+            2.038085437,
+            2.038086438
+          ]
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "11",
+            "one_repeat_best"
+          ],
+          "within": [
+            1.976562,
+            1.976563
+          ]
+        },
+        {
+          "file": "one_repeat.json",
+          "at": [
+            "by_leaves",
+            "11",
+            "read_once_ahead"
+          ],
+          "equals": true
+        }
+      ]
+    },
+    {
+      "kind": "script",
+      "id": "round-1-first-checks",
+      "what": "First checks of round 1's points: the lead's yardstick under another constant and another way of charging a majority gate, and the slope next to p = 1 (part A); the one-level map with a lean (B); the entropy inequality on a grid (C); floors for the stored one-gate towers (D).",
+      "script": "colleagues/round-1-checks/first_checks.py",
+      "seconds": 300,
+      "code": [
+        "colleagues/round-1-checks/first_checks.py"
+      ],
+      "reads": [
+        "towers.json"
+      ],
+      "writes": [
+        "colleagues/round-1-checks/first_checks.json"
+      ],
+      "expects": [
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "A",
+            "constant_3_5_leaves",
+            "depth_2",
+            "value"
+          ],
+          "within": [
+            2.31535,
+            2.31545
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "A",
+            "constant_3_5_leaves",
+            "depth_3",
+            "value"
+          ],
+          "within": [
+            2.63885,
+            2.63895
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "A",
+            "constant_3_5_leaves",
+            "depth_10",
+            "value"
+          ],
+          "within": [
+            3.14475,
+            3.14485
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "A",
+            "constant_3_5_leaves",
+            "depth_10",
+            "at_p"
+          ],
+          "within": [
+            0.19,
+            0.21
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "A",
+            "constant_3_3_inputs",
+            "depth_2",
+            "value"
+          ],
+          "within": [
+            1.92325,
+            1.92335
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "A",
+            "constant_3_3_inputs",
+            "depth_2",
+            "at_p"
+          ],
+          "within": [
+            0.1111,
+            0.1112
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "A",
+            "constant_1_5_leaves",
+            "depth_2",
+            "value"
+          ],
+          "within": [
+            1.5999,
+            1.6002
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "A",
+            "constant_1_5_leaves",
+            "depth_3",
+            "value"
+          ],
+          "within": [
+            1.5999,
+            1.6002
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "A",
+            "constant_1_5_leaves",
+            "depth_6",
+            "value"
+          ],
+          "within": [
+            1.5999,
+            1.6002
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "A",
+            "constant_1_5_leaves",
+            "depth_10",
+            "value"
+          ],
+          "within": [
+            1.5999,
+            1.6002
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "A",
+            "constant_1_5_leaves",
+            "depth_2",
+            "at_p"
+          ],
+          "within": [
+            0.999,
+            1.0
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "A",
+            "constant_1_5_leaves",
+            "depth_3",
+            "at_p"
+          ],
+          "within": [
+            0.999,
+            1.0
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "A",
+            "constant_1_5_leaves",
+            "depth_6",
+            "at_p"
+          ],
+          "within": [
+            0.999,
+            1.0
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "A",
+            "constant_1_5_leaves",
+            "depth_10",
+            "at_p"
+          ],
+          "within": [
+            0.999,
+            1.0
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "A",
+            "slope_at_p_1",
+            "depth_1"
+          ],
+          "within": [
+            1.59995,
+            1.60005
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "A",
+            "slope_at_p_1",
+            "depth_2"
+          ],
+          "within": [
+            1.59995,
+            1.60005
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "A",
+            "slope_at_p_1",
+            "depth_3"
+          ],
+          "within": [
+            1.59995,
+            1.60005
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "A",
+            "slope_at_p_1",
+            "depth_6"
+          ],
+          "within": [
+            1.59995,
+            1.60005
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "A",
+            "slope_at_p_1",
+            "depth_10"
+          ],
+          "within": [
+            1.59995,
+            1.60005
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "B",
+            "p=0.01,lean=0.01p",
+            "live"
+          ],
+          "within": [
+            0.999,
+            1.0
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "B",
+            "p=0.01,lean=0.1p",
+            "live"
+          ],
+          "within": [
+            0.999,
+            1.0
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "B",
+            "p=0.01,lean=0.3p",
+            "live"
+          ],
+          "within": [
+            0.999,
+            1.0
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "B",
+            "p=0.001,lean=0.01p",
+            "live"
+          ],
+          "within": [
+            0.999,
+            1.0
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "B",
+            "p=0.001,lean=0.1p",
+            "live"
+          ],
+          "within": [
+            0.999,
+            1.0
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "B",
+            "p=0.001,lean=0.3p",
+            "live"
+          ],
+          "within": [
+            0.999,
+            1.0
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "B",
+            "p=0.01,lean=1p",
+            "live"
+          ],
+          "within": [
+            0.0,
+            0.001
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "B",
+            "p=0.01,lean=3p",
+            "live"
+          ],
+          "within": [
+            0.0,
+            0.001
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "B",
+            "p=0.01,lean=10p",
+            "live"
+          ],
+          "within": [
+            0.0,
+            0.001
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "B",
+            "p=0.001,lean=1p",
+            "live"
+          ],
+          "within": [
+            0.0,
+            0.001
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "B",
+            "p=0.001,lean=3p",
+            "live"
+          ],
+          "within": [
+            0.0,
+            0.001
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "B",
+            "p=0.001,lean=10p",
+            "live"
+          ],
+          "within": [
+            0.0,
+            0.001
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "C",
+            "and2",
+            "largest"
+          ],
+          "within": [
+            0.99999,
+            1.00001
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "C",
+            "maj3_5_leaves",
+            "largest"
+          ],
+          "within": [
+            0.99,
+            0.9999
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "D",
+            "repeating"
+          ],
+          "equals": 34
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "D",
+            "repeating_floor_at_or_above_read_once"
+          ],
+          "equals": 32
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "D",
+            "repeating_floor_below_read_once"
+          ],
+          "equals": 2
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "D",
+            "lowest_repeating",
+            0,
+            "floor"
+          ],
+          "within": [
+            3.25295,
+            3.25305
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "D",
+            "lowest_repeating",
+            0,
+            "ceiling"
+          ],
+          "within": [
+            3.88595,
+            3.88605
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "script",
+      "id": "round-1-merges",
+      "what": "A sample of formulas near read-once: from the 12 read-once formulas of most influence at each size from 5 to 11 leaves, one pair of leaves made the same variable, and two pairs (or three leaves), against the best read-once formula of as many leaves.",
+      "script": "colleagues/round-1-checks/merges.py",
+      "args": [
+        "11"
+      ],
+      "seconds": 300,
+      "code": [
+        "colleagues/round-1-checks/merges.py"
+      ],
+      "writes": [
+        "colleagues/round-1-checks/merges.json"
+      ],
+      "expects": [
+        {
+          "file": "colleagues/round-1-checks/merges.json",
+          "at": [
+            "most_leaves"
+          ],
+          "equals": 11
+        },
+        {
+          "file": "colleagues/round-1-checks/merges.json",
+          "at": [
+            "starts_at_each_size"
+          ],
+          "equals": 12
+        },
+        {
+          "file": "colleagues/round-1-checks/merges.json",
+          "at": [
+            "by_leaves",
+            "5",
+            "one_pair_best"
+          ],
+          "within": [
+            1.4999995,
+            1.5000005
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/merges.json",
+          "at": [
+            "by_leaves",
+            "5",
+            "two_pairs_best"
+          ],
+          "within": [
+            1.4999995,
+            1.5000005
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/merges.json",
+          "at": [
+            "by_leaves",
+            "5",
+            "read_once_ahead"
+          ],
+          "equals": true
+        },
+        {
+          "file": "colleagues/round-1-checks/merges.json",
+          "at": [
+            "by_leaves",
+            "6",
+            "one_pair_best"
+          ],
+          "within": [
+            1.5624995,
+            1.5625005
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/merges.json",
+          "at": [
+            "by_leaves",
+            "6",
+            "two_pairs_best"
+          ],
+          "within": [
+            1.4999995,
+            1.5000005
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/merges.json",
+          "at": [
+            "by_leaves",
+            "6",
+            "read_once_ahead"
+          ],
+          "equals": true
+        },
+        {
+          "file": "colleagues/round-1-checks/merges.json",
+          "at": [
+            "by_leaves",
+            "7",
+            "one_pair_best"
+          ],
+          "within": [
+            1.6874995,
+            1.6875005
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/merges.json",
+          "at": [
+            "by_leaves",
+            "7",
+            "two_pairs_best"
+          ],
+          "within": [
+            1.6249995,
+            1.6250005
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/merges.json",
+          "at": [
+            "by_leaves",
+            "7",
+            "read_once_ahead"
+          ],
+          "equals": true
+        },
+        {
+          "file": "colleagues/round-1-checks/merges.json",
+          "at": [
+            "by_leaves",
+            "8",
+            "one_pair_best"
+          ],
+          "within": [
+            1.7499995,
+            1.7500005
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/merges.json",
+          "at": [
+            "by_leaves",
+            "8",
+            "two_pairs_best"
+          ],
+          "within": [
+            1.7499995,
+            1.7500005
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/merges.json",
+          "at": [
+            "by_leaves",
+            "8",
+            "read_once_ahead"
+          ],
+          "equals": true
+        },
+        {
+          "file": "colleagues/round-1-checks/merges.json",
+          "at": [
+            "by_leaves",
+            "9",
+            "one_pair_best"
+          ],
+          "within": [
+            1.8437495,
+            1.8437505
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/merges.json",
+          "at": [
+            "by_leaves",
+            "9",
+            "two_pairs_best"
+          ],
+          "within": [
+            1.8437495,
+            1.8437505
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/merges.json",
+          "at": [
+            "by_leaves",
+            "9",
+            "read_once_ahead"
+          ],
+          "equals": true
+        },
+        {
+          "file": "colleagues/round-1-checks/merges.json",
+          "at": [
+            "by_leaves",
+            "10",
+            "one_pair_best"
+          ],
+          "within": [
+            1.92578075,
+            1.92578175
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/merges.json",
+          "at": [
+            "by_leaves",
+            "10",
+            "two_pairs_best"
+          ],
+          "within": [
+            1.9062495,
+            1.9062505
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/merges.json",
+          "at": [
+            "by_leaves",
+            "10",
+            "read_once_ahead"
+          ],
+          "equals": true
+        },
+        {
+          "file": "colleagues/round-1-checks/merges.json",
+          "at": [
+            "by_leaves",
+            "11",
+            "one_pair_best"
+          ],
+          "within": [
+            1.976562,
+            1.976563
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/merges.json",
+          "at": [
+            "by_leaves",
+            "11",
+            "two_pairs_best"
+          ],
+          "within": [
+            1.976562,
+            1.976563
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/merges.json",
+          "at": [
+            "by_leaves",
+            "11",
+            "read_once_ahead"
+          ],
+          "equals": true
+        }
+      ]
+    },
+    {
+      "kind": "script",
+      "id": "round-1-amplitude",
+      "what": "The limit curve of the family's size over 5^k, to 40 digits: how far its amplitude swings over one period, and what the lead's yardstick reads off the limit curve.",
+      "script": "colleagues/round-1-checks/amplitude.py",
+      "seconds": 120,
+      "code": [
+        "colleagues/round-1-checks/amplitude.py"
+      ],
+      "writes": [
+        "colleagues/round-1-checks/amplitude.json"
+      ],
+      "expects": [
+        {
+          "file": "colleagues/round-1-checks/amplitude.json",
+          "at": [
+            "gamma"
+          ],
+          "within": [
+            3.96935,
+            3.96945
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/amplitude.json",
+          "at": [
+            "limit_curve_yardstick",
+            "value"
+          ],
+          "within": [
+            3.14475,
+            3.14485
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/amplitude.json",
+          "at": [
+            "limit_curve_yardstick",
+            "at_p"
+          ],
+          "within": [
+            0.19,
+            0.21
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/amplitude.json",
+          "at": [
+            "amplitude",
+            "x=1e-09",
+            "swing"
+          ],
+          "within": [
+            0.0,
+            0.00001
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/amplitude.json",
+          "at": [
+            "amplitude",
+            "x=1e-09",
+            "least"
+          ],
+          "within": [
+            28.8741,
+            28.8742
+          ]
         }
       ]
     }

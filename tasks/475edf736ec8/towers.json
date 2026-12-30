@@ -1,4 +1,16 @@
 {
+ "summary": {
+  "gates": 208,
+  "one_gate_towers": 136,
+  "two_gate_towers": 20732,
+  "one_gate_below_read_once": 0,
+  "two_gate_below_read_once": 0,
+  "best_one_gate": 3.2705594539596636,
+  "best_repeating_one_gate": 3.8222880268290798,
+  "best_read_once_pair": 3.2705594539596627,
+  "best_repeating_pair": 3.5409807123816144,
+  "read_once_value": 3.2705594539596623
+ },
  "read_once_frontier_bias_half": {
   "1": 1.0,
   "2": 1.0,

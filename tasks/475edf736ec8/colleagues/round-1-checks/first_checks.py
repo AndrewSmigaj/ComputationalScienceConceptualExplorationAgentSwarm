@@ -1,5 +1,7 @@
 """First checks of points two colleagues made in round 1 on this opening (2026-12-29). Each part prints what
-it found; none of it is a declared check of a claim. Run: python3 first_checks.py (needs numpy).
+it found and puts its values into first_checks.json, beside this file. Since the claims were restated
+(2026-12-29) it is a declared check, `round-1-first-checks`: S3 and S9 rest on part A.
+Run: python3 first_checks.py (needs numpy; reads ../../towers.json).
 
 A  the lead's fixed-window yardstick under two ways of charging a majority gate, and with constant 1
 B  the one-level map of M_k with a lean in the fixed values (R-11)
@@ -34,16 +36,31 @@ def yardstick(factor, leaves_per_gate, depth, constant, grid=20000):
     return best
 
 
+OUT = {"A": {}, "B": {}, "C": {}, "D": {}}
+
 print("A. the fixed-window yardstick (window [1/9, 1])")
-for name, factor, per_gate in (("5 leaves a gate", D5, 5), ("3 inputs a gate", D3, 3)):
-    row = ", ".join(
-        f"depth {k}: {yardstick(factor, per_gate, k, 3)[0]:.4f} at p={yardstick(factor, per_gate, k, 3)[1]:.3f}"
-        for k in (2, 3, 10)
-    )
+for key, name, factor, per_gate in (
+    ("constant_3_5_leaves", "5 leaves a gate", D5, 5),
+    ("constant_3_3_inputs", "3 inputs a gate", D3, 3),
+):
+    found = {k: yardstick(factor, per_gate, k, 3) for k in (2, 3, 10)}
+    OUT["A"][key] = {f"depth_{k}": {"value": value, "at_p": p} for k, (value, p) in found.items()}
+    row = ", ".join(f"depth {k}: {value:.4f} at p={p:.3f}" for k, (value, p) in found.items())
     print(f"   constant 3, {name}: {row}")
+found = {k: yardstick(D5, 5, k, 1) for k in (2, 3, 6, 10)}
+OUT["A"]["constant_1_5_leaves"] = {f"depth_{k}": {"value": value, "at_p": p} for k, (value, p) in found.items()}
+print("   constant 1, 5 leaves a gate:", ", ".join(f"depth {k}: {value:.4f}" for k, (value, _) in found.items()))
+OUT["A"]["slope_at_p_1"] = {}
+for k in (1, 2, 3, 6, 10):
+    p = 1 - 1e-6
+    q, size = p, p
+    for _ in range(k):
+        size *= D5(q)
+        q = Q(q)
+    OUT["A"]["slope_at_p_1"][f"depth_{k}"] = math.log(5**k / size) / math.log(1 / p)
 print(
-    "   constant 1, 5 leaves a gate:",
-    ", ".join(f"depth {k}: {yardstick(D5, 5, k, 1)[0]:.4f}" for k in (2, 3, 6, 10)),
+    "   slope of ln size against ln p next to p = 1:",
+    ", ".join(f"{name.replace('_', ' ')}: {value:.4f}" for name, value in OUT["A"]["slope_at_p_1"].items()),
 )
 
 print("B. the lean: children live with chance q, fixed values lean by d; start (q, d) = (p, delta (1 - p))")
@@ -54,6 +71,7 @@ for p in (0.01, 0.001):
             s = 1 - q
             q, d = max(q * (3 - q * q) / 2 - 6 * d * d * q, 0.0), d * (3 * s - 1.5 * s * s - 2 * d * d)
         print(f"   p={p}, delta/p={ratio}: after 200 levels live with chance {q:.6f}, lean {d:.6f}")
+        OUT["B"][f"p={p},lean={ratio}p"] = {"live": q, "lean": d}
 
 print(
     "C. the entropy inequality, largest left side over right side on a grid (at most 1 means the gate passes)"
@@ -68,6 +86,7 @@ i = np.unravel_index(np.argmax(ratio), ratio.shape)
 print(
     f"   AND of two, each read once: {ratio.max():.6f} at ({x[i]:.3f}, {y[i]:.3f})   (the theorem: at most 1, reached at 0.618)"
 )
+OUT["C"]["and2"] = {"largest": float(ratio.max()), "at": [float(x[i]), float(y[i])], "points_a_side": len(g)}
 g = np.linspace(0.005, 0.995, 199)
 x, y, z = np.meshgrid(g, g, g, indexing="ij")
 maj = x * y + x * z + y * z - 2 * x * y * z
@@ -79,6 +98,12 @@ print(
     f"   majority of 3 written with 5 leaves (x, y read twice, z once): {ratio.max():.6f} at ({x[i]:.3f}, {y[i]:.3f}, {z[i]:.3f})"
 )
 print(f"   on the diagonal: {max(ratio[k, k, k] for k in range(len(g))):.6f}")
+OUT["C"]["maj3_5_leaves"] = {
+    "largest": float(ratio.max()),
+    "at": [float(x[i]), float(y[i]), float(z[i])],
+    "on_the_diagonal": float(max(ratio[k, k, k] for k in range(len(g)))),
+    "points_a_side": len(g),
+}
 
 
 def table(text, names="abcde"):
@@ -149,3 +174,15 @@ for r in sorted(repeating)[:10]:
     print(f"      {r[0]:.4f}  {r[1]:.4f}  {r[3]:>2}  {r[4]:.3f}  {r[5]}")
 maj3 = [r for r in rows if r[3] == 5 and abs(r[1] - math.log(5) / math.log(1.5)) < 1e-3]
 print("   majority of 3:", [(round(r[0], 4), round(r[1], 4)) for r in maj3])
+OUT["D"] = {
+    "towers": len(rows),
+    "repeating": len(repeating),
+    "repeating_floor_at_or_above_read_once": sum(r[0] >= READ_ONCE - 1e-9 for r in repeating),
+    "repeating_floor_below_read_once": sum(r[0] < READ_ONCE - 1e-9 for r in repeating),
+    "lowest_repeating": [
+        {"floor": r[0], "ceiling": r[1], "leaves": r[3], "norm_squared": float(r[4]), "gate": r[5]}
+        for r in sorted(repeating)[:4]
+    ],
+    "majority_of_3": [{"floor": r[0], "ceiling": r[1]} for r in maj3],
+}
+(HERE / "first_checks.json").write_text(json.dumps(OUT, indent=1) + "\n", encoding="utf-8")

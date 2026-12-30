@@ -1,0 +1,49 @@
+{
+ "most_leaves": 11,
+ "starts_at_each_size": 12,
+ "bias": 0.5,
+ "by_leaves": {
+  "5": {
+   "read_once_best": 1.5625,
+   "one_pair_best": 1.5,
+   "two_pairs_best": 1.5,
+   "read_once_ahead": true
+  },
+  "6": {
+   "read_once_best": 1.6875,
+   "one_pair_best": 1.5625,
+   "two_pairs_best": 1.5,
+   "read_once_ahead": true
+  },
+  "7": {
+   "read_once_best": 1.734375,
+   "one_pair_best": 1.6875,
+   "two_pairs_best": 1.625,
+   "read_once_ahead": true
+  },
+  "8": {
+   "read_once_best": 1.84375,
+   "one_pair_best": 1.75,
+   "two_pairs_best": 1.75,
+   "read_once_ahead": true
+  },
+  "9": {
+   "read_once_best": 1.91015625,
+   "one_pair_best": 1.84375,
+   "two_pairs_best": 1.84375,
+   "read_once_ahead": true
+  },
+  "10": {
+   "read_once_best": 1.94921875,
+   "one_pair_best": 1.92578125,
+   "two_pairs_best": 1.90625,
+   "read_once_ahead": true
+  },
+  "11": {
+   "read_once_best": 2.0380859375,
+   "one_pair_best": 1.9765625,
+   "two_pairs_best": 1.9765625,
+   "read_once_ahead": true
+  }
+ }
+}

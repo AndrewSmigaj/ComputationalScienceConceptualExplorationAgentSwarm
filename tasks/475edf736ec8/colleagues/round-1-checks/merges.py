@@ -4,12 +4,18 @@ decides it. Here the repeating side keeps nearly all its variables: take the rea
 the most influence at each number of leaves, make two leaves (then two pairs of leaves) the same variable,
 and compare the influence at bias 1/2 with the best read-once formula of the same number of leaves.
 
-Run: python3 merges.py [most leaves, default 13]   (needs numpy; a few minutes at 13)
+Since the claims were restated (2026-12-29) it is a declared check, `round-1-merges`: S7 (c) rests on it.
+What it tries is a sample (the 12 best starts at each size). Every case of one variable read twice is in
+../../one_repeat.py.
+
+Run: python3 merges.py [most leaves, default 13]   (needs numpy; a few minutes at 13; writes merges.json)
 """
 
 import itertools
+import json
 import sys
 from fractions import Fraction
+from pathlib import Path
 
 import numpy as np
 
@@ -66,6 +72,7 @@ def merged(count, groups):
     return variable_of
 
 
+OUT = {"most_leaves": MOST, "starts_at_each_size": KEEP, "bias": 0.5, "by_leaves": {}}
 print("leaves  read-once best   one pair made equal   two pairs (or three leaves) made equal")
 for s in range(5, MOST + 1):
     top = max(inf for inf, _ in front[s].values())
@@ -82,5 +89,12 @@ for s in range(5, MOST + 1):
             two = max(two, (influence(f, merged(s, groups)), (f, groups)), key=lambda t: t[0])
     verdict = "A MERGE WINS" if max(one[0], two[0]) > float(top) + 1e-12 else "read-once stays ahead"
     print(f"  {s:>2}    {float(top):.6f}        {one[0]:.6f}              {two[0]:.6f}        {verdict}")
+    OUT["by_leaves"][str(s)] = {
+        "read_once_best": float(top),
+        "one_pair_best": one[0],
+        "two_pairs_best": two[0],
+        "read_once_ahead": max(one[0], two[0]) <= float(top) + 1e-12,
+    }
     if s == MOST:
         print("   the best one-pair merge at", s, "leaves:", one[1])
+Path(__file__).with_name("merges.json").write_text(json.dumps(OUT, indent=1) + "\n", encoding="utf-8")

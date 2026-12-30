@@ -182,8 +182,16 @@ def main():
           f"{formula(info, best_rep[3], names)}   /   {formula(info, best_rep[4], names)}")
     print("pairs found:", len(pairs), "| pairs below the read-once value:",
           sum(1 for p in pairs if p[0] < GOLDEN - 1e-6))
+    summary = {"gates": len(cls), "one_gate_towers": len(rows), "two_gate_towers": len(pairs),
+               "one_gate_below_read_once": sum(1 for r in rows if r[0] < GOLDEN - 1e-6),
+               "two_gate_below_read_once": sum(1 for p in pairs if p[0] < GOLDEN - 1e-6),
+               "best_one_gate": rows[0][0],
+               "best_repeating_one_gate": min(r[0] for r in rows if support[r[3]] < L[r[3]]),
+               "best_read_once_pair": best_ro[0], "best_repeating_pair": best_rep[0],
+               "read_once_value": GOLDEN}
     with open(os.path.join(HERE, "towers.json"), "w", encoding="utf-8") as fh:
-        json.dump({"read_once_frontier_bias_half": {str(s): float(v) for s, v in ro.items()},
+        json.dump({"summary": summary,
+                   "read_once_frontier_bias_half": {str(s): float(v) for s, v in ro.items()},
                    "repeating_best_by_size": {str(s): [float(v[0]), formula(info, v[1], names)]
                                               for s, v in sorted(by_size.items())},
                    "one_gate": one_gate,

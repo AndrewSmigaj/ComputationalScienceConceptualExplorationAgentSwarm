@@ -29,7 +29,9 @@
       "run": "20261229-212911-colleague-opus-5-5",
       "objections": [
         {
-          "text": "From 9 to 14 leaves the comparison follows from the cap of 5 variables alone: no monotone function of 5 variables has influence above 1.875 (majority of 5), and the read-once side passes that at 9 leaves (1.9102). What S7 shows is at most the four sizes 5 to 8, and it is to be restated."
+          "text": "From 9 to 14 leaves the comparison follows from the cap of 5 variables alone: no monotone function of 5 variables has influence above 1.875 (majority of 5), and the read-once side passes that at 9 leaves (1.9102). What S7 shows is at most the four sizes 5 to 8, and it is to be restated.",
+          "state": "answered",
+          "answer": "It stood against the earlier wording, and the statement was restated (2026-12-29, step 1 of the first hand-in trial). Part (a) now claims the comparison on at most 5 variables for 5 to 8 leaves only, and says that from 9 leaves on the cap of 5 variables decides it."
         }
       ]
     },
@@ -39,7 +41,9 @@
       "run": "20261229-214144-colleague-fable",
       "objections": [
         {
-          "text": "The comparison is decided by the variable cap, not by repetition, and the table is complete only up to 6 leaves: at 7 and 8 leaves formulas on 6 or 7 variables are missing. Confirmed: one pair of leaves made equal gives 1.6875 and 1.75 where the table has 1.625 (colleagues/round-1-checks/merges.py)."
+          "text": "The comparison is decided by the variable cap, not by repetition, and the table is complete only up to 6 leaves: at 7 and 8 leaves formulas on 6 or 7 variables are missing. Confirmed: one pair of leaves made equal gives 1.6875 and 1.75 where the table has 1.625 (colleagues/round-1-checks/merges.py).",
+          "state": "answered",
+          "answer": "It stood against the earlier wording, and the statement was restated (2026-12-29, step 1 of the first hand-in trial). Part (a) now says it is about functions of at most 5 variables. Formulas on more variables are covered by two new parts: (b) every formula with one variable read twice, 3 to 11 leaves (one_repeat.py goes through every case; it finds 1.6875 at 7 leaves and 1.7656 at 8, above the 5-variable table's 1.625, and read-once still ahead), and (c) the sample of merges.py, called a sample."
         }
       ]
     },
@@ -49,7 +53,9 @@
       "run": "20261229-212911-colleague-opus-5-5",
       "objections": [
         {
-          "text": "The exponent is of the tower as written (L(g)^k leaves), not of the smallest formula for the tower's function, and only towers of period 1 or 2 from gates of at most 5 variables are covered. For the gate (a|d)&((a&e)|(b&c)) a floor for any formula is 3.2530, below 3.2706 (colleagues/round-1-checks/first_checks.py, part D). 'Nothing beats read-once' holds for towers as written only."
+          "text": "The exponent is of the tower as written (L(g)^k leaves), not of the smallest formula for the tower's function, and only towers of period 1 or 2 from gates of at most 5 variables are covered. For the gate (a|d)&((a&e)|(b&c)) a floor for any formula is 3.2530, below 3.2706 (colleagues/round-1-checks/first_checks.py, part D). 'Nothing beats read-once' holds for towers as written only.",
+          "state": "answered",
+          "answer": "It stood against the earlier wording, and the statement was restated (2026-12-29, step 1 of the first hand-in trial). It now says 'towers as written', gives the exponent as ln(leaves) / ln(slope), and lists what it does not cover: a smaller formula for the tower's function, and towers other than of one gate or of two in turn. The floors of first_checks.py, part D (3.2530 for one gate and its dual) stay outside the claim: they rest on a bound from the literature that has not been opened."
         }
       ]
     },
@@ -59,7 +65,9 @@
       "run": "20261229-214144-colleague-fable",
       "objections": [
         {
-          "text": "'None below 3.2706' is narrower than it reads: only towers held at one bias are covered, the tower is charged the size of one formula, and a 5-variable gate can only win at bias 1/2 with at most 7 leaves (1.875^3.27 = 7.8), so the search saw a thin slice. The read-once half of the table cannot fail, being the theorem."
+          "text": "'None below 3.2706' is narrower than it reads: only towers held at one bias are covered, the tower is charged the size of one formula, and a 5-variable gate can only win at bias 1/2 with at most 7 leaves (1.875^3.27 = 7.8), so the search saw a thin slice. The read-once half of the table cannot fail, being the theorem.",
+          "state": "answered",
+          "answer": "It stood against the earlier wording, and the statement was restated (2026-12-29, step 1 of the first hand-in trial). 'Held at one bias', 'as written' and the grid on which the kept biases are found are now in the statement, and the read-once half is given as what it is: the lowest pair of read-once gates equals the read-once value. That a 5-variable gate can only win at bias 1/2 with at most 7 leaves is the colleague's arithmetic; it is noted here and is no part of the claim."
         }
       ]
     },
@@ -69,7 +77,9 @@
       "run": "20261229-212911-colleague-opus-5-5",
       "objections": [
         {
-          "text": "At depth 2 the yardstick is not an exponent: the table's own slowest formula is read-once at 2.0948, where read-once formulas have at least 3.27. So place 298 of 625 says nothing about slow shrinkage."
+          "text": "At depth 2 the yardstick is not an exponent: the table's own slowest formula is read-once at 2.0948, where read-once formulas have at least 3.27. So place 298 of 625 says nothing about slow shrinkage.",
+          "state": "answered",
+          "answer": "It stood against the earlier wording, and the statement was restated (2026-12-29, step 1 of the first hand-in trial). The score is now given as what it is (a value of the lead's yardstick at p = 1/9), the statement says that the lowest score is of a read-once formula, and that the score is not the exponent of S3 (a) and by itself does not say how slowly the family shrinks."
         }
       ]
     },
@@ -79,7 +89,9 @@
       "run": "20261229-214144-colleague-fable",
       "objections": [
         {
-          "text": "The place is largely the 5-leaf charge: counting a majority gate as 3 inputs, M_2 scores 1.9233, below the table's best of 2.0948 (colleagues/round-1-checks/first_checks.py, part A)."
+          "text": "The place is largely the 5-leaf charge: counting a majority gate as 3 inputs, M_2 scores 1.9233, below the table's best of 2.0948 (colleagues/round-1-checks/first_checks.py, part A).",
+          "state": "answered",
+          "answer": "It stood against the earlier wording, and the statement was restated (2026-12-29, step 1 of the first hand-in trial). The statement now carries the colleague's number: charged 3 inputs a majority gate, M_2 scores 1.9233, below the table's lowest 2.0948 (the declared check round-1-first-checks), and it says that the place depends on the charge."
         }
       ]
     },
@@ -90,7 +102,9 @@
       "part": "(b) the fixed-window values and (c) the local exponent next to p = 1, as they are labelled",
       "objections": [
         {
-          "text": "3.1448 is below 3.27 and 1.6 is below 2; printed bare beside 3.9694 they read as the family beating the read-once bound, or the general one. They are to be labelled as properties of the window and the constant, in S3 and in the draft finding."
+          "text": "3.1448 is below 3.27 and 1.6 is below 2; printed bare beside 3.9694 they read as the family beating the read-once bound, or the general one. They are to be labelled as properties of the window and the constant, in S3 and in the draft finding.",
+          "state": "answered",
+          "answer": "It stood against the earlier wording, and the statement was restated (2026-12-29, step 1 of the first hand-in trial). Part (b) now says its values are properties of the window and the constant and that none is the exponent of (a); part (c) says it describes p next to 1 only; part (e) names 3.1448 as the yardstick's value and 3.9694 as the family's exponent. The draft finding is rebuilt from the restated claims in step 2 of the trial."
         }
       ]
     },
@@ -101,7 +115,9 @@
       "part": "(b) the fixed-window values and (c) the local exponent next to p = 1, as they are labelled",
       "objections": [
         {
-          "text": "The constant 3 sets where the minimum falls: with constant 1 the same yardstick returns 1.6 at every depth (colleagues/round-1-checks/first_checks.py, part A). The limit 3.1448 near p = 0.2 is where the constant balances the true 3.97; it is not a property of the family."
+          "text": "The constant 3 sets where the minimum falls: with constant 1 the same yardstick returns 1.6 at every depth (colleagues/round-1-checks/first_checks.py, part A). The limit 3.1448 near p = 0.2 is where the constant balances the true 3.97; it is not a property of the family.",
+          "state": "answered",
+          "answer": "It stood against the earlier wording, and the statement was restated (2026-12-29, step 1 of the first hand-in trial). Part (b) now carries both computations: with constant 1 the yardstick gives 1.6000 at depth 2, 3, 6 and 10 (round-1-first-checks), and the limit curve gives 3.1448 near p = 0.198 (round-1-amplitude)."
         }
       ]
     },
@@ -111,7 +127,9 @@
       "run": "20261229-212911-colleague-opus-5-5",
       "objections": [
         {
-          "text": "2.371195 assumes the size rule at 9 variables, which gives 25 leaves for M_2: the value sibling c623696b0fb7 lists as open, between 16 and 25. The number is conditional on it and S2 is to say so."
+          "text": "2.371195 assumes the size rule at 9 variables, which gives 25 leaves for M_2: the value sibling c623696b0fb7 lists as open, between 16 and 25. The number is conditional on it and S2 is to say so.",
+          "state": "answered",
+          "answer": "It stood against the earlier wording, and the statement was restated (2026-12-29, step 1 of the first hand-in trial). Part (b) now gives 2.371195 as a conditional value: it follows from another account's size rule, which at 9 variables gives M_2 25 leaves, a size the hub lists as open between 16 and 25."
         }
       ]
     }

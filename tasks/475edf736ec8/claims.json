@@ -36,12 +36,12 @@
     {
       "id": "S2",
       "title": "The hub's numbers",
-      "statement": "The hub's values 2.315366, 2.638854 and 2.371195 are reproduced.",
+      "statement": "(a) The hub's two sharp exponents under constant propagation, on the window [1/9, 1] with constant 3, are reproduced: 2.315366 at depth 2 and 2.638854 at depth 3. (b) The hub's third value, 2.371195 (depth 2, each restricted function charged its smallest monotone formula), is reproduced on a condition only: that another account's size rule holds, by which the smallest formula of a majority of three blocks on separate variables has twice the sum of the blocks' sizes less the largest. The rule is confirmed here on its 6 cases of at most 5 variables. At 9 variables it gives M_2 itself 25 leaves, and the smallest size of M_2 is open on the hub (sibling question c623696b0fb7: between 16 and 25). So 2.371195 is a conditional value.",
       "place": {
         "file": "exploration-log.md",
         "heading": "The statements, with how far to trust each"
       },
-      "label": "Checked by script",
+      "label": "Checked by script; the third value is conditional on another account's size rule, which is open at 9 variables",
       "ideas": [
         "R-12"
       ],
@@ -49,26 +49,32 @@
         {
           "kind": "script",
           "covers": "a part",
-          "what": "all three values; the third rests on another account's size rule",
+          "what": "(a) both values, least over 2,000 values of p in the window, each reached at p = 1/9; (b) the value that follows from the size rule",
           "check": "mk"
         },
         {
           "kind": "script",
           "covers": "instances only",
-          "what": "that size rule on its 6 cases that fit in 5 variables; not on the 9-variable case",
+          "what": "(b) the size rule on its 6 cases that fit in 5 variables; not on any case of 6 to 9 variables",
           "check": "atlas-check"
+        },
+        {
+          "kind": "hub",
+          "covers": "a part",
+          "what": "the three values as the hub gives them, the size rule, and that the smallest size of M_2 is open, between 16 and 25",
+          "source": "notes cd7d3a5b3e1e and 79e881946a10 and finding 40bf141ee285, by another account; sibling question c623696b0fb7 (saved views read on 2026-12-29)"
         }
       ]
     },
     {
       "id": "S3",
       "title": "The limit (answers child b8327bb1efd7)",
-      "statement": "(a) Scaling exponent: with x = p * 1.5^k held fixed, size is 5^k * p^gamma * (a function of x), gamma = ln 5 / ln 1.5 = 3.9694. (b) The lead's fixed-window yardstick (window [1/9, 1], constant 3): 2.3154, 2.6389, 2.8892, 3.1425 at depth 2, 3, 4, 6, then 3.1448 from depth 10 on. From depth 6 the sharp point is no longer p = 1/9 but near p = 0.19 (depth 6) to 0.20 (from depth 10). (c) Next to p = 1 the local exponent is 1 + 3/5 = 1.6. (d) Comparisons: counting each majority gate as 3 leaves gives ln 3 / ln 1.5 = 2.7095; with smallest formulas the exponent lies between ln 4 / ln 1.5 = 3.419 and 3.969. The general value 2 is a floor for the worst formula, not a prediction for this one. (e) So the small-depth values approach neither 1 nor 2.",
+      "statement": "E_k(p) is the expected size of M_k after a random restriction and constant propagation, by the one-level map of S1. (a) Scaling exponent: for x > 0 held fixed and p = x * (2/3)^k, E_k(p) / (5^k * p^gamma) tends to a positive limit F(x) as k grows, with gamma = ln 5 / ln 1.5 = 3.9694. (b) The lead's fixed-window yardstick, the least of ln(3 * 5^k / E_k(p)) / ln(1/p) over p in [1/9, 1), is 2.3154, 2.6389, 2.8892, 3.1425 at depth 2, 3, 4, 6 and 3.1448 at depth 10, 20 and 40; read off the limit curve of E_k / 5^k it is 3.1448 as well. Up to depth 4 the least is at p = 1/9; from depth 6 it is near p = 0.19 to 0.20. These values depend on the yardstick's constant: with 1 in place of 3 the same yardstick gives 1.6000 at depth 2, 3, 6 and 10. They are properties of the window and the constant, and none of them is the exponent of (a). (c) At p = 1 the slope of ln E_k against ln p is 1 + 3/5 = 1.6, at every depth k >= 1. It describes p next to 1 only. (d) If a majority gate is charged 3 inputs in place of 5 leaves, the argument of (a) gives ln 3 / ln 1.5 = 2.7095 in place of 3.9694. (e) So the yardstick's values at small depth, 2.3154 and 2.6389, do not approach 1, or 2, or a value between them: the yardstick rises to 3.1448, and the exponent of the family as written is 3.9694.",
       "place": {
         "file": "exploration-log.md",
         "heading": "The statements, with how far to trust each"
       },
-      "label": "By hand; checked by script",
+      "label": "By hand for (a), (c) and (d); checked by script for (b)",
       "ideas": [
         "R-6"
       ],
@@ -76,13 +82,25 @@
         {
           "kind": "by hand",
           "covers": "a part",
-          "what": "(a) the scaling form and its exponent; (c) the local exponent next to p = 1; (d) the comparisons: the tower's smallest size grows by a factor between 4 and 5 per level"
+          "what": "(a) the scaling form and its exponent; (c) the slope at p = 1; (d) the same argument when a gate is charged 3 inputs"
         },
         {
           "kind": "script",
           "covers": "a part",
-          "what": "(a) that the columns agree as k grows (197.2 against 198.0 at x = 0.25 for k = 14 and 20); (b) the fixed-window values, in decimals; (c) the local exponent",
+          "what": "(b) the yardstick with constant 3 at depth 2, 3, 4, 6, 10, 20 and 40, least over 2,000 values of p, and where each is reached; (a) on two instances only: at x = 0.25 the ratio is 197.2 at k = 14 and 198.0 at k = 20",
           "check": "mk"
+        },
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "(b) the yardstick with constant 1 at depth 2, 3, 6 and 10, least over 20,000 values of p; (c) the slope next to p = 1, in decimals, at depth 1, 2, 3, 6 and 10",
+          "check": "round-1-first-checks"
+        },
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "(b) the yardstick read off the limit curve, which is worked out to 40 digits by another program",
+          "check": "round-1-amplitude"
         }
       ],
       "forecast": {
@@ -165,13 +183,13 @@
     },
     {
       "id": "S6",
-      "title": "Among gates of at most 5 variables, nothing beats read-once",
-      "statement": "Among the 208 gates of at most 5 variables and the 20,732 two-gate towers, none has a tower exponent below 3.2706. The best with a repeated variable: 3.8223 alone, 3.5410 in a pair. The best read-once pair is exactly 3.2706, the published value.",
+      "title": "Among towers as written of gates of at most 5 variables, none is below the read-once value",
+      "statement": "Take the 208 monotone gates of at most 5 variables (up to renaming the variables), each written with its smallest monotone formula, of L leaves. f_g(b) is the chance that g is 1 when each input is 1 with chance b. A tower of one gate g at a bias b it keeps (f_g(b) = b, with slope f_g'(b) above 1) has L^k leaves as written after k levels; call ln L / ln f_g'(b) its exponent, and for two gates used in turn ln(L1 * L2) / ln(the slope of the pair at a bias the pair keeps). Among the 136 one-gate towers and the 20,732 two-gate towers found, none has an exponent below 3.2706 = 1 / log2(sqrt(5) - 1). The lowest with a repeated variable is 3.8223 for one gate and 3.5410 for a pair. The lowest pair of read-once gates is 3.2706. What this does not say: the exponent is of the tower as written, and the tower's function may have a smaller formula; only towers of one gate, or of two in turn, held at one bias, are covered; and the biases a tower keeps are found on a grid (4,991 points for one gate, 1,993 for two).",
       "place": {
         "file": "exploration-log.md",
         "heading": "The statements, with how far to trust each"
       },
-      "label": "Checked by script",
+      "label": "Checked by script, for towers as written",
       "ideas": [
         "R-5"
       ],
@@ -180,6 +198,13 @@
           "kind": "script",
           "covers": "the whole statement",
           "check": "towers"
+        },
+        {
+          "kind": "literature",
+          "covers": "a part",
+          "what": "that 1 / log2(sqrt(5) - 1) is the shrinkage exponent of read-once formulas (read in the source; no passage was kept)",
+          "source": "Hastad, Razborov and Yao, 'On the shrinkage exponent for read-once formulae' (1995), author's copy",
+          "opened": true
         }
       ],
       "looked_in": [
@@ -189,21 +214,34 @@
     },
     {
       "id": "S7",
-      "title": "Repeating a variable never buys influence, up to 5 variables",
-      "statement": "At every size from 5 to 14 leaves the best repeating formula has less influence at bias 1/2 than the best read-once formula of that size.",
+      "title": "Reading a variable twice does not buy influence, in the cases tried",
+      "statement": "Influence is total influence at bias 1/2, and 'the read-once best' at s leaves is the most influence of a read-once AND/OR formula of s leaves. (a) On at most 5 variables: for s = 5, 6, 7, 8 the most influence of a monotone function of at most 5 variables that is not read-once and whose smallest formula has s leaves is 1.5, 1.5625, 1.625, 1.625, below the read-once best of 1.5625, 1.6875, 1.7344, 1.8438. From 9 leaves on this comparison says nothing about repetition: no entry of the 5-variable table is above 1.875 and the read-once best is 1.9102 at 9 leaves. (b) One variable read twice: for every s from 3 to 11, every formula of s leaves in which one variable is read twice and every other variable once has less influence than the read-once best at s leaves. All such formulas were gone through. The most they reach at 5 to 11 leaves is 1.5, 1.5625, 1.6875, 1.7656, 1.8438, 1.9258, 1.9766, against 1.5625, 1.6875, 1.7344, 1.8438, 1.9102, 1.9492, 2.0381. (c) Two pairs of leaves made equal, or three leaves made one variable: tried only from the 12 read-once formulas of most influence at each size from 5 to 11 leaves, and none is ahead of the read-once best. That is a sample, not every case. What this does not say: nothing is claimed for more repetition than that, for more than 11 leaves, or for another bias. That repeating a variable never buys influence is not shown.",
       "place": {
         "file": "exploration-log.md",
         "heading": "The statements, with how far to trust each"
       },
-      "label": "Checked by script",
+      "label": "Checked by script: (a) on at most 5 variables, (b) every case to 11 leaves, (c) a sample",
       "ideas": [
         "R-4"
       ],
       "evidence": [
         {
           "kind": "script",
-          "covers": "the whole statement",
+          "covers": "a part",
+          "what": "(a) the most influence of a function that is not read-once at each size, on at most 5 variables; the read-once best at each size; the table's largest entry, 1.875",
           "check": "towers"
+        },
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "(b) every case from 3 to 11 leaves; and the read-once best at each size found a second way, by going through every read-once formula",
+          "check": "one-repeat"
+        },
+        {
+          "kind": "script",
+          "covers": "instances only",
+          "what": "(c) from the 12 best read-once formulas at each size, 5 to 11 leaves",
+          "check": "round-1-merges"
         }
       ],
       "looked_in": [
@@ -256,21 +294,28 @@
     },
     {
       "id": "S9",
-      "title": "The lead's family is mid-table",
-      "statement": "The lead's family takes place 298 of 625 two-level formulas of 3-input gates; the slowest is a read-once mix at 2.0948.",
+      "title": "Where the lead's family stands among two-level formulas, by the lead's yardstick at p = 1/9",
+      "statement": "Score a formula of L leaves by ln(3L / E) / ln 9, where E is its expected size after constant propagation at p = 1/9: the lead's yardstick at depth 2, read at the low end of its window. Among the 625 two-level formulas built from five 3-input gates (AND, OR, a and (b or c), a or (b and c), and majority written with 5 leaves; the order of the three lower gates counts), M_2 scores 2.3154 and is place 298 from the lowest. The lowest score is 2.0948, of a read-once formula of 9 leaves. The place depends on how a majority gate is charged: charged 3 inputs in place of 5 leaves, M_2 scores 1.9233, below 2.0948. Where M_2 would stand if every majority gate in the table were charged so was not computed. So the place is a property of the charge and of the yardstick; by itself it does not say how slowly the family shrinks, and the score is not the exponent of S3 (a).",
       "place": {
         "file": "exploration-log.md",
         "heading": "The statements, with how far to trust each"
       },
-      "label": "Checked by script",
+      "label": "Checked by script; the place depends on how a majority gate is charged",
       "ideas": [
         "R-7"
       ],
       "evidence": [
         {
           "kind": "script",
-          "covers": "the whole statement",
+          "covers": "a part",
+          "what": "the table of 625, M_2's score and place, and the lowest score with its formula",
           "check": "mk"
+        },
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "M_2's score when a majority gate is charged 3 inputs, least over the window and reached at p = 1/9",
+          "check": "round-1-first-checks"
         }
       ],
       "looked_in": [
