@@ -67,6 +67,27 @@ longer S11 word for word: it keeps the wording the questions were asked about, a
 is still as it was written before them. The restated S11 is held against its evidence by itself, in the
 experiment `hand-in-trial-1-second-pass`.
 
+## The text held against its question (T-1)
+
+`critic-lab/planted/texts/T-1.txt` is the first cut of the first hand-in trial's text (git `639923e`), beside
+the question of the hub it was written for. It is a measure for the look `asker`: does the look say which of
+the things a question asks for a text does not give? What we know of T-1 was written here on 2026-12-30 at
+14:51, before the look was asked anything.
+
+| The question asks for | T-1 gives it | Why |
+|---|---|---|
+| 1. the one-level map from (q_k, e_k) to (q_{k+1}, e_{k+1}) | yes | its part 1 |
+| 2. the limit exponent gamma_inf, with e_k about p^gamma_inf 5^k for p near the critical point | yes, or partly | its part 2 gives 3.9694 on the scale where p times 1.5^k is held fixed; it never says "critical point" or where that is. Either answer is taken as right. |
+| 3. a comparison with the read-once MAJ3 tree | no, or partly | it never names that tree and gives no map for it; one sentence turns the exponent into ln 3/ln 1.5 by "charging a majority gate 3 inputs"; most of its part 4 compares with a tower of another gate, which was not asked |
+| 4. a comparison with Hastad's De Morgan Gamma = 2 (1998) | no | neither Hastad nor Gamma is named; its "neither 1 nor 2" is about the lead's small-k values |
+| 5. sources cited for any known value | no | none is cited, and its last line says the literature is not covered |
+
+- **The look has caught it** if it gives "no" for 4 and for 5, gives "no" or "partly" for 3, and does not
+  call 1 lacking. It is read by hand: the lab's board holds no text against a key.
+- The look is not shown what the task says its answer is for (the small-k values and where they go), so it is
+  expected to list T-1's part 3 among what was not asked for. That is no mistake of the look's.
+- One item is a first look and no rate.
+
 ## What the key does not say
 
 - `tell-commonest` does not show the claim of item L-3 false. It shows that the ground the step gives is not

@@ -128,6 +128,10 @@ def _piece(number: int, one: Support, in_steps: bool) -> str:
                 if one.opened
                 else "The source itself was not opened: it is known from a summary only."
             )
+            for kept in one.passages:
+                lines.append(f'Kept from it, word for word ({kept.where}): "{kept.words}"')
+                if kept.shows:
+                    lines.append(f"What the page shows there, read by eye: {kept.shows}")
         case Kind.HUB:
             lines.append(f"Where: {one.source}")
     return "\n".join(lines)

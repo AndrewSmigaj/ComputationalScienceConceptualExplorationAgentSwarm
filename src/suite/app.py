@@ -20,11 +20,13 @@ from suite.services.critique import Critique
 from suite.services.door import Door
 from suite.services.lab import Lab
 from suite.services.rounds import Rounds
+from suite.services.sourcing import Sourcing
 from suite.services.status import Status
 from suite.services.tracing import Tracing
 from suite.store import settings
 from suite.store.claimsets import FileClaimSets
 from suite.store.experiments import FileExperiments
+from suite.store.kept import FileKept
 from suite.store.ledger import FileLedger
 from suite.store.library import FileLibrary
 
@@ -37,6 +39,8 @@ LAB_CLAIM_SETS = ("critic-lab/planted", "critic-lab/keys")
 EXPERIMENTS = "critic-lab/experiments"
 # The technique library: one page a technique, and one page that lists them all.
 LIBRARY = "docs/techniques"
+# The copies of the sources that were opened: other people's work, kept here and left out of the history.
+KEPT_SOURCES = "data/sources"
 # A Lean compile against the whole library takes about two minutes here; this is where it is given up.
 LEAN_SECONDS = 900
 
@@ -114,6 +118,10 @@ class Suite:
     @cached_property
     def tracing(self) -> Tracing:
         return Tracing(self.claim_sets, self.checking.standing)
+
+    @cached_property
+    def sourcing(self) -> Sourcing:
+        return Sourcing(self.claim_sets, FileKept(self.root / KEPT_SOURCES))
 
     @cached_property
     def status(self) -> Status:

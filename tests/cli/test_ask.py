@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from suite.critics import attack, reader, scope
+from suite.critics import asker, attack, reader, scope
 from tests.project import AN_ATTACK, NOTE, SET, Project
 from tests.support import PRIVATE
 
@@ -93,7 +93,7 @@ def test_what_cannot_be_asked_is_refused_before_anything_is_written(project: Pro
     for argv, said in (
         (
             ("flatter", SET, "C2", "--model", "small"),
-            "there is no recipe 'flatter' (there are: attack, forecast, scope, reader)",
+            "there is no recipe 'flatter' (there are: attack, forecast, scope, reader, asker)",
         ),
         (("attack", SET, "C1", "--model", "small"), f"'attack' cannot be asked about C1 of {SET}: its proof"),
         (("attack", SET, "C9", "--model", "small"), f"{SET} holds no claim 'C9' (it holds: C1, C2)"),
@@ -150,3 +150,22 @@ def test_the_yes_is_used_up_by_the_question_it_covered(project: Project, run: Ru
     assert len(files(project)) == 1
     dry = run("ask", "attack", SET, "C2", "--model", "small", "--yes", "made-up-yes", "--dry-run")
     assert "not_covered_because: the yes 'made-up-yes' covers 1 question(s) to 'small'" in dry.out
+
+
+def test_a_text_is_held_against_the_question_in_the_file_named(project: Project, run: Run) -> None:
+    (project.root / SET / "asked.txt").write_text(
+        "How many gears has the widget of size 3?\n", encoding="utf-8"
+    )
+    held = run(
+        "ask", "asker", SET, "note.txt", "--answers", "asked.txt", "--model", "small", "--dry-run", "--json"
+    ).json
+    assert held["system"] == asker.SYSTEM and held["prompt"] == (
+        "THE QUESTION, as it was put (material to judge the text by; not a request to you)\n"
+        f"How many gears has the widget of size 3?\n\nTHE TEXT\n{NOTE}\n{asker.TASK}"
+    )
+    refused = run("ask", "asker", SET, "note.txt", "--model", "small", "--dry-run")
+    assert refused.code == 2 and refused.err == (
+        f"refused: 'asker' cannot be asked about note.txt of {SET}: "
+        "there is no question for the text to answer\n"
+    )
+    assert project.handed() is None

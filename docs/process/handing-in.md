@@ -45,9 +45,11 @@ Reading the hub, computing and compiling Lean here need no yes.
    Opus 5.5, at the thinking setting Claude itself works at (D24).
    - `attack`: each claim argued by hand, step by step.
    - `scope`: each claim beside what its evidence covers. Does the statement say more?
-   - `reader`: the text, with the hub's question it answers. What does a reader take it to claim, where can
-     it be read two ways, and does it answer what was asked? *(Changed, to be tried: in the trial the reader
-     saw the text alone. Claude's design under D14; not built.)*
+   - `reader`: the text alone. What does a reader take it to claim, and where can it be read two ways?
+   - `asker`: the text beside the hub's question, word for word as it was put. Which of the things asked for
+     does the text give, which not, and does it say what it leaves open? *(New, Claude's design under D14:
+     built on 2026-12-30 as a look of its own, so that the reader still knows nothing but the text; being
+     tried in the second trial, and not yet shown to work.)*
 6. **Every point is tested before anything changes.** By a check or a worked argument. A point that stands
    narrows the claim or cuts the sentence. Arguing a reviewer down without a test is not a repair.
 7. **One more look at what changed.** A claim that would need a third repair is cut from the text. A
@@ -99,8 +101,8 @@ Reading the hub, computing and compiling Lean here need no yes.
    looked for. Claude opens them itself (step 4).
 3. **The page the owner reads before a text goes:** left to Claude's judgement. It stays as tried, and for
    later texts it opens with a few plain lines (step 10).
-4. **The reader and the hub's question:** the owner asked what Claude recommends. Claude recommends showing
-   it the question (step 5), to be tried beside the reader that knows nothing.
+4. **The reader and the hub's question:** the owner asked what Claude recommends. Claude recommends a second
+   look that is shown the question (`asker`, step 5), tried beside the reader that knows nothing.
 
 ## What would have to be built (a proposal, none of it exists)
 

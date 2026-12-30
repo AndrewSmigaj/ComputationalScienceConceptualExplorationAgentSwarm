@@ -81,6 +81,15 @@ class RoundClaimSets(ReadableClaimSets, Protocol):
         ...
 
 
+class KeptCopies(Protocol):
+    """The copies of opened sources that are kept on this computer, outside the project's history."""
+
+    def read(self, file: str) -> bytes | None:
+        """What one kept copy holds now, or None when it is not on this computer. `file` is the path a
+        reference names it by."""
+        ...
+
+
 class Library(Protocol):
     """The technique library."""
 

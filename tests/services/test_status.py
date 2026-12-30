@@ -69,7 +69,7 @@ def test_every_real_claim_has_its_status() -> None:
     service = Status(store, all_passed)
     m_k = {one.claim: one for one in service.of("tasks/475edf736ec8")}
     windows = {one.claim: one for one in service.of("tasks/184b0b566a05")}
-    assert list(m_k) == [f"S{n}" for n in range(1, 13)] and list(windows) == ["W-1", "W-2", "W-3", "W-4"]
+    assert list(m_k) == [f"S{n}" for n in range(1, 17)] and list(windows) == ["W-1", "W-2", "W-3", "W-4"]
     assert service.of("tasks/ac06f268fe5f") == ()
     assert (m_k["S6"].support, m_k["S6"].in_a_word) == ("script for the whole statement", InAWord.CHECKED)
     assert (m_k["S10"].support, m_k["S10"].freshness) == (
@@ -79,6 +79,13 @@ def test_every_real_claim_has_its_status() -> None:
     # S4 is argued by hand; the source opened speaks for a part of it only (restated 2026-12-29).
     assert m_k["S4"].known == "known, with the source opened (a part only)"
     assert m_k["S1"].known == "stated on the hub"
+    # S13 only reports what opened sources say: nothing of our own stands behind it, and the status says so
+    # in the words it has. S16 is argued from the sources, and a script settles what it can of it.
+    assert (m_k["S13"].support, m_k["S13"].known) == (
+        "idea only",
+        "known, with the source opened (a part only)",
+    )
+    assert m_k["S16"].support == "by hand for the whole statement; script for a part"
     assert windows["W-1"].support == "by hand for the whole statement; Lean for a part; script on instances"
     assert windows["W-1"].known == "known, with the source opened (a part only)"
     assert all(

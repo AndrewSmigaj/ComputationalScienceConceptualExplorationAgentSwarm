@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +23,7 @@ from suite.domain.checks import LeanCheck, Outcome, Result, ScriptCheck, Verdict
 from suite.domain.claims import Claim, Covers, Evidence, Kind, Place
 from suite.domain.claimsets import ClaimSet
 from suite.domain.keys import Entry, Key, Mistake, Planted
+from suite.domain.references import Kept, Passage, Reference
 from suite.models.standin import StandIn
 from suite.services.door import Door
 from suite.store.ledger import FileLedger
@@ -164,6 +165,29 @@ def a_claim_set(**changes: Any) -> ClaimSet:
         "headings": {"log.md": ("A made-up log", "The statements")},
     }
     return ClaimSet(**(fields | changes))
+
+
+# The text taken from a made-up source that was read: a line ends inside a sentence, and two words carry
+# letters joined into one sign, as text taken from a PDF does.
+A_COPY = (
+    "Gears of Widgets\nB. Author\n\nAbstract\nWe show that every widget of size n has at most n gears, "
+    "and that this is tight for the ef\ufb01cient widgets de\ufb01ned\nin Section 2.\n"
+).encode()
+A_PASSAGE = Passage(n=1, where="the abstract", words="every widget of size n has at most n gears")
+
+
+def a_reference(**changes: Any) -> Reference:
+    """A made-up source that was opened, with one passage kept from it and the copy it was read in."""
+    fields: dict[str, Any] = {
+        "id": "author-1990",
+        "work": "B. Author, 'Gears of Widgets' (1990), Journal of Mechanisms 3",
+        "read_at": "https://example.org/gears.pdf",
+        "read_on": date(2026, 1, 2),
+        "read_by": "a reader",
+        "kept": Kept(file="author-1990/paper.txt", fingerprint=fingerprint(A_COPY)),
+        "passages": (A_PASSAGE,),
+    }
+    return Reference(**(fields | changes))
 
 
 def a_planted(**changes: Any) -> Planted:

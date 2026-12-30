@@ -49,6 +49,7 @@ class Asked(Record):
     claim_set: str
     claim: str = ""  # the claim it is about
     text: str = ""  # or, for a recipe that reads a text, the file of the claim set it is about
+    answers: str = ""  # for a recipe that holds a text against a question: the file that holds the question
     model: str  # a key of config/models.toml
     run: str = ""  # the run that answered it, by its id in runs/; empty until it is asked
     reading: Reading | None = None  # what its objection came to, once that is read
@@ -67,6 +68,8 @@ class Asked(Record):
     def _is_read_only_once_answered(self) -> Self:
         if bool(self.claim) == bool(self.text):
             raise ValueError("a question is about a claim or about a text, and not about both")
+        if self.answers and not self.text:
+            raise ValueError("only a text is held against a question it answers")
         if self.reading is not None and not self.run:
             raise ValueError("a question that was not asked has no answer to read")
         if (self.reading is None) != (not self.settled_by):

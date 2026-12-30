@@ -124,10 +124,14 @@ def test_nothing_else_of_a_claim_is_in_its_scoped_view() -> None:
         assert kept_back not in told
     assert set(Scoped.model_fields) == {"statement", "steps", "supports"}
     assert set(Support.model_fields) == {
-        "kind", "covers", "what", "declared", "theorems", "lean", "source", "opened"
+        "kind", "covers", "what", "declared", "theorems", "lean", "source", "opened", "passages"
     }  # fmt: skip
 
 
 def test_a_readers_view_is_the_text_and_nothing_of_any_claim() -> None:
     assert read(Written(text="A widget has gears.\n")) == Read(text="A widget has gears.\n")
-    assert set(Read.model_fields) == {"text"} and set(Written.model_fields) == {"text"}
+    # A reader is not shown the question the text answers, also where one is laid out with the text.
+    assert read(Written(text="A widget has gears.\n", question="How many gears?")) == Read(
+        text="A widget has gears.\n"
+    )
+    assert set(Read.model_fields) == {"text"} and set(Written.model_fields) == {"text", "question"}

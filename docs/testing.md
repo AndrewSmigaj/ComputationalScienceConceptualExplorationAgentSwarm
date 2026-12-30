@@ -62,6 +62,29 @@ when the same numeral means two things. Refused: a decimal with no source, a sou
 number, a declared number that is no longer in the text, a file no declared check writes. A whole number
 needs no source and may have one. Nothing is stored: the trace is worked out from the files each time.
 
+## The sources
+
+A sentence about the literature stays only with its source opened and the passage kept. A claim set's
+`references.json` (`src/suite/domain/references.py`) holds each source that was opened: the work, where and
+when it was read and by whom, the passages kept (each with its place in the work and its exact words), and
+the kept copy: the text taken from the paper that was read, under `data/sources/<reference>/`, with its
+fingerprint. The copies are other people's work and are not tracked. A piece of evidence from the literature
+names its reference and passages; `suite validate` refuses a name that is not there; the `scope` look is
+shown the passages word for word.
+
+    python3 tools/devenv.py run suite sources [<claim set>]          hold every kept passage against its copy
+    python3 -I tools/papertext.py <the PDF> <where the text goes>    the text of a downloaded paper
+
+For each passage the answer is one of: **found**; **not found** (the words are not in the copy); **the copy
+has changed** (its fingerprint is no longer the one recorded); **no copy on this computer**; **no copy was
+kept**. Only "not found" and "changed" fail: a copy that is not here shows nothing either way. Words are
+compared with white space and control signs left out (the text of an old PDF breaks words where the page did,
+and has a control sign where the page has a digit) and with the letters a PDF joins into one sign taken apart;
+nothing else is forgiven, so a passage is copied from the kept
+text and not typed from memory. Where the text of a copy does not carry what the page shows (an exponent
+written on the line, digits the text lost), the passage says in `shows` what the page shows, read by eye; no
+machine holds that part, and it is said as such wherever the passage is shown.
+
 ## Trust status
 
 How far a claim can be trusted is worked out from the records each time (`src/suite/domain/trust.py`), as four
@@ -239,12 +262,13 @@ makes what a critic is shown imports a module a critic must never see (`[tool.su
 | `tests/cli/test_check.py` | the check command. It really runs a script, keeps the result, and can be aimed at one claim. |
 | `tests/cli/test_clean_start.py` | clean-start and clean-runs as commands. A start is judged, judged again unsent; records cleaned. |
 | `tests/cli/test_experiment.py` | the experiment command. One question a call, through the door; the scores and a scoreboard. |
-| `tests/cli/test_reading.py` | the commands that only read: validate, checks, numbers. In words and in JSON, with their ends. |
+| `tests/cli/test_reading.py` | the commands that only read: validate, checks, numbers, sources. In words and in JSON, with |
 | `tests/cli/test_round.py` | the round command. One colleague a call, through the door; each point answered; a tally. |
 | `tests/cli/test_status.py` | status and show. Each claim's four answers beside the typed label; a changed file shows stale. |
 | `tests/colleagues/test_first.py` | a round's first question. It holds the three things shown and the task, and its reply is points. |
 | `tests/colleagues/test_round_1.py` | the real first colleague round. Its records fit; its question shows the log, ideas and index. |
 | `tests/colleagues/test_views.py` | what a colleague is shown of an opening. Its log, its ideas in words, the library's index only. |
+| `tests/critics/test_asker.py` | the recipe "asker": shown the question as it was put and the text, it says what the text gives. |
 | `tests/critics/test_attack.py` | the recipe "attack". Its question is the view alone; it asks where a mistake is first made. |
 | `tests/critics/test_first_look.py` | the real first experiment. Its records fit; the forecasts it sends hold nothing of our answers. |
 | `tests/critics/test_forecast.py` | the recipe "forecast". The critic gets the question and the names wanted, never our answer. |
@@ -264,6 +288,7 @@ makes what a critic is shown imports a module a critic must never see (`[tool.su
 | `tests/domain/test_keys.py` | the answer key. An entry is sound or says all of what was planted; a key must fit its items. |
 | `tests/domain/test_numbers.py` | the number trace. Each decimal of a text has a declared source that gives it as written. |
 | `tests/domain/test_private.py` | private strings are found whatever their capitals and are gone from anything written down. |
+| `tests/domain/test_references.py` | an opened source and the passages kept from it. Quoted words are found in the kept copy or said |
 | `tests/domain/test_reviews.py` | the shape of a review. An objection says how it was settled; a probe cannot review. |
 | `tests/domain/test_rounds.py` | the shape of a colleague round and its tally. Each point answered once, with why. |
 | `tests/domain/test_trust.py` | trust status. Four answers worked out from the records; a colleague's agreement changes nothing. |
@@ -279,6 +304,7 @@ makes what a critic is shown imports a module a critic must never see (`[tool.su
 | `tests/services/test_probe.py` | the clean-start test. The door's findings and the model's own account make one verdict. |
 | `tests/services/test_records.py` | validating the records. Every claim set is read; one that cannot be read does not hide the rest. |
 | `tests/services/test_rounds.py` | a colleague round at work. Only the log, ideas and index are sent; each point gets an answer. |
+| `tests/services/test_sourcing.py` | every passage kept from an opened source is held against the kept copy, as both stand now. |
 | `tests/services/test_status.py` | trust status on disk. A changed file shows as stale at once; every real claim has its status. |
 | `tests/services/test_tracing.py` | tracing numbers on disk. Texts, tables and checks are read as they stand; the real texts hold. |
 | `tests/slow/test_lean_checks.py` | a real Lean compile with the axiom audit. The real proof passes; one with a step left out fails. |
@@ -286,6 +312,7 @@ makes what a critic is shown imports a module a critic must never see (`[tool.su
 | `tests/store/test_experiments.py` | experiments on disk. One file each, named by its id; written and read back unchanged. |
 | `tests/store/test_ledger.py` | the log of questions. A record is read back as written; dry runs are kept apart, not counted. |
 | `tests/store/test_library.py` | the technique library on disk. Its one page that lists the techniques is read; none is none. |
+| `tests/store/test_references.py` | references.json and the kept copies on disk. The file is read and written back unchanged; a copy |
 | `tests/store/test_settings.py` | the settings files. The project's own load; a broken one is refused; no private list is empty. |
 <!-- catalogue:end -->
 

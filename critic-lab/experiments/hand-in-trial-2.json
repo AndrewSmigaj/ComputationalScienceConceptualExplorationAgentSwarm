@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "hand-in-trial-2",
+  "what": "The second hand-in trial (docs/plans/hand-in-trial-2.md, steps 3 and 4), asked of Opus 5.5 alone at the thinking setting Claude itself runs at (D24). First the new look `asker` on the lab's text item T-1, whose answer is written down beforehand in critic-lab/keys/README.md: does it say which of the things the hub's question asks for a text does not give? Then the claims that came from the opened sources: `scope` on each cited claim (S13, S14, S15), shown the passages kept word for word, and `attack` and `scope` on the claim argued from them (S16). The first question is measured (tokens, time) and written in the run log.",
+  "questions": [
+    {
+      "recipe": "asker",
+      "claim_set": "critic-lab/planted",
+      "text": "texts/T-1.txt",
+      "answers": "texts/T-1.question.txt",
+      "model": "opus-5-5"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "tasks/475edf736ec8",
+      "claim": "S13",
+      "model": "opus-5-5"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "tasks/475edf736ec8",
+      "claim": "S14",
+      "model": "opus-5-5"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "tasks/475edf736ec8",
+      "claim": "S15",
+      "model": "opus-5-5"
+    },
+    {
+      "recipe": "attack",
+      "claim_set": "tasks/475edf736ec8",
+      "claim": "S16",
+      "model": "opus-5-5"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "tasks/475edf736ec8",
+      "claim": "S16",
+      "model": "opus-5-5"
+    }
+  ]
+}

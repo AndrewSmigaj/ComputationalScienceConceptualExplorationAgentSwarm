@@ -1,11 +1,15 @@
-"""Guards: the commands that only read: validate, checks, numbers. In words and in JSON, with their ends."""
+"""Guards: the commands that only read: validate, checks, numbers, sources. In words and in JSON, with
+their ends."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
 from typing import Any
 
+from suite.domain.references import Passage
+from suite.store.claimsets import FileClaimSets
 from tests.project import SET, Project
+from tests.support import A_COPY, A_PASSAGE, a_reference
 
 Run = Callable[..., Any]
 
@@ -54,6 +58,33 @@ def test_checks_names_what_changed_since_a_check_last_ran(project: Project, run:
     said = run("checks")
     assert said.code == 1 and "  count: pass, stale (20" in said.out
     assert "    - count.py has changed\n" in said.out
+
+
+def test_sources_holds_each_kept_passage_against_the_kept_copy_of_its_source(
+    project: Project, run: Run
+) -> None:
+    none = run("sources")
+    assert (none.code, none.out) == (0, f"{SET}: no passage kept from a source\n")
+    wrong = Passage(n=2, where="Theorem 1", words="at most n - 1 gears")
+    FileClaimSets(project.root, ("tasks",)).write_references(SET, (a_reference(passages=(A_PASSAGE, wrong)),))
+    # A copy that is not on this computer is said, and is not a failure: it shows nothing either way.
+    absent = run("sources")
+    assert (absent.code, absent.out) == (
+        0,
+        f"{SET}: 2 passage(s) kept from 1 source(s): 2 no copy on this computer\n"
+        "  - author-1990, passage 1 (the abstract): no copy on this computer\n"
+        "  - author-1990, passage 2 (Theorem 1): no copy on this computer\n",
+    )
+    kept = project.root / "data/sources/author-1990"
+    kept.mkdir(parents=True)
+    (kept / "paper.txt").write_bytes(A_COPY)
+    held = run("sources", SET)
+    assert (held.code, held.out) == (
+        1,
+        f"{SET}: 2 passage(s) kept from 1 source(s): 1 found, 1 not found\n"
+        "  - author-1990, passage 2 (Theorem 1): not found\n",
+    )
+    assert [one["held"] for one in run("sources", "--json").json["claim_sets"][SET]] == ["found", "not found"]
 
 
 def test_numbers_holds_only_while_the_check_behind_a_number_holds(project: Project, run: Run) -> None:

@@ -2,15 +2,17 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from suite.critics import scope
 from suite.critics.recipe import question
-from suite.critics.subjects import Claimed
+from suite.critics.subjects import Claimed, Rests
 from suite.critics.table import RECIPES
 from suite.critics.views import Scoped, Support, scoped
 from suite.domain.asking import Effort, Role
-from suite.domain.claims import Covers, Kind, Step
+from suite.domain.claims import Covers, Evidence, Kind, Step
 from suite.domain.reviews import Finding
-from tests.support import MODEL
+from tests.support import A_PASSAGE, MODEL, a_claim
 
 STEPS = (Step(n=1, text="A widget of size 1 has one gear."), Step(n=2, text="Adding a part adds a gear."))
 BY_HAND = Support(kind=Kind.BY_HAND, covers=Covers.WHOLE)
@@ -52,6 +54,43 @@ def test_the_question_is_the_claim_each_piece_of_its_evidence_and_the_argument_b
     )
     assert asked.answer_schema is not None and "$defs" not in asked.answer_schema
     assert "made-up" not in asked.sent
+
+
+BARE: dict[str, Any] = {
+    "kind": Kind.LITERATURE,
+    "covers": Covers.WHOLE,
+    "source": "B. Author (1990)",
+    "opened": True,
+}
+
+
+def test_a_source_that_was_opened_is_shown_with_the_passages_kept_from_it() -> None:
+    read = Evidence(
+        kind=Kind.LITERATURE,
+        covers=Covers.WHOLE,
+        source="B. Author (1990)",
+        opened=True,
+        reference="author-1990",
+        passages=(1,),
+    )
+    laid = Claimed(claim=a_claim(evidence=(read,)), rests=(Rests(evidence=read, passages=(A_PASSAGE,)),))
+    shown = scoped(laid)
+    assert shown.supports[0].passages == (A_PASSAGE,)
+    asked = scope.prompt(shown)
+    assert (
+        "Evidence 1. A published source. Said to cover the whole claim.\n"
+        "The source: B. Author (1990)\n"
+        "The source itself was opened and read.\n"
+        'Kept from it, word for word (the abstract): "every widget of size n has at most n gears"\n\n'
+    ) in asked
+    # The critic is shown the words and where they stand, and not the name of any record of ours.
+    assert "author-1990" not in asked
+    by_eye = A_PASSAGE.model_copy(update={"shows": "at most n^2 gears"})
+    seen = scope.prompt(shown.model_copy(update={"supports": (Support(**BARE, passages=(by_eye,)),)}))
+    assert (
+        '"every widget of size n has at most n gears"\nWhat the page shows there, read by eye: at most'
+        in seen
+    )
 
 
 def test_each_kind_of_evidence_is_described_as_what_it_is() -> None:

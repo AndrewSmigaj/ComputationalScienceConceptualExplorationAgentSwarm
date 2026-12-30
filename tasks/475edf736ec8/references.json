@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "references": [
+    {
+      "id": "hastad-de-morgan-shrinkage",
+      "work": "J. Håstad, 'The shrinkage exponent of de Morgan formulae is 2'. The author's own copy; it says of itself that it has essentially been published in SIAM Journal on Computing, and gives no year (the hub's question dates the work 1998).",
+      "read_at": "https://www.csc.kth.se/~johanh/shrinkgeneral.pdf",
+      "read_on": "2026-12-30",
+      "read_by": "Claude Fable 5.2",
+      "kept": {
+        "file": "hastad-de-morgan-shrinkage/paper.txt",
+        "fingerprint": "e2f59dcf7f46820acd46d5ef3ff3f75a136425a34c2e7f9c6fca7bb8f7aef552"
+      },
+      "passages": [
+        {
+          "n": 1,
+          "where": "the title, page 1",
+          "words": "THE SHRINKAGE EXPONENT OF DE MORGAN FORMULAE IS",
+          "shows": "The title ends 'IS 2'. The text of this copy lost its digits."
+        },
+        {
+          "n": 2,
+          "where": "the abstract, page 1",
+          "words": "We prove that if we hit a de Morgan formula of size L with a random restriction from R p then the expected remaining size is at most",
+          "shows": "from R_p then the expected remaining size is at most O(p^2 (log 1/p)^(3/2) L + p sqrt(L))."
+        }
+      ]
+    },
+    {
+      "id": "hastad-razborov-yao-read-once",
+      "work": "J. Håstad, A. Razborov and A. Yao, 'On the shrinkage exponent for read-once formulae'. The authors' copy, dated September 26, 1997; it says of itself that it has essentially been published in Theoretical Computer Science.",
+      "read_at": "https://www.csc.kth.se/~johanh/shrinkreadonce.pdf",
+      "read_on": "2026-12-30",
+      "read_by": "Claude Fable 5.2",
+      "kept": {
+        "file": "hastad-razborov-yao-read-once/paper.txt",
+        "fingerprint": "d3ba45864523f0585bbe36141b058ea77a8ca77d4f98fdb41d9b396d20561387"
+      },
+      "passages": [
+        {
+          "n": 1,
+          "where": "the abstract, page 1",
+          "words": "We prove that the size of any read-once de Morgan formula reduces on average by a factor of at least",
+          "shows": "at least p^(alpha - o(1)) when all but a fraction p of the input variables are randomly assigned to {0,1} (here alpha = 1/log_2(sqrt(5) - 1), about 3.27)."
+        },
+        {
+          "n": 2,
+          "where": "section 3, page 5",
+          "words": "The following remarkable result of Boppana [] lies at the heart of our approach",
+          "shows": "Boppana [2]. Before it the page defines: rho^q is the random restriction which assigns independently each variable to 1 with probability q and to 0 with probability (1 - q); rho^q(f) is written f^q, which is always a constant; and A_f(q) = P[f^q = 1]."
+        },
+        {
+          "n": 3,
+          "where": "Proposition 3.1, page 5",
+          "words": "(Boppana) If f is a read-once monotone function and q",
+          "shows": "Proposition 3.1 (Boppana). If f is a read-once monotone function and q in (0,1) then A_f'(q) <= L(f)^(1/alpha) * H(A_f(q)) / H(q), where H(q) = -q log q - (1-q) log(1-q)."
+        }
+      ]
+    },
+    {
+      "id": "tal-eccc-2014-048",
+      "work": "A. Tal, 'Shrinkage of De Morgan Formulae from Quantum Query Complexity', Electronic Colloquium on Computational Complexity, Report No. 48 (2014).",
+      "read_at": "https://eccc.weizmann.ac.il/report/2014/048/download/",
+      "read_on": "2026-12-30",
+      "read_by": "Claude Fable 5.2",
+      "kept": {
+        "file": "tal-eccc-2014-048/paper.txt",
+        "fingerprint": "2f7f51f87941f58b9dfa0b59efcbb936d0d78148b544d68ad0adc2132eeaca23"
+      },
+      "passages": [
+        {
+          "n": 1,
+          "where": "the abstract, page 1",
+          "words": "We give a new and improved proof that the shrinkage exponent of De Morgan formulae is 2."
+        },
+        {
+          "n": 2,
+          "where": "the abstract, page 1",
+          "words": "Namely, we show that for any Boolean function f : {−1, 1}n →{−1, 1}, setting each variable out of x1, . . . , xn with probability 1 −p to a randomly chosen constant, reduces the expected formula size of the function by a factor of O(p2).",
+          "shows": "Namely, we show that for any Boolean function f: {-1,1}^n -> {-1,1}, setting each variable out of x_1, ..., x_n with probability 1 - p to a randomly chosen constant, reduces the expected formula size of the function by a factor of O(p^2). The text of this copy writes exponents on the line."
+        },
+        {
+          "n": 3,
+          "where": "the abstract, page 1",
+          "words": "This result is tight and improves the work of H ̊astad [H ̊as98] by removing logarithmic factors."
+        }
+      ]
+    },
+    {
+      "id": "gal-tal-trejo-eccc-2018-160",
+      "work": "A. Gál, A. Tal and A. Trejo Nuñez, 'Cubic Formula Size Lower Bounds Based on Compositions with Majority', Electronic Colloquium on Computational Complexity, Report No. 160 (2018).",
+      "read_at": "https://eccc.weizmann.ac.il/report/2018/160/download/",
+      "read_on": "2026-12-30",
+      "read_by": "Claude Fable 5.2",
+      "kept": {
+        "file": "gal-tal-trejo-eccc-2018-160/paper.txt",
+        "fingerprint": "99b1c10cd7970eb9512cdb79f6c421981c28ce9ec1c8d4638416a27d714f3666"
+      },
+      "passages": [
+        {
+          "n": 1,
+          "where": "section 2.4, page 5",
+          "words": "Subbotovskaya [Sub61] proved that for any Boolean function f ∈Bn it holds that E ρ∼Rp \u0002 L \u0000f↾ρ \u0001\u0003 = O \u0000pΓ L(f) \u0001 for Γ = 3/2. The constant Γ is called the shrinkage exponent, which is the largest number for which the statement is true.",
+          "shows": "The statement, displayed: the expectation over rho drawn from R_p of L(f restricted by rho) is O(p^Gamma L(f)), for Gamma = 3/2. R_p are the random p-restrictions, L the formula size."
+        },
+        {
+          "n": 2,
+          "where": "section 2.4, page 5",
+          "words": "After several improvements [IN93; PZ93], H ̊astad [H ̊as98] proved that Γ = 2."
+        },
+        {
+          "n": 3,
+          "where": "the introduction, page 3",
+          "words": "It is a long standing open problem to determine the value of Γmon. It is also open to obtain tight bounds on"
+        },
+        {
+          "n": 4,
+          "where": "Theorem 2.1, page 5",
+          "words": "Theorem 2.1 (Shrinkage Lemma [Tal14]) Let f ∈Bn be an arbitrary function. Then, ∀p > 0, E ρ∼Rp \u0002 L \u0000f↾ρ \u0001\u0003 ≤O \u00001 + p2 L(f)",
+          "shows": "Theorem 2.1 (Shrinkage Lemma [Tal14]). Let f in B_n be an arbitrary function. Then, for all p > 0, the expectation over rho drawn from R_p of L(f restricted by rho) is at most O(1 + p^2 L(f))."
+        },
+        {
+          "n": 5,
+          "where": "section 2.3, page 4",
+          "words": "A De Morgan formula is a formula that uses only AND, OR and negation gates, where the gates have fan-in at most 2. Let f ∈Bn be an arbitrary function. Define L(f) to be the formula complexity of f, which is the minimum number of leaves required by any De Morgan formula computing f."
+        }
+      ]
+    },
+    {
+      "id": "laplante-lee-szegedy-arxiv-0501057",
+      "work": "S. Laplante, T. Lee and M. Szegedy, 'The quantum adversary method and classical formula size lower bounds', arXiv:quant-ph/0501057v2, 7 Jul 2005.",
+      "read_at": "https://arxiv.org/pdf/quant-ph/0501057",
+      "read_on": "2026-12-30",
+      "read_by": "Claude Fable 5.2",
+      "kept": {
+        "file": "laplante-lee-szegedy-arxiv-0501057/paper.txt",
+        "fingerprint": "aed19665eaec92d891089565bb1c48010eb08bd84c121c6d5f03b5c6c4fc59f4"
+      },
+      "passages": [
+        {
+          "n": 1,
+          "where": "the definition of a formula over the basis or, and, not, page 3",
+          "words": "is a binary tree where each internal node is labeled with ∨or ∧, and each leaf is labeled with a literal, that is, a Boolean variable or its negation. The size of a formula is its number of leaves."
+        },
+        {
+          "n": 2,
+          "where": "Definition 2, page 3",
+          "words": "The formula size of f, denoted L(f), is the size of the smallest formula which computes f."
+        },
+        {
+          "n": 3,
+          "where": "the introduction, page 2",
+          "words": "We study the height h recursive majority of three problem, R−MAJh 3, and show that Qǫ(R−MAJh 3) = Ω(2h) and a lower bound of 4h for the formula size.",
+          "shows": "We study the height h recursive majority of three problem, R-MAJ_3^h, and show that Q_eps(R-MAJ_3^h) = Omega(2^h) and a lower bound of 4^h for the formula size. The text of this copy writes exponents on the line."
+        },
+        {
+          "n": 4,
+          "where": "section 7.1, page 12",
+          "words": "be the function computed by a complete ternary tree of depth h where every internal node is labeled by a majority gate and the input is given at the leaves."
+        },
+        {
+          "n": 5,
+          "where": "Theorem 36, page 12",
+          "words": "Theorem 36 Let R−MAJh 3 be the recursive majority of three function of height h. Then Qǫ(R−MAJh 3) ≥(1 − 2 p ǫ(1 −ǫ))2h and Lǫ(R−MAJh 3) ≥(1 −2ǫ)4h.",
+          "shows": "Let R-MAJ_3^h be the recursive majority of three function of height h. Then Q_eps(R-MAJ_3^h) >= (1 - 2 sqrt(eps(1 - eps))) 2^h and L^eps(R-MAJ_3^h) >= (1 - 2 eps) 4^h. The text of this copy writes exponents on the line."
+        },
+        {
+          "n": 6,
+          "where": "after Theorem 36, page 12",
+          "words": "The best upper bound on the formula size of R−MAJh 3 is 5h.",
+          "shows": "The best upper bound on the formula size of R-MAJ_3^h is 5^h. Proposition 38, below it: L(R-MAJ_3^h) <= 5^h."
+        }
+      ]
+    },
+    {
+      "id": "mossel-odonnell-noise-sensitivity",
+      "work": "E. Mossel and R. O'Donnell, 'On the noise sensitivity of monotone functions'. The copy held by the University of Pennsylvania's repository, dated May 28, 2003 on its first page.",
+      "read_at": "https://repository.upenn.edu/bitstreams/0305155c-4bec-42e1-a618-42f96a5e9063/download",
+      "read_on": "2026-12-30",
+      "read_by": "Claude Fable 5.2",
+      "kept": {
+        "file": "mossel-odonnell-noise-sensitivity/paper.txt",
+        "fingerprint": "7b322fbc36e15a1548318c90135138b2df97fc42f6f7136b37ceb30fffb3c5cd"
+      },
+      "passages": [
+        {
+          "n": 1,
+          "where": "the abstract, page 1",
+          "words": "Previously, the best construction of monotone functions satisfying P[fn(x) ̸= fn(y)] ≥δ, where 0 < δ < 1/2, required ε ≥c(δ)n−α, where α = 1 −ln 2/ ln 3 = 0.36907",
+          "shows": "Previously, the best construction of monotone functions satisfying P[f_n(x) != f_n(y)] >= delta, where 0 < delta < 1/2, required eps >= c(delta) n^(-alpha), where alpha = 1 - ln 2/ln 3 = 0.36907... The text of this copy writes exponents and indices on the line."
+        },
+        {
+          "n": 2,
+          "where": "section 1.1, page 1",
+          "words": "It is natural to measure how stable f is under η-noise by the correlation between f(x) and f(Nη(x)), Z(f, η) := E[f(Nη(x))f(x)] = 1 −2P[f(Nη(x)) ̸= f(x)]."
+        },
+        {
+          "n": 3,
+          "where": "section 1.2, page 3",
+          "words": "Prior to this work, the best sensitivity with respect to Nη was achieved via the recursive majority of 3 function (folklore, see [BL90, BKS99]; we formally define the recursive majority function in Subsection 2.2). This function satisfies Z(f, 1−δ) ≤1−Ω(1), for δ = n−α, where α = 1−ln 2/ ln 3 = 0.36907",
+          "shows": "Prior to this work, the best sensitivity with respect to N_eta was achieved via the recursive majority of 3 function (folklore, see [BL90, BKS99]; ...). This function satisfies Z(f, 1 - delta) <= 1 - Omega(1), for delta = n^(-alpha), where alpha = 1 - ln 2/ln 3 = 0.36907..."
+        },
+        {
+          "n": 4,
+          "where": "Proposition 7, page 6",
+          "words": "Proposition 7 If g is a balanced function and f is any function, then Z(f ⊗g, η) = Z(f, Z(g, η))."
+        },
+        {
+          "n": 5,
+          "where": "Proposition 8, page 6",
+          "words": "Proposition 8 Let f : Ωk →{−1, +1} be a balanced function, and let a = I(f) = X S |S| ˆf2(S), b = X |S|=1 ˆf2(S). (Note that if f is monotone then b = II(f).) If a > 1 and b < 1, then Z(f ⊗l, 1 −δ) ≤ε, for l≥loga(1/δ)(1+oδ(1))+log1/b(1/ε)(1+oε(1)), where oδ(1) →0 as δ →0 and oε(1) →0 as ε →0.",
+          "shows": "Let f: Omega_k -> {-1,+1} be a balanced function, and let a = I(f) = sum over S of |S| fhat(S)^2, b = sum over |S| = 1 of fhat(S)^2. (Note that if f is monotone then b = II(f).) If a > 1 and b < 1, then Z(f^(tensor l), 1 - delta) <= eps, for l >= log_a(1/delta)(1 + o_delta(1)) + log_(1/b)(1/eps)(1 + o_eps(1)), where o_delta(1) -> 0 as delta -> 0 and o_eps(1) -> 0 as eps -> 0."
+        },
+        {
+          "n": 6,
+          "where": "the abstract, page 1",
+          "words": "It is known that for all monotone functions f : {0, 1}n →{0, 1}, if x ∈{0, 1}n is chosen uniformly at random and y is obtained from x by flipping each of the bits of x independently with probability ε = n−α, then P[f(x) ̸= f(y)] < cn−α+1/2, for some c > 0.",
+          "shows": "It is known that for all monotone functions f: {0,1}^n -> {0,1}, if x in {0,1}^n is chosen uniformly at random and y is obtained from x by flipping each of the bits of x independently with probability eps = n^(-alpha), then P[f(x) != f(y)] < c n^(-alpha + 1/2), for some c > 0."
+        },
+        {
+          "n": 7,
+          "where": "section 1.1, page 1",
+          "words": "We consider boolean functions f : Ωn →{−1, +1}. For −1 ≤η ≤1 and x ∈Ωn, define Nη(x) to be a random element y of Ωn which satisfies E[yixi] = η (equivalently, P[xi ̸= yi] = (1 −η)/2), independently for all i.",
+          "shows": "We consider boolean functions f: Omega_n -> {-1,+1}. For -1 <= eta <= 1 and x in Omega_n, define N_eta(x) to be a random element y of Omega_n which satisfies E[y_i x_i] = eta (equivalently, P[x_i != y_i] = (1 - eta)/2), independently for all i. Before it: Omega_n = {-1,+1}^n is the Hamming cube endowed with the uniform probability measure P."
+        }
+      ]
+    }
+  ]
+}

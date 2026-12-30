@@ -1,6 +1,6 @@
 """What a critic is shown.
 
-A critic is worth something only while it has seen nothing but what its recipe is for. So there are four
+A critic is worth something only while it has seen nothing but what its recipe is for. So there are five
 views and nothing else, each made of a subject as it is laid out (subjects.py):
 
 - for a critic that reads a proof: the claim's statement and the steps of its proof;
@@ -8,8 +8,10 @@ views and nothing else, each made of a subject as it is laid out (subjects.py):
   numbers wanted, without the statement, the proof or any number of ours;
 - for a critic that holds a claim against what it rests on: the statement, the argument by hand where one is
   written in steps, and each piece of evidence with how much it is said to cover, what its check says of
-  itself and, for a proof in Lean, the file as it is written;
-- for a critic that reads a text as a stranger would: the text.
+  itself, for a proof in Lean the file as it is written, and for a source that was opened the passages kept
+  from it, word for word;
+- for a critic that reads a text as a stranger would: the text;
+- for a critic that holds a text against the question it answers: that question as it was put, and the text.
 
 None holds the claim's title, the label typed by hand, where it was written down, which idea it came from,
 or the name of a check. A recipe's question is made of a view and never of a claim, so it cannot show a
@@ -20,6 +22,7 @@ from __future__ import annotations
 
 from suite.critics.subjects import Claimed, Rests, Written
 from suite.domain.claims import Covers, Kind, Step
+from suite.domain.references import Passage
 from suite.domain.shapes import Record
 
 
@@ -54,6 +57,7 @@ class Support(Record):
     lean: str = ""  # lean: the file as it is written
     source: str = ""  # literature, hub: the work, the note
     opened: bool | None = None  # literature: whether the source itself was opened and read
+    passages: tuple[Passage, ...] = ()  # literature: the passages it rests on, as they were kept
 
 
 class Scoped(Record):
@@ -63,6 +67,11 @@ class Scoped(Record):
 
 
 class Read(Record):
+    text: str = ""
+
+
+class Put(Record):
+    question: str = ""
     text: str = ""
 
 
@@ -88,6 +97,7 @@ def _support(one: Rests) -> Support:
         lean=one.lean,
         source=said.source,
         opened=said.opened,
+        passages=one.passages,
     )
 
 
@@ -101,3 +111,7 @@ def scoped(laid: Claimed) -> Scoped:
 
 def read(laid: Written) -> Read:
     return Read(text=laid.text)
+
+
+def put(laid: Written) -> Put:
+    return Put(question=laid.question, text=laid.text)

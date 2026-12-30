@@ -7,10 +7,13 @@ suite checks [<claim set> ...]                     where each declared check sta
 suite check <claim set> [<check> ...] [--claim <claim>] [--stale]
                                                    run checks (all when none is named) and keep the results
 suite numbers [<claim set> ...]                    trace each number of the texts to its declared source
+suite sources [<claim set> ...]                    hold each passage kept from an opened source against the
+                                                   kept copy of that source
 suite ask <recipe> <claim set> <claim or text> --model <model> [--yes <id>] [--why <words>] [--dry-run]
                                                    put a recipe's question about a claim, or about a text
                                                    of the claim set, to a model; with --dry-run it is only
-                                                   written out, to be read first
+                                                   written out, to be read first; with --answers <file> the
+                                                   text is held against the question that file holds
 suite experiment <experiment>                      an experiment of the critic lab: what each question came
                                                    to, and the scoreboard by recipe and model
 suite experiment <experiment> --ask-next [--yes <id>] [--dry-run]
@@ -24,8 +27,9 @@ suite clean-start --run <id>                       judge a stored answer to that
 suite clean-runs                                   rewrite stored answers that hold a private string
 
 A command ends with 0 when all is well; with 1 when something does not hold (a problem in the records, a check
-that does not pass, a number without its source, a start that was not clean, an experiment whose records do
-not fit); and with 2 when it refuses, the reason on the error stream.
+that does not pass, a number without its source, a kept passage that is not in the copy of its source, a start
+that was not clean, an experiment whose records do not fit); and with 2 when it refuses, the reason on the
+error stream.
 """
 
 from __future__ import annotations
@@ -33,6 +37,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections import Counter
 from collections.abc import Sequence
 from typing import Any
 
@@ -44,7 +49,8 @@ from suite.domain.checks import Outcome, Result, Standing
 from suite.domain.claims import Evidence
 from suite.domain.claimsets import NotThere
 from suite.domain.experiments import Line, Score
-from suite.domain.reviews import Finding, Gathered, Numbers
+from suite.domain.references import FAILS, Held
+from suite.domain.reviews import Finding, Gathered, Numbers, Unmet
 from suite.domain.rounds import Count, Entry, Heard, Try
 from suite.domain.shapes import Broken
 from suite.domain.trust import Trust
@@ -240,6 +246,25 @@ def numbers(suite: Suite, args: argparse.Namespace) -> int:
     return OK if all(one.holds for traces in table.values() for one in traces) else NOT_OK
 
 
+def sources(suite: Suite, args: argparse.Namespace) -> int:
+    table = {name: suite.sourcing.holdings(name) for name in args.claim_sets or suite.claim_sets.ids()}
+    if args.json:
+        reports = {name: [one.model_dump(mode="json") for one in held] for name, held in table.items()}
+        print(json.dumps({"claim_sets": reports}, indent=2))
+    for name, held in () if args.json else table.items():
+        if not held:
+            print(f"{name}: no passage kept from a source")
+            continue
+        tally = Counter(one.held for one in held)
+        counted = ", ".join(f"{tally[kind]} {kind.value}" for kind in Held if tally[kind])
+        works = len({one.reference for one in held})
+        print(f"{name}: {len(held)} passage(s) kept from {works} source(s): {counted}")
+        for one in held:
+            if one.held is not Held.FOUND:
+                print(f"  - {one.reference}, passage {one.passage} ({one.where}): {one.held.value}")
+    return NOT_OK if any(one.held in FAILS for held in table.values() for one in held) else OK
+
+
 def asked_report(record: RunRecord, findings: Sequence[str], not_covered: str | None) -> dict[str, Any]:
     """What became of one question. For a dry run: the whole of what would be sent, and whether a yes of the
     owner's covers it as things stand."""
@@ -274,7 +299,14 @@ def asked_report(record: RunRecord, findings: Sequence[str], not_covered: str | 
 
 def ask(suite: Suite, args: argparse.Namespace) -> int:
     record = suite.critique.ask(
-        args.recipe, args.claim_set, args.about, args.model, args.yes, why=args.why, dry_run=args.dry_run
+        args.recipe,
+        args.claim_set,
+        args.about,
+        args.model,
+        args.yes,
+        answers=args.answers,
+        why=args.why,
+        dry_run=args.dry_run,
     )
     return put_asked(suite, record, args.yes, args.json)
 
@@ -303,6 +335,11 @@ def said_in_words(score: Score) -> str:
         return "it gives " + ", ".join(f"{value:.6g}" for value in said.values)
     if isinstance(said, Gathered):
         return f"it takes the text to make {len(said.claims)} claims"
+    if isinstance(said, Unmet):
+        short = len(said.lacking)
+        return (
+            f"it finds {short} thing{'' if short == 1 else 's'} asked for that the text does not give in full"
+        )
     return ""
 
 
@@ -543,6 +580,12 @@ def parser() -> argparse.ArgumentParser:
     any_claim_sets(traced)
     traced.set_defaults(run=numbers)
 
+    quoted = commands.add_parser(
+        "sources", help="hold each passage kept from an opened source against the kept copy of that source"
+    )
+    any_claim_sets(quoted)
+    quoted.set_defaults(run=sources)
+
     critic = commands.add_parser("ask", help="put a recipe's question about a claim or a text to a model")
     critic.add_argument("recipe", help="a way of asking a critic, such as attack")
     critic.add_argument("claim_set", metavar="claim-set", help="such as tasks/475edf736ec8")
@@ -550,6 +593,12 @@ def parser() -> argparse.ArgumentParser:
         "about",
         metavar="claim-or-text",
         help="a claim's id, such as S3; for a recipe that reads a text, a file of the claim set",
+    )
+    critic.add_argument(
+        "--answers",
+        default="",
+        metavar="FILE",
+        help="for a recipe that holds a text against a question: the file of the claim set with the question",
     )
     critic.add_argument("--model", required=True, help="a model's key in config/models.toml")
     critic.add_argument("--yes", default="", help="the id of the owner's yes that covers the question")
@@ -608,7 +657,8 @@ def parser() -> argparse.ArgumentParser:
     again.add_argument("run_id", metavar="run", help="a run's id in runs/")
     again.set_defaults(run=read_again)
 
-    for command in (whole, trusted, claim, stand, one, traced, critic, lab, together, start, runs, again):
+    answering = (whole, trusted, claim, stand, one, traced, quoted, critic, lab, together, start, runs, again)
+    for command in answering:
         command.add_argument("--json", action="store_true", help="answer in JSON")
     return top
 

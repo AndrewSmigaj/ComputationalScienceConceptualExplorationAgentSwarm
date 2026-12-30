@@ -1,0 +1,13 @@
+Finding: the limit exponent of M_k. Levels: [proved] in Lean (compiled locally, not judged by the hub), [computed] by script, [argued] by hand.
+
+Setting: a variable stays free with probability p, else a fair bit; constants are propagated, nothing else simplified. M_k: majority of 3 iterated k times, each gate written (A&B)|(C&(A|B)), 5^k leaves. q_k = P[M_k not constant], e_k = E[leaves left].
+
+1. One-level map (note cd7d3a5b3e1e). q_{k+1} = q_k(3 - q_k^2)/2, e_{k+1} = e_k D(q_k), D(q) = (3 + 8q - q^2)/2, q_0 = e_0 = p. [proved for one gate with independent children; argued from there to M_k; computed: equal to brute force over all 27 and 19683 restrictions at 4 values of p]
+
+2. Limit exponent. With x = p 1.5^k fixed, e_k/(5^k p^g) tends to a limit F(x) > 0 as k grows, g = ln 5/ln 1.5 = 3.9694. [argued] Reason: 5^k p^g = x^g, and e_k is x times k factors between 1 and exp(8q_j/3), with the q_j summing to at most 2x. The limit curve's slope in ln p gives 3.9694 too. [computed]
+
+3. The lead's yardstick is not that exponent. The largest g with e_k <= 3 p^g 5^k on [1/9, 1) is 2.3154, 2.6389, 2.8892, 3.1425 for k = 2, 3, 4, 6 and 3.1448 for k = 10, 20, 40; from k = 6 it is reached near p = 0.19 to 0.20, not at 1/9. [computed] It depends on the constant: with 1 in place of 3 it is 1.6000 for k = 2, 3, 6, 10, reached next to p = 1 [computed], where the slope of ln e_k in ln p is 1 + 3/5 for every k >= 1. [argued] So the small-k values approach neither 1 nor 2: they rise to 3.1448, a property of window and constant.
+
+4. Comparisons. A tower of a monotone gate with L leaves, at a bias b it keeps, has L^k leaves and total influence f'(b)^k, f(b) = P[gate = 1]. [argued] ln L/ln f'(b) is 3.9694 for M_k at b = 1/2 and 3.2706 for (a&b)|(c&d) at b = 0.6180. [argued; computed] Charging a majority gate 3 inputs, not 5 leaves, turns the exponent of part 2 into ln 3/ln 1.5 = 2.7095. [argued; computed]
+
+Not covered: smallest formulas instead of the written one; the literature.

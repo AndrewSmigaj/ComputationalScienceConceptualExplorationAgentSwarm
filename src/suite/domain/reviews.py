@@ -71,8 +71,15 @@ class Gathered(Record):
     claims: tuple[str, ...]
 
 
+class Unmet(Record):
+    """What a critic who held a text against the question it answers found short: one line for each thing
+    the question asks for that the text does not give in full, and none when it gives all of it."""
+
+    lacking: tuple[str, ...]
+
+
 # What a critic's reply comes to, whatever recipe asked for it.
-Said = Finding | Numbers | Gathered
+Said = Finding | Numbers | Gathered | Unmet
 
 
 class ReviewsFile(Record):

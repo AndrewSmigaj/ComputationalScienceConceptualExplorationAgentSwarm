@@ -174,3 +174,12 @@ def test_the_scoreboard_is_by_recipe_and_model_over_the_questions_asked() -> Non
     assert (numbers.recipe, numbers.planted, numbers.sound) == ("forecast", 0, 0)
     assert numbers.outcomes == {Outcome.AGREES: 1}
     assert scoreboard(scores[3:4]) == ()
+
+
+def test_only_a_question_about_a_text_names_a_question_for_the_text_to_answer() -> None:
+    held = Asked(
+        recipe="asker", claim_set="tasks/made-up", text="note.txt", answers="asked.txt", model="small"
+    )
+    assert (held.about, held.answers) == ("note.txt", "asked.txt")
+    with pytest.raises(ValidationError, match="only a text is held against a question it answers"):
+        Asked(recipe="asker", claim_set="tasks/made-up", claim="C1", answers="asked.txt", model="small")

@@ -266,9 +266,14 @@
         {
           "kind": "literature",
           "covers": "a part",
-          "what": "that the slope of f is what bounds shrinkage for read-once formulas (Boppana's bound, as read in the source; no passage was kept)",
-          "source": "Hastad, Razborov and Yao, 'On the shrinkage exponent for read-once formulae' (1995), author's copy",
-          "opened": true
+          "what": "that for a read-once monotone function the slope of its chance of being 1 is at most L(f)^(1/alpha) * H(A_f(q)) / H(q) (Boppana's proposition as the source states it), which the source calls the heart of its approach to the read-once exponent",
+          "source": "J. Håstad, A. Razborov and A. Yao, 'On the shrinkage exponent for read-once formulae'. The authors' copy, dated September 26, 1997; it says of itself that it has essentially been published in Theoretical Computer Science.",
+          "opened": true,
+          "reference": "hastad-razborov-yao-read-once",
+          "passages": [
+            2,
+            3
+          ]
         }
       ]
     },
@@ -328,13 +333,29 @@
         {
           "kind": "literature",
           "covers": "a part",
-          "what": "that 1 / log2(sqrt(5) - 1) is the shrinkage exponent of read-once formulas (read in the source; no passage was kept)",
-          "source": "Hastad, Razborov and Yao, 'On the shrinkage exponent for read-once formulae' (1995), author's copy",
-          "opened": true
+          "what": "that read-once de Morgan formulas shrink on average by a factor of at least p^(alpha - o(1)) with alpha = 1 / log2(sqrt(5) - 1), about 3.27",
+          "source": "J. Håstad, A. Razborov and A. Yao, 'On the shrinkage exponent for read-once formulae'. The authors' copy, dated September 26, 1997; it says of itself that it has essentially been published in Theoretical Computer Science.",
+          "opened": true,
+          "reference": "hastad-razborov-yao-read-once",
+          "passages": [
+            1
+          ]
+        },
+        {
+          "kind": "literature",
+          "covers": "a part",
+          "what": "for the read-once gates among them the value is forced by a theorem: at a bias the function keeps the two entropies in Boppana's proposition are equal, so it reads slope <= L^(1/alpha), which is ln L / ln slope >= alpha; the step from the proposition to this line is ours",
+          "source": "J. Håstad, A. Razborov and A. Yao, 'On the shrinkage exponent for read-once formulae'. The authors' copy, dated September 26, 1997; it says of itself that it has essentially been published in Theoretical Computer Science.",
+          "opened": true,
+          "reference": "hastad-razborov-yao-read-once",
+          "passages": [
+            2,
+            3
+          ]
         }
       ],
       "looked_in": [
-        "Hastad, Razborov and Yao, 'On the shrinkage exponent for read-once formulae' (1995), author's copy",
+        "J. Håstad, A. Razborov and A. Yao, 'On the shrinkage exponent for read-once formulae'. The authors' copy, dated September 26, 1997; it says of itself that it has essentially been published in Theoretical Computer Science.",
         "Impagliazzo and Kabanets, 'Fourier concentration from shrinkage' (journal version), author's copy"
       ]
     },
@@ -371,7 +392,7 @@
         }
       ],
       "looked_in": [
-        "Hastad, Razborov and Yao, 'On the shrinkage exponent for read-once formulae' (1995), author's copy",
+        "J. Håstad, A. Razborov and A. Yao, 'On the shrinkage exponent for read-once formulae'. The authors' copy, dated September 26, 1997; it says of itself that it has essentially been published in Theoretical Computer Science.",
         "Impagliazzo and Kabanets, 'Fourier concentration from shrinkage' (journal version), author's copy"
       ]
     },
@@ -414,7 +435,7 @@
         }
       ],
       "looked_in": [
-        "Hastad, Razborov and Yao, 'On the shrinkage exponent for read-once formulae' (1995), author's copy",
+        "J. Håstad, A. Razborov and A. Yao, 'On the shrinkage exponent for read-once formulae'. The authors' copy, dated September 26, 1997; it says of itself that it has essentially been published in Theoretical Computer Science.",
         "Impagliazzo and Kabanets, 'Fourier concentration from shrinkage' (journal version), author's copy"
       ]
     },
@@ -445,7 +466,7 @@
         }
       ],
       "looked_in": [
-        "Hastad, Razborov and Yao, 'On the shrinkage exponent for read-once formulae' (1995), author's copy",
+        "J. Håstad, A. Razborov and A. Yao, 'On the shrinkage exponent for read-once formulae'. The authors' copy, dated September 26, 1997; it says of itself that it has essentially been published in Theoretical Computer Science.",
         "Impagliazzo and Kabanets, 'Fourier concentration from shrinkage' (journal version), author's copy"
       ]
     },
@@ -569,6 +590,210 @@
           "covers": "a part",
           "what": "steps 4 to 6 a second way: the 27 states gone through by another program, exact at five values of q, and 0 and 1 equally likely",
           "check": "argued-steps"
+        }
+      ]
+    },
+    {
+      "id": "S13",
+      "title": "The shrinkage exponent of de Morgan formulae is 2 (as the opened sources state it)",
+      "statement": "As the opened sources state it. L(f), the formula size of a Boolean function f, is the least number of leaves of a De Morgan formula (AND, OR and negation) that computes f. A random p-restriction sets each variable with probability 1 - p to a constant chosen at random, and leaves it free otherwise. (a) Gal, Tal and Trejo Nunez: the shrinkage exponent Gamma is the largest number for which the expected formula size of f after a random p-restriction is O(p^Gamma * L(f)) for every Boolean function f; Subbotovskaya proved it for Gamma = 3/2 and Hastad proved that Gamma = 2; in the form due to Tal, for every f and every p > 0 the expected formula size after the restriction is at most O(1 + p^2 * L(f)). (b) Hastad's abstract: a de Morgan formula of size L hit by a random restriction from R_p has expected remaining size at most O(p^2 * (log(1/p))^(3/2) * L + p * sqrt(L)). (c) Tal's abstract: the restriction reduces the expected formula size by a factor of O(p^2), and this is tight and improves Hastad's result by removing logarithmic factors. What this does not say: Gamma is what every function is guaranteed, so a single family of functions may shrink faster than p^2; and (a) and (c) are stated for the formula size of the restricted function, which can be smaller than the number of leaves left of one formula as it is written.",
+      "place": {
+        "file": "exploration-log.md",
+        "heading": "What the opened sources say (30 December 2026)"
+      },
+      "label": "Cited: each part from a passage kept from an opened source",
+      "evidence": [
+        {
+          "kind": "literature",
+          "covers": "a part",
+          "what": "the definition of formula size and part (a)",
+          "source": "A. Gál, A. Tal and A. Trejo Nuñez, 'Cubic Formula Size Lower Bounds Based on Compositions with Majority', Electronic Colloquium on Computational Complexity, Report No. 160 (2018).",
+          "opened": true,
+          "reference": "gal-tal-trejo-eccc-2018-160",
+          "passages": [
+            5,
+            1,
+            2,
+            4
+          ]
+        },
+        {
+          "kind": "literature",
+          "covers": "a part",
+          "what": "part (b); the copy gives no year for the work",
+          "source": "J. Håstad, 'The shrinkage exponent of de Morgan formulae is 2'. The author's own copy; it says of itself that it has essentially been published in SIAM Journal on Computing, and gives no year (the hub's question dates the work 1998).",
+          "opened": true,
+          "reference": "hastad-de-morgan-shrinkage",
+          "passages": [
+            1,
+            2
+          ]
+        },
+        {
+          "kind": "literature",
+          "covers": "a part",
+          "what": "the random restriction in words, and part (c)",
+          "source": "A. Tal, 'Shrinkage of De Morgan Formulae from Quantum Query Complexity', Electronic Colloquium on Computational Complexity, Report No. 48 (2014).",
+          "opened": true,
+          "reference": "tal-eccc-2014-048",
+          "passages": [
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S14",
+      "title": "Read-once formulas: the exponent 1/log2(sqrt 5 - 1) and Boppana's bound on the slope (as the opened source states them)",
+      "statement": "As Hastad, Razborov and Yao state it. (a) The size of any read-once de Morgan formula reduces on average by a factor of at least p^(alpha - o(1)) when all but a fraction p of the input variables are randomly assigned to 0 or 1, where alpha = 1/log2(sqrt(5) - 1), about 3.27. (b) Their Proposition 3.1, which they credit to Boppana and call the heart of their approach: let A_f(q) be the probability that f is 1 when each variable is set, independently, to 1 with probability q and to 0 otherwise; if f is a read-once monotone function and 0 < q < 1 then the slope A_f'(q) is at most L(f)^(1/alpha) * H(A_f(q)) / H(q), where H(q) = -q log q - (1 - q) log(1 - q). What this does not say: (a) and (b) are about read-once formulas. The majority-of-3 gate written (A and B) or (C and (A or B)) reads A and B twice, so the family M_k built from it is not read-once, and neither part says anything about it. Boppana's own paper was not opened: (b) is his result as these authors state it.",
+      "place": {
+        "file": "exploration-log.md",
+        "heading": "What the opened sources say (30 December 2026)"
+      },
+      "label": "Cited: each part from a passage kept from an opened source",
+      "evidence": [
+        {
+          "kind": "literature",
+          "covers": "a part",
+          "what": "part (a)",
+          "source": "J. Håstad, A. Razborov and A. Yao, 'On the shrinkage exponent for read-once formulae'. The authors' copy, dated September 26, 1997; it says of itself that it has essentially been published in Theoretical Computer Science.",
+          "opened": true,
+          "reference": "hastad-razborov-yao-read-once",
+          "passages": [
+            1
+          ]
+        },
+        {
+          "kind": "literature",
+          "covers": "a part",
+          "what": "part (b)",
+          "source": "J. Håstad, A. Razborov and A. Yao, 'On the shrinkage exponent for read-once formulae'. The authors' copy, dated September 26, 1997; it says of itself that it has essentially been published in Theoretical Computer Science.",
+          "opened": true,
+          "reference": "hastad-razborov-yao-read-once",
+          "passages": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S15",
+      "title": "Recursive majority of three: its formula size and its sensitivity to noise (as the opened sources state them)",
+      "statement": "As the opened sources state it. (a) Laplante, Lee and Szegedy (2005). A formula over the basis OR, AND, NOT is a binary tree with OR or AND at each internal node and a variable or its negation at each leaf; its size is its number of leaves, and the formula size L(f) of a function is the size of the smallest formula that computes it. R-MAJ_3^h is the function computed by a complete ternary tree of depth h in which every internal node is a majority gate and the input is given at the leaves. They show a lower bound of 4^h for its formula size (their Theorem 36 reads L^eps(R-MAJ_3^h) >= (1 - 2 eps) * 4^h, in their notation), and they say that the best upper bound on its formula size is 5^h. (b) Mossel and O'Donnell (2003). Their noise: x is chosen uniformly at random and y is obtained from x by flipping each bit independently with some probability; N_eta(x) is such a y with P[x_i != y_i] = (1 - eta)/2, and Z(f, eta) = E[f(N_eta(x)) f(x)] is the correlation between f(x) and f(N_eta(x)). The recursive majority of 3 function on n variables satisfies Z(f, 1 - delta) <= 1 - Omega(1) for delta = n^(-alpha), where alpha = 1 - ln 2 / ln 3 = 0.36907...; they call this folklore and point to two earlier works, [BL90] and [BKS99] in their list. (c) Their Proposition 8: for a balanced function f on k inputs with a = I(f) = the sum over sets S of |S| * fhat(S)^2 above 1, and b = the sum over sets of one element of fhat(S)^2 below 1, the l-fold composition of f with itself satisfies Z(., 1 - delta) <= eps as soon as l >= log_a(1/delta) * (1 + o(1)) + log_(1/b)(1/eps) * (1 + o(1)). What this does not say: (b) and (c) are about noise, two inputs that differ in a random few places, and not about random restrictions; the upper bound 5^h is the best known to those authors in 2005, and whether it has been improved since was not looked for; the two earlier works they point to were not opened.",
+      "place": {
+        "file": "exploration-log.md",
+        "heading": "What the opened sources say (30 December 2026)"
+      },
+      "label": "Cited: each part from a passage kept from an opened source",
+      "evidence": [
+        {
+          "kind": "literature",
+          "covers": "a part",
+          "what": "part (a)",
+          "source": "S. Laplante, T. Lee and M. Szegedy, 'The quantum adversary method and classical formula size lower bounds', arXiv:quant-ph/0501057v2, 7 Jul 2005.",
+          "opened": true,
+          "reference": "laplante-lee-szegedy-arxiv-0501057",
+          "passages": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "kind": "literature",
+          "covers": "a part",
+          "what": "part (b)",
+          "source": "E. Mossel and R. O'Donnell, 'On the noise sensitivity of monotone functions'. The copy held by the University of Pennsylvania's repository, dated May 28, 2003 on its first page.",
+          "opened": true,
+          "reference": "mossel-odonnell-noise-sensitivity",
+          "passages": [
+            6,
+            7,
+            2,
+            1,
+            3
+          ]
+        },
+        {
+          "kind": "literature",
+          "covers": "a part",
+          "what": "part (c), with the rule for composing that stands before it",
+          "source": "E. Mossel and R. O'Donnell, 'On the noise sensitivity of monotone functions'. The copy held by the University of Pennsylvania's repository, dated May 28, 2003 on its first page.",
+          "opened": true,
+          "reference": "mossel-odonnell-noise-sensitivity",
+          "passages": [
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S16",
+      "title": "What the sources mean for our exponents: the read-once one is the known noise exponent, and the family's own lies between 3.4190 and 3.9694",
+      "statement": "M_0 is one variable and M_(k+1) = (A and B) or (C and (A or B)), with A, B and C three copies of M_k on separate variables; f_k is the function M_k computes, on n = 3^k variables. A random restriction with parameter p leaves each variable free with probability p and otherwise fixes it to 0 or to 1 by a fair coin, independently; constants are then propagated through M_k (x and 1 = x, x and 0 = 0, x or 0 = x, x or 1 = 1) and nothing else is simplified. L(f) is the least number of leaves of a formula over AND, OR and NOT that computes f, counted as 0 for a constant function. Q(q) = q(3 - q^2)/2, D(q) = (3 + 8q - q^2)/2, q_0 = p, q_(j+1) = Q(q_j), e_k = p * D(q_0) * ... * D(q_(k-1)). Two things are taken as given, each a claim of its own: the one-level map (the probability that what is left of M_k is not a constant is q_k, and the expected number of leaves left is e_k), and the bound L(f_k) >= 4^k of Laplante, Lee and Szegedy. Then: (a) ln 3 / ln 1.5 = 1 / alpha for alpha = 1 - ln 2 / ln 3, and (2/3)^k = n^(-alpha); so the scale p = x * (2/3)^k is p = x * n^(-alpha). (b) For every restriction, what is left of M_k is a constant exactly when the restricted function is constant; so q_k <= E[L(f_k restricted)] <= e_k. (c) For 0 < x <= 1, every k >= 1 and p = x * (2/3)^k: (11/15) x <= q_k <= x and x <= e_k <= x * exp(16x/3); so E[L(f_k restricted)] lies between (11/15) x and x * exp(16x/3). (d) With g = ln 5 / ln 1.5 = 3.9694 and g4 = ln 4 / ln 1.5 = 3.4190, for the same x, k and p: (11/15) * x^(1 - g) * p^g <= E[L(f_k restricted)] / L(f_k) <= exp(16x/3) * x^(1 - g4) * p^g4; and if L(f_k) = lambda^k then the ratio lies between (11/15) * x^(1 - c) * p^c and exp(16x/3) * x^(1 - c) * p^c with c = ln(lambda) / ln 1.5. What this does not say: anything about p off this scale, or about x above 1; what L(f_k) is; or that noise and random restrictions are the same thing: (a) is an identity between two numbers.",
+      "place": {
+        "file": "exploration-log.md",
+        "heading": "What the opened sources say (30 December 2026)"
+      },
+      "label": "By hand, with its proof in numbered steps; checked by script where a script can",
+      "ideas": [
+        "R-6"
+      ],
+      "proof": [
+        {
+          "n": 1,
+          "text": "(a). 1 - ln 2 / ln 3 = (ln 3 - ln 2) / ln 3 = ln 1.5 / ln 3, whose inverse is ln 3 / ln 1.5. And n^(-alpha) = exp(-alpha * k * ln 3) = exp(-k * ln 1.5) = (2/3)^k."
+        },
+        {
+          "n": 2,
+          "text": "A function without NOT that is not constant is 0 when all its variables are 0 and 1 when all are 1, because its value lies between those two. A restriction of f_k is again a function without NOT."
+        },
+        {
+          "n": 3,
+          "text": "(b), by induction on k: what is left of M_k is the constant c exactly when the restricted function is the constant c, and otherwise what is left is a formula for a function that is not constant. For k = 0 the variable is either fixed or free. For k + 1, constant propagation never changes the function, so what is left computes the majority of the three restricted subfunctions a, b, c, which are on separate variables. By induction each of A, B, C is left as a constant exactly when its function is constant. There are four cases. Two of them are left as the same constant (whatever the third is): the rules give that constant, and the majority is that constant. Exactly two are left as constants, and these differ: the rules give the third formula, which is live, and the majority is the third function, not constant by induction. Exactly one is left as a constant: what the rules leave holds no constant any more, so no rule turns it into one, and it computes the AND (the constant was 0) or the OR (the constant was 1) of the other two functions; by step 2 the AND or OR of two functions on separate variables, neither constant, is 0 at all zeros and 1 at all ones, so it is not constant. None is left as a constant: no rule applies at this gate, and by step 2 the majority of a, b, c is 0 at all zeros and 1 at all ones."
+        },
+        {
+          "n": 4,
+          "text": "L of a function that is not constant is at least 1 and L of a constant is 0, so E[L(f_k restricted)] >= P[the restricted function is not constant], which by step 3 and the one-level map is q_k. What is left of M_k is a formula over AND and OR for the restricted function (or a constant, with no leaves), so L(f_k restricted) is at most the number of leaves left, whose expectation is e_k by the one-level map."
+        },
+        {
+          "n": 5,
+          "text": "Q(q) = (3/2) q (1 - q^2/3) <= (3/2) q for 0 <= q <= 1. So q_j <= (3/2)^j p = x (2/3)^(k - j) for j = 0, ..., k; in particular q_k <= x, and every q_j <= x <= 1."
+        },
+        {
+          "n": 6,
+          "text": "q_k = (3/2)^k p * product over j < k of (1 - q_j^2/3) = x * product over j < k of (1 - q_j^2/3). A product of factors 1 - a_j with every a_j in [0, 1] is at least 1 - (the sum of the a_j). By step 5 the sum of q_j^2 over j < k is at most x^2 * ((4/9) + (4/9)^2 + ...) = (4/5) x^2. So q_k >= x (1 - (4/15) x^2) >= (11/15) x for x <= 1."
+        },
+        {
+          "n": 7,
+          "text": "D(q) = (3/2) (1 + (8q - q^2)/3). For 0 <= q <= 1, 0 <= (8q - q^2)/3 <= 8q/3, so 3/2 <= D(q) <= (3/2) exp(8q/3). So e_k = p (3/2)^k * product over j < k of D(q_j)/(3/2) lies between x and x * exp((8/3) * the sum of q_j over j < k). By step 5 that sum is at most x ((2/3) + (2/3)^2 + ...) = 2x. So x <= e_k <= x exp(16x/3)."
+        },
+        {
+          "n": 8,
+          "text": "(c) is steps 4, 6 and 7 together."
+        },
+        {
+          "n": 9,
+          "text": "(d). p = x (2/3)^k gives (3/2)^k = x/p, so lambda^k = (x/p)^(ln(lambda)/ln 1.5) for every lambda > 1. M_k is a formula for f_k with 5^k leaves, so L(f_k) <= 5^k = (x/p)^g, and by (c) the ratio is at least (11/15) x (p/x)^g = (11/15) x^(1 - g) p^g. With L(f_k) >= 4^k = (x/p)^g4, by (c) the ratio is at most x exp(16x/3) (p/x)^g4 = exp(16x/3) x^(1 - g4) p^g4. The case L(f_k) = lambda^k is the same computation with c in place of g and g4."
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "by hand",
+          "covers": "the whole statement"
+        },
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "(a) in decimals; step 3 over every restriction at depth 1 and 2 (27 and 19,683 of them); the bounds of steps 6 and 7 at x = 0.25, 0.5 and 1 at every depth from 1 to 80; the two powers of step 9 at the same places",
+          "check": "sources-bridge"
         }
       ]
     }

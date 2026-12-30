@@ -90,5 +90,5 @@ def test_a_claim_whose_proof_is_not_in_steps_cannot_be_attacked() -> None:
 
 def test_the_table_lists_each_recipe_under_its_own_name() -> None:
     assert RECIPES["attack"] is attack.RECIPE
-    assert list(RECIPES) == ["attack", "forecast", "scope", "reader"]
+    assert list(RECIPES) == ["attack", "forecast", "scope", "reader", "asker"]
     assert all(name == recipe.id for name, recipe in RECIPES.items())

@@ -71,3 +71,13 @@ roles = ["critic"]
 models = ["fable", "opus-5-5"]
 questions_per_model = "no ceiling"
 tokens = "no ceiling"
+
+[[yes]]
+id = "hand-in-trial-2"
+given = "2026-12-30 14:13"
+record = "docs/DECISIONS.md, the table of go-aheads: the row of 2026-12-30, 14:13 (the second hand-in trial, docs/plans/hand-in-trial-2.md)"
+covers = "The second hand-in trial: single questions with no tools to Opus 5.5 as a critic, at the thinking setting Claude itself runs at (D24), by the recipes attack, scope, reader and asker, on the statements of the opening 475edf736ec8, on its hand-in texts and on the first cut of the first trial's text kept as an item of the lab. Not a colleague round, not Fable 5.2, Opus 5.6, Sonnet 5.6 or Sonnet 5.5, and not a question asked again or reworded after it was declined or failed. The owner named no count and no ceiling; what each question took is reported."
+roles = ["critic"]
+models = ["opus-5-5"]
+questions_per_model = "no ceiling"
+tokens = "no ceiling"

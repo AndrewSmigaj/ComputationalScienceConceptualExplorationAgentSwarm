@@ -5,7 +5,8 @@
     commit   privacy, format, lint, types, the meta tests; the git pre-commit hook runs it
     step     the same, with the whole fast suite (it takes seconds, so it is never narrowed to an area)
     plan     the step tier, then the slow suite (real Lean compiles), the command-line tests, and the real
-             records: they hold together, every declared check stands, every number has its source
+             records: they hold together, every declared check stands, every number has its source, every
+             passage kept from an opened source is in the kept copy of that source
     release  the same as plan: no build leaves this computer yet
 
 Every check of the tier runs even after one fails. The result goes to test-results/verify/<tier>.json and
@@ -60,10 +61,11 @@ CHECKS: dict[str, Check] = {
     "records": Check("suite", ("validate",)),
     "research checks": Check("suite", ("checks",)),
     "numbers": Check("suite", ("numbers",)),
+    "sources": Check("suite", ("sources",)),
 }
 
 STATIC = ("privacy", "format", "lint", "types", "types of the tools")
-RECORDS = ("records", "research checks", "numbers")
+RECORDS = ("records", "research checks", "numbers", "sources")
 PLAN = (*STATIC, "fast tests", "slow tests", "command-line tests", *RECORDS)
 TIERS: dict[str, tuple[str, ...]] = {
     "commit": (*STATIC, "meta tests"),

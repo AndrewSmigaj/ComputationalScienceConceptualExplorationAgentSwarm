@@ -2977,6 +2977,198 @@
           "equals": "21/16"
         }
       ]
+    },
+    {
+      "kind": "script",
+      "id": "sources-bridge",
+      "what": "What a script can settle of the claim that joins our exponents to the values in the opened sources: that ln 3 / ln 1.5 is the inverse of 1 - ln 2 / ln 3 and (2/3)^k is n^(-alpha); that what constant propagation leaves of the family is a constant exactly when the restricted function is constant, over every restriction at depth 1 and 2; the bounds on the chance of being left live and on the expected leaves left, on the scale p = x (2/3)^k at three values of x and every depth to 80; and that 4^k and 5^k are powers of x/p on that scale.",
+      "script": "bridge.py",
+      "seconds": 60,
+      "code": [
+        "bridge.py"
+      ],
+      "writes": [
+        "bridge.json"
+      ],
+      "expects": [
+        {
+          "file": "bridge.json",
+          "at": [
+            "1_exponents",
+            "their_product_is_1"
+          ],
+          "equals": true
+        },
+        {
+          "file": "bridge.json",
+          "at": [
+            "1_exponents",
+            "the_scale_is_n_to_minus_alpha"
+          ],
+          "equals": true
+        },
+        {
+          "file": "bridge.json",
+          "at": [
+            "1_exponents",
+            "read_once_tree"
+          ],
+          "within": [
+            2.70945,
+            2.70955
+          ]
+        },
+        {
+          "file": "bridge.json",
+          "at": [
+            "1_exponents",
+            "alpha_as_the_source_writes_it"
+          ],
+          "within": [
+            0.369065,
+            0.369075
+          ]
+        },
+        {
+          "file": "bridge.json",
+          "at": [
+            "1_exponents",
+            "four_leaves"
+          ],
+          "within": [
+            3.41895,
+            3.41905
+          ]
+        },
+        {
+          "file": "bridge.json",
+          "at": [
+            "1_exponents",
+            "five_leaves"
+          ],
+          "within": [
+            3.96935,
+            3.96945
+          ]
+        },
+        {
+          "file": "bridge.json",
+          "at": [
+            "2_left_constant_is_function_constant",
+            "depth_1",
+            "restrictions"
+          ],
+          "equals": 27
+        },
+        {
+          "file": "bridge.json",
+          "at": [
+            "2_left_constant_is_function_constant",
+            "depth_1",
+            "agree_on_all"
+          ],
+          "equals": true
+        },
+        {
+          "file": "bridge.json",
+          "at": [
+            "2_left_constant_is_function_constant",
+            "depth_2",
+            "restrictions"
+          ],
+          "equals": 19683
+        },
+        {
+          "file": "bridge.json",
+          "at": [
+            "2_left_constant_is_function_constant",
+            "depth_2",
+            "agree_on_all"
+          ],
+          "equals": true
+        },
+        {
+          "file": "bridge.json",
+          "at": [
+            "3_on_the_scale",
+            "x=0.25",
+            "live_within_the_bounds"
+          ],
+          "equals": true
+        },
+        {
+          "file": "bridge.json",
+          "at": [
+            "3_on_the_scale",
+            "x=0.25",
+            "left_within_the_bounds"
+          ],
+          "equals": true
+        },
+        {
+          "file": "bridge.json",
+          "at": [
+            "3_on_the_scale",
+            "x=0.25",
+            "sizes_are_powers_of_p_over_x"
+          ],
+          "equals": true
+        },
+        {
+          "file": "bridge.json",
+          "at": [
+            "3_on_the_scale",
+            "x=0.5",
+            "live_within_the_bounds"
+          ],
+          "equals": true
+        },
+        {
+          "file": "bridge.json",
+          "at": [
+            "3_on_the_scale",
+            "x=0.5",
+            "left_within_the_bounds"
+          ],
+          "equals": true
+        },
+        {
+          "file": "bridge.json",
+          "at": [
+            "3_on_the_scale",
+            "x=0.5",
+            "sizes_are_powers_of_p_over_x"
+          ],
+          "equals": true
+        },
+        {
+          "file": "bridge.json",
+          "at": [
+            "3_on_the_scale",
+            "x=1",
+            "live_within_the_bounds"
+          ],
+          "equals": true
+        },
+        {
+          "file": "bridge.json",
+          "at": [
+            "3_on_the_scale",
+            "x=1",
+            "left_within_the_bounds"
+          ],
+          "equals": true
+        },
+        {
+          "file": "bridge.json",
+          "at": [
+            "3_on_the_scale",
+            "x=1",
+            "sizes_are_powers_of_p_over_x"
+          ],
+          "equals": true
+        }
+      ]
     }
   ]
 }

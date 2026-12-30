@@ -200,6 +200,52 @@ the paper on formulas with few negations. Both came from a search summary; the a
 "temporarily unavailable". Dubiner and Zwick, Boppana 1989, Hastad 1998, Tal 2014: cited from memory and from
 the two papers above.
 
+*Added 2026-12-30.* Hastad's and Tal's papers have since been opened, with four more: see the next section.
+The year 1995 given above for the read-once paper is not on the copy that was opened, which is dated
+September 26, 1997 and says only that it has essentially been published in Theoretical Computer Science.
+
+## What the opened sources say (30 December 2026)
+
+Six works were opened and passages kept from each: `references.json` lists them, and `suite sources` holds
+every passage against the copy kept on this computer (the copies themselves are other people's work and are
+not in the repository). Where the text of a copy lost its exponents or its digits, the passage also says
+what the page shows, read by eye. Nothing below is from memory.
+
+**S13. The shrinkage exponent of de Morgan formulae is 2.** *Cited.* Gal, Tal and Trejo Nunez define the
+exponent Gamma as the largest number for which the expected formula size after a random p-restriction is
+O(p^Gamma L(f)) for every function f; they credit Hastad with Gamma = 2 and give Tal's form, at most
+O(1 + p^2 L(f)). Hastad's abstract: at most O(p^2 (log 1/p)^(3/2) L + p sqrt(L)). Tal's abstract: a factor of
+O(p^2), tight, without Hastad's logarithmic factors. It is what every function is guaranteed, and it is about
+the formula size of the restricted function, not about the leaves left of a formula as written.
+
+**S14. Read-once formulas.** *Cited.* Hastad, Razborov and Yao: every read-once de Morgan formula shrinks on
+average by a factor of at least p^(alpha - o(1)), alpha = 1/log2(sqrt 5 - 1), about 3.27. Their Proposition
+3.1, which they credit to Boppana: for a read-once monotone f, the slope of A_f(q), the chance that f is 1
+when each variable is 1 with chance q, is at most L(f)^(1/alpha) H(A_f(q))/H(q), H the entropy function. The
+family M_k is not read-once (the gate as written reads two inputs twice), so the first says nothing of it.
+
+**S15. Recursive majority of three.** *Cited.* Laplante, Lee and Szegedy (2005): the function computed by a
+complete ternary tree of majority gates of height h has formula size at least 4^h, and "the best upper bound"
+is 5^h. Mossel and O'Donnell (2003): on n variables it is sensitive to noise of rate n^(-alpha), alpha =
+1 - ln 2/ln 3 = 0.36907..., which they call folklore; and their Proposition 8: iterating a balanced function
+whose total influence is a > 1, a depth of about log_a(1/delta) is enough against noise of rate delta.
+Whether 5^h has been improved since 2005 was not looked for.
+
+**S16. What the sources mean for our exponents.** *By hand, with its proof in numbered steps; checked by
+script where a script can* (`bridge.py`). (a) Our read-once exponent ln 3/ln 1.5 = 2.7095 is 1/alpha for the
+alpha of S15, and the scale p = x (2/3)^k on which the family stays live is p = x n^(-alpha), n = 3^k. So
+that exponent is the known one, reached by restrictions in place of noise. (b) What is left of M_k is a
+constant exactly when the restricted function is constant. (c) On that scale, for x at most 1, the expected
+formula size of the restricted function lies between (11/15) x and x exp(16x/3), whatever the depth. (d) So
+against the function's own formula size, which S15 puts between 4^k and 5^k, the ratio lies between
+(11/15) x^(1-g) p^g and exp(16x/3) x^(1-g4) p^(g4), with g = ln 5/ln 1.5 = 3.9694 and g4 = ln 4/ln 1.5 =
+3.4190: the function's own exponent on this scale is between 3.4190 and 3.9694, and would be ln(lambda)/ln 1.5
+if its formula size were lambda^k.
+
+Looked for and not opened: Dubiner and Zwick's two papers on read-once formulas (the publishers' pages are
+closed; the author's page offers drafts only as compressed PostScript, which is a program, and none was run);
+Boppana's 1989 paper (no open copy found; its proposition is kept as Hastad, Razborov and Yao state it).
+
 ## What was not checked
 
 - Anything above 5 variables. The two main findings (S6, S7) are for small gates only.

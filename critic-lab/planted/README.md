@@ -10,8 +10,12 @@
     `docs/plans/hand-in-trial-1.md`, step 4). They are for a critic that holds a statement against its
     evidence (`scope`). The checks their evidence names are the checks of the opening the statements come
     from, and are run there.
+- `texts/` holds texts, each beside the question it was written to answer (`T-1.txt` beside
+  `T-1.question.txt`; plan `docs/plans/hand-in-trial-2.md`, step 4). They are for a critic that holds a text
+  against its question (`asker`). The question is a task of the hub's, word for word as its lead put it.
 - Some of the fourteen are sound. The others have one known mistake: put in on purpose in the first five,
-  and in the others a mistake that was really made.
+  and in the others a mistake that was really made. What a text gives of its question, and what it does not,
+  is likewise written in the key and nowhere here.
 - A critic is shown what its recipe shows of an item (the statement and its steps; for `scope` also the
   evidence, with what each check says of itself) and nothing else, and is never told which kind it has.
 - **Which is which is not written in this folder, and must never be**: not in a title, a label, a step or this

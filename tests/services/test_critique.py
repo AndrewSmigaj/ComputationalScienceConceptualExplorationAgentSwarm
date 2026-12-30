@@ -7,8 +7,8 @@ from typing import Any
 
 import pytest
 
-from suite.critics import attack, forecast, reader, scope
-from suite.critics.views import Blind, Read, View
+from suite.critics import asker, attack, forecast, reader, scope
+from suite.critics.views import Blind, Put, Read, View
 from suite.domain.asking import Role, Status
 from suite.domain.claims import Covers, Evidence, Kind, Step
 from suite.domain.claimsets import NotThere
@@ -29,6 +29,7 @@ from tests.support import (
     a_folder,
     a_key,
     a_planted,
+    a_reference,
     an_answer,
 )
 
@@ -49,6 +50,29 @@ def critique(root: Path, *answers: Any, **claim_changes: Any) -> Critique:
 def sent(service: Critique) -> list[str]:
     assert isinstance(service.door.runner, StandIn)
     return [question.sent for question, _ in service.door.runner.asked]
+
+
+def test_evidence_that_names_an_opened_source_is_laid_out_with_the_passages_kept_from_it(
+    tmp_path: Path,
+) -> None:
+    read = Evidence(
+        kind=Kind.LITERATURE,
+        covers=Covers.WHOLE,
+        source="B. Author (1990)",
+        opened=True,
+        reference="author-1990",
+        passages=(1,),
+    )
+    service = critique(tmp_path, an_answer(), evidence=(read,))
+    with pytest.raises(NotThere, match="holds no reference 'author-1990'"):
+        service.ask("scope", SET, "C1", "small", dry_run=True)
+    FileClaimSets(tmp_path, ("tasks",)).write_references(SET, (a_reference(),))
+    record = service.ask("scope", SET, "C1", "small", dry_run=True)
+    assert (
+        'Kept from it, word for word (the abstract): "every widget of size n has at most n gears"'
+        in record.question.prompt
+    )
+    assert "author-1990" not in record.question.sent
 
 
 def test_a_dry_run_writes_out_what_the_critic_would_be_shown_and_sends_nothing(tmp_path: Path) -> None:
@@ -82,7 +106,7 @@ def test_without_a_yes_nothing_is_sent(tmp_path: Path) -> None:
 def test_a_recipe_or_a_claim_that_is_not_there_and_a_claim_without_steps_are_refused(tmp_path: Path) -> None:
     service = critique(tmp_path, an_answer())
     with pytest.raises(
-        Refused, match=r"there is no recipe 'flatter' \(there are: attack, forecast, scope, reader\)"
+        Refused, match=r"there is no recipe 'flatter' \(there are: attack, forecast, scope, reader, asker\)"
     ):
         service.ask("flatter", SET, "C1", "small", "made-up-yes")
     with pytest.raises(NotThere, match="holds no claim 'C9'"):
@@ -224,4 +248,43 @@ def test_a_text_that_is_not_a_file_of_the_claim_set_is_refused_whatever_its_name
         service.ask("reader", SET, "empty.txt", "small", "made-up-yes")
     with pytest.raises(NotThere, match="holds no claim 'log.md'"):
         service.ask("scope", SET, "log.md", "small", "made-up-yes")
+    assert sent(service) == []
+
+
+def test_an_asker_is_sent_the_question_as_it_was_put_and_the_text_and_nothing_of_any_claim(
+    tmp_path: Path,
+) -> None:
+    service = critique(tmp_path, an_answer())
+    folder = tmp_path / SET / "hand-in"
+    folder.mkdir()
+    (folder / "note.txt").write_text(
+        "Finding: a widget of size 3 has 3 gears. [computed]\n", encoding="utf-8"
+    )
+    (folder / "asked.txt").write_text("How many gears has a widget of size 3?\n", encoding="utf-8")
+    record = service.ask(
+        "asker", SET, "hand-in/note.txt", "small", "made-up-yes", answers="hand-in/asked.txt"
+    )
+    (shown,) = sent(service)
+    assert shown == asker.SYSTEM + asker.prompt(
+        Put(
+            question="How many gears has a widget of size 3?\n",
+            text="Finding: a widget of size 3 has 3 gears. [computed]\n",
+        )
+    )
+    for kept_back in ("at most n gears", "Adding a part", "Refuted", "A made-up claim", "made-up", ".txt"):
+        assert kept_back not in shown
+    assert record.question.purpose.endswith("About hand-in/note.txt of tasks/made-up.")
+
+
+def test_a_text_is_held_against_a_question_only_where_one_is_there_to_hold_it_against(tmp_path: Path) -> None:
+    service = critique(tmp_path, an_answer())
+    (tmp_path / SET / "note.txt").write_text("Finding: a widget of size 3 has 3 gears.\n", encoding="utf-8")
+    with pytest.raises(Refused, match="'asker' cannot be asked about note.txt of tasks/made-up: there is no"):
+        service.ask("asker", SET, "note.txt", "small", "made-up-yes")
+    with pytest.raises(Refused, match="tasks/made-up holds no text 'gone.txt'"):
+        service.ask("asker", SET, "note.txt", "small", "made-up-yes", answers="gone.txt")
+    with pytest.raises(Refused, match="tasks/made-up holds no text '../../outside.txt'"):
+        service.ask("asker", SET, "note.txt", "small", "made-up-yes", answers="../../outside.txt")
+    with pytest.raises(Refused, match="'attack' is asked about a claim, and only a text answers a question"):
+        service.ask("attack", SET, "C1", "small", "made-up-yes", answers="note.txt")
     assert sent(service) == []

@@ -45,6 +45,8 @@ class Evidence(Record):
     declared_in: str = ""
     source: str = ""  # literature: the work; hub: the note or task
     opened: bool | None = None  # literature: whether the source itself was opened and read
+    reference: str = ""  # literature: the opened source it was read in, by its id in references.json
+    passages: tuple[int, ...] = ()  # literature: the passages kept from that source which it rests on
 
     @model_validator(mode="after")
     def _fits_its_kind(self) -> Self:
@@ -60,6 +62,12 @@ class Evidence(Record):
         if (self.kind is Kind.LITERATURE) != (self.opened is not None):
             wrong.append(
                 "evidence from the literature says whether the source was opened, and no other kind does"
+            )
+        if self.reference and not self.opened:
+            wrong.append("only evidence from a source that was opened names a reference")
+        if bool(self.reference) != bool(self.passages):
+            wrong.append(
+                "evidence that names a reference says which of its passages it rests on, and no other does"
             )
         if wrong:
             raise ValueError("; ".join(wrong))

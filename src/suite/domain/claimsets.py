@@ -14,6 +14,7 @@ from suite.domain.claims import Claim
 from suite.domain.ideas import Ideas
 from suite.domain.keys import Key
 from suite.domain.numbers import FromOutput, Sources
+from suite.domain.references import Passage, Reference
 from suite.domain.reviews import Review
 from suite.domain.rounds import Round
 from suite.domain.shapes import Record
@@ -30,6 +31,7 @@ class ClaimSet(Record):
     results: tuple[Result, ...] = ()  # every run of a check, in the order they were made
     ideas: Ideas | None = None
     sources: dict[str, Sources] = {}  # the declared sources of a text's numbers, by the file they are in
+    references: tuple[Reference, ...] = ()  # the sources that were opened, with the passages kept from each
     reviews: tuple[Review, ...] = ()  # what other models, asked about a claim, objected to
     rounds: tuple[Round, ...] = ()  # its colleague rounds: who was asked, and the answer to each point
     key: Key | None = None  # the answer key to another claim set's items, if this folder holds one
@@ -49,6 +51,17 @@ class ClaimSet(Record):
                 return check
         declared = ", ".join(check.id for check in self.checks) or "none"
         raise NotThere(f"{self.id} declares no check '{check_id}' (it declares: {declared})")
+
+    def passages(self, reference_id: str, numbers: Iterable[int]) -> tuple[Passage, ...]:
+        """The passages of one of its references, by their numbers."""
+        reference = next((one for one in self.references if one.id == reference_id), None)
+        if reference is None:
+            held = ", ".join(one.id for one in self.references) or "none"
+            raise NotThere(f"{self.id} holds no reference '{reference_id}' (it holds: {held})")
+        found = tuple(reference.passage(n) for n in numbers)
+        if None in found:
+            raise NotThere(f"{self.id}: the reference '{reference_id}' does not hold every passage named")
+        return tuple(one for one in found if one is not None)
 
 
 def _twice(ids: Iterable[str]) -> list[str]:
@@ -104,6 +117,28 @@ def _of_sources(claim_set: ClaimSet) -> list[str]:
             f"sources {name}: '{file}' is not in the folder"
             for file in (sources.text, *sorted(outputs))
             if file not in claim_set.files
+        ]
+    return found
+
+
+def _of_references(claim_set: ClaimSet) -> list[str]:
+    held = {one.id: {passage.n for passage in one.passages} for one in claim_set.references}
+    found = [
+        f"the reference '{name}' is there more than once"
+        for name in _twice(one.id for one in claim_set.references)
+    ]
+    named = ((claim, one) for claim in claim_set.claims for one in claim.evidence if one.reference)
+    for claim, evidence in named:
+        if evidence.reference not in held:
+            found.append(
+                f"claim {claim.id}: it names the reference '{evidence.reference}', "
+                "which references.json does not hold"
+            )
+            continue
+        found += [
+            f"claim {claim.id}: the reference '{evidence.reference}' holds no passage {n}"
+            for n in evidence.passages
+            if n not in held[evidence.reference]
         ]
     return found
 
@@ -171,4 +206,5 @@ def problems(claim_set: ClaimSet) -> tuple[str, ...]:
     of_ideas = [] if claim_set.ideas is None else _of_ideas(claim_set.ideas)
     of_key = [] if claim_set.key is None else _of_key(claim_set, claim_set.key)
     of_records = (*_of_claims(claim_set), *_of_checks(claim_set), *_of_sources(claim_set))
-    return (*of_records, *_of_reviews(claim_set), *_of_rounds(claim_set), *of_key, *of_ideas)
+    of_looks = (*_of_references(claim_set), *_of_reviews(claim_set), *_of_rounds(claim_set))
+    return (*of_records, *of_looks, *of_key, *of_ideas)

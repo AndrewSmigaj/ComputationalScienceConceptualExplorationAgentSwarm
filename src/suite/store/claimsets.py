@@ -11,6 +11,7 @@ from suite.domain.claimsets import ClaimSet
 from suite.domain.ideas import Ideas
 from suite.domain.keys import Key
 from suite.domain.numbers import Sources
+from suite.domain.references import Reference, ReferencesFile
 from suite.domain.reviews import ReviewsFile
 from suite.domain.rounds import Round
 from suite.domain.shapes import Broken, Record, line, read_as, written
@@ -18,6 +19,8 @@ from suite.store.files import write_whole
 
 CLAIMS, CHECKS, IDEAS, REVIEWS = "claims.json", "checks.json", "ideas.json", "reviews.json"
 KEY = "key.json"
+# The sources that were opened, with the passages kept from each.
+REFERENCES = "references.json"
 RESULTS = "checks/results.jsonl"
 # The declared sources of the numbers of a text: findings/<name>.sources.json
 FINDINGS, SOURCES = "findings/", ".sources.json"
@@ -66,6 +69,7 @@ class FileClaimSets:
         claims = self._read(ClaimsFile, folder, CLAIMS)
         checks = self._read(ChecksFile, folder, CHECKS)
         reviews = self._read(ReviewsFile, folder, REVIEWS)
+        references = self._read(ReferencesFile, folder, REFERENCES)
         return ClaimSet(
             id=claim_set_id,
             claims=() if claims is None else claims.claims,
@@ -75,6 +79,7 @@ class FileClaimSets:
             reviews=() if reviews is None else reviews.reviews,
             rounds=tuple(self._round(folder, name) for name in sorted(files) if _is_a_round(name)),
             key=self._read(Key, folder, KEY),
+            references=() if references is None else references.references,
             sources={
                 name: read_as(Sources, (folder / name).read_text(encoding="utf-8"), f"{claim_set_id}/{name}")
                 for name in sorted(files)
@@ -98,6 +103,11 @@ class FileClaimSets:
     def write_sources(self, claim_set_id: str, name: str, sources: Sources) -> None:
         """Write the declared sources of one text as findings/<name>.sources.json."""
         write_whole(self.root / claim_set_id / f"{FINDINGS}{name}{SOURCES}", written(sources))
+
+    def write_references(self, claim_set_id: str, references: Sequence[Reference]) -> None:
+        """Write the opened sources of a claim set as references.json."""
+        held = ReferencesFile(version=1, references=tuple(references))
+        write_whole(self.root / claim_set_id / REFERENCES, written(held))
 
     def write_round(self, claim_set_id: str, held: Round) -> None:
         """Write one colleague round as colleagues/<its id>.json."""

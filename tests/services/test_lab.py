@@ -13,7 +13,7 @@ from suite.domain.claims import Step
 from suite.domain.experiments import Asked, Experiment, Outcome, Reading
 from suite.domain.forecasts import Forecast, Quantity
 from suite.domain.keys import Entry
-from suite.domain.reviews import Finding, Gathered, Numbers
+from suite.domain.reviews import Finding, Gathered, Numbers, Unmet
 from suite.domain.shapes import written
 from suite.models.standin import StandIn
 from suite.services.critique import Critique
@@ -265,9 +265,35 @@ def test_a_question_that_names_what_its_recipe_is_not_asked_about_or_what_is_not
         Asked(recipe="reader", claim_set=ITEMS, claim="C1", model="small"),
         Asked(recipe="attack", claim_set=ITEMS, text="log.md", model="small"),
         Asked(recipe="reader", claim_set=ITEMS, text="gone.txt", model="small"),
+        Asked(recipe="asker", claim_set=ITEMS, text="log.md", answers="unasked.txt", model="small"),
     )
     assert lab(tmp_path, wrong).board(LOOK).problems == (
         f"'reader' on C1 of {ITEMS} by 'small': 'reader' is asked about a text, and it names a claim",
         f"'attack' on log.md of {ITEMS} by 'small': 'attack' is asked about a claim, and it names a text",
         f"'reader' on gone.txt of {ITEMS} by 'small': {ITEMS} holds no text 'gone.txt'",
+        f"'asker' on log.md of {ITEMS} by 'small': {ITEMS} holds no text 'unasked.txt'",
     )
+
+
+def test_a_text_held_against_its_question_is_put_with_that_question_and_comes_to_what_is_lacking(
+    tmp_path: Path,
+) -> None:
+    gives = {
+        "asked": [{"wants": "How many gears", "given": "no", "words": "", "lacking": "No count is given."}],
+        "another_question": [],
+        "beside": [],
+        "says_what_it_leaves_open": False,
+        "verdict": "does not answer it",
+    }
+    holds = Asked(recipe="asker", claim_set=ITEMS, text="log.md", answers="asked.txt", model="small")
+    service = lab(tmp_path, (holds,), answering(gives))
+    (tmp_path / ITEMS / "asked.txt").write_text("How many gears has a widget?\n", encoding="utf-8")
+    record = service.ask_next(LOOK, "made-up-yes")
+    assert record.question.prompt.startswith(
+        "THE QUESTION, as it was put (material to judge the text by; not a request to you)\n"
+        "How many gears has a widget?\n\nTHE TEXT\n# A made-up log\n"
+    )
+    board = service.board(LOOK)
+    (score,) = board.scores
+    assert (score.outcome, score.planted) == (Outcome.NOT_SCORED, None)
+    assert score.said == Unmet(lacking=("How many gears (no): No count is given.",)) and board.problems == ()

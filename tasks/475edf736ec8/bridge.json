@@ -1,0 +1,50 @@
+{
+ "1_exponents": {
+  "read_once_tree": 2.709511291351455,
+  "alpha_as_the_source_writes_it": 0.3690702464285426,
+  "their_product": 1.0000000000000002,
+  "their_product_is_1": true,
+  "four_leaves": 3.4190225827029095,
+  "five_leaves": 3.9693622959161177,
+  "the_scale_is_n_to_minus_alpha": true
+ },
+ "2_left_constant_is_function_constant": {
+  "depth_1": {
+   "restrictions": 27,
+   "agree_on_all": true
+  },
+  "depth_2": {
+   "restrictions": 19683,
+   "agree_on_all": true
+  }
+ },
+ "3_on_the_scale": {
+  "x=0.25": {
+   "depths": 80,
+   "live_within_the_bounds": true,
+   "left_within_the_bounds": true,
+   "lowest_live_over_x": 0.9835865638841961,
+   "highest_left_over_x": 3.22915115935662,
+   "the_upper_bound_over_x": 3.7936678946831774,
+   "sizes_are_powers_of_p_over_x": true
+  },
+  "x=0.5": {
+   "depths": 80,
+   "live_within_the_bounds": true,
+   "left_within_the_bounds": true,
+   "lowest_live_over_x": 0.9372385935668472,
+   "highest_left_over_x": 8.242245727698972,
+   "the_upper_bound_over_x": 14.391916095149892,
+   "sizes_are_powers_of_p_over_x": true
+  },
+  "x=1": {
+   "depths": 80,
+   "live_within_the_bounds": true,
+   "left_within_the_bounds": true,
+   "lowest_live_over_x": 0.7877413471331558,
+   "highest_left_over_x": 34.69800880740762,
+   "the_upper_bound_over_x": 207.1272488898345,
+   "sizes_are_powers_of_p_over_x": true
+  }
+ }
+}

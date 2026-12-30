@@ -59,6 +59,7 @@ class Lab:
             question.about,
             question.model,
             yes_id,
+            answers=question.answers,
             why=why,
             dry_run=dry_run,
         )
@@ -131,9 +132,11 @@ def _not_there(question: Asked, held: ClaimSet, claim: Claim | None) -> list[str
     """What a question is about that its claim set does not hold."""
     if question.claim and claim is None:
         return [f"{question.name}: {held.id} holds no claim '{question.claim}'"]
-    if question.text and question.text not in held.files:
-        return [f"{question.name}: {held.id} holds no text '{question.text}'"]
-    return []
+    return [
+        f"{question.name}: {held.id} holds no text '{name}'"
+        for name in (question.text, question.answers)
+        if name and name not in held.files
+    ]
 
 
 def _is_the_question(record: RunRecord, question: Asked) -> bool:
