@@ -259,9 +259,10 @@ def refusal(
 
 
 def start_findings(record: RunRecord, carrier: Carrier) -> tuple[str, ...]:
-    """Everything in a record that shows the model was given more than the question and what the carrier
-    adds by itself; empty for a clean start. Worked out from the record each time, never stored, so every
-    record is judged by the rules as they stand."""
+    """Everything in a record that shows the run was not the model asked, answering the question and what
+    the carrier adds by itself, and nothing else: more given to it, another model used, the question
+    declined in its place. Empty for a clean start. Worked out from the record each time, never stored, so
+    every record is judged by the rules as they stand."""
     answer, question = record.answer, record.question
     if answer is None:
         return ()

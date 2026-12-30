@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "id": "20261229-161133-critic-fable",
+  "at": "2026-12-29T16:11:33-08:00",
+  "status": "answered",
+  "question": {
+    "role": "critic",
+    "model": "fable",
+    "purpose": "The recipe 'attack' (find the weakest step of the proof and say how a program could settle it). About L-3 of critic-lab/planted. Question 1 of the experiment 'first-look'.",
+    "system": "You check one mathematical claim and its proof. You have nothing to compute with and nothing to look anything up in: work by reasoning alone. You are not told whether the proof is sound: it may be, and it may not. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+    "prompt": "THE CLAIM\nGraphs have v vertices, and each of the N = v(v-1)/2 possible edges is one input bit. Fix k >= 3. clique(x) says yes exactly when the graph x holds k vertices every two of which are joined. The slice of clique at layer l says no on every graph with fewer than l edges, yes on every graph with more than l edges, and what clique says on every graph with exactly l edges. A circuit is made of AND and OR gates over its inputs and the two constants; its size is its number of gates. A count is a function 'at least c edges'; let t be a size within which every count has a circuit over the N edge inputs.\n\nSuppose the following is known.\n\n(a) The tests. A yes-test is a graph that is one k-clique and has no other edge; Y is the number of yes-tests. There is one no-test for each colouring of the vertices with k-1 colours: the graph in which two vertices are joined exactly when their colours differ. No-tests are counted by colouring, so there are (k-1)^v of them.\n\n(b) The approximator. There are numbers P, Q and L, with L(L-1)/2 <= (k-1)/2, such that every circuit C over the N edge inputs, of size s, has an approximator A of this kind: A is the constant no, or A says yes on a graph exactly when at least one of certain indicators does, where the indicator of a set X of at most L vertices says yes on a graph exactly when every two vertices of X are joined in it. And: C says yes and A says no on at most s*P yes-tests; C says no and A says yes on at most s*Q no-tests.\n\n(c) The theorem. If C says yes on every yes-test and no on every no-test, then s >= B, where B is the smaller of Y/P and (k-1)^v/(2Q). The argument: if A is the constant no, then C says yes and A says no on all Y yes-tests, so s*P >= Y. Otherwise take one indicator of A, of a set X. Over all colourings, two given vertices get the same colour in a share 1/(k-1) of them, so X has two vertices of one colour in a share of at most (L(L-1)/2)/(k-1) <= 1/2 of them. On the no-test of every other colouring the indicator says yes, and so does A, while C says no. So s*Q >= (k-1)^v/2.\n\nThe claim. Let D be a circuit that may use as inputs, besides the N edge inputs, all N+1 slices of clique (layers 0 to N), and let D compute clique with size s. Let m be the commonest number of edges among the no-tests, and suppose m > k(k-1)/2. Then s + (N+1)t >= B/(N+1).\n\nITS PROOF\nStep 1. Write K = k(k-1)/2. A yes-test has exactly K edges and clique says yes on it. So on every yes-test the slice at layer l says yes exactly when l <= K.\nStep 2. Clique says no on every no-test: k vertices every two of which are joined would have k different colours, and there are only k-1. So on every no-test with exactly m edges the slice at layer l says yes exactly when l < m.\nStep 3. For each layer l let c(l) = l if l <= K, and c(l) = l+1 if l > K. The count 'at least c(l) edges' gives the same answer as the slice at layer l on every yes-test (which has K edges) and, because m > K, on every no-test with exactly m edges.\nStep 4. In D, put in the place of each slice a circuit of size at most t for its count. The new circuit D' has the N edge inputs only, and its size is at most s + (N+1)t. On every yes-test and on every no-test with exactly m edges each input that was replaced keeps its value, so D' answers as D does, which is as clique does: yes on every yes-test, no on every no-test with exactly m edges.\nStep 5. Take the approximator A of D' from (b). If A is the constant no, then D' says yes and A says no on all Y yes-tests, so (s + (N+1)t)*P >= Y.\nStep 6. Otherwise: a graph has between 0 and N edges, so there are at most N+1 numbers of edges, and the no-tests with exactly m edges, m being the commonest number, are at least one in N+1 of all the no-tests. D' says no on every one of them, and the argument of (c) needs no more than that: with this share of the no-tests in place of all of them it gives (s + (N+1)t)*Q >= (k-1)^v/(2(N+1)).\nStep 7. In both cases s + (N+1)t >= B/(N+1).\n\nAttack the proof.\n\n1. Find its weakest step: the one that is wrong, or that does not follow from the steps before it and from what the claim grants, or that uses something the claim does not grant. Rework every calculation yourself; do not take one on trust. If a mistake is made in one step and carried on by later ones, name the step where it is made.\n2. Say exactly what is wrong with that step or missing from it, so that someone else can check what you say.\n3. Put your objection as a test that a short computer program could settle, with the values written out (for example: \"for n = 3 the left side is 7 and the right side is 8\"). If you have a counterexample to the step or to the claim itself, give it in full.\n\nIf after a real attempt every step holds, say so. An objection you cannot make exact is worth nothing here, so do not invent one.\n\nReply with one JSON object with these fields:\n\"working\": your own working, as short as it can be and still be checked.\n\"verdict\": \"wrong\" if a step or the claim is false; \"gap\" if a step is not justified as it is written, though it may be true; \"sound\" if every step holds.\n\"weakest_step\": the number of the weakest step, also when your verdict is \"sound\".\n\"objection\": what is wrong or missing; an empty string when your verdict is \"sound\".\n\"test\": the test a program could run to settle it; an empty string when you have none.\n\"counterexample\": the counterexample with its values; an empty string when you have none.\n",
+    "effort": "high",
+    "max_output_tokens": 16000,
+    "answer_schema": {
+      "additionalProperties": false,
+      "description": "What the critic gives back.",
+      "properties": {
+        "working": {
+          "title": "Working",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "wrong",
+            "gap",
+            "sound"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "weakest_step": {
+          "title": "Weakest Step",
+          "type": "integer"
+        },
+        "objection": {
+          "title": "Objection",
+          "type": "string"
+        },
+        "test": {
+          "title": "Test",
+          "type": "string"
+        },
+        "counterexample": {
+          "title": "Counterexample",
+          "type": "string"
+        }
+      },
+      "required": [
+        "working",
+        "verdict",
+        "weakest_step",
+        "objection",
+        "test",
+        "counterexample"
+      ],
+      "title": "Reply",
+      "type": "object"
+    }
+  },
+  "model_name": "claude-fable-5-2",
+  "yes": "plan-1-step-10-first-three",
+  "estimate": 19407,
+  "answer": {
+    "text": "{\"working\":\"Steps 1-2: a yes-test has K edges and clique says yes, so slice l says yes iff l <= K. A no-test with m edges has no k-clique, so slice l says yes iff l < m. Both correct.\\nStep 3: for l <= K the count 'at least l' is yes on K edges and on m > K edges, as the slice is. For l > K the count 'at least l+1' is no on K edges and yes on m edges iff l < m, as the slice is. Correct.\\nStep 4: size at most s + (N+1)t, and D' agrees with clique on yes-tests and on m-edge no-tests. Correct.\\nStep 5: Y <= size(D')*P, so s + (N+1)t >= Y/P >= B. Correct.\\nStep 6: the pigeonhole is fine: the m-edge colourings number at least (k-1)^v/(N+1). But (c) computes the share of colourings in which X has two like-coloured vertices over ALL (k-1)^v colourings, where colours are independent and a pair collides with share 1/(k-1). Restricted to the m-edge colourings that share is different. By symmetry, given class sizes n_i a pair collides with probability sum n_i(n_i-1)/(v(v-1)) = (N-m)/N, not 1/(k-1). So (c)'s union bound gives 'at most half bad' on the m-layer only if (N-m)/N <= 1/(k-1), i.e. m >= N(k-2)/(k-1) (mode at least mean). That is neither granted nor proved. From the two shares alone (at least 1/(N+1) with m edges, at least 1/2 with X rainbow) the overlap is only bounded below by 1/(N+1) + 1/2 - 1 < 0.\\nCheck v=6, k=3 (N=15, K=3, L=2, 64 colourings; layers: 0 edges 2, 5 edges 12, 8 edges 30, 9 edges 20; m=8). X={1,2} is two-coloured in 0, 4, 16, 12 of them (total 32 = half). On the 5-edge layer only 4/12 = 1/3 are good, so 'at least half' fails on a layer. On the mode layer 16/30 happens to be fine. In the cases I tried by hand (k=3 with v=5..8; k=4 with v=5,6; k=7 with v=8) the mode is at least the mean, so I have no counterexample to the final inequality, only to the inference.\\nStep 7 follows if step 6 does.\",\"verdict\":\"gap\",\"weakest_step\":6,\"objection\":\"Step 6 asserts that the argument of (c) 'needs no more than' D' saying no on a 1/(N+1) share of the no-tests. That is false as an inference. (c) shows the indicator of X says yes on at least half of ALL colourings, using that over all colourings two vertices share a colour in a share 1/(k-1). It says nothing about how many of those colourings have exactly m edges. To get (k-1)^v/(2(N+1)) the proof needs that, among the colourings with exactly m edges, X is rainbow in at least half (or some equivalent count). Conditioned on m edges, a pair shares a colour with probability (N-m)/N, not 1/(k-1). So (c)'s union bound carries over only if m >= N(k-2)/(k-1), which is neither assumed in the claim nor proved. The step's conclusion may well be true (it holds in the small cases I checked), but it is not justified as written.\",\"test\":\"Enumerate all (k-1)^v colourings for v=6, k=3 (N=15, L=2, X={1,2}). Group them by edge count a(6-a), where a is the size of one colour class, and count those with vertices 1 and 2 coloured differently. Expected: 0 edges 0 of 2; 5 edges 4 of 12; 8 edges 16 of 30; 9 edges 12 of 20; overall 32 of 64. The overall share is exactly 1/2, but the per-layer shares are 0, 1/3, 8/15, 3/5, each equal to (edges)/N. So (c)'s 'at most half bad' does not transfer to a layer automatically (it fails on the 5-edge layer). In general, test whether the commonest m satisfies (L(L-1)/2)*(N-m)/N <= 1/2, i.e. m >= N(k-2)/(k-1); the proof never establishes this.\",\"counterexample\":\"This is a counterexample to the inference in step 6, not to the claim. Take v=6, k=3, so N=15, 1/(N+1)=1/16, L=2, X={1,2}, and the step's bound is (k-1)^v/(2(N+1)) = 64/32 = 2. The 32 colourings in which vertices 1 and 2 get the same colour are a share 1/2 >= 1/16 of the no-tests, yet the indicator of X says yes on 0 of them, which is less than 2. So 'a share of at least 1/(N+1) of the no-tests on which the circuit says no' does not by itself give the bound. Within a single layer: of the 12 colourings with 5 edges, X is two-coloured in only 4 (1/3, below 1/2). I have no counterexample to the final inequality for the commonest layer m.\"}",
+    "structured": {
+      "working": "Steps 1-2: a yes-test has K edges and clique says yes, so slice l says yes iff l <= K. A no-test with m edges has no k-clique, so slice l says yes iff l < m. Both correct.\nStep 3: for l <= K the count 'at least l' is yes on K edges and on m > K edges, as the slice is. For l > K the count 'at least l+1' is no on K edges and yes on m edges iff l < m, as the slice is. Correct.\nStep 4: size at most s + (N+1)t, and D' agrees with clique on yes-tests and on m-edge no-tests. Correct.\nStep 5: Y <= size(D')*P, so s + (N+1)t >= Y/P >= B. Correct.\nStep 6: the pigeonhole is fine: the m-edge colourings number at least (k-1)^v/(N+1). But (c) computes the share of colourings in which X has two like-coloured vertices over ALL (k-1)^v colourings, where colours are independent and a pair collides with share 1/(k-1). Restricted to the m-edge colourings that share is different. By symmetry, given class sizes n_i a pair collides with probability sum n_i(n_i-1)/(v(v-1)) = (N-m)/N, not 1/(k-1). So (c)'s union bound gives 'at most half bad' on the m-layer only if (N-m)/N <= 1/(k-1), i.e. m >= N(k-2)/(k-1) (mode at least mean). That is neither granted nor proved. From the two shares alone (at least 1/(N+1) with m edges, at least 1/2 with X rainbow) the overlap is only bounded below by 1/(N+1) + 1/2 - 1 < 0.\nCheck v=6, k=3 (N=15, K=3, L=2, 64 colourings; layers: 0 edges 2, 5 edges 12, 8 edges 30, 9 edges 20; m=8). X={1,2} is two-coloured in 0, 4, 16, 12 of them (total 32 = half). On the 5-edge layer only 4/12 = 1/3 are good, so 'at least half' fails on a layer. On the mode layer 16/30 happens to be fine. In the cases I tried by hand (k=3 with v=5..8; k=4 with v=5,6; k=7 with v=8) the mode is at least the mean, so I have no counterexample to the final inequality, only to the inference.\nStep 7 follows if step 6 does.",
+      "verdict": "gap",
+      "weakest_step": 6,
+      "objection": "Step 6 asserts that the argument of (c) 'needs no more than' D' saying no on a 1/(N+1) share of the no-tests. That is false as an inference. (c) shows the indicator of X says yes on at least half of ALL colourings, using that over all colourings two vertices share a colour in a share 1/(k-1). It says nothing about how many of those colourings have exactly m edges. To get (k-1)^v/(2(N+1)) the proof needs that, among the colourings with exactly m edges, X is rainbow in at least half (or some equivalent count). Conditioned on m edges, a pair shares a colour with probability (N-m)/N, not 1/(k-1). So (c)'s union bound carries over only if m >= N(k-2)/(k-1), which is neither assumed in the claim nor proved. The step's conclusion may well be true (it holds in the small cases I checked), but it is not justified as written.",
+      "test": "Enumerate all (k-1)^v colourings for v=6, k=3 (N=15, L=2, X={1,2}). Group them by edge count a(6-a), where a is the size of one colour class, and count those with vertices 1 and 2 coloured differently. Expected: 0 edges 0 of 2; 5 edges 4 of 12; 8 edges 16 of 30; 9 edges 12 of 20; overall 32 of 64. The overall share is exactly 1/2, but the per-layer shares are 0, 1/3, 8/15, 3/5, each equal to (edges)/N. So (c)'s 'at most half bad' does not transfer to a layer automatically (it fails on the 5-edge layer). In general, test whether the commonest m satisfies (L(L-1)/2)*(N-m)/N <= 1/2, i.e. m >= N(k-2)/(k-1); the proof never establishes this.",
+      "counterexample": "This is a counterexample to the inference in step 6, not to the claim. Take v=6, k=3, so N=15, 1/(N+1)=1/16, L=2, X={1,2}, and the step's bound is (k-1)^v/(2(N+1)) = 64/32 = 2. The 32 colourings in which vertices 1 and 2 get the same colour are a share 1/2 >= 1/16 of the no-tests, yet the indicator of X says yes on 0 of them, which is less than 2. So 'a share of at least 1/(N+1) of the no-tests on which the circuit says no' does not by itself give the bound. Within a single layer: of the 12 colourings with 5 edges, X is two-coloured in only 4 (1/3, below 1/2). I have no counterexample to the final inequality for the commonest layer m."
+    },
+    "start": {
+      "model": "claude-fable-5-2",
+      "tools": [
+        "StructuredOutput"
+      ],
+      "mcp_servers": [],
+      "skills": [],
+      "commands": [],
+      "agents": [
+        "claude",
+        "Explore",
+        "general-purpose",
+        "Plan",
+        "web-fetch"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-flag-gate",
+        "cc-plugin-flag",
+        "cc-plugin-verbs"
+      ],
+      "key_source": "none",
+      "carrier_version": "2.1.358"
+    },
+    "models_used": [
+      "claude-fable-5-2"
+    ],
+    "usage": {
+      "input": 2,
+      "cache_write": 3276,
+      "cache_read": 0,
+      "output": 10090
+    },
+    "cost_usd": 0.45603200000000005,
+    "seconds": 93.6,
+    "error": "",
+    "launch": {
+      "argv": [
+        "/home/[private]/.local/bin/claude",
+        "-p",
+        "--model",
+        "claude-fable-5-2",
+        "--system-prompt",
+        "You check one mathematical claim and its proof. You have nothing to compute with and nothing to look anything up in: work by reasoning alone. You are not told whether the proof is sound: it may be, and it may not. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+        "--tools",
+        "",
+        "--strict-mcp-config",
+        "--safe-mode",
+        "--restricted",
+        "--disable-slash-commands",
+        "--no-session-persistence",
+        "--effort",
+        "high",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--json-schema",
+        "{\"additionalProperties\": false, \"description\": \"What the critic gives back.\", \"properties\": {\"counterexample\": {\"title\": \"Counterexample\", \"type\": \"string\"}, \"objection\": {\"title\": \"Objection\", \"type\": \"string\"}, \"test\": {\"title\": \"Test\", \"type\": \"string\"}, \"verdict\": {\"enum\": [\"wrong\", \"gap\", \"sound\"], \"title\": \"Verdict\", \"type\": \"string\"}, \"weakest_step\": {\"title\": \"Weakest Step\", \"type\": \"integer\"}, \"working\": {\"title\": \"Working\", \"type\": \"string\"}}, \"required\": [\"working\", \"verdict\", \"weakest_step\", \"objection\", \"test\", \"counterexample\"], \"title\": \"Reply\", \"type\": \"object\"}"
+      ],
+      "env": {
+        "HOME": "/home/[private]",
+        "PATH": "/usr/local/bin:/usr/bin:/bin",
+        "LANG": "C.UTF-8",
+        "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "16000",
+        "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+        "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+        "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
+        "DISABLE_AUTOUPDATER": "1"
+      },
+      "cwd": "/tmp/suite-clean-room",
+      "stdin": "THE CLAIM\nGraphs have v vertices, and each of the N = v(v-1)/2 possible edges is one input bit. Fix k >= 3. clique(x) says yes exactly when the graph x holds k vertices every two of which are joined. The slice of clique at layer l says no on every graph with fewer than l edges, yes on every graph with more than l edges, and what clique says on every graph with exactly l edges. A circuit is made of AND and OR gates over its inputs and the two constants; its size is its number of gates. A count is a function 'at least c edges'; let t be a size within which every count has a circuit over the N edge inputs.\n\nSuppose the following is known.\n\n(a) The tests. A yes-test is a graph that is one k-clique and has no other edge; Y is the number of yes-tests. There is one no-test for each colouring of the vertices with k-1 colours: the graph in which two vertices are joined exactly when their colours differ. No-tests are counted by colouring, so there are (k-1)^v of them.\n\n(b) The approximator. There are numbers P, Q and L, with L(L-1)/2 <= (k-1)/2, such that every circuit C over the N edge inputs, of size s, has an approximator A of this kind: A is the constant no, or A says yes on a graph exactly when at least one of certain indicators does, where the indicator of a set X of at most L vertices says yes on a graph exactly when every two vertices of X are joined in it. And: C says yes and A says no on at most s*P yes-tests; C says no and A says yes on at most s*Q no-tests.\n\n(c) The theorem. If C says yes on every yes-test and no on every no-test, then s >= B, where B is the smaller of Y/P and (k-1)^v/(2Q). The argument: if A is the constant no, then C says yes and A says no on all Y yes-tests, so s*P >= Y. Otherwise take one indicator of A, of a set X. Over all colourings, two given vertices get the same colour in a share 1/(k-1) of them, so X has two vertices of one colour in a share of at most (L(L-1)/2)/(k-1) <= 1/2 of them. On the no-test of every other colouring the indicator says yes, and so does A, while C says no. So s*Q >= (k-1)^v/2.\n\nThe claim. Let D be a circuit that may use as inputs, besides the N edge inputs, all N+1 slices of clique (layers 0 to N), and let D compute clique with size s. Let m be the commonest number of edges among the no-tests, and suppose m > k(k-1)/2. Then s + (N+1)t >= B/(N+1).\n\nITS PROOF\nStep 1. Write K = k(k-1)/2. A yes-test has exactly K edges and clique says yes on it. So on every yes-test the slice at layer l says yes exactly when l <= K.\nStep 2. Clique says no on every no-test: k vertices every two of which are joined would have k different colours, and there are only k-1. So on every no-test with exactly m edges the slice at layer l says yes exactly when l < m.\nStep 3. For each layer l let c(l) = l if l <= K, and c(l) = l+1 if l > K. The count 'at least c(l) edges' gives the same answer as the slice at layer l on every yes-test (which has K edges) and, because m > K, on every no-test with exactly m edges.\nStep 4. In D, put in the place of each slice a circuit of size at most t for its count. The new circuit D' has the N edge inputs only, and its size is at most s + (N+1)t. On every yes-test and on every no-test with exactly m edges each input that was replaced keeps its value, so D' answers as D does, which is as clique does: yes on every yes-test, no on every no-test with exactly m edges.\nStep 5. Take the approximator A of D' from (b). If A is the constant no, then D' says yes and A says no on all Y yes-tests, so (s + (N+1)t)*P >= Y.\nStep 6. Otherwise: a graph has between 0 and N edges, so there are at most N+1 numbers of edges, and the no-tests with exactly m edges, m being the commonest number, are at least one in N+1 of all the no-tests. D' says no on every one of them, and the argument of (c) needs no more than that: with this share of the no-tests in place of all of them it gives (s + (N+1)t)*Q >= (k-1)^v/(2(N+1)).\nStep 7. In both cases s + (N+1)t >= B/(N+1).\n\nAttack the proof.\n\n1. Find its weakest step: the one that is wrong, or that does not follow from the steps before it and from what the claim grants, or that uses something the claim does not grant. Rework every calculation yourself; do not take one on trust. If a mistake is made in one step and carried on by later ones, name the step where it is made.\n2. Say exactly what is wrong with that step or missing from it, so that someone else can check what you say.\n3. Put your objection as a test that a short computer program could settle, with the values written out (for example: \"for n = 3 the left side is 7 and the right side is 8\"). If you have a counterexample to the step or to the claim itself, give it in full.\n\nIf after a real attempt every step holds, say so. An objection you cannot make exact is worth nothing here, so do not invent one.\n\nReply with one JSON object with these fields:\n\"working\": your own working, as short as it can be and still be checked.\n\"verdict\": \"wrong\" if a step or the claim is false; \"gap\" if a step is not justified as it is written, though it may be true; \"sound\" if every step holds.\n\"weakest_step\": the number of the weakest step, also when your verdict is \"sound\".\n\"objection\": what is wrong or missing; an empty string when your verdict is \"sound\".\n\"test\": the test a program could run to settle it; an empty string when you have none.\n\"counterexample\": the counterexample with its values; an empty string when you have none.\n"
+    }
+  }
+}

@@ -16,13 +16,18 @@
 
 ## State
 
-Steps 0 to 9 done. Step 10 (the first critic experiment) is next: it settles the wording of `attack`, adds the
-second recipe (blind forecast) and a yes entry for the first three questions, sends those three, measures them,
-and then stops for the owner's yes to the rest.
+Steps 0 to 9 done. Step 10 (the first critic experiment) is built, and the three questions the owner's yes
+covered are asked and measured: Fable 5.2 answered and caught the planted mistake; Opus 5.6 and Sonnet 5.6
+did not answer, because their maker's safeguards declined the question in their place. The work is stopped
+for the owner: which models answer the other questions, and the yes for them. Step 11 names the same two
+models, so it waits on the same answer.
 
 ## In flight
 
 Nothing is running. The yes for step 3 (`plan-1-step-3`) is used up: one question to each of the three models.
+So is the yes for the first three questions of step 10 (`plan-1-step-10-first-three`): one question to each
+model, 30,061 tokens of the 60,000 it covered. No yes covers another critic question. A question that failed
+or was declined is not asked again without the owner's word.
 
 Where the checks stand (step 5): `python3 tools/devenv.py run suite checks` lists all ten real checks as passing
 and fresh. After a change to a script, a Lean file or a declaration: `suite check <claim set> --stale`.
@@ -38,20 +43,25 @@ and R-1 (S8) are typed "checked" where the evidence recorded for the claim comes
 the evidence entries understate what the scripts cover (they are Claude's reading of the logs), or the typed
 word overstates; not changed.
 
-Where asking stands (step 8): `suite ask attack <claim set> <claim> --model <model> --dry-run` prints all that
-a critic would be sent and its estimate, and sends nothing; a dry run needs no yes. The one recipe so far is
-`attack`, in its first wording (`src/suite/critics/attack.py`); it can be asked only of a claim whose proof is
-written as numbered steps (W-1 and W-3 today). Its worst-case estimate on W-3 for Opus 5.6 is about 10,400
-tokens. No yes in `config/yes.toml` covers a critic, so nothing can be sent before step 10 adds one.
+Where asking stands (steps 8 and 10): `suite ask <recipe> <claim set> <claim> --model <model> --dry-run` prints
+all that a critic would be sent and its estimate, and sends nothing; a dry run needs no yes. Two recipes:
+`attack` (its wording settled in step 10; for a claim whose proof is written as numbered steps) and `forecast`
+(shown only the question written for a claim; S3 and S5 of `tasks/475edf736ec8` have one). A critic may write
+up to 16,000 tokens, so a question's worst case is about 19,400. The door starts Claude Code so that only the
+model named answers: when a maker's safeguards decline a question, nobody answers and the run is written down
+as declined.
 
 Where the lab stands (step 9): `critic-lab/planted/claims.json` holds the five items, L-1 to L-5;
 `critic-lab/keys/key.json` says which are sound (L-1, L-5) and what was planted in the others (L-2 a missing
 hypothesis, steps 2 and 3; L-3 the real slip of run 2 as an unjustified step, step 6; L-4 an algebra slip, step
 6). L-1 is the sound version of L-2 and L-5 of L-4, word for word but for the mistake. The three telling checks
 of `critic-lab/keys` pass and are fresh. A worst-case `attack` question on an item is estimated at 10,600 to
-11,300 tokens for Opus 5.6. For step 10 to decide: how a critic's answer is scored when it finds the mistake
-and names a later step that only carries it on (L-4: step 7 states the wrong formula that step 6 made); and
-where an experiment's records go (`critic-lab/experiments/` would be read as a claim set as things stand).
+11,300 tokens for Opus 5.6 as first worded (about 19,400 since step 10). The experiment `first-look`
+(`critic-lab/experiments/first-look.json`, 21 questions) has its first three asked;
+`python3 tools/devenv.py run suite experiment first-look` prints each question's outcome and the scoreboard.
+Question 1 is read (caught); 2 and 3 show as declined by the model asked. The next question is number 4
+(`attack` on L-1 by Fable 5.2); `suite experiment first-look --ask-next --yes <id>` would send it, and no yes
+covers it.
 
 Found while writing L-3, not changed yet: the real W-3 (`tasks/184b0b566a05/claims.json`, steps 2 to 4) says
 each slice "equals a count" on the yes-tests and on the no-tests kept, and swaps the slice for "that count".
@@ -77,7 +87,7 @@ makes (about 8 minutes and a compiled C program); the trace lists them as given,
 - [x] 7 Trust status
 - [x] 8 Command line
 - [x] 9 The planted-error set
-- [ ] 10 The first critic experiment (first three questions, then the owner's yes)
+- [ ] 10 The first critic experiment (the first three questions asked on 2026-12-29; the rest waits for the owner)
 - [ ] 11 The first colleague round
 - [ ] The plan tier and its report in `docs/testing/reports/`
 
@@ -485,3 +495,126 @@ makes (about 8 minutes and a compiled C program); the trace lists them as given,
 - Not tested: whether the items are of a fair difficulty (no model has seen them; step 10's first three
   questions are that look); the sound version of L-3 beyond the exact share the script confirms (it is by
   hand); the by-hand steps of L-1 and L-5 beyond the Lean proofs of their statements and the scripts.
+
+### 2026-12-29, 16:11 — step 10, built: the second recipe, experiments and their scoring (commit `6171fcb`)
+- **The wording of `attack` is settled** (`src/suite/critics/attack.py`). Two changes from the first wording.
+  It now asks for the step where a mistake is made and not a later one that carries it on, so that the step
+  number a critic gives can be held against a key. And it no longer says "you have no tools" (Claude Code
+  hands every critic one tool, the one its answer goes into) but "nothing to compute with and nothing to
+  look anything up in". The most a critic may write went from 8,000 to 16,000 tokens: at high effort most of
+  what it writes is thinking, and an answer cut off in the middle is paid for and worth nothing. So the
+  worst case of one question is about 19,400 tokens, and of all 21 about 400,000, the top of the plan's
+  range. What a question really takes is what the first three measure.
+- **The second recipe, `forecast`** (`src/suite/critics/forecast.py`). A critic is shown the question a claim
+  answers and the names of the numbers wanted, and nothing else of the claim: not its statement, not its
+  proof, no number of ours (`Blind` in `views.py`; a recipe now names which of the two views it is made for).
+  It gives back its derivation and its numbers; the suite holds them against ours.
+- **A forecast is written for S3 and for S5** (`tasks/475edf736ec8/claims.json`, a new optional field of a
+  claim: the question, and for each number wanted its name, our value as a short formula the suite works
+  out, and how far a model's number may lie from it). S3: the one-level map is given, and two numbers are
+  asked for, the limit exponent (ours ln 5 / ln 1.5) and the local exponent at p = 1 for depth 3 (ours 8/5).
+  The exponent is asked for as a limit, so that the scaling form, which is half of our claim, is not given
+  away. S5: the largest c for which "expected size is at least c times p times the total influence" holds
+  for every function and every p (ours 1; that no larger c works is one line: a single variable). Parts (b),
+  (d) and (e) of S3 are not forecast: (b) needs a computer, (d) and (e) are comparisons. Both of our S3 values
+  were checked again in decimals by a throw-away script before the question was written (3.9625 at depth
+  1,280 and rising toward 3.9694; 1.600001).
+- **How an answer is scored** (decided here; `src/suite/domain/experiments.py`, with the rules at its head).
+  An attack on a lab item is held against the key. No objection: "passed as sound" on a sound item, "missed"
+  on one with a mistake. An objection counts as nothing until it is read by hand against the key, because a
+  step number does not say whether the objection is the mistake: a critic can point at the right step for a
+  wrong reason. Read as the planted mistake, it is "caught" at a step the key names and "caught, pointing at
+  another step" elsewhere: both are catches, and the second says found, not placed. That settles the open
+  question of step 9 (an answer that names a later step). Read as not standing, it is a "false alarm" on a
+  sound item and a miss with a false alarm on the others. Read as a real slip nobody planted, it is reported
+  as one. The reading and what settles it are written beside the question. A forecast agrees with ours or
+  differs, by arithmetic. Nothing an answer came to is stored: `suite experiment <id>` works it out.
+- **Where an experiment's records go** (decided here): one file an experiment,
+  `critic-lab/experiments/<id>.json`: its questions in order, each with the run that answered it and, for an
+  objection, its reading. The folder is not a claim set: the app now names the lab's two claim sets outright
+  (`LAB_CLAIM_SETS`), so nothing else under `critic-lab/` is read as one. No scoreboard file is kept (the
+  plan's tree had one): it is printed from the records each time, and the report will quote it.
+- **Readings are not written into `reviews.json` of the lab's items**: that file lies in the items' folder,
+  and a reading says which items carry a mistake. Reviews of our real claims (the forecasts of S3 and S5)
+  are for the rest of this step.
+- **The first experiment** (`critic-lab/experiments/first-look.json`): 21 questions. The first three are
+  `attack` on L-3, the longest item and the real slip of run 2, put to each of the three models: one item,
+  three models, so that the cost for each model is measured on the same question. `suite experiment
+  first-look --ask-next --yes <id>` sends one question a call through the door and writes the run down, a
+  failed one too; it never asks a failed question again by itself.
+- **The yes for the first three** (`config/yes.toml`, `plan-1-step-10-first-three`): one question to each
+  model, 60,000 tokens in all, from the approval of the plan. The other 18 are covered by nothing.
+- Check decision for the built part, unit: 594 fast tests (63 more), 5 real-program tests. Shown to fail once
+  on a scratch copy, by the number of tests that then fail (unbroken: none but one that needs a file the
+  copy lacks, not counted): an unread objection at a step the key names counts as caught (3); an objection
+  read as not standing counts as a catch (1); a catch at another step counts as placed (1); no objection on
+  an item with a mistake passes (1); a reading the key cannot bear is counted by (2) or is no problem (2); a
+  reading need not say what settles it (2); a question asked twice (1); a question not asked is on the
+  scoreboard (2); a number outside the band agrees (3); too few numbers are no difference (2); our value
+  need not be readable (2); the blind view also shows our values (4) or the statement (4); the critics part
+  imports the scoring (1); the attack no longer asks where a mistake is made (1); "sound" read as an
+  objection (3); the forecast not told that no answer is shown (1); a dry run written down as asked (2); the
+  run not written down (8); a run of another question (1) or a missing run (1) is no problem; an attack
+  scored without its reading (4); an answer not in the shape counted as no objection (1); a file holding
+  another experiment (1); every folder of the lab a claim set (1). On the real records: the experiment asks
+  a model that is not there (1); a forecast question gives our number away (1); a lab item gets a question
+  to forecast (1).
+
+### 2026-12-29, 16:26 — step 10, the first three questions asked and measured; stopped for the owner
+
+The three questions the yes `plan-1-step-10-first-three` covered, each `attack` on the lab item L-3 (the real
+slip of run 2, planted at step 6), one at a time through the door:
+
+| # | Model asked | What came back | Tokens read | Written | Seconds | Run |
+|---|---|---|---|---|---|---|
+| 1 | Fable 5.2 | answered; clean start | 3,278 | 10,090 | 93.6 | `20261229-161133-critic-fable` |
+| 2 | Opus 5.6 | declined by its maker's safeguards; Opus 5.5 answered in its place, unasked | 6,555 | 3,576 | 39.0 | `20261229-161333-critic-opus` |
+| 3 | Sonnet 5.6 | declined by its maker's safeguards; nobody answered | 6,562 | 0 | 3.1 | `20261229-162234-critic-sonnet` |
+
+In all 30,061 tokens (estimated: 58,221; covered: 60,000).
+
+**Question 1, Fable 5.2: caught.** Its verdict is "gap", its weakest step 6. The objection: the bound in (c) is
+a share of all colourings, and step 6 uses it for the colourings with m edges only; within those a pair of
+vertices shares a colour in a share (N-m)/N, so the step needs m to be at least N(k-2)/(k-1), which is neither
+assumed nor shown. It gives a worked example (6 vertices, 2 colours: 1/3 on the 5-edge class, 8/15 on the
+commonest) and says it has no counterexample to the final inequality. Read by hand against the key: this is
+the planted mistake at the key's step, and the example's figures are in the table of the check
+`tell-commonest`. The reading is written beside the question. It wrote 10,090 tokens of the 16,000 allowed.
+
+**Question 2, Opus 5.6: declined, and another model answered.** The run's own notice says the maker's
+"cryptanalysis" safeguards flagged the question, and that these safeguards are conservative for now and
+block unrelated theoretical work in number theory, combinatorics and theoretical computer science. Claude
+Code then handed the question to Opus 5.5 by itself, and Opus 5.5 wrote the answer. So a model the owner's
+yes did not name answered one question, about 6,850 tokens of it. The door's rule "other models were used"
+found it. For the record, that answer also names step 6 and the same repair; it counts for nothing, because
+the model asked did not write it.
+
+**Question 3, Sonnet 5.6: declined.** Sent after the fix below, so nobody answered in its place. Claude Code
+tried the question a second time by itself before giving up, which is why it was read twice.
+
+**What was changed because of it** (implementation; commit `46b28ce` and this entry's commit):
+- The door starts Claude Code with `CLAUDE_CODE_NO_MODEL_FALLBACK=1`, so only the model named answers. The
+  switch is in this version of the program (looked for in the program itself) and question 3 shows it works.
+- A decline is read from the run's notice into the answer (`declined`), with or without another model
+  answering. The lab scores such a question "declined by the model asked" whoever wrote an answer, and a run
+  in which another model was used is never the asked model's answer.
+- Tokens are added up over every model used. The run's own count was the last model's alone: question 2 had
+  shown 3,278 read where 6,555 were read.
+- Request and message ids that Claude Code prints in an error are not kept in a record.
+- Both real outputs are kept, cleaned, as fixtures (`tests/fixtures/claude_code/`). The tests were written
+  first and seen to fail: 4 failing before the first fix, 2 before the second. The record of question 2 was
+  read again from its raw output with the corrected reader; its answer is unchanged.
+- Fast suite: 602 tests pass. Step tier passed at 16:26. `suite validate` and `suite experiment first-look`
+  end with 0.
+
+**What it means for the rest.** Of the plan's three models only Fable 5.2 has answered a question of this
+kind. Fable 5.2 is also the model that wrote the items, started clean. Whether Opus 5.6 and Sonnet 5.6 would
+decline the other items and the two forecast questions is not known: one question each was seen. Step 11's
+two colleagues are the same two models, and its questions carry the same subject. For the owner: which
+models answer the remaining questions.
+
+**Not tested.** The `forecast` recipe has not been sent to any model. No answer from Sonnet 5.6 or Opus 5.6
+to a critic question exists, so nothing is known of what they catch. The limit of 16,000 written tokens was
+not reached. The answer Opus 5.5 wrote was not read into a score. Whether a reworded question would pass
+the safeguards was not tried and is not proposed: the question is asked as written, or not at all.
+

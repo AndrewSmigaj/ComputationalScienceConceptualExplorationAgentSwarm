@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from suite.domain import cleanstart
-from suite.domain.asking import Effort, Usage, start_findings
+from suite.domain.asking import Effort, Status, Usage, start_findings
 from suite.domain.private import redacted
 from suite.models.claude_code import CARRIER, ClaudeCode, read_output
 from tests.support import a_question, a_record
@@ -247,6 +247,38 @@ def test_the_recorded_question_that_the_model_asked_declined_is_read_as_declined
     assert any(
         finding.startswith("the model asked declined to answer (cryptanalysis: ") for finding in findings
     )
+
+
+def test_the_recorded_question_that_was_declined_with_no_other_model_is_read_as_no_answer() -> None:
+    """The real output of the same question put to Sonnet 5.6 once Claude Code was kept from switching
+    models, with ids and account details taken out (made-up ids stand where two were printed in the text).
+    Nobody answered. Claude Code tried the question a second time by itself, so it was read twice."""
+    answer = read_output((RECORDED / "attack-sonnet-declined.jsonl").read_text(encoding="utf-8"))
+    assert answer.declined.startswith(
+        "cryptanalysis: Claude's cryptanalysis classifiers flagged this message."
+    )
+    assert answer.error == f"the model asked declined to answer ({answer.declined})"
+    assert (answer.models_used, answer.structured) == (("claude-sonnet-5-6",), None)
+    assert (answer.usage.read, answer.usage.output) == (6562, 0)
+    # What the program said in the answer's place is kept, without the ids it printed.
+    assert answer.text.startswith("API Error: Sonnet 5.6's safeguards flagged this message")
+    assert "MadeUp" not in answer.text + answer.error and "Request ID: (an id, removed)" in answer.text
+
+    record = a_record(question=a_question(), model_name="claude-sonnet-5-6", answer=answer)
+    record = record.model_copy(update={"status": Status.FAILED})
+    findings = start_findings(record, CARRIER)
+    assert f"the model asked declined to answer ({answer.declined})" in findings
+    assert any(
+        found.startswith("it read 6562 tokens, and a clean start reads at most ") for found in findings
+    )
+
+
+def test_ids_the_program_prints_in_an_error_are_not_kept() -> None:
+    told = "API Error: overloaded. Request ID: req_011MadeUpRequestId000000 (msg_011MadeUpMessageId00000)"
+    result = {"type": "result", "subtype": "success", "is_error": True, "result": told, "usage": {}}
+    answer = read_output(json.dumps(result))
+    assert answer.error == "API Error: overloaded. Request ID: (an id, removed) ((an id, removed))"
+    assert answer.text == answer.error and answer.raw.count("MadeUp") == 2  # the raw output stays as it was
 
 
 def test_a_question_declined_with_nobody_in_the_models_place_is_an_answer_with_an_error() -> None:

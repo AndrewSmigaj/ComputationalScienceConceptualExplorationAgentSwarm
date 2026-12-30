@@ -8,6 +8,7 @@ the tokens it read and by what it reports it started with.
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import time
 from dataclasses import dataclass
@@ -165,13 +166,14 @@ def read_output(printed: str) -> Answer:
     if refused is not None:
         resets = refused.get("resetsAt", "an unknown time")
         error = f"the subscription's usage limit was reached (it resets at {resets})"
-    elif result.get("is_error") or result.get("subtype") != "success":
-        error = "; ".join(result.get("errors") or []) or str(result.get("result") or result.get("subtype"))
     elif declined and (refusal or {}).get("subtype") != HANDED_ON:
         error = f"the model asked declined to answer ({declined})"
+    elif result.get("is_error") or result.get("subtype") != "success":
+        told = "; ".join(result.get("errors") or []) or str(result.get("result") or result.get("subtype"))
+        error = _without_ids(told)
     return answer.model_copy(
         update={
-            "text": str(result.get("result") or ""),
+            "text": _without_ids(str(result.get("result") or "")),
             "structured": structured if isinstance(structured, dict) else None,
             "models_used": tuple(result.get("modelUsage") or {}),
             "usage": _usage(result),
@@ -180,6 +182,16 @@ def read_output(printed: str) -> Answer:
             "declined": declined,
         }
     )
+
+
+# The ids of a request and of a message, which Claude Code prints in what it says about an error. They name
+# the account's own traffic and say nothing about the answer, so the record keeps the text without them
+# (the raw output, which is not tracked, keeps everything).
+_IDS = re.compile(r"\b(?:req|msg)_[0-9A-Za-z]{8,}")
+
+
+def _without_ids(text: str) -> str:
+    return _IDS.sub("(an id, removed)", text)
 
 
 # The notices Claude Code prints when a model's maker declines a question in the model's place: one when it

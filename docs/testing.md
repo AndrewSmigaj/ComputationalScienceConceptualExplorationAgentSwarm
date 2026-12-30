@@ -132,6 +132,13 @@ hold, and with 2 when it refuses (the reason on the error stream).
   call through the door and writes the run down, a failed one too. What each answer came to is worked out
   each time and stored nowhere: an attack on a lab item is held against the key, a forecast against our own
   numbers (`ours`, a formula the suite works out, with the band a model's number may lie in).
+- **Only the model asked answers.** The makers' safeguards can decline a question in a model's place (seen
+  on the first questions to Opus 5.6 and Sonnet 5.6: a combinatorics proof flagged as cryptanalysis), and
+  Claude Code then hands the question to another model unless told not to. The door tells it not to
+  (`CLAUDE_CODE_NO_MODEL_FALLBACK` in `src/suite/models/claude_code.py`), reads a decline as one, and counts
+  what every model took. Such a question shows as "declined by the model asked", and whatever another model
+  wrote in its place counts for nothing. Both real outputs are kept, cleaned, in
+  `tests/fixtures/claude_code/`.
 - **An objection counts only once it is read.** Whether an objection is the mistake the key names cannot be
   told from a step number, so each is read by hand and the reading is written beside the question with what
   settles it (`reading`, `settled_by`). Until then the question shows as "to be read". The rules are at the
