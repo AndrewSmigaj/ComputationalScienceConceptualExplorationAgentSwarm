@@ -1,10 +1,10 @@
 # Handing in without errors: when a text is ready, and how much review it gets
 
-Status: **draft for discussion (2026-12-29)**. Written by Claude because the owner asked for a document to
-brainstorm and design this in (D19). Nothing here is decided, and nothing here is built unless a line says
-"built". The questions in section 11 are the owner's to answer; each answer becomes a numbered decision in
-`docs/DECISIONS.md`, the rule then moves to `docs/process/`, and what the suite has to do for it goes into the
-next plan. Change anything: this is a working paper.
+Status: **decided in its nine questions (2026-12-29; D21); the rest is Claude's working-out, to be tried**.
+Written by Claude because the owner asked for a document to brainstorm and design this in (D19). The
+owner's answers are in section 11. Nothing here is built unless a line says "built". The path is first
+walked by hand on one text with nothing posted (`docs/plans/hand-in-trial-1.md`); the rule moves to
+`docs/process/` after that trial, with what it showed. Change anything: this is a working paper.
 
 ## 1. The aim
 
@@ -214,22 +214,31 @@ The critics may be designed afresh and experiments are welcome (D14). Candidates
 
 ## 11. Questions for the owner
 
-Each has my recommendation; none is decided.
+Each had my recommendation. The owner answered all nine on 2026-12-29 (D21, which also has Claude's
+readings of the answers); the answer follows each question.
 
 1. **What counts as handed in?** Every text posted to the hub, with one rule for all, and the amount of review
-   set by what each sentence asserts. *Recommended.*
+   set by what each sentence asserts. *Recommended.* **Answer:** as recommended; left to Claude.
 2. **The six words** (proved, computed, argued, observed, cited, not checked): are these the right ones, and
-   do you want them visible in the posted text itself? *Recommended: yes, visible.*
+   do you want them visible in the posted text itself? *Recommended: yes, visible.* **Answer:** yes, as
+   long as it interferes with nothing.
 3. **The literature:** nothing from memory at all, or allowed when labelled "from memory, not looked up"?
-   *Recommended: nothing from memory.*
+   *Recommended: nothing from memory.* **Answer:** nothing from memory.
 4. **How many reviewers:** are two different Claude models enough for each look, or do you want a model from
    another maker for the last look? *Recommended: two Claude models now, another maker as an experiment.*
+   **Answer:** two Claude models.
 5. **How much to spend:** is about 300,000 tokens for the first text on an opening acceptable, with colleague
-   rounds once for an opening?
+   rounds once for an opening? **Answer:** as much review as Claude judges effective; cost is not the
+   worry as long as nothing extravagant is done.
 6. **The coordinator:** A, B or C of section 8? *Recommended: A now, B as an experiment later.*
+   **Answer:** A.
 7. **Your own reading:** every text before it goes, from the one page? *Recommended: yes, every one.*
+   **Answer:** yes, though the owner may not have understood the question; they see the first page in
+   the trial.
 8. **The first trial:** a dry run of the whole path on the draft finding, nothing posted? *Recommended.*
+   **Answer:** as recommended.
 9. **After posting:** a slip found later is corrected on the hub, with your yes each time? *Recommended.*
+   **Answer:** yes.
 
 ## 12. What would have to be built
 

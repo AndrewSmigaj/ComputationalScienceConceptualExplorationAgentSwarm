@@ -253,6 +253,38 @@ This log was started on 2026-12-29. D1 to D8 were made on 2026-12-28 and were ke
 - **What it binds.** The screens plan (sketches first), which has to say where these pages belong.
 - **Why it was written down.** It is a direction for the system given before its details exist, as D12 was.
 
+### D21 — How a text gets ready to be handed in: the owner's nine answers (2026-12-29)
+- **The decision.** On the nine questions of the working paper `docs/design/hand-in-and-review.md`:
+  1. Handed in is every text posted to the hub, with one rule for all; how much review a text gets follows
+     what each of its sentences asserts. The owner left this one to Claude's recommendation.
+  2. Six words say how we know a thing (proved, computed, argued, observed, cited, not checked), and they
+     show in the posted text, as long as that interferes with nothing.
+  3. Nothing about the literature from memory: a source is opened, or the sentence is left out.
+  4. Each look is by two Claude models.
+  5. How much review is Claude's to judge by what is effective. Cost is not the worry, as long as nothing
+     extravagant is done.
+  6. The work is coordinated by rules and one screen: no editor model and no coordinating agent for now.
+  7. The owner reads every text before it goes, from one page. They added that they may not have understood
+     this question.
+  8. The first trial: the whole path walked by hand on the draft finding that was never approved, with
+     nothing posted.
+  9. A slip found after posting is corrected on the hub.
+- **Where it comes from.** The owner, 2026-12-29, 23:08, answering the nine questions as Claude put them in the
+  conversation.
+- **Claude's readings, open to correction.** (1) The owner trusted Claude to know the hub's ways. Claude
+  has not read the hub's rules for the form of a hand-in since the hub was switched off for its rebuild;
+  reading them is part of the trial, and this answer is looked at again if they call for it. (2) Where the
+  hub's form has no room for the words (a Lean file, a fixed field), they stay in our records. (4) Whether a
+  model of another maker is tried later was not said; it is no part of the rule and nothing is planned.
+  (5) No fixed allowance for a text. Claude says before a batch of questions what it expects them to take
+  and at most, and afterwards what they took; questions to other models still need the owner's yes, which
+  the trial's plan asks for. "Extravagant" is read as: agents, rounds past the stop rule, a colleague round
+  without need. (7) The first such page is made in the trial; the owner sees then what it is and may change
+  this answer. (9) Read as the recommended wording: with the owner's yes for each correction.
+- **What it binds.** The working paper, whose section 11 now carries the answers; the first trial and its
+  plan; what a later plan builds for handing in; the process page, written after the trial.
+- **Why it was written down.** They are the owner's choices on the rule that D19 asked for.
+
 ## One-time go-aheads
 
 A yes for one action. It does not carry over to the next one.
@@ -277,12 +309,10 @@ A yes for one action. It does not carry over to the next one.
   for now); how a question to another model gets its yes later (each one by the owner, or a daily allowance),
   and whether a critic's question is to be without limits of Claude's as a colleague's now is (D18);
   the suite's name.
-- When a text is ready to be handed in, how much review it gets, and what coordinates the work (D19). Claude's
-  recommended strategy is worked out in `docs/design/hand-in-and-review.md`; nothing in it is decided. Its
-  section 11 has nine questions for the owner, each with Claude's recommendation: what counts as handed in;
-  the six words for how we know a thing; whether the literature may be spoken of from memory; how many
-  reviewers and from which makers; how much to spend on a text; the coordinator; the owner's own reading of
-  every text; a first trial with nothing posted; corrections after posting.
+- Handing in (D19, D21): the nine questions are answered. What still waits: the owner's approval of the
+  trial's plan, `docs/plans/hand-in-trial-1.md`, with its questions to other models; the owner's word on
+  the page they read before a text goes, once they have seen the first one (answer 7); whether a model of
+  another maker is ever tried for the last look.
 - What becomes of a colleague's suggestion that is taken: round 1's are recorded with Claude's answers in
   `tasks/475edf736ec8/colleagues/round-1.json` and are in no list of ideas (the shape of `ideas.json` waits,
   above).
