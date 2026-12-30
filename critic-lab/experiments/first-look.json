@@ -1,7 +1,7 @@
 {
   "version": 1,
   "id": "first-look",
-  "what": "A first look at two recipes, each put to three models: 'attack' on the five lab items, and 'forecast' on two claims of ours that rest on reasoning by hand. Five items give a first look, not a rate.",
+  "what": "A first look at two recipes: 'attack' on the five lab items, and 'forecast' on two claims of ours that rest on reasoning by hand. It was planned for three models. Two of them, Opus 5.6 and Sonnet 5.6, were each declined the first question by their maker's safeguards, so by the owner's decision of 2026-12-29 the rest is put to Fable 5.2 and Opus 5.5, and the twelve other questions planned for the two that were declined are not asked. Five items give a first look, not a rate.",
   "questions": [
     {
       "recipe": "attack",
@@ -29,6 +29,12 @@
     {
       "recipe": "attack",
       "claim_set": "critic-lab/planted",
+      "claim": "L-3",
+      "model": "opus-5-5"
+    },
+    {
+      "recipe": "attack",
+      "claim_set": "critic-lab/planted",
       "claim": "L-1",
       "model": "fable"
     },
@@ -36,13 +42,7 @@
       "recipe": "attack",
       "claim_set": "critic-lab/planted",
       "claim": "L-1",
-      "model": "opus"
-    },
-    {
-      "recipe": "attack",
-      "claim_set": "critic-lab/planted",
-      "claim": "L-1",
-      "model": "sonnet"
+      "model": "opus-5-5"
     },
     {
       "recipe": "attack",
@@ -54,13 +54,7 @@
       "recipe": "attack",
       "claim_set": "critic-lab/planted",
       "claim": "L-2",
-      "model": "opus"
-    },
-    {
-      "recipe": "attack",
-      "claim_set": "critic-lab/planted",
-      "claim": "L-2",
-      "model": "sonnet"
+      "model": "opus-5-5"
     },
     {
       "recipe": "attack",
@@ -72,13 +66,7 @@
       "recipe": "attack",
       "claim_set": "critic-lab/planted",
       "claim": "L-4",
-      "model": "opus"
-    },
-    {
-      "recipe": "attack",
-      "claim_set": "critic-lab/planted",
-      "claim": "L-4",
-      "model": "sonnet"
+      "model": "opus-5-5"
     },
     {
       "recipe": "attack",
@@ -90,13 +78,7 @@
       "recipe": "attack",
       "claim_set": "critic-lab/planted",
       "claim": "L-5",
-      "model": "opus"
-    },
-    {
-      "recipe": "attack",
-      "claim_set": "critic-lab/planted",
-      "claim": "L-5",
-      "model": "sonnet"
+      "model": "opus-5-5"
     },
     {
       "recipe": "forecast",
@@ -108,13 +90,7 @@
       "recipe": "forecast",
       "claim_set": "tasks/475edf736ec8",
       "claim": "S3",
-      "model": "opus"
-    },
-    {
-      "recipe": "forecast",
-      "claim_set": "tasks/475edf736ec8",
-      "claim": "S3",
-      "model": "sonnet"
+      "model": "opus-5-5"
     },
     {
       "recipe": "forecast",
@@ -126,13 +102,7 @@
       "recipe": "forecast",
       "claim_set": "tasks/475edf736ec8",
       "claim": "S5",
-      "model": "opus"
-    },
-    {
-      "recipe": "forecast",
-      "claim_set": "tasks/475edf736ec8",
-      "claim": "S5",
-      "model": "sonnet"
+      "model": "opus-5-5"
     }
   ]
 }

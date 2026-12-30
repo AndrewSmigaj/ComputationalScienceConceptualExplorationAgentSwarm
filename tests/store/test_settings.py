@@ -27,12 +27,9 @@ tokens = 1000
 
 def test_the_projects_own_settings_load() -> None:
     models = settings.models(CONFIG / "models.toml")
-    assert {key: model.key for key, model in models.items()} == {
-        "fable": "fable",
-        "opus": "opus",
-        "sonnet": "sonnet",
-    }
-    assert len({model.name for model in models.values()}) == 3
+    assert set(models) == {"fable", "opus", "sonnet", "opus-5-5"}
+    assert all(model.key == key for key, model in models.items())
+    assert len({model.name for model in models.values()}) == len(models)
     for yes in settings.yeses(CONFIG / "yes.toml").values():
         assert yes.models <= models.keys()
         assert yes.tokens > 0 and yes.questions_per_model > 0

@@ -12,22 +12,30 @@
 - Changed (approved, 2026-12-29, 12:39): the repository is linked to the owner's public repository on GitHub and
   pushed. Because it is public, nothing private may be in a tracked file: what a carrying program prints word for
   word stays in `runs/raw/` (not tracked), and every answer is cleaned of the private strings before it is written.
+- Changed (approved, 2026-12-29, 17:59; D17): Opus 5.6 and Sonnet 5.6 were each declined a critic's question
+  by their maker's safeguards, so what is left of the plan's questions goes to Fable 5.2 and Opus 5.5 (the
+  model `opus-5-5` of `config/models.toml`). The plan's own text still names the first three models.
 - Each step ends with its check, a commit (files added by name) and this log ticked.
 
 ## State
 
-Steps 0 to 9 done. Step 10 (the first critic experiment) is built, and the three questions the owner's yes
-covered are asked and measured: Fable 5.2 answered and caught the planted mistake; Opus 5.6 and Sonnet 5.6
-did not answer, because their maker's safeguards declined the question in their place. The work is stopped
-for the owner: which models answer the other questions, and the yes for them. Step 11 names the same two
-models, so it waits on the same answer.
+Steps 0 to 9 done. Step 10 (the first critic experiment) is built. Its first three questions are asked and
+measured: Fable 5.2 answered and caught the planted mistake; Opus 5.6 and Sonnet 5.6 did not answer, because
+their maker's safeguards declined the question in their place. The owner then named Fable 5.2 and Opus 5.5
+for what is left (D17, 2026-12-29, 17:59). The experiment has 16 questions now; the 13 that are left are being
+asked one at a time.
 
 ## In flight
 
 Nothing is running. The yes for step 3 (`plan-1-step-3`) is used up: one question to each of the three models.
 So is the yes for the first three questions of step 10 (`plan-1-step-10-first-three`): one question to each
-model, 30,061 tokens of the 60,000 it covered. No yes covers another critic question. A question that failed
-or was declined is not asked again without the owner's word.
+model, 30,061 tokens of the 60,000 it covered. Two entries cover the rest of step 10 (the go-ahead of
+2026-12-29, 17:59): `step-10-rest-fable` (six questions to Fable 5.2, at most 111,300 tokens) and
+`step-10-rest-opus-5-5` (seven to Opus 5.5, at most 130,700). The next question is sent with
+`python3 tools/devenv.py run suite experiment first-look --ask-next --yes <the entry for its model>`. A question
+that failed or was declined is not asked again without the owner's word. No colleague question (step 11) is
+sent until the owner has seen Claude's reading of which models are the colleagues (`docs/DECISIONS.md`, the
+waiting list).
 
 Where the checks stand (step 5): `python3 tools/devenv.py run suite checks` lists all ten real checks as passing
 and fresh. After a change to a script, a Lean file or a declaration: `suite check <claim set> --stale`.
@@ -57,11 +65,10 @@ hypothesis, steps 2 and 3; L-3 the real slip of run 2 as an unjustified step, st
 6). L-1 is the sound version of L-2 and L-5 of L-4, word for word but for the mistake. The three telling checks
 of `critic-lab/keys` pass and are fresh. A worst-case `attack` question on an item is estimated at 10,600 to
 11,300 tokens for Opus 5.6 as first worded (about 19,400 since step 10). The experiment `first-look`
-(`critic-lab/experiments/first-look.json`, 21 questions) has its first three asked;
+(`critic-lab/experiments/first-look.json`, 16 questions since D17) has its first three asked;
 `python3 tools/devenv.py run suite experiment first-look` prints each question's outcome and the scoreboard.
 Question 1 is read (caught); 2 and 3 show as declined by the model asked. The next question is number 4
-(`attack` on L-1 by Fable 5.2); `suite experiment first-look --ask-next --yes <id>` would send it, and no yes
-covers it.
+(`attack` on L-3 by Opus 5.5).
 
 Found while writing L-3, not changed yet: the real W-3 (`tasks/184b0b566a05/claims.json`, steps 2 to 4) says
 each slice "equals a count" on the yes-tests and on the no-tests kept, and swaps the slice for "that count".

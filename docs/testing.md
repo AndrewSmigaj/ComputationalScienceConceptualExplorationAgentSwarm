@@ -145,8 +145,9 @@ hold, and with 2 when it refuses (the reason on the error stream).
   head of `src/suite/domain/experiments.py` and in the table of cases in `tests/domain/test_experiments.py`.
 - **Two recipes, two views.** `attack` is shown a claim's statement and steps; `forecast` is shown only the
   question written for the claim and the names of the numbers wanted, never the statement or a number of
-  ours. `tests/critics/test_first_look.py` reads the real experiment: its 21 questions are the ones the plan
-  names, each can be asked, and no forecast it sends holds our answer.
+  ours. `tests/critics/test_first_look.py` reads the real experiment: its 16 questions are the first three the
+  plan names and then the ones the owner decided on (D17), each can be asked, and no forecast it sends holds
+  our answer.
 - The lab's folders `planted` and `keys` are claim sets; `experiments` is not, and is not read as one
   (`LAB_CLAIM_SETS` in `src/suite/app.py`).
 

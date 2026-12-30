@@ -21,3 +21,23 @@ roles = ["critic"]
 models = ["fable", "opus", "sonnet"]
 questions_per_model = 1
 tokens = 60000
+
+[[yes]]
+id = "step-10-rest-fable"
+given = "2026-12-29 17:59"
+record = "docs/DECISIONS.md, the table of go-aheads: the row of 2026-12-29, 17:59"
+covers = "Step 10, the rest of the first critic experiment: the six questions left for Fable 5.2. The limit is the sum of their worst cases."
+roles = ["critic"]
+models = ["fable"]
+questions_per_model = 6
+tokens = 111300
+
+[[yes]]
+id = "step-10-rest-opus-5-5"
+given = "2026-12-29 17:59"
+record = "docs/DECISIONS.md, the table of go-aheads: the row of 2026-12-29, 17:59"
+covers = "Step 10, the rest of the first critic experiment: seven questions to Opus 5.5, asked in the place of Opus 5.6 (its six, and the one Opus 5.6 was declined). The limit is the sum of their worst cases."
+roles = ["critic"]
+models = ["opus-5-5"]
+questions_per_model = 7
+tokens = 130700

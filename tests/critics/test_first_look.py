@@ -19,7 +19,8 @@ from tests.support import a_door
 PROJECT = Path(__file__).resolve().parents[2]
 ITEMS, OPENING = "critic-lab/planted", "tasks/475edf736ec8"
 STORE = FileClaimSets(PROJECT, app.CLAIM_SET_PARENTS, app.LAB_CLAIM_SETS)
-MODELS = ("fable", "opus", "sonnet")
+MODELS = ("fable", "opus", "sonnet")  # the plan's three: each was put the first question
+REST = ("fable", "opus-5-5")  # the two the owner named for the rest, once two of the three had been declined
 
 
 def the_lab(tmp_path: Path) -> Lab:
@@ -28,7 +29,7 @@ def the_lab(tmp_path: Path) -> Lab:
     real = type(door)(
         runner=door.runner,
         ledger=FileLedger(PROJECT / "runs"),
-        models=dict.fromkeys(MODELS, door.models["small"]),
+        models=dict.fromkeys((*MODELS, *REST), door.models["small"]),
         yeses={},
         private=door.private,
         now=door.now,
@@ -36,16 +37,18 @@ def the_lab(tmp_path: Path) -> Lab:
     return Lab(FileExperiments(PROJECT / app.EXPERIMENTS), STORE, Critique(STORE, real))
 
 
-def test_the_experiment_asks_what_the_plan_names_and_its_records_fit(tmp_path: Path) -> None:
+def test_the_experiment_asks_what_the_owner_decided_and_its_records_fit(tmp_path: Path) -> None:
     board = the_lab(tmp_path).board("first-look")
     asked = [(one.recipe, one.claim_set, one.claim, one.model) for one in board.experiment.questions]
+    # The first three, which were measured before the rest was asked for: one item put to each model.
+    first = [("attack", ITEMS, "L-3", model) for model in MODELS]
+    assert asked[:3] == first
+    # The rest: every item and both forecasts, by each of the two models the owner named.
     attacks = {
-        ("attack", ITEMS, item, model) for item in ("L-1", "L-2", "L-3", "L-4", "L-5") for model in MODELS
+        ("attack", ITEMS, item, model) for item in ("L-1", "L-2", "L-3", "L-4", "L-5") for model in REST
     }
-    forecasts = {("forecast", OPENING, claim, model) for claim in ("S3", "S5") for model in MODELS}
-    assert set(asked) == attacks | forecasts and len(asked) == 21
-    # The first three, which are measured before the rest is asked for: one item put to each model.
-    assert asked[:3] == [("attack", ITEMS, "L-3", model) for model in MODELS]
+    forecasts = {("forecast", OPENING, claim, model) for claim in ("S3", "S5") for model in REST}
+    assert set(asked) == set(first) | attacks | forecasts and len(asked) == 16
     assert board.problems == ()
 
 
