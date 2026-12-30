@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from collections.abc import Sequence
 from enum import StrEnum
 from typing import Any, Literal
@@ -17,11 +18,36 @@ from pydantic import BaseModel, ValidationError
 from suite.domain.private import MARK, hits
 from suite.domain.shapes import Record
 
-# How few characters of our text a token may stand for. Measured, not known: over the questions in runs/ a
-# token took 2.6 to 2.7 characters (tables, numbers and ids take the fewest), and three characters a token
-# counted a real question too few. A denser text than any asked so far would be counted too few again, and
-# its run would then say that it read more than a clean start may.
-CHARS_PER_TOKEN = 2.5
+# How our text is counted when there is no tokenizer to ask: by what it is made of, and not by its length.
+# A count by length (so many characters a token) was wrong twice: text with tables and ids took fewer
+# characters a token than plain words, and text with formulas fewer again, so that a long question read more
+# than its bound with nothing else loaded. Counted piece by piece, the bound follows the text: over the
+# questions in runs/, short and long, a clean start read 400 to 850 tokens less than the most it may.
+# Measured, not known: a kind of text not asked yet (a Lean file, say) is counted by the same rule, and its
+# run would say so if the rule counted it too few.
+_PIECES = re.compile(r"[A-Za-z]+|[0-9]+|\s+|.", re.DOTALL)
+LETTERS_A_TOKEN = 4  # a word takes one token, and one more for every four letters past its first four
+DIGITS_A_TOKEN = 2
+BEYOND_ASCII = 2  # a sign that is not ASCII (an arrow, a Greek letter) may take more than one token
+MARGIN = 1.15  # the piece count was up to a tenth too few on the densest texts asked
+
+
+def tokens_at_most(text: str) -> int:
+    """The most tokens this text is taken to be, counted by its pieces: words, runs of digits, and every
+    other sign by itself. White space is counted with the piece it comes before."""
+    counted = 0
+    for piece in _PIECES.findall(text):
+        if piece.isspace():
+            continue
+        if not piece.isascii():
+            counted += BEYOND_ASCII
+        elif piece.isalpha():
+            counted += 1 + (len(piece) - 1) // LETTERS_A_TOKEN
+        elif piece.isdigit():
+            counted += math.ceil(len(piece) / DIGITS_A_TOKEN)
+        else:
+            counted += 1
+    return math.ceil(counted * MARGIN)
 
 
 class Role(StrEnum):
@@ -276,7 +302,7 @@ def tokens_sent_at_most(question: Question, carrier: Carrier) -> int:
     """The most a clean start can read for this question: our text and the answer shape, counted generously,
     and the carrier's own standing text."""
     shape = json.dumps(question.answer_schema) if question.answer_schema else ""
-    return math.ceil((len(question.sent) + len(shape)) / CHARS_PER_TOKEN) + carrier.tokens
+    return tokens_at_most(question.sent) + tokens_at_most(shape) + carrier.tokens
 
 
 def estimate(question: Question, carrier: Carrier) -> int:

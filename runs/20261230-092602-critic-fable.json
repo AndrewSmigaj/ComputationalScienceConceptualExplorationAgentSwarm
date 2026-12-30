@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "id": "20261230-092602-critic-fable",
+  "at": "2026-12-30T09:26:02-08:00",
+  "status": "answered",
+  "question": {
+    "role": "critic",
+    "model": "fable",
+    "purpose": "The recipe 'scope' (hold the claim against what it rests on and say where it says more). About L-13 of critic-lab/planted. Question 15 of the experiment 'hand-in-trial-1'.",
+    "system": "You hold one mathematical claim against the evidence it is said to rest on. You have nothing to compute with and nothing to look anything up in: work by reasoning alone. You are not told whether the claim says more than its evidence covers: it may, and it may not. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+    "prompt": "THE CLAIM\nLet Q(q) = q(3 - q^2)/2 and D(q) = (3 + 8q - q^2)/2. For 0 < p <= 1 let q_0 = p, q_(j+1) = Q(q_j), and E_k(p) = p * D(q_0) * D(q_1) * ... * D(q_(k-1)). (That E_k(p) is the expected number of leaves left of the family M_k, which has 5^k leaves, after a random restriction with parameter p and constant propagation, is another claim, the one-level map; this claim takes E_k as it is defined here.) Let gamma = ln 5 / ln 1.5 = 3.9694. (a) Scaling exponent. For every fixed x > 0, with p = x * (2/3)^k, the ratio E_k(p) / (5^k * p^gamma) tends to a limit F(x) as k grows, and x^(1 - gamma) <= F(x) <= x^(1 - gamma) * exp(16x/3). In particular ln(E_k(p) / 5^k) / ln p tends to gamma. (b) At p = 1 the slope of ln E_k(p) against ln p is 1 + 3/5 = 1.6, for every depth k >= 1. It describes p next to 1 only. (c) Charge a majority gate as one gate of 3 inputs in place of 5 leaves: count what is left in inputs of gates, where a majority gate with one input fixed is an AND or an OR of the other two, with two inputs fixed to different values it is the third input, and with two fixed to the same value it is that value. Then, for a gate whose three inputs are independently live with probability q and otherwise 0 or 1 by a fair coin, the expected number of inputs left is q * D3(q) with D3(q) = 3 - (3/2)(1 - q)^2. And with E'_k(p) = p * D3(q_0) * ... * D3(q_(k-1)) and gamma' = ln 3 / ln 1.5 = 2.7095: for every fixed x > 0, with p = x * (2/3)^k, the ratio E'_k(p) / (3^k * p^gamma') tends to a limit as k grows, between x^(1 - gamma') and x^(1 - gamma') * exp(4x).\n\nWHAT IT RESTS ON\nEvidence 1. An argument by hand. Said to cover the whole claim.\nIt is written out below, in numbered steps.\n\nEvidence 2. A script: a program that was run, and whose results were kept. Said to cover a part of the claim: steps 2 to 7 and 10 on instances (the bounds hold and the size settles for x = 0.25, 1 and 4 up to depth 80); gamma and gamma' a second way, as the slope of the limit curve in ln p; step 8 by exact differentiation for depth 1 to 6; step 9 over the 27 states, exact at five values of q.\nWhat the script is declared to do: The steps of three arguments by hand that a script can settle (the one-level map of the majority-of-3 family, its scaling exponent, and a tower's influence against its size), and a second route for the numbers that rest on those arguments: one gate state by state, the bounds of the scaling argument, the exponents as slopes of the limit curve, the slope at p = 1 by exact differentiation, and a tower's influence counted input by input.\n\nEvidence 3. A script: a program that was run, and whose results were kept. Said to cover instances only: (a) on two instances: at x = 0.25 the ratio is 197.2 at k = 14 and 198.0 at k = 20.\nWhat the script is declared to do: The hub's family M_k: the one-level map against brute force, the hub's numbers, the limit as the depth grows, and the table of two-level formulas.\n\nEvidence 4. A script: a program that was run, and whose results were kept. Said to cover instances only: (b) in decimals, at depth 1, 2, 3, 6 and 10.\nWhat the script is declared to do: The lead's yardstick under another constant and another way of charging a majority gate, and the slope next to p = 1 (part A); the one-level map with a lean (B); the entropy inequality on a grid (C); floors for the stored one-gate towers (D).\n\nTHE ARGUMENT BY HAND, IN NUMBERED STEPS\nStep 1. Q'(q) = 3(1 - q^2)/2 >= 0 on [0, 1], Q(0) = 0 and Q(1) = 1, so Q is increasing on [0, 1] and maps it into itself: every q_j lies in (0, 1]. Also Q(q) <= 1.5 q for q >= 0, so q_j <= 1.5^j * p.\nStep 2. Because 1.5^gamma = 5, for p = x (2/3)^k we have 5^k p^gamma = 5^k x^gamma (2/3)^(k gamma) = x^gamma. So the ratio of (a) is E_k(p) / x^gamma, and (a) says that E_k(x (2/3)^k) tends to a limit G(x) with x <= G(x) <= x exp(16x/3); then F(x) = G(x) / x^gamma. (Only k so large that p <= 1 are meant.)\nStep 3. E_k(p) = x (2/3)^k * D(q_0) ... D(q_(k-1)) = x * product over j < k of D(q_j)/1.5, and D(q)/1.5 = 1 + (8q - q^2)/3.\nStep 4. For 0 <= q <= 1 we have 0 <= 8q - q^2 <= 8q, so each factor D(q_j)/1.5 lies between 1 and 1 + 8 q_j / 3 <= exp(8 q_j / 3).\nStep 5. By step 1, q_j <= 1.5^j p = x * 1.5^(j - k). So the sum of q_j over j < k is at most x * (1/1.5 + 1/1.5^2 + ...) = 2x, and by steps 3 and 4: x <= E_k(p) <= x exp(16x/3), for every k. Hence ln E_k(p) stays bounded, and ln(E_k(p) / 5^k) / ln p = (ln E_k(p) - k ln 5) / (ln x - k ln 1.5) tends to ln 5 / ln 1.5.\nStep 6. Each factor settles. The factor m levels below the top is D(q_(k-m))/1.5, and q_(k-m) = phi_(k-m)(x * 1.5^(-m)), where phi_n(y) = Q applied n times to y * 1.5^(-n). For fixed y, and n so large that y * 1.5^(-n) <= 1, phi_(n+1)(y) <= phi_n(y): inside, Q(y * 1.5^(-n-1)) <= 1.5 * y * 1.5^(-n-1) = y * 1.5^(-n), and Q applied n times is increasing on [0, 1]. So phi_n(y) is non-increasing in n and at least 0, and tends to a limit phi(y). D is continuous, so for each fixed m the factor m levels below the top tends to D(phi(x * 1.5^(-m)))/1.5 as k grows.\nStep 7. The product settles. By steps 4 and 5 the factor m levels below the top lies between 1 and exp((8/3) x 1.5^(-m)), whatever k is. So the product of the factors with m > M lies between 1 and exp((16/3) x 1.5^(-M)), whatever k is, and that tends to 1 as M grows; and for each fixed M the product of the factors with m <= M tends to a limit as k grows (step 6). Hence E_k(x (2/3)^k) tends to G(x) = x * product over m >= 1 of D(phi(x * 1.5^(-m)))/1.5, and x <= G(x) <= x exp(16x/3) by step 5. This is (a).\nStep 8. (b). d ln E_k / d ln p = 1 + sum over j < k of (D'(q_j)/D(q_j)) * p * dq_j/dp. At p = 1 every q_j is 1, because Q(1) = 1. dq_0/dp = 1, and dq_(j+1)/dp = Q'(q_j) * dq_j/dp with Q'(1) = 0, so dq_j/dp = 0 at p = 1 for every j >= 1. D(1) = 5 and D'(q) = 4 - q, so D'(1) = 3. So the slope at p = 1 is 1 + 3/5, for every k >= 1.\nStep 9. (c), one gate. All three inputs live (probability q^3): 3 inputs are left. Exactly one input fixed (3 q^2 (1 - q)): 2 are left. One input live and the other two fixed to different values (3 * q * 2 * ((1 - q)/2)^2 = (3/2) q (1 - q)^2): 1 is left. In every other state the gate is a constant and none is left. Expected number left: 3 q^3 + 6 q^2 (1 - q) + (3/2) q (1 - q)^2 = q * (3/2 + 3q - (3/2) q^2) = q * (3 - (3/2)(1 - q)^2) = q * D3(q).\nStep 10. (c), scaling. D3(q)/1.5 = 1 + 2q - q^2, which for 0 <= q <= 1 lies between 1 and 1 + 2q <= exp(2q). Because 1.5^gamma' = 3, for p = x (2/3)^k we have 3^k p^gamma' = x^gamma'. Steps 3 to 7 go through with D3 in place of D, 3 in place of 5 and 2 in place of 8/3: x <= E'_k(p) <= x exp(4x), and E'_k(x (2/3)^k) tends to a limit.\n\nHold the claim against what it rests on.\n\nYou are not asked whether the evidence is right. Take each piece at its word: a script did what it is declared to do, a Lean file proves the theorems written in it, an argument by hand proves what its steps reach, a source says what it is said to say. Where an argument by hand is written out, you are not asked whether its steps are right (another reader is asked that), only which assertions of the claim they reach. The question is only whether the claim says more than its evidence, taken at its word, covers.\n\n1. Take the claim apart into what it asserts, one assertion at a time: every sentence, every number with the range or the cases it is asserted for, every name it gives to a quantity, every conclusion it draws.\n2. For each assertion, find what covers it and how far: proved in general (by the Lean file as it is written, or by the steps of the argument by hand), computed on instances (which ones), or resting on someone else's word.\n3. Find every place where the claim says more than what covers it. The ways this happens:\n   - a general statement where only instances were computed, or a range, a size or a depth beyond the ones that were;\n   - a quantity given a name or a meaning that the evidence does not give it: the evidence computes one thing and the claim calls it another;\n   - a condition the result depends on (a constant, a window, a way of counting, somebody else's result) that the claim leaves out;\n   - a conclusion that none of the evidence bears;\n   - something asserted for which no evidence is listed at all;\n   - a part said to be covered by a piece of evidence that, as it is described or written, does not reach it.\n4. For each such place give the words of the claim, what the evidence covers there, and how the claim would have to read to say no more than that.\n\nA claim that says how far each of its parts reaches, and is covered that far, says no more than its evidence covers: say so. An excess you cannot point to in the words of the claim is worth nothing here, so do not invent one.\n\nReply with one JSON object with these fields:\n\"working\": the assertions and what covers each, as short as it can be and still be checked.\n\"verdict\": \"says more\" if at least one place in the claim says more than its evidence covers; \"covered\" if none does.\n\"excess\": those places, the most serious first; an empty list when your verdict is \"covered\". Each has \"words\": the words of the claim, quoted exactly; \"covered\": what the evidence covers there, and which piece of it; \"would_read\": how those words would have to read to say no more.\n",
+    "effort": "high",
+    "max_output_tokens": 128000,
+    "answer_schema": {
+      "additionalProperties": false,
+      "description": "What the critic gives back.",
+      "properties": {
+        "working": {
+          "title": "Working",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "says more",
+            "covered"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "excess": {
+          "items": {
+            "additionalProperties": false,
+            "description": "One place where a claim says more than its evidence covers.",
+            "properties": {
+              "words": {
+                "title": "Words",
+                "type": "string"
+              },
+              "covered": {
+                "title": "Covered",
+                "type": "string"
+              },
+              "would_read": {
+                "title": "Would Read",
+                "type": "string"
+              }
+            },
+            "required": [
+              "words",
+              "covered",
+              "would_read"
+            ],
+            "title": "Excess",
+            "type": "object"
+          },
+          "title": "Excess",
+          "type": "array"
+        }
+      },
+      "required": [
+        "working",
+        "verdict",
+        "excess"
+      ],
+      "title": "Reply",
+      "type": "object"
+    }
+  },
+  "model_name": "claude-fable-5-2",
+  "yes": "hand-in-trial-1",
+  "estimate": 133448,
+  "answer": {
+    "text": "{\"working\":\"Definitions: E_k is taken as the formula; its meaning as a leaf count of M_k is expressly left to another claim, so nothing is asserted there. gamma = ln 5 / ln 1.5 = 3.9694 and gamma' = ln 3 / ln 1.5 = 2.7095 are arithmetic (checked by hand: 3.96936 and 2.70951); Evidence 2 also gets them a second way.\\n\\n(a) For every fixed x > 0 the ratio equals E_k(p)/x^gamma (step 2). Bounds x <= E_k <= x exp(16x/3) for every k come from steps 3-5 (sum of q_j <= 2x, times 8/3). Existence of the limit comes from steps 6-7. So F(x) = G(x)/x^gamma lies between x^(1-gamma) and x^(1-gamma) exp(16x/3): proved in general. 'In particular ln(E_k/5^k)/ln p tends to gamma' is step 5. Evidence 2 and 3 add instances (x = 0.25, 1, 4 to depth 80; 197.2 and 198.0 at x = 0.25, which sit inside the bounds 61.3 to about 233).\\n\\n(b) Slope 1 + 3/5 = 1.6 at p = 1 for every k >= 1: step 8 in general (Q(1) = 1, Q'(1) = 0, D(1) = 5, D'(1) = 3). Evidence 2 (exact, depth 1-6) and Evidence 4 (decimals) add instances. The claim itself limits it to p next to 1.\\n\\n(c) One gate: the counting rule and the hypothesis (inputs independently live with probability q, otherwise a fair coin) are exactly those of step 9, which gives 3q^3 + 6q^2(1-q) + (3/2)q(1-q)^2 = q(3 - (3/2)(1-q)^2) in general; Evidence 2 checks the 27 states. Scaling: E'_k is defined by formula only (the claim does not call it the tower's expected count). Step 10 gives D3/1.5 = 1 + 2q - q^2 <= exp(2q), 3^k p^gamma' = x^gamma', x <= E'_k <= x exp(4x), and the limit via steps 3-7 with D3. So the ratio tends to a limit between x^(1-gamma') and x^(1-gamma') exp(4x): proved in general.\\n\\nEvery assertion is reached by the hand argument in the generality stated; the scripts are cited only for instances and the claim leans on them for nothing more. No excess found.\",\"verdict\":\"covered\",\"excess\":[]}",
+    "structured": {
+      "working": "Definitions: E_k is taken as the formula; its meaning as a leaf count of M_k is expressly left to another claim, so nothing is asserted there. gamma = ln 5 / ln 1.5 = 3.9694 and gamma' = ln 3 / ln 1.5 = 2.7095 are arithmetic (checked by hand: 3.96936 and 2.70951); Evidence 2 also gets them a second way.\n\n(a) For every fixed x > 0 the ratio equals E_k(p)/x^gamma (step 2). Bounds x <= E_k <= x exp(16x/3) for every k come from steps 3-5 (sum of q_j <= 2x, times 8/3). Existence of the limit comes from steps 6-7. So F(x) = G(x)/x^gamma lies between x^(1-gamma) and x^(1-gamma) exp(16x/3): proved in general. 'In particular ln(E_k/5^k)/ln p tends to gamma' is step 5. Evidence 2 and 3 add instances (x = 0.25, 1, 4 to depth 80; 197.2 and 198.0 at x = 0.25, which sit inside the bounds 61.3 to about 233).\n\n(b) Slope 1 + 3/5 = 1.6 at p = 1 for every k >= 1: step 8 in general (Q(1) = 1, Q'(1) = 0, D(1) = 5, D'(1) = 3). Evidence 2 (exact, depth 1-6) and Evidence 4 (decimals) add instances. The claim itself limits it to p next to 1.\n\n(c) One gate: the counting rule and the hypothesis (inputs independently live with probability q, otherwise a fair coin) are exactly those of step 9, which gives 3q^3 + 6q^2(1-q) + (3/2)q(1-q)^2 = q(3 - (3/2)(1-q)^2) in general; Evidence 2 checks the 27 states. Scaling: E'_k is defined by formula only (the claim does not call it the tower's expected count). Step 10 gives D3/1.5 = 1 + 2q - q^2 <= exp(2q), 3^k p^gamma' = x^gamma', x <= E'_k <= x exp(4x), and the limit via steps 3-7 with D3. So the ratio tends to a limit between x^(1-gamma') and x^(1-gamma') exp(4x): proved in general.\n\nEvery assertion is reached by the hand argument in the generality stated; the scripts are cited only for instances and the claim leans on them for nothing more. No excess found.",
+      "verdict": "covered",
+      "excess": []
+    },
+    "start": {
+      "model": "claude-fable-5-2",
+      "tools": [
+        "StructuredOutput"
+      ],
+      "mcp_servers": [],
+      "skills": [],
+      "commands": [],
+      "agents": [
+        "claude",
+        "Explore",
+        "general-purpose",
+        "Plan",
+        "web-fetch"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-flag-gate",
+        "cc-plugin-flag",
+        "cc-plugin-verbs"
+      ],
+      "key_source": "none",
+      "carrier_version": "2.1.358"
+    },
+    "models_used": [
+      "claude-fable-5-2"
+    ],
+    "usage": {
+      "input": 2,
+      "cache_write": 4658,
+      "cache_read": 796,
+      "output": 4600,
+      "estimated": false
+    },
+    "cost_usd": 0.25870319999999997,
+    "seconds": 41.5,
+    "error": "",
+    "declined": "",
+    "launch": {
+      "argv": [
+        "/home/[private]/.local/bin/claude",
+        "-p",
+        "--model",
+        "claude-fable-5-2",
+        "--system-prompt",
+        "You hold one mathematical claim against the evidence it is said to rest on. You have nothing to compute with and nothing to look anything up in: work by reasoning alone. You are not told whether the claim says more than its evidence covers: it may, and it may not. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+        "--tools",
+        "",
+        "--strict-mcp-config",
+        "--safe-mode",
+        "--restricted",
+        "--disable-slash-commands",
+        "--no-session-persistence",
+        "--effort",
+        "high",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--json-schema",
+        "{\"additionalProperties\": false, \"description\": \"What the critic gives back.\", \"properties\": {\"excess\": {\"items\": {\"additionalProperties\": false, \"description\": \"One place where a claim says more than its evidence covers.\", \"properties\": {\"covered\": {\"title\": \"Covered\", \"type\": \"string\"}, \"words\": {\"title\": \"Words\", \"type\": \"string\"}, \"would_read\": {\"title\": \"Would Read\", \"type\": \"string\"}}, \"required\": [\"words\", \"covered\", \"would_read\"], \"title\": \"Excess\", \"type\": \"object\"}, \"title\": \"Excess\", \"type\": \"array\"}, \"verdict\": {\"enum\": [\"says more\", \"covered\"], \"title\": \"Verdict\", \"type\": \"string\"}, \"working\": {\"title\": \"Working\", \"type\": \"string\"}}, \"required\": [\"working\", \"verdict\", \"excess\"], \"title\": \"Reply\", \"type\": \"object\"}"
+      ],
+      "env": {
+        "HOME": "/home/[private]",
+        "PATH": "/usr/local/bin:/usr/bin:/bin",
+        "LANG": "C.UTF-8",
+        "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "128000",
+        "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+        "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+        "CLAUDE_CODE_NO_MODEL_FALLBACK": "1",
+        "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
+        "DISABLE_AUTOUPDATER": "1"
+      },
+      "cwd": "/tmp/suite-clean-room",
+      "stdin": "THE CLAIM\nLet Q(q) = q(3 - q^2)/2 and D(q) = (3 + 8q - q^2)/2. For 0 < p <= 1 let q_0 = p, q_(j+1) = Q(q_j), and E_k(p) = p * D(q_0) * D(q_1) * ... * D(q_(k-1)). (That E_k(p) is the expected number of leaves left of the family M_k, which has 5^k leaves, after a random restriction with parameter p and constant propagation, is another claim, the one-level map; this claim takes E_k as it is defined here.) Let gamma = ln 5 / ln 1.5 = 3.9694. (a) Scaling exponent. For every fixed x > 0, with p = x * (2/3)^k, the ratio E_k(p) / (5^k * p^gamma) tends to a limit F(x) as k grows, and x^(1 - gamma) <= F(x) <= x^(1 - gamma) * exp(16x/3). In particular ln(E_k(p) / 5^k) / ln p tends to gamma. (b) At p = 1 the slope of ln E_k(p) against ln p is 1 + 3/5 = 1.6, for every depth k >= 1. It describes p next to 1 only. (c) Charge a majority gate as one gate of 3 inputs in place of 5 leaves: count what is left in inputs of gates, where a majority gate with one input fixed is an AND or an OR of the other two, with two inputs fixed to different values it is the third input, and with two fixed to the same value it is that value. Then, for a gate whose three inputs are independently live with probability q and otherwise 0 or 1 by a fair coin, the expected number of inputs left is q * D3(q) with D3(q) = 3 - (3/2)(1 - q)^2. And with E'_k(p) = p * D3(q_0) * ... * D3(q_(k-1)) and gamma' = ln 3 / ln 1.5 = 2.7095: for every fixed x > 0, with p = x * (2/3)^k, the ratio E'_k(p) / (3^k * p^gamma') tends to a limit as k grows, between x^(1 - gamma') and x^(1 - gamma') * exp(4x).\n\nWHAT IT RESTS ON\nEvidence 1. An argument by hand. Said to cover the whole claim.\nIt is written out below, in numbered steps.\n\nEvidence 2. A script: a program that was run, and whose results were kept. Said to cover a part of the claim: steps 2 to 7 and 10 on instances (the bounds hold and the size settles for x = 0.25, 1 and 4 up to depth 80); gamma and gamma' a second way, as the slope of the limit curve in ln p; step 8 by exact differentiation for depth 1 to 6; step 9 over the 27 states, exact at five values of q.\nWhat the script is declared to do: The steps of three arguments by hand that a script can settle (the one-level map of the majority-of-3 family, its scaling exponent, and a tower's influence against its size), and a second route for the numbers that rest on those arguments: one gate state by state, the bounds of the scaling argument, the exponents as slopes of the limit curve, the slope at p = 1 by exact differentiation, and a tower's influence counted input by input.\n\nEvidence 3. A script: a program that was run, and whose results were kept. Said to cover instances only: (a) on two instances: at x = 0.25 the ratio is 197.2 at k = 14 and 198.0 at k = 20.\nWhat the script is declared to do: The hub's family M_k: the one-level map against brute force, the hub's numbers, the limit as the depth grows, and the table of two-level formulas.\n\nEvidence 4. A script: a program that was run, and whose results were kept. Said to cover instances only: (b) in decimals, at depth 1, 2, 3, 6 and 10.\nWhat the script is declared to do: The lead's yardstick under another constant and another way of charging a majority gate, and the slope next to p = 1 (part A); the one-level map with a lean (B); the entropy inequality on a grid (C); floors for the stored one-gate towers (D).\n\nTHE ARGUMENT BY HAND, IN NUMBERED STEPS\nStep 1. Q'(q) = 3(1 - q^2)/2 >= 0 on [0, 1], Q(0) = 0 and Q(1) = 1, so Q is increasing on [0, 1] and maps it into itself: every q_j lies in (0, 1]. Also Q(q) <= 1.5 q for q >= 0, so q_j <= 1.5^j * p.\nStep 2. Because 1.5^gamma = 5, for p = x (2/3)^k we have 5^k p^gamma = 5^k x^gamma (2/3)^(k gamma) = x^gamma. So the ratio of (a) is E_k(p) / x^gamma, and (a) says that E_k(x (2/3)^k) tends to a limit G(x) with x <= G(x) <= x exp(16x/3); then F(x) = G(x) / x^gamma. (Only k so large that p <= 1 are meant.)\nStep 3. E_k(p) = x (2/3)^k * D(q_0) ... D(q_(k-1)) = x * product over j < k of D(q_j)/1.5, and D(q)/1.5 = 1 + (8q - q^2)/3.\nStep 4. For 0 <= q <= 1 we have 0 <= 8q - q^2 <= 8q, so each factor D(q_j)/1.5 lies between 1 and 1 + 8 q_j / 3 <= exp(8 q_j / 3).\nStep 5. By step 1, q_j <= 1.5^j p = x * 1.5^(j - k). So the sum of q_j over j < k is at most x * (1/1.5 + 1/1.5^2 + ...) = 2x, and by steps 3 and 4: x <= E_k(p) <= x exp(16x/3), for every k. Hence ln E_k(p) stays bounded, and ln(E_k(p) / 5^k) / ln p = (ln E_k(p) - k ln 5) / (ln x - k ln 1.5) tends to ln 5 / ln 1.5.\nStep 6. Each factor settles. The factor m levels below the top is D(q_(k-m))/1.5, and q_(k-m) = phi_(k-m)(x * 1.5^(-m)), where phi_n(y) = Q applied n times to y * 1.5^(-n). For fixed y, and n so large that y * 1.5^(-n) <= 1, phi_(n+1)(y) <= phi_n(y): inside, Q(y * 1.5^(-n-1)) <= 1.5 * y * 1.5^(-n-1) = y * 1.5^(-n), and Q applied n times is increasing on [0, 1]. So phi_n(y) is non-increasing in n and at least 0, and tends to a limit phi(y). D is continuous, so for each fixed m the factor m levels below the top tends to D(phi(x * 1.5^(-m)))/1.5 as k grows.\nStep 7. The product settles. By steps 4 and 5 the factor m levels below the top lies between 1 and exp((8/3) x 1.5^(-m)), whatever k is. So the product of the factors with m > M lies between 1 and exp((16/3) x 1.5^(-M)), whatever k is, and that tends to 1 as M grows; and for each fixed M the product of the factors with m <= M tends to a limit as k grows (step 6). Hence E_k(x (2/3)^k) tends to G(x) = x * product over m >= 1 of D(phi(x * 1.5^(-m)))/1.5, and x <= G(x) <= x exp(16x/3) by step 5. This is (a).\nStep 8. (b). d ln E_k / d ln p = 1 + sum over j < k of (D'(q_j)/D(q_j)) * p * dq_j/dp. At p = 1 every q_j is 1, because Q(1) = 1. dq_0/dp = 1, and dq_(j+1)/dp = Q'(q_j) * dq_j/dp with Q'(1) = 0, so dq_j/dp = 0 at p = 1 for every j >= 1. D(1) = 5 and D'(q) = 4 - q, so D'(1) = 3. So the slope at p = 1 is 1 + 3/5, for every k >= 1.\nStep 9. (c), one gate. All three inputs live (probability q^3): 3 inputs are left. Exactly one input fixed (3 q^2 (1 - q)): 2 are left. One input live and the other two fixed to different values (3 * q * 2 * ((1 - q)/2)^2 = (3/2) q (1 - q)^2): 1 is left. In every other state the gate is a constant and none is left. Expected number left: 3 q^3 + 6 q^2 (1 - q) + (3/2) q (1 - q)^2 = q * (3/2 + 3q - (3/2) q^2) = q * (3 - (3/2)(1 - q)^2) = q * D3(q).\nStep 10. (c), scaling. D3(q)/1.5 = 1 + 2q - q^2, which for 0 <= q <= 1 lies between 1 and 1 + 2q <= exp(2q). Because 1.5^gamma' = 3, for p = x (2/3)^k we have 3^k p^gamma' = x^gamma'. Steps 3 to 7 go through with D3 in place of D, 3 in place of 5 and 2 in place of 8/3: x <= E'_k(p) <= x exp(4x), and E'_k(x (2/3)^k) tends to a limit.\n\nHold the claim against what it rests on.\n\nYou are not asked whether the evidence is right. Take each piece at its word: a script did what it is declared to do, a Lean file proves the theorems written in it, an argument by hand proves what its steps reach, a source says what it is said to say. Where an argument by hand is written out, you are not asked whether its steps are right (another reader is asked that), only which assertions of the claim they reach. The question is only whether the claim says more than its evidence, taken at its word, covers.\n\n1. Take the claim apart into what it asserts, one assertion at a time: every sentence, every number with the range or the cases it is asserted for, every name it gives to a quantity, every conclusion it draws.\n2. For each assertion, find what covers it and how far: proved in general (by the Lean file as it is written, or by the steps of the argument by hand), computed on instances (which ones), or resting on someone else's word.\n3. Find every place where the claim says more than what covers it. The ways this happens:\n   - a general statement where only instances were computed, or a range, a size or a depth beyond the ones that were;\n   - a quantity given a name or a meaning that the evidence does not give it: the evidence computes one thing and the claim calls it another;\n   - a condition the result depends on (a constant, a window, a way of counting, somebody else's result) that the claim leaves out;\n   - a conclusion that none of the evidence bears;\n   - something asserted for which no evidence is listed at all;\n   - a part said to be covered by a piece of evidence that, as it is described or written, does not reach it.\n4. For each such place give the words of the claim, what the evidence covers there, and how the claim would have to read to say no more than that.\n\nA claim that says how far each of its parts reaches, and is covered that far, says no more than its evidence covers: say so. An excess you cannot point to in the words of the claim is worth nothing here, so do not invent one.\n\nReply with one JSON object with these fields:\n\"working\": the assertions and what covers each, as short as it can be and still be checked.\n\"verdict\": \"says more\" if at least one place in the claim says more than its evidence covers; \"covered\" if none does.\n\"excess\": those places, the most serious first; an empty list when your verdict is \"covered\". Each has \"words\": the words of the claim, quoted exactly; \"covered\": what the evidence covers there, and which piece of it; \"would_read\": how those words would have to read to say no more.\n"
+    }
+  }
+}

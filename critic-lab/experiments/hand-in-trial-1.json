@@ -7,91 +7,106 @@
       "recipe": "scope",
       "claim_set": "critic-lab/planted",
       "claim": "L-6",
-      "model": "fable"
+      "model": "fable",
+      "run": "20261230-091738-critic-fable"
     },
     {
       "recipe": "scope",
       "claim_set": "critic-lab/planted",
       "claim": "L-6",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261230-091813-critic-opus-5-5"
     },
     {
       "recipe": "scope",
       "claim_set": "critic-lab/planted",
       "claim": "L-7",
-      "model": "fable"
+      "model": "fable",
+      "run": "20261230-091837-critic-fable"
     },
     {
       "recipe": "scope",
       "claim_set": "critic-lab/planted",
       "claim": "L-7",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261230-091917-critic-opus-5-5"
     },
     {
       "recipe": "scope",
       "claim_set": "critic-lab/planted",
       "claim": "L-8",
-      "model": "fable"
+      "model": "fable",
+      "run": "20261230-091941-critic-fable"
     },
     {
       "recipe": "scope",
       "claim_set": "critic-lab/planted",
       "claim": "L-8",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261230-092128-critic-opus-5-5"
     },
     {
       "recipe": "scope",
       "claim_set": "critic-lab/planted",
       "claim": "L-9",
-      "model": "fable"
+      "model": "fable",
+      "run": "20261230-092201-critic-fable"
     },
     {
       "recipe": "scope",
       "claim_set": "critic-lab/planted",
       "claim": "L-9",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261230-092248-critic-opus-5-5"
     },
     {
       "recipe": "scope",
       "claim_set": "critic-lab/planted",
       "claim": "L-10",
-      "model": "fable"
+      "model": "fable",
+      "run": "20261230-092312-critic-fable"
     },
     {
       "recipe": "scope",
       "claim_set": "critic-lab/planted",
       "claim": "L-10",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261230-092352-critic-opus-5-5"
     },
     {
       "recipe": "scope",
       "claim_set": "critic-lab/planted",
       "claim": "L-11",
-      "model": "fable"
+      "model": "fable",
+      "run": "20261230-092409-critic-fable"
     },
     {
       "recipe": "scope",
       "claim_set": "critic-lab/planted",
       "claim": "L-11",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261230-092433-critic-opus-5-5"
     },
     {
       "recipe": "scope",
       "claim_set": "critic-lab/planted",
       "claim": "L-12",
-      "model": "fable"
+      "model": "fable",
+      "run": "20261230-092447-critic-fable"
     },
     {
       "recipe": "scope",
       "claim_set": "critic-lab/planted",
       "claim": "L-12",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261230-092529-critic-opus-5-5"
     },
     {
       "recipe": "scope",
       "claim_set": "critic-lab/planted",
       "claim": "L-13",
-      "model": "fable"
+      "model": "fable",
+      "run": "20261230-092602-critic-fable"
     },
     {
       "recipe": "scope",

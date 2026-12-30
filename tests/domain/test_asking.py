@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import math
 
 import pytest
 
 from suite.domain.asking import (
+    MARGIN,
     NO_RESULT,
     Answer,
     Launch,
@@ -22,6 +24,7 @@ from suite.domain.asking import (
     read_again,
     refusal,
     start_findings,
+    tokens_at_most,
     tokens_sent_at_most,
     uncovered,
     unsendable,
@@ -159,16 +162,39 @@ def test_the_tokens_a_yes_allows_run_out() -> None:
     assert reason is not None and f"8600 are spent and this one may take {needed}" in reason
 
 
-def test_the_estimate_is_our_text_counted_generously_the_carriers_and_the_most_the_model_may_write() -> None:
-    question = a_question(system="s" * 300, prompt="p" * 300, max_output_tokens=4_000)
+@pytest.mark.parametrize(
+    ("text", "pieces"),
+    [
+        ("", 0),
+        ("a cat sat", 3),  # a word is one token; the white space between words is none
+        ("extraordinary", 4),  # and one more for every four letters past its first four
+        ("3.9694", 4),  # digits two a token, and the point by itself
+        ("q_(j+1) = Q(q_j)", 14),  # a formula: every sign by itself, which is why it takes the most
+        ("x \u2264 y", 4),  # a sign beyond ASCII is counted as two
+    ],
+)
+def test_our_text_is_counted_by_what_it_is_made_of_and_then_generously(text: str, pieces: int) -> None:
+    assert tokens_at_most(text) == math.ceil(pieces * MARGIN)
+
+
+def test_a_formula_is_counted_as_more_tokens_than_as_many_characters_of_plain_words() -> None:
+    """The fault this count mends: a bound by length took a long question with formulas for a start that
+    had read more than its question."""
+    formula = "q_(j+1) = Q(q_j), E_k(p) = p * D(q_0) * D(q_1) * ... * D(q_(k-1))"
+    words = "the expected number of leaves that are left after a random restrict"
+    assert len(words) >= len(formula) and tokens_at_most(formula) > 2 * tokens_at_most(words)
+
+
+def test_the_estimate_is_our_text_the_carriers_and_the_most_the_model_may_write() -> None:
+    question = a_question(max_output_tokens=4_000)
     ours = tokens_sent_at_most(question, CARRIER) - CARRIER.tokens
-    # Generous: a real question took a token for every 2.6 characters, so three characters a token is too few.
-    assert 600 / 2.6 < ours <= 600 / 2
+    assert ours == tokens_at_most(question.sent) > 0
     assert estimate(question, CARRIER) == ours + CARRIER.tokens + 4_000
-    # An answer shape is counted as the same number of characters of text would be.
-    as_text = a_question(system="s" * 300, prompt="p" * 300 + json.dumps(SHAPE))
-    with_shape = a_question(system="s" * 300, prompt="p" * 300, answer_schema=SHAPE)
-    assert tokens_sent_at_most(with_shape, CARRIER) == tokens_sent_at_most(as_text, CARRIER)
+    # An answer shape is counted as its text would be.
+    with_shape = a_question(max_output_tokens=4_000, answer_schema=SHAPE)
+    assert (
+        tokens_sent_at_most(with_shape, CARRIER) == ours + tokens_at_most(json.dumps(SHAPE)) + CARRIER.tokens
+    )
 
 
 def test_a_clean_start_has_no_findings() -> None:

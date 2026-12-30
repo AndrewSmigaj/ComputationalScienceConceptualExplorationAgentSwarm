@@ -327,3 +327,35 @@ failed. Restored, all pass. `suite validate`: the lab's two folders and the open
 
 **Not tested:** whether the reading rule in the key (which objections count as the mistake) is easy to
 apply; it is applied by hand when the answers are in.
+
+### 2026-12-30, 09:33 — the first fifteen questions; a fault in a safeguard of ours found and mended
+
+**The first two by hand** (the same item to each model): both came back in the shape asked for, so the
+fixed answer shape with a list of objects works through the real carrier. Then the rest as one run.
+
+**The run stopped by itself at question 15,** as it is built to. The answer was there, and the door called
+the run "not clean" for one reason: "it read 5456 tokens, and a clean start reads at most 5448". Nothing
+else was found: no tool, no skill, no other model, none of the carrier's tells.
+
+**It was the bound, not the run.** The door took our text to be at most one token for every 2.5
+characters. Text full of formulas takes more tokens than that, and question 15 is the longest and the most
+formula-laden so far (a statement with its ten steps), so its own text passed the bound by 8 tokens. The
+same fault was mended once before by lowering the number (from 3 to 2.5, on 2026-12-29); a number of
+characters a token is the wrong kind of rule. **Mended at the root:** our text is now counted by what it
+is made of (words, runs of digits, every other sign by itself), with a margin
+(`tokens_at_most` in `src/suite/domain/asking.py`). Over all 37 runs in the log, short and long, a clean
+start now reads 418 to 840 tokens less than the most it may, question 15 among them at 637; the three runs
+that really read more than their question (two declined and tried again, one lost) are still found, by
+2,700 tokens and more.
+
+- **Test first:** two guards over the real log of runs (`tests/models/test_claude_code.py`): no clean start
+  reads more than it may, and none reads more than 1,000 tokens less, so that an instruction file read with
+  a question would show. Both failed on question 15's run before the change and pass after it.
+- The run of question 15 is unchanged in `runs/`. Whether a run was clean is worked out from its record
+  each time, so it now reads as clean. It was not asked again.
+- **Not known:** how a Lean file is counted. None has been sent yet; the two `scope` questions on S1 and
+  S4 will be the first. If the count is too low there, the run says so and stops.
+
+**The shared computer.** Another session started a timing measurement at 09:23, while the run was going
+(it had started at 09:18). From here each question waits its turn (`mlock heavy`), so none runs during
+somebody's measurement.

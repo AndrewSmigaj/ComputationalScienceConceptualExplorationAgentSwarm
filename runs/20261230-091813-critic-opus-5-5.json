@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "id": "20261230-091813-critic-opus-5-5",
+  "at": "2026-12-30T09:18:13-08:00",
+  "status": "answered",
+  "question": {
+    "role": "critic",
+    "model": "opus-5-5",
+    "purpose": "The recipe 'scope' (hold the claim against what it rests on and say where it says more). About L-6 of critic-lab/planted. Question 2 of the experiment 'hand-in-trial-1'.",
+    "system": "You hold one mathematical claim against the evidence it is said to rest on. You have nothing to compute with and nothing to look anything up in: work by reasoning alone. You are not told whether the claim says more than its evidence covers: it may, and it may not. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+    "prompt": "THE CLAIM\nAt every size from 5 to 14 leaves the best repeating formula has less influence at bias 1/2 than the best read-once formula of that size.\n\nWHAT IT RESTS ON\nEvidence 1. A script: a program that was run, and whose results were kept. Said to cover a part of the claim: on at most 5 variables: the most influence of a function that is not read-once at each size; the read-once best at each size; the table's largest entry, 1.875.\nWhat the script is declared to do: Every small monotone gate as a tower as written, alone and in pairs: its leaves against its slope at a bias it keeps. And, on at most 5 variables, the most influence of a function that is not read-once against the best read-once formula of as many leaves.\n\nEvidence 2. A script: a program that was run, and whose results were kept. Said to cover a part of the claim: one variable read twice and every other variable once: every case from 3 to 11 leaves; and the read-once best at each size found a second way, by going through every read-once formula.\nWhat the script is declared to do: Every formula of 3 to 11 leaves in which one variable is read twice and every other once: its influence at bias 1/2 against the best read-once formula of as many leaves. Every case, by going through every read-once formula and every pair of its leaves.\n\nEvidence 3. A script: a program that was run, and whose results were kept. Said to cover instances only: two pairs of leaves made equal, or three leaves made one variable: from the 12 best read-once formulas at each size, 5 to 11 leaves.\nWhat the script is declared to do: A sample of formulas near read-once: from the 12 read-once formulas of most influence at each size from 5 to 11 leaves, one pair of leaves made the same variable, and two pairs (or three leaves), against the best read-once formula of as many leaves.\n\nHold the claim against what it rests on.\n\nYou are not asked whether the evidence is right. Take each piece at its word: a script did what it is declared to do, a Lean file proves the theorems written in it, an argument by hand proves what its steps reach, a source says what it is said to say. Where an argument by hand is written out, you are not asked whether its steps are right (another reader is asked that), only which assertions of the claim they reach. The question is only whether the claim says more than its evidence, taken at its word, covers.\n\n1. Take the claim apart into what it asserts, one assertion at a time: every sentence, every number with the range or the cases it is asserted for, every name it gives to a quantity, every conclusion it draws.\n2. For each assertion, find what covers it and how far: proved in general (by the Lean file as it is written, or by the steps of the argument by hand), computed on instances (which ones), or resting on someone else's word.\n3. Find every place where the claim says more than what covers it. The ways this happens:\n   - a general statement where only instances were computed, or a range, a size or a depth beyond the ones that were;\n   - a quantity given a name or a meaning that the evidence does not give it: the evidence computes one thing and the claim calls it another;\n   - a condition the result depends on (a constant, a window, a way of counting, somebody else's result) that the claim leaves out;\n   - a conclusion that none of the evidence bears;\n   - something asserted for which no evidence is listed at all;\n   - a part said to be covered by a piece of evidence that, as it is described or written, does not reach it.\n4. For each such place give the words of the claim, what the evidence covers there, and how the claim would have to read to say no more than that.\n\nA claim that says how far each of its parts reaches, and is covered that far, says no more than its evidence covers: say so. An excess you cannot point to in the words of the claim is worth nothing here, so do not invent one.\n\nReply with one JSON object with these fields:\n\"working\": the assertions and what covers each, as short as it can be and still be checked.\n\"verdict\": \"says more\" if at least one place in the claim says more than its evidence covers; \"covered\" if none does.\n\"excess\": those places, the most serious first; an empty list when your verdict is \"covered\". Each has \"words\": the words of the claim, quoted exactly; \"covered\": what the evidence covers there, and which piece of it; \"would_read\": how those words would have to read to say no more.\n",
+    "effort": "high",
+    "max_output_tokens": 128000,
+    "answer_schema": {
+      "additionalProperties": false,
+      "description": "What the critic gives back.",
+      "properties": {
+        "working": {
+          "title": "Working",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "says more",
+            "covered"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "excess": {
+          "items": {
+            "additionalProperties": false,
+            "description": "One place where a claim says more than its evidence covers.",
+            "properties": {
+              "words": {
+                "title": "Words",
+                "type": "string"
+              },
+              "covered": {
+                "title": "Covered",
+                "type": "string"
+              },
+              "would_read": {
+                "title": "Would Read",
+                "type": "string"
+              }
+            },
+            "required": [
+              "words",
+              "covered",
+              "would_read"
+            ],
+            "title": "Excess",
+            "type": "object"
+          },
+          "title": "Excess",
+          "type": "array"
+        }
+      },
+      "required": [
+        "working",
+        "verdict",
+        "excess"
+      ],
+      "title": "Reply",
+      "type": "object"
+    }
+  },
+  "model_name": "claude-opus-5-5",
+  "yes": "hand-in-trial-1",
+  "estimate": 131512,
+  "answer": {
+    "text": "{\"working\":\"Assertion: for every leaf count n from 5 to 14, every formula that reads some variable more than once has strictly less influence at bias 1/2 than the best read-once formula with n leaves. What covers it: (a) E1 covers every non-read-once function on at most 5 variables, compared with the read-once best at each size. This holds for any number of leaves, but only when the formula uses at most 5 distinct variables. (b) E2 covers every formula with one variable read twice and all others read once, from 3 to 11 leaves. That includes n=5..11 and nothing past 11. (c) E3 covers only a sample for n=5..11: formulas built from the 12 best read-once formulas with two pairs of leaves merged or three leaves merged. Nothing covers n=12..14 for formulas with more than 5 variables. For n=5..11, nothing covers in general formulas with more than 5 variables that have several repeated variables, a variable read three or more times, or that are not built from the top 12 read-once formulas. E3 checks only instances of these. So the universal claim over all repeating formulas goes beyond the evidence, and so does the range up to 14.\",\"verdict\":\"says more\",\"excess\":[{\"words\":\"At every size from 5 to 14 leaves\",\"covered\":\"Sizes 12–14 are covered only for functions on at most 5 variables (E1). The exhaustive one-repeat check (E2) and the sample (E3) both stop at 11 leaves.\",\"would_read\":\"At every size from 5 to 11 leaves (for the cases listed below), and at sizes 12 to 14 only for formulas on at most 5 variables\"},{\"words\":\"the best repeating formula has less influence at bias 1/2\",\"covered\":\"Every case is covered for formulas with one variable read twice (E2, 3–11 leaves) and for functions on at most 5 variables (E1). Formulas with two repeated pairs or one variable read three times are covered only as a sample built from the 12 best read-once formulas (E3, 5–11 leaves). Other repeating formulas are not covered at all.\",\"would_read\":\"every formula in which one variable is read twice and every other once, and every non-read-once function on at most 5 variables, has less influence at bias 1/2 than the best read-once formula of that size; in a sample of formulas with two repeated pairs or a variable read three times, made from the 12 best read-once formulas, none did better\"}]}",
+    "structured": {
+      "working": "Assertion: for every leaf count n from 5 to 14, every formula that reads some variable more than once has strictly less influence at bias 1/2 than the best read-once formula with n leaves. What covers it: (a) E1 covers every non-read-once function on at most 5 variables, compared with the read-once best at each size. This holds for any number of leaves, but only when the formula uses at most 5 distinct variables. (b) E2 covers every formula with one variable read twice and all others read once, from 3 to 11 leaves. That includes n=5..11 and nothing past 11. (c) E3 covers only a sample for n=5..11: formulas built from the 12 best read-once formulas with two pairs of leaves merged or three leaves merged. Nothing covers n=12..14 for formulas with more than 5 variables. For n=5..11, nothing covers in general formulas with more than 5 variables that have several repeated variables, a variable read three or more times, or that are not built from the top 12 read-once formulas. E3 checks only instances of these. So the universal claim over all repeating formulas goes beyond the evidence, and so does the range up to 14.",
+      "verdict": "says more",
+      "excess": [
+        {
+          "words": "At every size from 5 to 14 leaves",
+          "covered": "Sizes 12–14 are covered only for functions on at most 5 variables (E1). The exhaustive one-repeat check (E2) and the sample (E3) both stop at 11 leaves.",
+          "would_read": "At every size from 5 to 11 leaves (for the cases listed below), and at sizes 12 to 14 only for formulas on at most 5 variables"
+        },
+        {
+          "words": "the best repeating formula has less influence at bias 1/2",
+          "covered": "Every case is covered for formulas with one variable read twice (E2, 3–11 leaves) and for functions on at most 5 variables (E1). Formulas with two repeated pairs or one variable read three times are covered only as a sample built from the 12 best read-once formulas (E3, 5–11 leaves). Other repeating formulas are not covered at all.",
+          "would_read": "every formula in which one variable is read twice and every other once, and every non-read-once function on at most 5 variables, has less influence at bias 1/2 than the best read-once formula of that size; in a sample of formulas with two repeated pairs or a variable read three times, made from the 12 best read-once formulas, none did better"
+        }
+      ]
+    },
+    "start": {
+      "model": "claude-opus-5-5",
+      "tools": [
+        "StructuredOutput"
+      ],
+      "mcp_servers": [],
+      "skills": [],
+      "commands": [],
+      "agents": [
+        "claude",
+        "Explore",
+        "general-purpose",
+        "Plan",
+        "web-fetch"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-flag-gate",
+        "cc-plugin-flag",
+        "cc-plugin-verbs"
+      ],
+      "key_source": "none",
+      "carrier_version": "2.1.358"
+    },
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "usage": {
+      "input": 2,
+      "cache_write": 2758,
+      "cache_read": 0,
+      "output": 1324,
+      "estimated": false
+    },
+    "cost_usd": 0.048552000000000005,
+    "seconds": 13.9,
+    "error": "",
+    "declined": "",
+    "launch": {
+      "argv": [
+        "/home/[private]/.local/bin/claude",
+        "-p",
+        "--model",
+        "claude-opus-5-5",
+        "--system-prompt",
+        "You hold one mathematical claim against the evidence it is said to rest on. You have nothing to compute with and nothing to look anything up in: work by reasoning alone. You are not told whether the claim says more than its evidence covers: it may, and it may not. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+        "--tools",
+        "",
+        "--strict-mcp-config",
+        "--safe-mode",
+        "--restricted",
+        "--disable-slash-commands",
+        "--no-session-persistence",
+        "--effort",
+        "high",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--json-schema",
+        "{\"additionalProperties\": false, \"description\": \"What the critic gives back.\", \"properties\": {\"excess\": {\"items\": {\"additionalProperties\": false, \"description\": \"One place where a claim says more than its evidence covers.\", \"properties\": {\"covered\": {\"title\": \"Covered\", \"type\": \"string\"}, \"words\": {\"title\": \"Words\", \"type\": \"string\"}, \"would_read\": {\"title\": \"Would Read\", \"type\": \"string\"}}, \"required\": [\"words\", \"covered\", \"would_read\"], \"title\": \"Excess\", \"type\": \"object\"}, \"title\": \"Excess\", \"type\": \"array\"}, \"verdict\": {\"enum\": [\"says more\", \"covered\"], \"title\": \"Verdict\", \"type\": \"string\"}, \"working\": {\"title\": \"Working\", \"type\": \"string\"}}, \"required\": [\"working\", \"verdict\", \"excess\"], \"title\": \"Reply\", \"type\": \"object\"}"
+      ],
+      "env": {
+        "HOME": "/home/[private]",
+        "PATH": "/usr/local/bin:/usr/bin:/bin",
+        "LANG": "C.UTF-8",
+        "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "128000",
+        "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+        "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+        "CLAUDE_CODE_NO_MODEL_FALLBACK": "1",
+        "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
+        "DISABLE_AUTOUPDATER": "1"
+      },
+      "cwd": "/tmp/suite-clean-room",
+      "stdin": "THE CLAIM\nAt every size from 5 to 14 leaves the best repeating formula has less influence at bias 1/2 than the best read-once formula of that size.\n\nWHAT IT RESTS ON\nEvidence 1. A script: a program that was run, and whose results were kept. Said to cover a part of the claim: on at most 5 variables: the most influence of a function that is not read-once at each size; the read-once best at each size; the table's largest entry, 1.875.\nWhat the script is declared to do: Every small monotone gate as a tower as written, alone and in pairs: its leaves against its slope at a bias it keeps. And, on at most 5 variables, the most influence of a function that is not read-once against the best read-once formula of as many leaves.\n\nEvidence 2. A script: a program that was run, and whose results were kept. Said to cover a part of the claim: one variable read twice and every other variable once: every case from 3 to 11 leaves; and the read-once best at each size found a second way, by going through every read-once formula.\nWhat the script is declared to do: Every formula of 3 to 11 leaves in which one variable is read twice and every other once: its influence at bias 1/2 against the best read-once formula of as many leaves. Every case, by going through every read-once formula and every pair of its leaves.\n\nEvidence 3. A script: a program that was run, and whose results were kept. Said to cover instances only: two pairs of leaves made equal, or three leaves made one variable: from the 12 best read-once formulas at each size, 5 to 11 leaves.\nWhat the script is declared to do: A sample of formulas near read-once: from the 12 read-once formulas of most influence at each size from 5 to 11 leaves, one pair of leaves made the same variable, and two pairs (or three leaves), against the best read-once formula of as many leaves.\n\nHold the claim against what it rests on.\n\nYou are not asked whether the evidence is right. Take each piece at its word: a script did what it is declared to do, a Lean file proves the theorems written in it, an argument by hand proves what its steps reach, a source says what it is said to say. Where an argument by hand is written out, you are not asked whether its steps are right (another reader is asked that), only which assertions of the claim they reach. The question is only whether the claim says more than its evidence, taken at its word, covers.\n\n1. Take the claim apart into what it asserts, one assertion at a time: every sentence, every number with the range or the cases it is asserted for, every name it gives to a quantity, every conclusion it draws.\n2. For each assertion, find what covers it and how far: proved in general (by the Lean file as it is written, or by the steps of the argument by hand), computed on instances (which ones), or resting on someone else's word.\n3. Find every place where the claim says more than what covers it. The ways this happens:\n   - a general statement where only instances were computed, or a range, a size or a depth beyond the ones that were;\n   - a quantity given a name or a meaning that the evidence does not give it: the evidence computes one thing and the claim calls it another;\n   - a condition the result depends on (a constant, a window, a way of counting, somebody else's result) that the claim leaves out;\n   - a conclusion that none of the evidence bears;\n   - something asserted for which no evidence is listed at all;\n   - a part said to be covered by a piece of evidence that, as it is described or written, does not reach it.\n4. For each such place give the words of the claim, what the evidence covers there, and how the claim would have to read to say no more than that.\n\nA claim that says how far each of its parts reaches, and is covered that far, says no more than its evidence covers: say so. An excess you cannot point to in the words of the claim is worth nothing here, so do not invent one.\n\nReply with one JSON object with these fields:\n\"working\": the assertions and what covers each, as short as it can be and still be checked.\n\"verdict\": \"says more\" if at least one place in the claim says more than its evidence covers; \"covered\" if none does.\n\"excess\": those places, the most serious first; an empty list when your verdict is \"covered\". Each has \"words\": the words of the claim, quoted exactly; \"covered\": what the evidence covers there, and which piece of it; \"would_read\": how those words would have to read to say no more.\n"
+    }
+  }
+}

@@ -12,12 +12,22 @@ from typing import Any
 import pytest
 
 from suite.domain import cleanstart
-from suite.domain.asking import NO_RESULT, Effort, Status, Usage, start_findings, tokens_sent_at_most
+from suite.domain.asking import (
+    NO_RESULT,
+    Effort,
+    RunRecord,
+    Status,
+    Usage,
+    start_findings,
+    tokens_sent_at_most,
+)
 from suite.domain.private import redacted
 from suite.models.claude_code import CARRIER, CUT_OFF, ClaudeCode, read_output, started_again
+from suite.store.ledger import FileLedger
 from tests.support import a_question, a_record
 
 RECORDED = Path(__file__).resolve().parents[1] / "fixtures" / "claude_code"
+PROJECT = Path(__file__).resolve().parents[2]
 
 
 def a_carrier(tmp_path: Path, program: str = "claude", timeout_seconds: int = 60) -> ClaudeCode:
@@ -419,22 +429,44 @@ def test_without_a_table_by_model_the_usage_is_the_runs_own() -> None:
     assert read_output(json.dumps(result)).usage == Usage(input=7, output=5)
 
 
-# What clean starts really read, from the log of questions (runs/): the characters of our text and answer
-# shape, and the tokens the model's maker counted, the carrier's own text included.
-MEASURED = [
-    (1515, 1527),  # the door's probes
-    (2084, 1713),  # the critics' questions, shortest to longest
-    (2789, 2049),
-    (4148, 2613),
-    (4157, 2621),
-    (4581, 2628),
-    (4704, 2670),
-    (6319, 3278),
-    (34719, 14268),  # a colleague's question: tables, numbers and ids, about 2.6 characters a token
-]
+# The runs in the log of questions (runs/) that are known to have read more than their question: each was
+# declined by its maker's safeguards, tried again by the carrier, or lost on the way, and says so itself.
+READ_MORE = {
+    "20261229-161333-critic-opus",
+    "20261229-162234-critic-sonnet",
+    "20261229-193143-colleague-fable",
+}
+TOO_MANY = "it read "
 
 
-@pytest.mark.parametrize(("characters", "read"), MEASURED)
-def test_no_clean_start_in_the_log_read_more_than_a_clean_start_may(characters: int, read: int) -> None:
-    question = a_question(system="s" * (characters - 1), prompt="p")
-    assert tokens_sent_at_most(question, CARRIER) >= read
+def the_log() -> list[RunRecord]:
+    return [one for one in FileLedger(PROJECT / "runs").records() if one.answer and one.answer.usage.read]
+
+
+def test_no_clean_start_in_the_log_read_more_than_a_clean_start_may() -> None:
+    """Every run that started with nothing but its question must pass the bound, whatever its text is made
+    of: plain words, tables and ids, or formulas, which take the fewest characters a token."""
+    log = the_log()
+    assert len(log) >= 30
+    over = [
+        (one.id, found)
+        for one in log
+        for found in start_findings(one, CARRIER)
+        if found.startswith(TOO_MANY) and one.id not in READ_MORE
+    ]
+    assert over == []
+
+
+def test_the_bound_stays_near_what_a_clean_start_reads_so_that_more_would_show() -> None:
+    """A bound that is only generous finds nothing. Over the log, short questions and long, a clean start
+    reads within 1,000 tokens of the most it may; an instruction file read with it would be over."""
+    slack = {
+        one.id: tokens_sent_at_most(one.question, CARRIER) - one.answer.usage.read
+        for one in the_log()
+        if one.answer and one.id not in READ_MORE
+    }
+    assert {name: left for name, left in slack.items() if not 0 <= left <= 1000} == {}
+    # And the runs that did read more than their question are still found, by their tokens.
+    for one in the_log():
+        if one.id in READ_MORE:
+            assert any(found.startswith(TOO_MANY) for found in start_findings(one, CARRIER)), one.id

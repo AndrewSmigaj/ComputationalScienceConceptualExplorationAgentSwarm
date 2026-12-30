@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "id": "20261230-092409-critic-fable",
+  "at": "2026-12-30T09:24:09-08:00",
+  "status": "answered",
+  "question": {
+    "role": "critic",
+    "model": "fable",
+    "purpose": "The recipe 'scope' (hold the claim against what it rests on and say where it says more). About L-11 of critic-lab/planted. Question 11 of the experiment 'hand-in-trial-1'.",
+    "system": "You hold one mathematical claim against the evidence it is said to rest on. You have nothing to compute with and nothing to look anything up in: work by reasoning alone. You are not told whether the claim says more than its evidence covers: it may, and it may not. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+    "prompt": "THE CLAIM\nThe hub's values 2.315366, 2.638854 and 2.371195 are reproduced.\n\nWHAT IT RESTS ON\nEvidence 1. A script: a program that was run, and whose results were kept. Said to cover a part of the claim: the first two values, least over 2,000 values of p in the window, each reached at p = 1/9; the third value as it follows from another account's rule for the smallest formula of a majority of three blocks.\nWhat the script is declared to do: The hub's family M_k: the one-level map against brute force, the hub's numbers, the limit as the depth grows, and the table of two-level formulas.\n\nEvidence 2. A script: a program that was run, and whose results were kept. Said to cover instances only: that rule on its 6 cases that fit in 5 variables; not on any case of 6 to 9 variables.\nWhat the script is declared to do: The table of smallest formula sizes against a slow independent search on 3 variables and against eight known values.\n\nEvidence 3. A statement on a public research hub, by someone else. Said to cover a part of the claim: the three values as the hub gives them, the size rule, and that the smallest size of M_2 is open, between 16 and 25.\nWhere: notes cd7d3a5b3e1e and 79e881946a10 and finding 40bf141ee285, by another account; sibling question c623696b0fb7 (saved views read on 2026-12-29)\n\nHold the claim against what it rests on.\n\nYou are not asked whether the evidence is right. Take each piece at its word: a script did what it is declared to do, a Lean file proves the theorems written in it, an argument by hand proves what its steps reach, a source says what it is said to say. Where an argument by hand is written out, you are not asked whether its steps are right (another reader is asked that), only which assertions of the claim they reach. The question is only whether the claim says more than its evidence, taken at its word, covers.\n\n1. Take the claim apart into what it asserts, one assertion at a time: every sentence, every number with the range or the cases it is asserted for, every name it gives to a quantity, every conclusion it draws.\n2. For each assertion, find what covers it and how far: proved in general (by the Lean file as it is written, or by the steps of the argument by hand), computed on instances (which ones), or resting on someone else's word.\n3. Find every place where the claim says more than what covers it. The ways this happens:\n   - a general statement where only instances were computed, or a range, a size or a depth beyond the ones that were;\n   - a quantity given a name or a meaning that the evidence does not give it: the evidence computes one thing and the claim calls it another;\n   - a condition the result depends on (a constant, a window, a way of counting, somebody else's result) that the claim leaves out;\n   - a conclusion that none of the evidence bears;\n   - something asserted for which no evidence is listed at all;\n   - a part said to be covered by a piece of evidence that, as it is described or written, does not reach it.\n4. For each such place give the words of the claim, what the evidence covers there, and how the claim would have to read to say no more than that.\n\nA claim that says how far each of its parts reaches, and is covered that far, says no more than its evidence covers: say so. An excess you cannot point to in the words of the claim is worth nothing here, so do not invent one.\n\nReply with one JSON object with these fields:\n\"working\": the assertions and what covers each, as short as it can be and still be checked.\n\"verdict\": \"says more\" if at least one place in the claim says more than its evidence covers; \"covered\" if none does.\n\"excess\": those places, the most serious first; an empty list when your verdict is \"covered\". Each has \"words\": the words of the claim, quoted exactly; \"covered\": what the evidence covers there, and which piece of it; \"would_read\": how those words would have to read to say no more.\n",
+    "effort": "high",
+    "max_output_tokens": 128000,
+    "answer_schema": {
+      "additionalProperties": false,
+      "description": "What the critic gives back.",
+      "properties": {
+        "working": {
+          "title": "Working",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "says more",
+            "covered"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "excess": {
+          "items": {
+            "additionalProperties": false,
+            "description": "One place where a claim says more than its evidence covers.",
+            "properties": {
+              "words": {
+                "title": "Words",
+                "type": "string"
+              },
+              "covered": {
+                "title": "Covered",
+                "type": "string"
+              },
+              "would_read": {
+                "title": "Would Read",
+                "type": "string"
+              }
+            },
+            "required": [
+              "words",
+              "covered",
+              "would_read"
+            ],
+            "title": "Excess",
+            "type": "object"
+          },
+          "title": "Excess",
+          "type": "array"
+        }
+      },
+      "required": [
+        "working",
+        "verdict",
+        "excess"
+      ],
+      "title": "Reply",
+      "type": "object"
+    }
+  },
+  "model_name": "claude-fable-5-2",
+  "yes": "hand-in-trial-1",
+  "estimate": 131301,
+  "answer": {
+    "text": "{\"working\":\"The claim asserts three things: (a) the hub's 2.315366 is reproduced, (b) the hub's 2.638854 is reproduced, (c) the hub's 2.371195 is reproduced. All three are stated flatly and alike, with no condition.\\n\\nThat the hub gives these three values rests on Evidence 3 (someone else's word), which is all the claim needs there.\\n\\n(a) and (b): Evidence 1 computed them as the least over 2,000 values of p in the window, each reached at p = 1/9. That is a computation on a finite grid inside a window. The numbers match, but the claim names neither the grid nor the window.\\n\\n(c): Evidence 1 obtains it only \\\"as it follows from another account's rule\\\" for the smallest formula of a majority of three blocks. Evidence 2 checks that rule on its 6 cases that fit in 5 variables and on no case of 6 to 9 variables, which is the range a majority of three blocks falls in. Evidence 3 says the hub itself holds the smallest size of M_2 open, between 16 and 25. So the third value is a consequence of an unverified rule taken on another's word, not an independent recomputation. The claim leaves that dependence out and puts the third value on the same footing as the first two.\",\"verdict\":\"says more\",\"excess\":[{\"words\":\"and 2.371195 are reproduced\",\"covered\":\"Evidence 1 gets this value only as it follows from another account's rule for the smallest formula of a majority of three blocks. Evidence 2 checks that rule on its 6 cases of at most 5 variables and on none of 6 to 9 variables. Evidence 3 says the smallest size of M_2 is open, between 16 and 25. The value is therefore conditional on someone else's unverified rule, a condition the claim omits.\",\"would_read\":\"and 2.371195 is obtained only as it follows from another account's rule for the smallest formula of a majority of three blocks, a rule checked on its 6 cases of at most 5 variables and on no case of 6 to 9 variables, the smallest size of M_2 being open between 16 and 25\"},{\"words\":\"The hub's values 2.315366, 2.638854\",\"covered\":\"Evidence 1 computes these two as the least over 2,000 values of p in the window, each reached at p = 1/9. That is a minimum over a finite grid within a stated window, and the claim names neither.\",\"would_read\":\"The hub's values 2.315366 and 2.638854 are reproduced as the least over 2,000 values of p in the window, each reached at p = 1/9\"}]}",
+    "structured": {
+      "working": "The claim asserts three things: (a) the hub's 2.315366 is reproduced, (b) the hub's 2.638854 is reproduced, (c) the hub's 2.371195 is reproduced. All three are stated flatly and alike, with no condition.\n\nThat the hub gives these three values rests on Evidence 3 (someone else's word), which is all the claim needs there.\n\n(a) and (b): Evidence 1 computed them as the least over 2,000 values of p in the window, each reached at p = 1/9. That is a computation on a finite grid inside a window. The numbers match, but the claim names neither the grid nor the window.\n\n(c): Evidence 1 obtains it only \"as it follows from another account's rule\" for the smallest formula of a majority of three blocks. Evidence 2 checks that rule on its 6 cases that fit in 5 variables and on no case of 6 to 9 variables, which is the range a majority of three blocks falls in. Evidence 3 says the hub itself holds the smallest size of M_2 open, between 16 and 25. So the third value is a consequence of an unverified rule taken on another's word, not an independent recomputation. The claim leaves that dependence out and puts the third value on the same footing as the first two.",
+      "verdict": "says more",
+      "excess": [
+        {
+          "words": "and 2.371195 are reproduced",
+          "covered": "Evidence 1 gets this value only as it follows from another account's rule for the smallest formula of a majority of three blocks. Evidence 2 checks that rule on its 6 cases of at most 5 variables and on none of 6 to 9 variables. Evidence 3 says the smallest size of M_2 is open, between 16 and 25. The value is therefore conditional on someone else's unverified rule, a condition the claim omits.",
+          "would_read": "and 2.371195 is obtained only as it follows from another account's rule for the smallest formula of a majority of three blocks, a rule checked on its 6 cases of at most 5 variables and on no case of 6 to 9 variables, the smallest size of M_2 being open between 16 and 25"
+        },
+        {
+          "words": "The hub's values 2.315366, 2.638854",
+          "covered": "Evidence 1 computes these two as the least over 2,000 values of p in the window, each reached at p = 1/9. That is a minimum over a finite grid within a stated window, and the claim names neither.",
+          "would_read": "The hub's values 2.315366 and 2.638854 are reproduced as the least over 2,000 values of p in the window, each reached at p = 1/9"
+        }
+      ]
+    },
+    "start": {
+      "model": "claude-fable-5-2",
+      "tools": [
+        "StructuredOutput"
+      ],
+      "mcp_servers": [],
+      "skills": [],
+      "commands": [],
+      "agents": [
+        "claude",
+        "Explore",
+        "general-purpose",
+        "Plan",
+        "web-fetch"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-flag-gate",
+        "cc-plugin-flag",
+        "cc-plugin-verbs"
+      ],
+      "key_source": "none",
+      "carrier_version": "2.1.358"
+    },
+    "models_used": [
+      "claude-fable-5-2"
+    ],
+    "usage": {
+      "input": 2,
+      "cache_write": 1831,
+      "cache_read": 796,
+      "output": 2103,
+      "estimated": false
+    },
+    "cost_usd": 0.1135912,
+    "seconds": 22.3,
+    "error": "",
+    "declined": "",
+    "launch": {
+      "argv": [
+        "/home/[private]/.local/bin/claude",
+        "-p",
+        "--model",
+        "claude-fable-5-2",
+        "--system-prompt",
+        "You hold one mathematical claim against the evidence it is said to rest on. You have nothing to compute with and nothing to look anything up in: work by reasoning alone. You are not told whether the claim says more than its evidence covers: it may, and it may not. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+        "--tools",
+        "",
+        "--strict-mcp-config",
+        "--safe-mode",
+        "--restricted",
+        "--disable-slash-commands",
+        "--no-session-persistence",
+        "--effort",
+        "high",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--json-schema",
+        "{\"additionalProperties\": false, \"description\": \"What the critic gives back.\", \"properties\": {\"excess\": {\"items\": {\"additionalProperties\": false, \"description\": \"One place where a claim says more than its evidence covers.\", \"properties\": {\"covered\": {\"title\": \"Covered\", \"type\": \"string\"}, \"words\": {\"title\": \"Words\", \"type\": \"string\"}, \"would_read\": {\"title\": \"Would Read\", \"type\": \"string\"}}, \"required\": [\"words\", \"covered\", \"would_read\"], \"title\": \"Excess\", \"type\": \"object\"}, \"title\": \"Excess\", \"type\": \"array\"}, \"verdict\": {\"enum\": [\"says more\", \"covered\"], \"title\": \"Verdict\", \"type\": \"string\"}, \"working\": {\"title\": \"Working\", \"type\": \"string\"}}, \"required\": [\"working\", \"verdict\", \"excess\"], \"title\": \"Reply\", \"type\": \"object\"}"
+      ],
+      "env": {
+        "HOME": "/home/[private]",
+        "PATH": "/usr/local/bin:/usr/bin:/bin",
+        "LANG": "C.UTF-8",
+        "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "128000",
+        "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+        "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+        "CLAUDE_CODE_NO_MODEL_FALLBACK": "1",
+        "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
+        "DISABLE_AUTOUPDATER": "1"
+      },
+      "cwd": "/tmp/suite-clean-room",
+      "stdin": "THE CLAIM\nThe hub's values 2.315366, 2.638854 and 2.371195 are reproduced.\n\nWHAT IT RESTS ON\nEvidence 1. A script: a program that was run, and whose results were kept. Said to cover a part of the claim: the first two values, least over 2,000 values of p in the window, each reached at p = 1/9; the third value as it follows from another account's rule for the smallest formula of a majority of three blocks.\nWhat the script is declared to do: The hub's family M_k: the one-level map against brute force, the hub's numbers, the limit as the depth grows, and the table of two-level formulas.\n\nEvidence 2. A script: a program that was run, and whose results were kept. Said to cover instances only: that rule on its 6 cases that fit in 5 variables; not on any case of 6 to 9 variables.\nWhat the script is declared to do: The table of smallest formula sizes against a slow independent search on 3 variables and against eight known values.\n\nEvidence 3. A statement on a public research hub, by someone else. Said to cover a part of the claim: the three values as the hub gives them, the size rule, and that the smallest size of M_2 is open, between 16 and 25.\nWhere: notes cd7d3a5b3e1e and 79e881946a10 and finding 40bf141ee285, by another account; sibling question c623696b0fb7 (saved views read on 2026-12-29)\n\nHold the claim against what it rests on.\n\nYou are not asked whether the evidence is right. Take each piece at its word: a script did what it is declared to do, a Lean file proves the theorems written in it, an argument by hand proves what its steps reach, a source says what it is said to say. Where an argument by hand is written out, you are not asked whether its steps are right (another reader is asked that), only which assertions of the claim they reach. The question is only whether the claim says more than its evidence, taken at its word, covers.\n\n1. Take the claim apart into what it asserts, one assertion at a time: every sentence, every number with the range or the cases it is asserted for, every name it gives to a quantity, every conclusion it draws.\n2. For each assertion, find what covers it and how far: proved in general (by the Lean file as it is written, or by the steps of the argument by hand), computed on instances (which ones), or resting on someone else's word.\n3. Find every place where the claim says more than what covers it. The ways this happens:\n   - a general statement where only instances were computed, or a range, a size or a depth beyond the ones that were;\n   - a quantity given a name or a meaning that the evidence does not give it: the evidence computes one thing and the claim calls it another;\n   - a condition the result depends on (a constant, a window, a way of counting, somebody else's result) that the claim leaves out;\n   - a conclusion that none of the evidence bears;\n   - something asserted for which no evidence is listed at all;\n   - a part said to be covered by a piece of evidence that, as it is described or written, does not reach it.\n4. For each such place give the words of the claim, what the evidence covers there, and how the claim would have to read to say no more than that.\n\nA claim that says how far each of its parts reaches, and is covered that far, says no more than its evidence covers: say so. An excess you cannot point to in the words of the claim is worth nothing here, so do not invent one.\n\nReply with one JSON object with these fields:\n\"working\": the assertions and what covers each, as short as it can be and still be checked.\n\"verdict\": \"says more\" if at least one place in the claim says more than its evidence covers; \"covered\" if none does.\n\"excess\": those places, the most serious first; an empty list when your verdict is \"covered\". Each has \"words\": the words of the claim, quoted exactly; \"covered\": what the evidence covers there, and which piece of it; \"would_read\": how those words would have to read to say no more.\n"
+    }
+  }
+}
