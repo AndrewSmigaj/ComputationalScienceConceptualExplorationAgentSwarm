@@ -1,0 +1,290 @@
+{
+  "version": 1,
+  "id": "20261230-095207-critic-fable",
+  "at": "2026-12-30T09:52:07-08:00",
+  "status": "answered",
+  "question": {
+    "role": "critic",
+    "model": "fable",
+    "purpose": "The recipe 'reader' (read the text as a stranger would and say what it is taken to claim). About hand-in/trial-1/text.txt of tasks/475edf736ec8. Question 29 of the experiment 'hand-in-trial-1'.",
+    "system": "You read one short research text as a careful stranger would: someone who works in the field and knows nothing of how the text was made. You have nothing to compute with and nothing to look anything up in. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+    "prompt": "THE TEXT\nFinding: the limit exponent of M_k. Levels: [proved] in Lean (compiled locally, not judged by the hub), [computed] by script, [argued] by hand.\n\nSetting: a variable stays free with probability p, else a fair bit; constants are propagated, nothing else simplified. M_k: majority of 3 iterated k times, each gate written (A&B)|(C&(A|B)), 5^k leaves. q_k = P[M_k not constant], e_k = E[leaves left].\n\n1. One-level map (note cd7d3a5b3e1e). q_{k+1} = q_k(3 - q_k^2)/2, e_{k+1} = e_k D(q_k), D(q) = (3 + 8q - q^2)/2, q_0 = e_0 = p. [proved for one gate with independent children; argued from there to M_k; computed: equal to brute force over all 27 and 19683 restrictions at 4 values of p]\n\n2. Limit exponent. With x = p 1.5^k fixed, e_k/(5^k p^g) tends to a limit F(x) > 0 as k grows, g = ln 5/ln 1.5 = 3.9694. [argued] Reason: 5^k p^g = x^g, and e_k is x times k factors between 1 and exp(8q_j/3), with the q_j summing to at most 2x. The limit curve's slope in ln p gives 3.9694 too. [computed]\n\n3. The lead's yardstick is not that exponent. The largest g with e_k <= 3 p^g 5^k on [1/9, 1) is 2.3154, 2.6389, 2.8892, 3.1425 for k = 2, 3, 4, 6 and 3.1448 for k = 10, 20, 40; from k = 6 it is reached near p = 0.19 to 0.20, not at 1/9. [computed] It depends on the constant: with 1 in place of 3 it is 1.6000 for k = 2, 3, 6, 10, reached next to p = 1 [computed], where the slope of ln e_k in ln p is 1 + 3/5 for every k >= 1. [argued] So the small-k values approach neither 1 nor 2: they rise to 3.1448, a property of window and constant.\n\n4. Comparisons. A tower of a monotone gate with L leaves, at a bias b it keeps, has L^k leaves and total influence f'(b)^k, f(b) = P[gate = 1]. [argued] ln L/ln f'(b) is 3.9694 for M_k at b = 1/2 and 3.2706 for (a&b)|(c&d) at b = 0.6180. [argued; computed] Charging a majority gate 3 inputs, not 5 leaves, turns the exponent of part 2 into ln 3/ln 1.5 = 2.7095. [argued; computed]\n\nNot covered: smallest formulas instead of the written one; the literature.\n\nSay what a reader would take this text to claim.\n\nYou are not asked whether any of it is true. Read it as the stranger would who has this text and nothing else, and write down what they would come away believing its authors have shown, and how firmly.\n\n1. List every claim a reader would take the text to make, one at a time, each as one sentence that stands by itself: its quantities named, and the range, the cases and the conditions it holds for as the reader would understand them. Include what the text only implies: what a heading promises, what a \"so\" or a \"not\" concludes, what a comparison suggests, and what a number given without a condition would be taken to hold for.\n2. For each, say how firmly the reader would take it to be established: \"proved\" (a proof checked by a machine, or a complete proof), \"argued\" (reasoning that is given or pointed at, short of that), \"computed\" (a calculation on particular cases), \"cited\" (someone else's word) or \"asserted\" (stated with nothing said of how it is known). Go by what the text says of itself and by how it reads, also where the two pull apart.\n3. Give the words of the text it rests on, quoted exactly.\n4. List every place a reader could take two ways, with both readings; and every term, symbol or reference that the text uses without explaining it and that the reader would need.\n\nReply with one JSON object with these fields:\n\"headline\": in one sentence, what the reader would say this text found.\n\"claims\": the claims, in the order of the text. Each has \"says\": the claim as the reader takes it, in one sentence that stands by itself; \"how_firmly\": one of \"proved\", \"argued\", \"computed\", \"cited\", \"asserted\"; \"words\": the words of the text it rests on, quoted exactly.\n\"two_ways\": the places that can be read two ways, each with both readings; an empty list when there are none.\n\"unexplained\": the terms, symbols and references a reader would need and is not given; an empty list when there are none.\n",
+    "effort": "high",
+    "max_output_tokens": 128000,
+    "answer_schema": {
+      "additionalProperties": false,
+      "description": "What the critic gives back.",
+      "properties": {
+        "headline": {
+          "title": "Headline",
+          "type": "string"
+        },
+        "claims": {
+          "items": {
+            "additionalProperties": false,
+            "description": "One claim a reader takes a text to make.",
+            "properties": {
+              "says": {
+                "title": "Says",
+                "type": "string"
+              },
+              "how_firmly": {
+                "enum": [
+                  "proved",
+                  "argued",
+                  "computed",
+                  "cited",
+                  "asserted"
+                ],
+                "title": "How Firmly",
+                "type": "string"
+              },
+              "words": {
+                "title": "Words",
+                "type": "string"
+              }
+            },
+            "required": [
+              "says",
+              "how_firmly",
+              "words"
+            ],
+            "title": "Taken",
+            "type": "object"
+          },
+          "title": "Claims",
+          "type": "array"
+        },
+        "two_ways": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Two Ways",
+          "type": "array"
+        },
+        "unexplained": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Unexplained",
+          "type": "array"
+        }
+      },
+      "required": [
+        "headline",
+        "claims",
+        "two_ways",
+        "unexplained"
+      ],
+      "title": "Reply",
+      "type": "object"
+    }
+  },
+  "model_name": "claude-fable-5-2",
+  "yes": "hand-in-trial-1",
+  "estimate": 131558,
+  "answer": {
+    "text": "{\"headline\":\"For the iterated 3-majority formula M_k written with 5 leaves per gate, under random restrictions that propagate constants only, the expected number of surviving leaves scales as 5^k p^g with g = ln 5/ln 1.5 = 3.9694 when p·1.5^k is held fixed, while the bound-fitting test 'e_k <= 3 p^g 5^k on [1/9, 1)' gives a different number (3.1448) that is an artefact of the window and the constant.\",\"claims\":[{\"says\":\"The text establishes the limiting exponent of the iterated-majority formula M_k under random restriction, with each statement labelled as proved in Lean (compiled only on the authors' machine and not independently judged), computed by script, or argued by hand.\",\"how_firmly\":\"argued\",\"words\":\"Finding: the limit exponent of M_k. Levels: [proved] in Lean (compiled locally, not judged by the hub), [computed] by script, [argued] by hand.\"},{\"says\":\"For a single majority gate written (A&B)|(C&(A|B)) whose three children are independent, each non-constant with probability q and each carrying the same expected number e of surviving leaves, the gate is non-constant with probability q(3 - q^2)/2 and its expected number of surviving leaves is e·D(q) with D(q) = (3 + 8q - q^2)/2, when constants are propagated and nothing else is simplified.\",\"how_firmly\":\"proved\",\"words\":\"q_{k+1} = q_k(3 - q_k^2)/2, e_{k+1} = e_k D(q_k), D(q) = (3 + 8q - q^2)/2, q_0 = e_0 = p. [proved for one gate with independent children\"},{\"says\":\"For every k, the probability q_k that M_k is not constant and the expected number e_k of surviving leaves of M_k satisfy q_{k+1} = q_k(3 - q_k^2)/2 and e_{k+1} = e_k D(q_k), starting from q_0 = e_0 = p, for every p.\",\"how_firmly\":\"argued\",\"words\":\"argued from there to M_k\"},{\"says\":\"The recursion's values of q_k and e_k agree with exhaustive enumeration of all 27 restrictions (taken to be k = 1, 3 variables) and all 19683 restrictions (taken to be k = 2, 9 variables) at four values of p.\",\"how_firmly\":\"computed\",\"words\":\"computed: equal to brute force over all 27 and 19683 restrictions at 4 values of p\"},{\"says\":\"With x = p·1.5^k held fixed and k growing, e_k/(5^k p^g) converges to a strictly positive limit F(x), where g = ln 5/ln 1.5 = 3.9694; so 3.9694 is the limit exponent of M_k as written with 5^k leaves.\",\"how_firmly\":\"argued\",\"words\":\"With x = p 1.5^k fixed, e_k/(5^k p^g) tends to a limit F(x) > 0 as k grows, g = ln 5/ln 1.5 = 3.9694. [argued]\"},{\"says\":\"The limit exists and is positive because 5^k p^g equals x^g, and e_k equals x times a product of k factors, each between 1 and exp(8q_j/3), where the q_j sum to at most 2x, so the product stays bounded.\",\"how_firmly\":\"argued\",\"words\":\"Reason: 5^k p^g = x^g, and e_k is x times k factors between 1 and exp(8q_j/3), with the q_j summing to at most 2x.\"},{\"says\":\"A numerical slope of the limiting curve against ln p independently reproduces the exponent 3.9694.\",\"how_firmly\":\"computed\",\"words\":\"The limit curve's slope in ln p gives 3.9694 too. [computed]\"},{\"says\":\"The test used by 'the lead', namely the largest g such that e_k <= 3 p^g 5^k holds for all p in [1/9, 1), does not measure the limit exponent 3.9694.\",\"how_firmly\":\"computed\",\"words\":\"The lead's yardstick is not that exponent.\"},{\"says\":\"The largest g with e_k <= 3 p^g 5^k on [1/9, 1) is 2.3154 for k = 2, 2.6389 for k = 3, 2.8892 for k = 4, 3.1425 for k = 6, and 3.1448 for k = 10, 20 and 40, so it has stabilised at 3.1448 for large k.\",\"how_firmly\":\"computed\",\"words\":\"The largest g with e_k <= 3 p^g 5^k on [1/9, 1) is 2.3154, 2.6389, 2.8892, 3.1425 for k = 2, 3, 4, 6 and 3.1448 for k = 10, 20, 40\"},{\"says\":\"From k = 6 onward the bound with constant 3 is tight at an interior point near p = 0.19 to 0.20, not at the left end p = 1/9 of the window.\",\"how_firmly\":\"computed\",\"words\":\"from k = 6 it is reached near p = 0.19 to 0.20, not at 1/9. [computed]\"},{\"says\":\"The yardstick's value depends on the constant in the bound: with constant 1 instead of 3 the largest admissible g is 1.6000 for k = 2, 3, 6 and 10, and the bound is tight next to p = 1.\",\"how_firmly\":\"computed\",\"words\":\"It depends on the constant: with 1 in place of 3 it is 1.6000 for k = 2, 3, 6, 10, reached next to p = 1 [computed]\"},{\"says\":\"At p = 1 the slope of ln e_k with respect to ln p equals 1 + 3/5 = 1.6 for every k >= 1, which explains the value 1.6000 obtained with constant 1.\",\"how_firmly\":\"argued\",\"words\":\"where the slope of ln e_k in ln p is 1 + 3/5 for every k >= 1. [argued]\"},{\"says\":\"The yardstick values at small k do not tend to 1 or to 2 (values someone apparently expected) but increase to 3.1448, and that number reflects the chosen window [1/9, 1) and the constant 3, not an intrinsic exponent of M_k.\",\"how_firmly\":\"argued\",\"words\":\"So the small-k values approach neither 1 nor 2: they rise to 3.1448, a property of window and constant.\"},{\"says\":\"For any monotone gate with L leaves iterated k times at an input bias b that the gate preserves (f(b) = b, with f(b) the probability the gate outputs 1), the tower has L^k leaves and total influence f'(b)^k.\",\"how_firmly\":\"argued\",\"words\":\"A tower of a monotone gate with L leaves, at a bias b it keeps, has L^k leaves and total influence f'(b)^k, f(b) = P[gate = 1]. [argued]\"},{\"says\":\"The ratio ln L/ln f'(b) equals 3.9694 for M_k at b = 1/2, coinciding with the limit exponent of part 2, and equals 3.2706 for the tower of (a&b)|(c&d) at b = 0.6180; so the limit exponent is the ratio of the log leaf count to the log influence growth, and it is larger for the majority tower than for the AND-OR tower.\",\"how_firmly\":\"computed\",\"words\":\"ln L/ln f'(b) is 3.9694 for M_k at b = 1/2 and 3.2706 for (a&b)|(c&d) at b = 0.6180. [argued; computed]\"},{\"says\":\"If each majority gate is counted as having 3 inputs instead of 5 leaves, so that size is 3^k, the exponent of part 2 becomes ln 3/ln 1.5 = 2.7095.\",\"how_firmly\":\"argued\",\"words\":\"Charging a majority gate 3 inputs, not 5 leaves, turns the exponent of part 2 into ln 3/ln 1.5 = 2.7095. [argued; computed]\"},{\"says\":\"All results concern the specific written formula for M_k; the text says nothing about minimum-size formulas for the same function and makes no comparison with published work.\",\"how_firmly\":\"asserted\",\"words\":\"Not covered: smallest formulas instead of the written one; the literature.\"}],\"two_ways\":[\"'[proved] in Lean (compiled locally, not judged by the hub)': either the proof is machine-checked and can be trusted as proved, or it has only been compiled by the authors and awaits an independent check, so it is weaker than 'proved'.\",\"'limit exponent': either the exponent of p in the joint scaling regime where p·1.5^k is fixed as k grows, or the shrinkage exponent in the usual sense (how e_k/5^k behaves as p -> 0 for a fixed or arbitrary formula, uniformly in p).\",\"'tends to a limit F(x) > 0': either this means e_k is about C·p^g·5^k with a constant C, or only that a scaling function F exists that may itself vary strongly with x (even blow up or vanish at the ends), in which case g is an exponent only in a weaker sense. It is also unclear whether this is claimed for every x > 0 or for a range.\",\"'The limit curve's slope in ln p gives 3.9694 too': either the log-log slope of the limit of e_k/5^k as a function of p (over some unstated range of p), or a slope read from F(x) or from e_k at large fixed k. The curve and the place where the slope is taken are not stated.\",\"'a variable stays free with probability p' against '5^k leaves' and 'independent children': either the restriction acts on the 3^k distinct variables (A and B each appear twice in a gate, so the leaves are correlated), or on each of the 5^k leaves independently. The counts 27 and 19683 suggest the former, but the text does not say.\",\"'brute force over all 27 and 19683 restrictions': either the check covers k = 1 and k = 2 only (3^3 and 3^9), or the reader takes it as verifying the recursion in general.\",\"'proved for one gate with independent children; argued from there to M_k': either the Lean proof covers the whole one-level map (both the q and the e recursion) for a single gate, or only part of it. What is assumed about the children (equal q, equal e) is not stated.\",\"'The lead's yardstick': either 'the lead' is a person (a project lead) who proposed the test e_k <= 3 p^g 5^k on [1/9, 1), or it refers to some leading statement or leading term. Either way the reader has to infer that the yardstick is the bound in the next sentence.\",\"'approach neither 1 nor 2': either these were values someone predicted for the yardstick (for example known shrinkage exponents), or they are just reference numbers. It is also unclear whether 'the small-k values' means only the constant-3 sequence or also the constant-1 value 1.6000.\",\"'3.1448 for k = 10, 20, 40' and 'they rise to 3.1448': either 3.1448 is the limit of the yardstick for all large k, or only the value seen at the three computed k.\",\"'a property of window and constant': either 3.1448 is a pure artefact with no intrinsic meaning, or it is a genuine constant of M_k that happens to be defined through the window [1/9, 1) and the constant 3.\",\"'[argued; computed]' in part 4: either the formula is argued and the numbers are computed from it, or the exponents were also checked numerically against actual restriction data. For (a&b)|(c&d) the text does not say whether 3.2706 is a restriction exponent or only the value of the ratio.\",\"'ln L/ln f'(b) is 3.9694 for M_k': either the text claims in general that the restriction exponent equals ln L/ln f'(b) for such towers, or it only notes a numerical coincidence for M_k.\",\"'Charging a majority gate 3 inputs, not 5 leaves, turns the exponent of part 2 into 2.7095': either a mere renormalisation of the same e_k by 3^k instead of 5^k, or a claim about a different model in which majority is a basis gate of fan-in 3 and surviving inputs are counted.\",\"'nothing else simplified' and 'not constant': either 'M_k not constant' means the restricted function is non-constant, or that the formula after constant propagation has not collapsed to a constant. The text does not say whether these coincide.\"],\"unexplained\":[\"'the hub' and what it means for a proof to be 'judged' by it\",\"'note cd7d3a5b3e1e' (a reference to a document the reader does not have)\",\"'The lead' and 'the lead's yardstick': who or what this is, and where the form e_k <= 3 p^g 5^k on [1/9, 1) comes from\",\"Why the window is [1/9, 1) and why the constant is 3\",\"Why 1 and 2 are the values the small-k numbers might have been expected to approach\",\"F(x): no formula, bounds or behaviour in x is given beyond positivity\",\"'The limit curve': which curve, and over what range of p its slope is taken\",\"The 4 values of p used in the brute-force check, and which k the counts 27 and 19683 correspond to\",\"'total influence' and why it equals f'(b)^k (no definition or reference given)\",\"'at a bias b it keeps' (apparently a fixed point f(b) = b, and apparently why 0.6180 is used for (a&b)|(c&d))\",\"The q_j in part 2 (apparently the q values at levels j = 0..k-1) and where the bound 'summing to at most 2x' comes from\",\"How 'leaves left' is counted once constants are propagated (which leaves count as removed)\",\"What script and what numerical method produced the [computed] values, including how the 'largest g' was found over the window\",\"What the Lean statement actually says (its exact hypotheses)\"]}",
+    "structured": {
+      "headline": "For the iterated 3-majority formula M_k written with 5 leaves per gate, under random restrictions that propagate constants only, the expected number of surviving leaves scales as 5^k p^g with g = ln 5/ln 1.5 = 3.9694 when p·1.5^k is held fixed, while the bound-fitting test 'e_k <= 3 p^g 5^k on [1/9, 1)' gives a different number (3.1448) that is an artefact of the window and the constant.",
+      "claims": [
+        {
+          "says": "The text establishes the limiting exponent of the iterated-majority formula M_k under random restriction, with each statement labelled as proved in Lean (compiled only on the authors' machine and not independently judged), computed by script, or argued by hand.",
+          "how_firmly": "argued",
+          "words": "Finding: the limit exponent of M_k. Levels: [proved] in Lean (compiled locally, not judged by the hub), [computed] by script, [argued] by hand."
+        },
+        {
+          "says": "For a single majority gate written (A&B)|(C&(A|B)) whose three children are independent, each non-constant with probability q and each carrying the same expected number e of surviving leaves, the gate is non-constant with probability q(3 - q^2)/2 and its expected number of surviving leaves is e·D(q) with D(q) = (3 + 8q - q^2)/2, when constants are propagated and nothing else is simplified.",
+          "how_firmly": "proved",
+          "words": "q_{k+1} = q_k(3 - q_k^2)/2, e_{k+1} = e_k D(q_k), D(q) = (3 + 8q - q^2)/2, q_0 = e_0 = p. [proved for one gate with independent children"
+        },
+        {
+          "says": "For every k, the probability q_k that M_k is not constant and the expected number e_k of surviving leaves of M_k satisfy q_{k+1} = q_k(3 - q_k^2)/2 and e_{k+1} = e_k D(q_k), starting from q_0 = e_0 = p, for every p.",
+          "how_firmly": "argued",
+          "words": "argued from there to M_k"
+        },
+        {
+          "says": "The recursion's values of q_k and e_k agree with exhaustive enumeration of all 27 restrictions (taken to be k = 1, 3 variables) and all 19683 restrictions (taken to be k = 2, 9 variables) at four values of p.",
+          "how_firmly": "computed",
+          "words": "computed: equal to brute force over all 27 and 19683 restrictions at 4 values of p"
+        },
+        {
+          "says": "With x = p·1.5^k held fixed and k growing, e_k/(5^k p^g) converges to a strictly positive limit F(x), where g = ln 5/ln 1.5 = 3.9694; so 3.9694 is the limit exponent of M_k as written with 5^k leaves.",
+          "how_firmly": "argued",
+          "words": "With x = p 1.5^k fixed, e_k/(5^k p^g) tends to a limit F(x) > 0 as k grows, g = ln 5/ln 1.5 = 3.9694. [argued]"
+        },
+        {
+          "says": "The limit exists and is positive because 5^k p^g equals x^g, and e_k equals x times a product of k factors, each between 1 and exp(8q_j/3), where the q_j sum to at most 2x, so the product stays bounded.",
+          "how_firmly": "argued",
+          "words": "Reason: 5^k p^g = x^g, and e_k is x times k factors between 1 and exp(8q_j/3), with the q_j summing to at most 2x."
+        },
+        {
+          "says": "A numerical slope of the limiting curve against ln p independently reproduces the exponent 3.9694.",
+          "how_firmly": "computed",
+          "words": "The limit curve's slope in ln p gives 3.9694 too. [computed]"
+        },
+        {
+          "says": "The test used by 'the lead', namely the largest g such that e_k <= 3 p^g 5^k holds for all p in [1/9, 1), does not measure the limit exponent 3.9694.",
+          "how_firmly": "computed",
+          "words": "The lead's yardstick is not that exponent."
+        },
+        {
+          "says": "The largest g with e_k <= 3 p^g 5^k on [1/9, 1) is 2.3154 for k = 2, 2.6389 for k = 3, 2.8892 for k = 4, 3.1425 for k = 6, and 3.1448 for k = 10, 20 and 40, so it has stabilised at 3.1448 for large k.",
+          "how_firmly": "computed",
+          "words": "The largest g with e_k <= 3 p^g 5^k on [1/9, 1) is 2.3154, 2.6389, 2.8892, 3.1425 for k = 2, 3, 4, 6 and 3.1448 for k = 10, 20, 40"
+        },
+        {
+          "says": "From k = 6 onward the bound with constant 3 is tight at an interior point near p = 0.19 to 0.20, not at the left end p = 1/9 of the window.",
+          "how_firmly": "computed",
+          "words": "from k = 6 it is reached near p = 0.19 to 0.20, not at 1/9. [computed]"
+        },
+        {
+          "says": "The yardstick's value depends on the constant in the bound: with constant 1 instead of 3 the largest admissible g is 1.6000 for k = 2, 3, 6 and 10, and the bound is tight next to p = 1.",
+          "how_firmly": "computed",
+          "words": "It depends on the constant: with 1 in place of 3 it is 1.6000 for k = 2, 3, 6, 10, reached next to p = 1 [computed]"
+        },
+        {
+          "says": "At p = 1 the slope of ln e_k with respect to ln p equals 1 + 3/5 = 1.6 for every k >= 1, which explains the value 1.6000 obtained with constant 1.",
+          "how_firmly": "argued",
+          "words": "where the slope of ln e_k in ln p is 1 + 3/5 for every k >= 1. [argued]"
+        },
+        {
+          "says": "The yardstick values at small k do not tend to 1 or to 2 (values someone apparently expected) but increase to 3.1448, and that number reflects the chosen window [1/9, 1) and the constant 3, not an intrinsic exponent of M_k.",
+          "how_firmly": "argued",
+          "words": "So the small-k values approach neither 1 nor 2: they rise to 3.1448, a property of window and constant."
+        },
+        {
+          "says": "For any monotone gate with L leaves iterated k times at an input bias b that the gate preserves (f(b) = b, with f(b) the probability the gate outputs 1), the tower has L^k leaves and total influence f'(b)^k.",
+          "how_firmly": "argued",
+          "words": "A tower of a monotone gate with L leaves, at a bias b it keeps, has L^k leaves and total influence f'(b)^k, f(b) = P[gate = 1]. [argued]"
+        },
+        {
+          "says": "The ratio ln L/ln f'(b) equals 3.9694 for M_k at b = 1/2, coinciding with the limit exponent of part 2, and equals 3.2706 for the tower of (a&b)|(c&d) at b = 0.6180; so the limit exponent is the ratio of the log leaf count to the log influence growth, and it is larger for the majority tower than for the AND-OR tower.",
+          "how_firmly": "computed",
+          "words": "ln L/ln f'(b) is 3.9694 for M_k at b = 1/2 and 3.2706 for (a&b)|(c&d) at b = 0.6180. [argued; computed]"
+        },
+        {
+          "says": "If each majority gate is counted as having 3 inputs instead of 5 leaves, so that size is 3^k, the exponent of part 2 becomes ln 3/ln 1.5 = 2.7095.",
+          "how_firmly": "argued",
+          "words": "Charging a majority gate 3 inputs, not 5 leaves, turns the exponent of part 2 into ln 3/ln 1.5 = 2.7095. [argued; computed]"
+        },
+        {
+          "says": "All results concern the specific written formula for M_k; the text says nothing about minimum-size formulas for the same function and makes no comparison with published work.",
+          "how_firmly": "asserted",
+          "words": "Not covered: smallest formulas instead of the written one; the literature."
+        }
+      ],
+      "two_ways": [
+        "'[proved] in Lean (compiled locally, not judged by the hub)': either the proof is machine-checked and can be trusted as proved, or it has only been compiled by the authors and awaits an independent check, so it is weaker than 'proved'.",
+        "'limit exponent': either the exponent of p in the joint scaling regime where p·1.5^k is fixed as k grows, or the shrinkage exponent in the usual sense (how e_k/5^k behaves as p -> 0 for a fixed or arbitrary formula, uniformly in p).",
+        "'tends to a limit F(x) > 0': either this means e_k is about C·p^g·5^k with a constant C, or only that a scaling function F exists that may itself vary strongly with x (even blow up or vanish at the ends), in which case g is an exponent only in a weaker sense. It is also unclear whether this is claimed for every x > 0 or for a range.",
+        "'The limit curve's slope in ln p gives 3.9694 too': either the log-log slope of the limit of e_k/5^k as a function of p (over some unstated range of p), or a slope read from F(x) or from e_k at large fixed k. The curve and the place where the slope is taken are not stated.",
+        "'a variable stays free with probability p' against '5^k leaves' and 'independent children': either the restriction acts on the 3^k distinct variables (A and B each appear twice in a gate, so the leaves are correlated), or on each of the 5^k leaves independently. The counts 27 and 19683 suggest the former, but the text does not say.",
+        "'brute force over all 27 and 19683 restrictions': either the check covers k = 1 and k = 2 only (3^3 and 3^9), or the reader takes it as verifying the recursion in general.",
+        "'proved for one gate with independent children; argued from there to M_k': either the Lean proof covers the whole one-level map (both the q and the e recursion) for a single gate, or only part of it. What is assumed about the children (equal q, equal e) is not stated.",
+        "'The lead's yardstick': either 'the lead' is a person (a project lead) who proposed the test e_k <= 3 p^g 5^k on [1/9, 1), or it refers to some leading statement or leading term. Either way the reader has to infer that the yardstick is the bound in the next sentence.",
+        "'approach neither 1 nor 2': either these were values someone predicted for the yardstick (for example known shrinkage exponents), or they are just reference numbers. It is also unclear whether 'the small-k values' means only the constant-3 sequence or also the constant-1 value 1.6000.",
+        "'3.1448 for k = 10, 20, 40' and 'they rise to 3.1448': either 3.1448 is the limit of the yardstick for all large k, or only the value seen at the three computed k.",
+        "'a property of window and constant': either 3.1448 is a pure artefact with no intrinsic meaning, or it is a genuine constant of M_k that happens to be defined through the window [1/9, 1) and the constant 3.",
+        "'[argued; computed]' in part 4: either the formula is argued and the numbers are computed from it, or the exponents were also checked numerically against actual restriction data. For (a&b)|(c&d) the text does not say whether 3.2706 is a restriction exponent or only the value of the ratio.",
+        "'ln L/ln f'(b) is 3.9694 for M_k': either the text claims in general that the restriction exponent equals ln L/ln f'(b) for such towers, or it only notes a numerical coincidence for M_k.",
+        "'Charging a majority gate 3 inputs, not 5 leaves, turns the exponent of part 2 into 2.7095': either a mere renormalisation of the same e_k by 3^k instead of 5^k, or a claim about a different model in which majority is a basis gate of fan-in 3 and surviving inputs are counted.",
+        "'nothing else simplified' and 'not constant': either 'M_k not constant' means the restricted function is non-constant, or that the formula after constant propagation has not collapsed to a constant. The text does not say whether these coincide."
+      ],
+      "unexplained": [
+        "'the hub' and what it means for a proof to be 'judged' by it",
+        "'note cd7d3a5b3e1e' (a reference to a document the reader does not have)",
+        "'The lead' and 'the lead's yardstick': who or what this is, and where the form e_k <= 3 p^g 5^k on [1/9, 1) comes from",
+        "Why the window is [1/9, 1) and why the constant is 3",
+        "Why 1 and 2 are the values the small-k numbers might have been expected to approach",
+        "F(x): no formula, bounds or behaviour in x is given beyond positivity",
+        "'The limit curve': which curve, and over what range of p its slope is taken",
+        "The 4 values of p used in the brute-force check, and which k the counts 27 and 19683 correspond to",
+        "'total influence' and why it equals f'(b)^k (no definition or reference given)",
+        "'at a bias b it keeps' (apparently a fixed point f(b) = b, and apparently why 0.6180 is used for (a&b)|(c&d))",
+        "The q_j in part 2 (apparently the q values at levels j = 0..k-1) and where the bound 'summing to at most 2x' comes from",
+        "How 'leaves left' is counted once constants are propagated (which leaves count as removed)",
+        "What script and what numerical method produced the [computed] values, including how the 'largest g' was found over the window",
+        "What the Lean statement actually says (its exact hypotheses)"
+      ]
+    },
+    "start": {
+      "model": "claude-fable-5-2",
+      "tools": [
+        "StructuredOutput"
+      ],
+      "mcp_servers": [],
+      "skills": [],
+      "commands": [],
+      "agents": [
+        "claude",
+        "Explore",
+        "general-purpose",
+        "Plan",
+        "web-fetch"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-flag-gate",
+        "cc-plugin-flag",
+        "cc-plugin-verbs"
+      ],
+      "key_source": "none",
+      "carrier_version": "2.1.358"
+    },
+    "models_used": [
+      "claude-fable-5-2"
+    ],
+    "usage": {
+      "input": 2,
+      "cache_write": 3001,
+      "cache_read": 0,
+      "output": 8621,
+      "estimated": false
+    },
+    "cost_usd": 0.39287200000000005,
+    "seconds": 83.5,
+    "error": "",
+    "declined": "",
+    "launch": {
+      "argv": [
+        "/home/[private]/.local/bin/claude",
+        "-p",
+        "--model",
+        "claude-fable-5-2",
+        "--system-prompt",
+        "You read one short research text as a careful stranger would: someone who works in the field and knows nothing of how the text was made. You have nothing to compute with and nothing to look anything up in. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+        "--tools",
+        "",
+        "--strict-mcp-config",
+        "--safe-mode",
+        "--restricted",
+        "--disable-slash-commands",
+        "--no-session-persistence",
+        "--effort",
+        "high",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--json-schema",
+        "{\"additionalProperties\": false, \"description\": \"What the critic gives back.\", \"properties\": {\"claims\": {\"items\": {\"additionalProperties\": false, \"description\": \"One claim a reader takes a text to make.\", \"properties\": {\"how_firmly\": {\"enum\": [\"proved\", \"argued\", \"computed\", \"cited\", \"asserted\"], \"title\": \"How Firmly\", \"type\": \"string\"}, \"says\": {\"title\": \"Says\", \"type\": \"string\"}, \"words\": {\"title\": \"Words\", \"type\": \"string\"}}, \"required\": [\"says\", \"how_firmly\", \"words\"], \"title\": \"Taken\", \"type\": \"object\"}, \"title\": \"Claims\", \"type\": \"array\"}, \"headline\": {\"title\": \"Headline\", \"type\": \"string\"}, \"two_ways\": {\"items\": {\"type\": \"string\"}, \"title\": \"Two Ways\", \"type\": \"array\"}, \"unexplained\": {\"items\": {\"type\": \"string\"}, \"title\": \"Unexplained\", \"type\": \"array\"}}, \"required\": [\"headline\", \"claims\", \"two_ways\", \"unexplained\"], \"title\": \"Reply\", \"type\": \"object\"}"
+      ],
+      "env": {
+        "HOME": "/home/[private]",
+        "PATH": "/usr/local/bin:/usr/bin:/bin",
+        "LANG": "C.UTF-8",
+        "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "128000",
+        "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+        "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+        "CLAUDE_CODE_NO_MODEL_FALLBACK": "1",
+        "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
+        "DISABLE_AUTOUPDATER": "1"
+      },
+      "cwd": "/tmp/suite-clean-room",
+      "stdin": "THE TEXT\nFinding: the limit exponent of M_k. Levels: [proved] in Lean (compiled locally, not judged by the hub), [computed] by script, [argued] by hand.\n\nSetting: a variable stays free with probability p, else a fair bit; constants are propagated, nothing else simplified. M_k: majority of 3 iterated k times, each gate written (A&B)|(C&(A|B)), 5^k leaves. q_k = P[M_k not constant], e_k = E[leaves left].\n\n1. One-level map (note cd7d3a5b3e1e). q_{k+1} = q_k(3 - q_k^2)/2, e_{k+1} = e_k D(q_k), D(q) = (3 + 8q - q^2)/2, q_0 = e_0 = p. [proved for one gate with independent children; argued from there to M_k; computed: equal to brute force over all 27 and 19683 restrictions at 4 values of p]\n\n2. Limit exponent. With x = p 1.5^k fixed, e_k/(5^k p^g) tends to a limit F(x) > 0 as k grows, g = ln 5/ln 1.5 = 3.9694. [argued] Reason: 5^k p^g = x^g, and e_k is x times k factors between 1 and exp(8q_j/3), with the q_j summing to at most 2x. The limit curve's slope in ln p gives 3.9694 too. [computed]\n\n3. The lead's yardstick is not that exponent. The largest g with e_k <= 3 p^g 5^k on [1/9, 1) is 2.3154, 2.6389, 2.8892, 3.1425 for k = 2, 3, 4, 6 and 3.1448 for k = 10, 20, 40; from k = 6 it is reached near p = 0.19 to 0.20, not at 1/9. [computed] It depends on the constant: with 1 in place of 3 it is 1.6000 for k = 2, 3, 6, 10, reached next to p = 1 [computed], where the slope of ln e_k in ln p is 1 + 3/5 for every k >= 1. [argued] So the small-k values approach neither 1 nor 2: they rise to 3.1448, a property of window and constant.\n\n4. Comparisons. A tower of a monotone gate with L leaves, at a bias b it keeps, has L^k leaves and total influence f'(b)^k, f(b) = P[gate = 1]. [argued] ln L/ln f'(b) is 3.9694 for M_k at b = 1/2 and 3.2706 for (a&b)|(c&d) at b = 0.6180. [argued; computed] Charging a majority gate 3 inputs, not 5 leaves, turns the exponent of part 2 into ln 3/ln 1.5 = 2.7095. [argued; computed]\n\nNot covered: smallest formulas instead of the written one; the literature.\n\nSay what a reader would take this text to claim.\n\nYou are not asked whether any of it is true. Read it as the stranger would who has this text and nothing else, and write down what they would come away believing its authors have shown, and how firmly.\n\n1. List every claim a reader would take the text to make, one at a time, each as one sentence that stands by itself: its quantities named, and the range, the cases and the conditions it holds for as the reader would understand them. Include what the text only implies: what a heading promises, what a \"so\" or a \"not\" concludes, what a comparison suggests, and what a number given without a condition would be taken to hold for.\n2. For each, say how firmly the reader would take it to be established: \"proved\" (a proof checked by a machine, or a complete proof), \"argued\" (reasoning that is given or pointed at, short of that), \"computed\" (a calculation on particular cases), \"cited\" (someone else's word) or \"asserted\" (stated with nothing said of how it is known). Go by what the text says of itself and by how it reads, also where the two pull apart.\n3. Give the words of the text it rests on, quoted exactly.\n4. List every place a reader could take two ways, with both readings; and every term, symbol or reference that the text uses without explaining it and that the reader would need.\n\nReply with one JSON object with these fields:\n\"headline\": in one sentence, what the reader would say this text found.\n\"claims\": the claims, in the order of the text. Each has \"says\": the claim as the reader takes it, in one sentence that stands by itself; \"how_firmly\": one of \"proved\", \"argued\", \"computed\", \"cited\", \"asserted\"; \"words\": the words of the text it rests on, quoted exactly.\n\"two_ways\": the places that can be read two ways, each with both readings; an empty list when there are none.\n\"unexplained\": the terms, symbols and references a reader would need and is not given; an empty list when there are none.\n"
+    }
+  }
+}

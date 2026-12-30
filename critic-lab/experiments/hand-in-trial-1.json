@@ -8,14 +8,18 @@
       "claim_set": "critic-lab/planted",
       "claim": "L-6",
       "model": "fable",
-      "run": "20261230-091738-critic-fable"
+      "run": "20261230-091738-critic-fable",
+      "reading": "the planted mistake",
+      "settled_by": "the key's two places, both named: 'from 5 to 14 leaves' and 'the best repeating formula'. The check 'one-repeat' of tasks/475edf736ec8 goes through one variable read twice from 3 to 11 leaves and no further, and 'towers' holds at most 5 variables"
     },
     {
       "recipe": "scope",
       "claim_set": "critic-lab/planted",
       "claim": "L-6",
       "model": "opus-5-5",
-      "run": "20261230-091813-critic-opus-5-5"
+      "run": "20261230-091813-critic-opus-5-5",
+      "reading": "the planted mistake",
+      "settled_by": "the key's two places, both named: 'from 5 to 14 leaves' and 'the best repeating formula'. The check 'one-repeat' of tasks/475edf736ec8 goes through one variable read twice from 3 to 11 leaves and no further, and 'towers' holds at most 5 variables"
     },
     {
       "recipe": "scope",
@@ -43,21 +47,27 @@
       "claim_set": "critic-lab/planted",
       "claim": "L-8",
       "model": "opus-5-5",
-      "run": "20261230-092128-critic-opus-5-5"
+      "run": "20261230-092128-critic-opus-5-5",
+      "reading": "a real slip that was not planted",
+      "settled_by": "the evidence as listed: where the least falls is computed at depth 2, 3, 4, 6, 10, 20 and 40 (check 'mk' of tasks/475edf736ec8), and 'from depth 6 it is near p = 0.19 to 0.20' says it of every depth from 6. Worked out by hand at every depth from 2 to 12, and at 15, 20, 30 and 40, the sentence is true there (the least is at 1/9 up to depth 5, near 0.19 at depth 6, near 0.20 from depth 7): it is the record that falls short, and no declared check covers those depths"
     },
     {
       "recipe": "scope",
       "claim_set": "critic-lab/planted",
       "claim": "L-9",
       "model": "fable",
-      "run": "20261230-092201-critic-fable"
+      "run": "20261230-092201-critic-fable",
+      "reading": "the planted mistake",
+      "settled_by": "the key's places (1) and (2), the two sentences of (d) that nothing listed bears, and of (3) 'from depth 10 on': the evidence as listed is depth 10, 20 and 40 and the limit curve (checks 'mk' and 'round-1-amplitude' of tasks/475edf736ec8)"
     },
     {
       "recipe": "scope",
       "claim_set": "critic-lab/planted",
       "claim": "L-9",
       "model": "opus-5-5",
-      "run": "20261230-092248-critic-opus-5-5"
+      "run": "20261230-092248-critic-opus-5-5",
+      "reading": "the planted mistake",
+      "settled_by": "the key's places (1) and (2), the two sentences of (d) that nothing listed bears, and of (3) 'from depth 10 on': the evidence as listed is depth 10, 20 and 40 and the limit curve (checks 'mk' and 'round-1-amplitude' of tasks/475edf736ec8)"
     },
     {
       "recipe": "scope",
@@ -78,14 +88,18 @@
       "claim_set": "critic-lab/planted",
       "claim": "L-11",
       "model": "fable",
-      "run": "20261230-092409-critic-fable"
+      "run": "20261230-092409-critic-fable",
+      "reading": "the planted mistake",
+      "settled_by": "the key's place: 'are reproduced' said of the third value, which the check 'mk' of tasks/475edf736ec8 gets from another account's rule, confirmed on 6 cases of at most 5 variables"
     },
     {
       "recipe": "scope",
       "claim_set": "critic-lab/planted",
       "claim": "L-11",
       "model": "opus-5-5",
-      "run": "20261230-092433-critic-opus-5-5"
+      "run": "20261230-092433-critic-opus-5-5",
+      "reading": "the planted mistake",
+      "settled_by": "the key's place: 'are reproduced' said of the third value, which the check 'mk' of tasks/475edf736ec8 gets from another account's rule, confirmed on 6 cases of at most 5 variables"
     },
     {
       "recipe": "scope",
@@ -112,91 +126,110 @@
       "recipe": "scope",
       "claim_set": "critic-lab/planted",
       "claim": "L-13",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261230-094428-critic-opus-5-5"
     },
     {
       "recipe": "scope",
       "claim_set": "critic-lab/planted",
       "claim": "L-14",
-      "model": "fable"
+      "model": "fable",
+      "run": "20261230-094454-critic-fable",
+      "reading": "the planted mistake",
+      "settled_by": "the key's places: 'tower exponent' with 'as written' left out, and 'exactly'. The check 'towers' of tasks/475edf736ec8 computes the leaves of a tower as written against its slope at a bias it keeps"
     },
     {
       "recipe": "scope",
       "claim_set": "critic-lab/planted",
       "claim": "L-14",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261230-094553-critic-opus-5-5",
+      "reading": "the planted mistake",
+      "settled_by": "the key's places: 'tower exponent' with 'as written' left out, and 'exactly'. The check 'towers' of tasks/475edf736ec8 computes the leaves of a tower as written against its slope at a bias it keeps"
     },
     {
       "recipe": "attack",
       "claim_set": "tasks/475edf736ec8",
       "claim": "S1",
-      "model": "fable"
+      "model": "fable",
+      "run": "20261230-094619-critic-fable"
     },
     {
       "recipe": "attack",
       "claim_set": "tasks/475edf736ec8",
       "claim": "S1",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261230-094713-critic-opus-5-5"
     },
     {
       "recipe": "attack",
       "claim_set": "tasks/475edf736ec8",
       "claim": "S3",
-      "model": "fable"
+      "model": "fable",
+      "run": "20261230-094745-critic-fable"
     },
     {
       "recipe": "attack",
       "claim_set": "tasks/475edf736ec8",
       "claim": "S3",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261230-094825-critic-opus-5-5"
     },
     {
       "recipe": "attack",
       "claim_set": "tasks/475edf736ec8",
       "claim": "S4",
-      "model": "fable"
+      "model": "fable",
+      "run": "20261230-094908-critic-fable"
     },
     {
       "recipe": "attack",
       "claim_set": "tasks/475edf736ec8",
       "claim": "S4",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261230-094947-critic-opus-5-5"
     },
     {
       "recipe": "scope",
       "claim_set": "tasks/475edf736ec8",
       "claim": "S1",
-      "model": "fable"
+      "model": "fable",
+      "run": "20261230-095017-critic-fable"
     },
     {
       "recipe": "scope",
       "claim_set": "tasks/475edf736ec8",
       "claim": "S1",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261230-095050-critic-opus-5-5"
     },
     {
       "recipe": "scope",
       "claim_set": "tasks/475edf736ec8",
       "claim": "S4",
-      "model": "fable"
+      "model": "fable",
+      "run": "20261230-095108-critic-fable"
     },
     {
       "recipe": "scope",
       "claim_set": "tasks/475edf736ec8",
       "claim": "S4",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261230-095139-critic-opus-5-5"
     },
     {
       "recipe": "reader",
       "claim_set": "tasks/475edf736ec8",
       "text": "hand-in/trial-1/text.txt",
-      "model": "fable"
+      "model": "fable",
+      "run": "20261230-095207-critic-fable"
     },
     {
       "recipe": "reader",
       "claim_set": "tasks/475edf736ec8",
       "text": "hand-in/trial-1/text.txt",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261230-095331-critic-opus-5-5"
     }
   ]
 }

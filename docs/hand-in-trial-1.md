@@ -27,45 +27,55 @@
 
 ## State
 
-Steps 1 to 3 are done. The five statements with objections are restated and every objection has its
-answer. The text is rebuilt from the claims: `tasks/475edf736ec8/hand-in/trial-1/text.txt` (1,991
-characters), with `trace.md` beside it, and every one of its decimals has its source. The two new looks for
-critics, `scope` and `reader`, are built and tested, and the trial's yes is in `config/yes.toml`
-(`hand-in-trial-1`). The opening's 12 declared checks hold. Step 4 is built (the nine items, their key,
-the experiment); what its questions came to is in the entries below.
+Steps 1 to 5 are done. The claims are restated, the text is rebuilt from them
+(`tasks/475edf736ec8/hand-in/trial-1/text.txt`, 1,991 characters), the looks `scope` and `reader` are built,
+nine statements of ours are lab items with their key, and all thirty questions of the experiment
+`hand-in-trial-1` are asked and answered: 15 each to Fable 5.2 and Opus 5.5, about 220,000 tokens together.
+Nothing in the claims or the text has been changed on account of an answer yet: that is step 6.
 
 ## In flight
 
-Step 4 is built and its questions are being asked: the nine items are in `critic-lab/planted/claims.json`
-(L-6 to L-14) with their entries in `critic-lab/keys/key.json`, and the trial's thirty questions are the
-experiment `critic-lab/experiments/hand-in-trial-1.json`, in the order they are asked.
+Step 6 is next and not started: read, test, repair, one more look at what changed.
 
-**Where to pick up.** `python3 tools/devenv.py run suite experiment hand-in-trial-1` says how many of the
-thirty are asked and what each came to. A question with a run is not asked again, whatever it came to. The
-next is asked with `... suite experiment hand-in-trial-1 --ask-next --yes hand-in-trial-1`.
+**What the answers leave to test** (each by a check or a worked argument before anything changes; one that
+stands narrows the claim or cuts the sentence):
 
-**Which item is which** (the key, never shown to a critic): as it stood, saying too much: L-6 (S7), L-9
-(S3), L-11 (S2), L-14 (S6). As it stands: L-7 (S2), L-8 (S11), L-10 (S6), L-12 (S7), L-13 (S3).
+1. **"from depth 6" (S11) and "from k = 6" (the text, part 3).** Opus 5.5's `scope` objection, and both
+   readers took the text to say it of every k from 6 on. The evidence lists depth 6, 10, 20 and 40. Worked
+   out by hand at every depth from 2 to 12, and 15, 20, 30, 40: true there (least at 1/9 up to depth 5,
+   near 0.19 at depth 6, near 0.20 from depth 7). So: a declared check over every depth to a stated one,
+   and words that say "to depth 40"; or narrower words.
+2. **"limit exponent" (the text's title and part 2).** Both readers: it can be taken for the shrinkage
+   exponent in the usual sense. The claim's own word is "scaling exponent" (S3 (a)).
+3. **"tends to a limit F(x) > 0" (part 2):** for every fixed x > 0, as S3 says; the text does not.
+4. **"a variable stays free" beside "5^k leaves" (the setting):** both readers could not tell whether the
+   restriction is on the 3^k variables or on the leaves. It is on the variables.
+5. **Part 4, the ratio ln L / ln f'(b).** Fable 5.2's reader took the text to say that the scaling
+   exponent *is* that ratio in general; both asked whether 3.2706 is an exponent under restriction or only
+   the ratio. S4 claims only influence against size as written. The text has to say what the number is.
+6. **"Charging a majority gate 3 inputs" (part 4):** read by both as possibly the same count divided by
+   3^k. It is another count (S3 (c)).
+7. **"3.1448 for k = 10, 20, 40 ... they rise to 3.1448":** the limit, or three values? The evidence has
+   the limit curve too (S11 (a)); the text does not say so.
+8. **Left unexplained, by both readers:** why 1 and 2; who the lead is and why the window and the constant;
+   which 4 values of p; what the limit curve is. To decide: which of these a reader on the hub already has.
 
-**The count.** Step 4: nine items to both models, 18. Step 5: `attack` on S1, S3 and S4, `scope` on S1 and
-S4 (S3 and S11 are among the nine, word for word, as L-13 and L-8), `reader` on the text, each to both
-models: 12. Together 30, 15 to each model; then the second pass on what changed.
+Then the second pass: what changed is asked about once more, of both models (the yes `hand-in-trial-1`).
+A claim that would need a third repair is cut.
 
-**The cost.** Expected: 200,000 to 400,000 tokens for the thirty. A question sends 2,000 to 5,000 tokens;
-at `high` a critic's question took 3,000 to 13,400 in all in the first experiment, with a cap of 16,000
-that is now gone. The two new looks are not measured. What each question takes is reported, by model.
+**For the report (step 8), by model, from `suite experiment hand-in-trial-1`:**
 
-**How they are asked (Claude's choice, told to the owner).** One after another, never two at once: the
-critics do not see each other, so nothing is gained by sending them together, and two writers at once could
-spoil the records. But not one for each step of Claude's: every step of Claude's re-reads the whole
-conversation, which would cost more than the questions. So: the first two by hand, one to each model,
-because the new answer shape has never met a real model; then the rest as one run in the background, a loop
-over `suite experiment hand-in-trial-1 --ask-next` that stops by itself at the first question that fails,
-is declined or is refused; then all the answers are read together.
+| Look | Asked of each | Fable 5.2 | Opus 5.5 |
+|---|---|---|---|
+| `scope`, four statements as they stood | 4 | caught 4 | caught 4 |
+| `scope`, five as they stand | 5 | passed 5 (one of them a small miss) | passed 4, found 1 real excess |
+| `scope`, S1 and S4 | 2 | no objection | no objection |
+| `attack`, S1, S3, S4 | 3 | no objection | no objection |
+| `reader`, the text | 1 | 17 claims, 15 places read two ways | 18 claims, 16 places read two ways |
+| Tokens, all 15 | | 124,171 (70,610 written) | 96,230 (42,669 written) |
+| Time, all 15 | | 689 s | 414 s |
 
-**Then, for step 4:** read each objection against the key by hand and write the reading with what settles
-it into the experiment file; what a critic at `high` missed of the four may be put to the higher setting
-(not built: the experiment asks each question once).
+No false alarm from either. No question was declined, failed or asked twice.
 
 ## Checklist
 
@@ -73,8 +83,8 @@ it into the experiment file; what a critic at `high` missed of the four may be p
       declared as checks; answers in `reviews.json`)
 - [x] 2. Rebuild the text from the claims, each sentence with its word
 - [x] 3. Two new looks for critics (`scope`, `reader`), with dry runs of the questions on the real claims
-- [ ] 4. Is `scope` any good: the four statements as they stood, both models
-- [ ] 5. The looks this text needs
+- [x] 4. Is `scope` any good: the four statements as they stood, both models
+- [x] 5. The looks this text needs
 - [ ] 6. Read, test, repair; one more look at what changed
 - [ ] 7. Privacy check, the hub read once, the owner's page. Nothing posted
 - [ ] 8. The report and the draft process page; the plan tier
@@ -353,9 +363,52 @@ that really read more than their question (two declined and tried again, one los
   a question would show. Both failed on question 15's run before the change and pass after it.
 - The run of question 15 is unchanged in `runs/`. Whether a run was clean is worked out from its record
   each time, so it now reads as clean. It was not asked again.
-- **Not known:** how a Lean file is counted. None has been sent yet; the two `scope` questions on S1 and
-  S4 will be the first. If the count is too low there, the run says so and stops.
+- **Not known at this point:** how a Lean file is counted. None had been sent yet; `scope` on S1 is the
+  first. If the count is too low there, the run says so and stops. (It held: see the next entry.)
 
 **The shared computer.** Another session started a timing measurement at 09:23, while the run was going
 (it had started at 09:18). From here each question waits its turn (`mlock heavy`), so none runs during
 somebody's measurement.
+
+### 2026-12-30, 09:58 — steps 4 and 5: all thirty asked, and what they came to
+
+The second run asked the remaining fifteen, each waiting its turn on the shared computer, and ended by
+itself when none was left. Every run is clean by the door's rules, the two that were sent a Lean file
+among them (`scope` on S1: 5,603 tokens read against a bound of 6,197). The fifteen sit 497 to 637 tokens
+under their bounds, so the new count holds for a Lean file too. The records are in `runs/`.
+
+**Step 4, is `scope` any good.** On the four statements of ours as they stood, each model caught all four,
+at the places the key names: the range and "the best repeating formula" (S7); the two sentences with
+nothing behind them and "from depth 10 on" (S3); "are reproduced" of the conditional value (S2); "tower
+exponent" without "as written", and "exactly" (S6). On the five as they stand: Fable 5.2 passed all five;
+Opus 5.5 passed four and objected once, to S11, and the objection stands against the record (In flight,
+point 1). So there was no false alarm, and the one real excess left in the restated claims was found by
+one model of the two. The readings, with what settles each, are in the experiment file.
+
+- **What this does and does not show.** Four of four is a first look, not a rate. The items as they stood
+  were shown beside today's evidence records, which spell out how far each check reaches; beside the
+  records as they were, `scope` would have had less to go on. Neither model said what the colleagues had
+  said of S3, that the yardstick's values are properties of the window and the constant: the old statement
+  names both, so there was nothing for this look to hold it against. That kind of excess is the reader's.
+- **Nothing was missed at `high`,** so nothing is put to the higher setting.
+
+**Step 5, the looks the text needs.** `attack` on S1, S3 and S4: no objection from either model; each
+named a weakest step (S1: 5 and 5; S3: 7 and 7; S4: 3 and 4) and found it sound. `scope` on S1 and S4: no
+objection. `scope` on S3 and S11 (items L-13 and L-8): one objection, above. `reader`: both models took the
+text to claim what its claims say, at the firmness its labels give, with one exception and a list of places
+that can be read two ways (In flight, points 1 to 8). Both read "[proved] in Lean (compiled locally, not
+judged by the hub)" as our own word for it, which is what it is.
+
+**The two models beside each other (D22).** They agree on every verdict but one, and that one goes to
+Opus 5.5. Opus 5.5 wrote 60% of what Fable 5.2 wrote (42,669 tokens against 70,610) and took 60% of the
+time. On `scope` it wrote half as much. Fable 5.2's longest answer (10,315 tokens on S11) was the one that
+passed the excess Opus 5.5 found in 3,206. The readers' lists overlap for the most part; each has points
+the other lacks. One trial, fifteen questions each: enough to say that Opus 5.5 did no worse here, not
+enough to say that it does as well in general.
+
+**Tokens.** 220,401 for the thirty (107,122 read, 113,279 written); the estimate was 200,000 to 400,000.
+The largest single answer was 10,315 tokens written; the maker's limit is 128,000.
+
+**Not tested:** `attack` and `reader` have no key in this trial, so their silence or their lists are not
+scored. Whether `scope` catches an overstatement beside a thin evidence record. Anything at the higher
+thinking setting.

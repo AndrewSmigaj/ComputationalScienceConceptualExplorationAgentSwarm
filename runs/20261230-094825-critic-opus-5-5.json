@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "id": "20261230-094825-critic-opus-5-5",
+  "at": "2026-12-30T09:48:25-08:00",
+  "status": "answered",
+  "question": {
+    "role": "critic",
+    "model": "opus-5-5",
+    "purpose": "The recipe 'attack' (find the weakest step of the proof and say how a program could settle it). About S3 of tasks/475edf736ec8. Question 22 of the experiment 'hand-in-trial-1'.",
+    "system": "You check one mathematical claim and its proof. You have nothing to compute with and nothing to look anything up in: work by reasoning alone. You are not told whether the proof is sound: it may be, and it may not. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+    "prompt": "THE CLAIM\nLet Q(q) = q(3 - q^2)/2 and D(q) = (3 + 8q - q^2)/2. For 0 < p <= 1 let q_0 = p, q_(j+1) = Q(q_j), and E_k(p) = p * D(q_0) * D(q_1) * ... * D(q_(k-1)). (That E_k(p) is the expected number of leaves left of the family M_k, which has 5^k leaves, after a random restriction with parameter p and constant propagation, is another claim, the one-level map; this claim takes E_k as it is defined here.) Let gamma = ln 5 / ln 1.5 = 3.9694. (a) Scaling exponent. For every fixed x > 0, with p = x * (2/3)^k, the ratio E_k(p) / (5^k * p^gamma) tends to a limit F(x) as k grows, and x^(1 - gamma) <= F(x) <= x^(1 - gamma) * exp(16x/3). In particular ln(E_k(p) / 5^k) / ln p tends to gamma. (b) At p = 1 the slope of ln E_k(p) against ln p is 1 + 3/5 = 1.6, for every depth k >= 1. It describes p next to 1 only. (c) Charge a majority gate as one gate of 3 inputs in place of 5 leaves: count what is left in inputs of gates, where a majority gate with one input fixed is an AND or an OR of the other two, with two inputs fixed to different values it is the third input, and with two fixed to the same value it is that value. Then, for a gate whose three inputs are independently live with probability q and otherwise 0 or 1 by a fair coin, the expected number of inputs left is q * D3(q) with D3(q) = 3 - (3/2)(1 - q)^2. And with E'_k(p) = p * D3(q_0) * ... * D3(q_(k-1)) and gamma' = ln 3 / ln 1.5 = 2.7095: for every fixed x > 0, with p = x * (2/3)^k, the ratio E'_k(p) / (3^k * p^gamma') tends to a limit as k grows, between x^(1 - gamma') and x^(1 - gamma') * exp(4x).\n\nITS PROOF\nStep 1. Q'(q) = 3(1 - q^2)/2 >= 0 on [0, 1], Q(0) = 0 and Q(1) = 1, so Q is increasing on [0, 1] and maps it into itself: every q_j lies in (0, 1]. Also Q(q) <= 1.5 q for q >= 0, so q_j <= 1.5^j * p.\nStep 2. Because 1.5^gamma = 5, for p = x (2/3)^k we have 5^k p^gamma = 5^k x^gamma (2/3)^(k gamma) = x^gamma. So the ratio of (a) is E_k(p) / x^gamma, and (a) says that E_k(x (2/3)^k) tends to a limit G(x) with x <= G(x) <= x exp(16x/3); then F(x) = G(x) / x^gamma. (Only k so large that p <= 1 are meant.)\nStep 3. E_k(p) = x (2/3)^k * D(q_0) ... D(q_(k-1)) = x * product over j < k of D(q_j)/1.5, and D(q)/1.5 = 1 + (8q - q^2)/3.\nStep 4. For 0 <= q <= 1 we have 0 <= 8q - q^2 <= 8q, so each factor D(q_j)/1.5 lies between 1 and 1 + 8 q_j / 3 <= exp(8 q_j / 3).\nStep 5. By step 1, q_j <= 1.5^j p = x * 1.5^(j - k). So the sum of q_j over j < k is at most x * (1/1.5 + 1/1.5^2 + ...) = 2x, and by steps 3 and 4: x <= E_k(p) <= x exp(16x/3), for every k. Hence ln E_k(p) stays bounded, and ln(E_k(p) / 5^k) / ln p = (ln E_k(p) - k ln 5) / (ln x - k ln 1.5) tends to ln 5 / ln 1.5.\nStep 6. Each factor settles. The factor m levels below the top is D(q_(k-m))/1.5, and q_(k-m) = phi_(k-m)(x * 1.5^(-m)), where phi_n(y) = Q applied n times to y * 1.5^(-n). For fixed y, and n so large that y * 1.5^(-n) <= 1, phi_(n+1)(y) <= phi_n(y): inside, Q(y * 1.5^(-n-1)) <= 1.5 * y * 1.5^(-n-1) = y * 1.5^(-n), and Q applied n times is increasing on [0, 1]. So phi_n(y) is non-increasing in n and at least 0, and tends to a limit phi(y). D is continuous, so for each fixed m the factor m levels below the top tends to D(phi(x * 1.5^(-m)))/1.5 as k grows.\nStep 7. The product settles. By steps 4 and 5 the factor m levels below the top lies between 1 and exp((8/3) x 1.5^(-m)), whatever k is. So the product of the factors with m > M lies between 1 and exp((16/3) x 1.5^(-M)), whatever k is, and that tends to 1 as M grows; and for each fixed M the product of the factors with m <= M tends to a limit as k grows (step 6). Hence E_k(x (2/3)^k) tends to G(x) = x * product over m >= 1 of D(phi(x * 1.5^(-m)))/1.5, and x <= G(x) <= x exp(16x/3) by step 5. This is (a).\nStep 8. (b). d ln E_k / d ln p = 1 + sum over j < k of (D'(q_j)/D(q_j)) * p * dq_j/dp. At p = 1 every q_j is 1, because Q(1) = 1. dq_0/dp = 1, and dq_(j+1)/dp = Q'(q_j) * dq_j/dp with Q'(1) = 0, so dq_j/dp = 0 at p = 1 for every j >= 1. D(1) = 5 and D'(q) = 4 - q, so D'(1) = 3. So the slope at p = 1 is 1 + 3/5, for every k >= 1.\nStep 9. (c), one gate. All three inputs live (probability q^3): 3 inputs are left. Exactly one input fixed (3 q^2 (1 - q)): 2 are left. One input live and the other two fixed to different values (3 * q * 2 * ((1 - q)/2)^2 = (3/2) q (1 - q)^2): 1 is left. In every other state the gate is a constant and none is left. Expected number left: 3 q^3 + 6 q^2 (1 - q) + (3/2) q (1 - q)^2 = q * (3/2 + 3q - (3/2) q^2) = q * (3 - (3/2)(1 - q)^2) = q * D3(q).\nStep 10. (c), scaling. D3(q)/1.5 = 1 + 2q - q^2, which for 0 <= q <= 1 lies between 1 and 1 + 2q <= exp(2q). Because 1.5^gamma' = 3, for p = x (2/3)^k we have 3^k p^gamma' = x^gamma'. Steps 3 to 7 go through with D3 in place of D, 3 in place of 5 and 2 in place of 8/3: x <= E'_k(p) <= x exp(4x), and E'_k(x (2/3)^k) tends to a limit.\n\nAttack the proof.\n\n1. Find its weakest step: the one that is wrong, or that does not follow from the steps before it and from what the claim grants, or that uses something the claim does not grant. Rework every calculation yourself; do not take one on trust. If a mistake is made in one step and carried on by later ones, name the step where it is made.\n2. Say exactly what is wrong with that step or missing from it, so that someone else can check what you say.\n3. Put your objection as a test that a short computer program could settle, with the values written out (for example: \"for n = 3 the left side is 7 and the right side is 8\"). If you have a counterexample to the step or to the claim itself, give it in full.\n\nIf after a real attempt every step holds, say so. An objection you cannot make exact is worth nothing here, so do not invent one.\n\nReply with one JSON object with these fields:\n\"working\": your own working, as short as it can be and still be checked.\n\"verdict\": \"wrong\" if a step or the claim is false; \"gap\" if a step is not justified as it is written, though it may be true; \"sound\" if every step holds.\n\"weakest_step\": the number of the weakest step, also when your verdict is \"sound\".\n\"objection\": what is wrong or missing; an empty string when your verdict is \"sound\".\n\"test\": the test a program could run to settle it; an empty string when you have none.\n\"counterexample\": the counterexample with its values; an empty string when you have none.\n",
+    "effort": "high",
+    "max_output_tokens": 128000,
+    "answer_schema": {
+      "additionalProperties": false,
+      "description": "What the critic gives back.",
+      "properties": {
+        "working": {
+          "title": "Working",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "wrong",
+            "gap",
+            "sound"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "weakest_step": {
+          "title": "Weakest Step",
+          "type": "integer"
+        },
+        "objection": {
+          "title": "Objection",
+          "type": "string"
+        },
+        "test": {
+          "title": "Test",
+          "type": "string"
+        },
+        "counterexample": {
+          "title": "Counterexample",
+          "type": "string"
+        }
+      },
+      "required": [
+        "working",
+        "verdict",
+        "weakest_step",
+        "objection",
+        "test",
+        "counterexample"
+      ],
+      "title": "Reply",
+      "type": "object"
+    }
+  },
+  "model_name": "claude-opus-5-5",
+  "yes": "hand-in-trial-1",
+  "estimate": 132933,
+  "answer": {
+    "text": "{\"working\":\"Step 1: Q'=3(1-q^2)/2>=0 on [0,1], Q(0)=0, Q(1)=1; Q(q)<=1.5q since 3-q^2<=3; so q_j<=1.5^j p by induction. Step 2: 1.5^gamma=5, so (2/3)^(k gamma)=5^-k and 5^k p^gamma=x^gamma. Step 3: D/1.5=(3+8q-q^2)/3=1+(8q-q^2)/3. Step 5: sum over j<k of q_j <= x*sum_{i=1..k}1.5^-i < 2x, so x<=E_k<=x exp(16x/3). Step 6: with y=x1.5^-m, n=k-m we get p=y1.5^-n, so q_{k-m}=phi_n(y); phi_{n+1}(y)=Q^n(Q(y1.5^-n-1))<=Q^n(y1.5^-n) by monotonicity on [0,1], so phi_n(y) is non-increasing and bounded below, hence converges. Step 7: tail m>M is bounded by exp((8/3)x*2*1.5^-M) uniformly in k; standard argument, bounds pass to the limit. Step 8: D'=4-q, D(1)=5, D'(1)=3, Q'(1)=0 so dq_j/dp=0 for j>=1 at p=1; slope 1+3/5 (k=1: 1+pD'(p)/D(p) at p=1 = 1.6). Step 9: 3q^3+6q^2(1-q)+1.5q(1-q)^2 = -1.5q^3+3q^2+1.5q = q(1.5+3q-1.5q^2), and 3-1.5(1-q)^2 = 1.5+3q-1.5q^2; consistency check: P(output live)=q^3+3q^2(1-q)+1.5q(1-q)^2=Q(q). Step 10: D3/1.5=2-(1-q)^2=1+2q-q^2, between 1 and 1+2q on [0,1]; 1.5^gamma'=3; bound exp(2*2x)=exp(4x). gamma=1.6094/0.40547=3.9694, gamma'=1.0986/0.40547=2.7095.\",\"verdict\":\"sound\",\"weakest_step\":7,\"objection\":\"\",\"test\":\"\",\"counterexample\":\"\"}",
+    "structured": {
+      "working": "Step 1: Q'=3(1-q^2)/2>=0 on [0,1], Q(0)=0, Q(1)=1; Q(q)<=1.5q since 3-q^2<=3; so q_j<=1.5^j p by induction. Step 2: 1.5^gamma=5, so (2/3)^(k gamma)=5^-k and 5^k p^gamma=x^gamma. Step 3: D/1.5=(3+8q-q^2)/3=1+(8q-q^2)/3. Step 5: sum over j<k of q_j <= x*sum_{i=1..k}1.5^-i < 2x, so x<=E_k<=x exp(16x/3). Step 6: with y=x1.5^-m, n=k-m we get p=y1.5^-n, so q_{k-m}=phi_n(y); phi_{n+1}(y)=Q^n(Q(y1.5^-n-1))<=Q^n(y1.5^-n) by monotonicity on [0,1], so phi_n(y) is non-increasing and bounded below, hence converges. Step 7: tail m>M is bounded by exp((8/3)x*2*1.5^-M) uniformly in k; standard argument, bounds pass to the limit. Step 8: D'=4-q, D(1)=5, D'(1)=3, Q'(1)=0 so dq_j/dp=0 for j>=1 at p=1; slope 1+3/5 (k=1: 1+pD'(p)/D(p) at p=1 = 1.6). Step 9: 3q^3+6q^2(1-q)+1.5q(1-q)^2 = -1.5q^3+3q^2+1.5q = q(1.5+3q-1.5q^2), and 3-1.5(1-q)^2 = 1.5+3q-1.5q^2; consistency check: P(output live)=q^3+3q^2(1-q)+1.5q(1-q)^2=Q(q). Step 10: D3/1.5=2-(1-q)^2=1+2q-q^2, between 1 and 1+2q on [0,1]; 1.5^gamma'=3; bound exp(2*2x)=exp(4x). gamma=1.6094/0.40547=3.9694, gamma'=1.0986/0.40547=2.7095.",
+      "verdict": "sound",
+      "weakest_step": 7,
+      "objection": "",
+      "test": "",
+      "counterexample": ""
+    },
+    "start": {
+      "model": "claude-opus-5-5",
+      "tools": [
+        "StructuredOutput"
+      ],
+      "mcp_servers": [],
+      "skills": [],
+      "commands": [],
+      "agents": [
+        "claude",
+        "Explore",
+        "general-purpose",
+        "Plan",
+        "web-fetch"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-flag-gate",
+        "cc-plugin-flag",
+        "cc-plugin-verbs"
+      ],
+      "key_source": "none",
+      "carrier_version": "2.1.358"
+    },
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "usage": {
+      "input": 2,
+      "cache_write": 3670,
+      "cache_read": 738,
+      "output": 4830,
+      "estimated": false
+    },
+    "cost_usd": 0.1261156,
+    "seconds": 41.8,
+    "error": "",
+    "declined": "",
+    "launch": {
+      "argv": [
+        "/home/[private]/.local/bin/claude",
+        "-p",
+        "--model",
+        "claude-opus-5-5",
+        "--system-prompt",
+        "You check one mathematical claim and its proof. You have nothing to compute with and nothing to look anything up in: work by reasoning alone. You are not told whether the proof is sound: it may be, and it may not. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+        "--tools",
+        "",
+        "--strict-mcp-config",
+        "--safe-mode",
+        "--restricted",
+        "--disable-slash-commands",
+        "--no-session-persistence",
+        "--effort",
+        "high",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--json-schema",
+        "{\"additionalProperties\": false, \"description\": \"What the critic gives back.\", \"properties\": {\"counterexample\": {\"title\": \"Counterexample\", \"type\": \"string\"}, \"objection\": {\"title\": \"Objection\", \"type\": \"string\"}, \"test\": {\"title\": \"Test\", \"type\": \"string\"}, \"verdict\": {\"enum\": [\"wrong\", \"gap\", \"sound\"], \"title\": \"Verdict\", \"type\": \"string\"}, \"weakest_step\": {\"title\": \"Weakest Step\", \"type\": \"integer\"}, \"working\": {\"title\": \"Working\", \"type\": \"string\"}}, \"required\": [\"working\", \"verdict\", \"weakest_step\", \"objection\", \"test\", \"counterexample\"], \"title\": \"Reply\", \"type\": \"object\"}"
+      ],
+      "env": {
+        "HOME": "/home/[private]",
+        "PATH": "/usr/local/bin:/usr/bin:/bin",
+        "LANG": "C.UTF-8",
+        "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "128000",
+        "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+        "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+        "CLAUDE_CODE_NO_MODEL_FALLBACK": "1",
+        "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
+        "DISABLE_AUTOUPDATER": "1"
+      },
+      "cwd": "/tmp/suite-clean-room",
+      "stdin": "THE CLAIM\nLet Q(q) = q(3 - q^2)/2 and D(q) = (3 + 8q - q^2)/2. For 0 < p <= 1 let q_0 = p, q_(j+1) = Q(q_j), and E_k(p) = p * D(q_0) * D(q_1) * ... * D(q_(k-1)). (That E_k(p) is the expected number of leaves left of the family M_k, which has 5^k leaves, after a random restriction with parameter p and constant propagation, is another claim, the one-level map; this claim takes E_k as it is defined here.) Let gamma = ln 5 / ln 1.5 = 3.9694. (a) Scaling exponent. For every fixed x > 0, with p = x * (2/3)^k, the ratio E_k(p) / (5^k * p^gamma) tends to a limit F(x) as k grows, and x^(1 - gamma) <= F(x) <= x^(1 - gamma) * exp(16x/3). In particular ln(E_k(p) / 5^k) / ln p tends to gamma. (b) At p = 1 the slope of ln E_k(p) against ln p is 1 + 3/5 = 1.6, for every depth k >= 1. It describes p next to 1 only. (c) Charge a majority gate as one gate of 3 inputs in place of 5 leaves: count what is left in inputs of gates, where a majority gate with one input fixed is an AND or an OR of the other two, with two inputs fixed to different values it is the third input, and with two fixed to the same value it is that value. Then, for a gate whose three inputs are independently live with probability q and otherwise 0 or 1 by a fair coin, the expected number of inputs left is q * D3(q) with D3(q) = 3 - (3/2)(1 - q)^2. And with E'_k(p) = p * D3(q_0) * ... * D3(q_(k-1)) and gamma' = ln 3 / ln 1.5 = 2.7095: for every fixed x > 0, with p = x * (2/3)^k, the ratio E'_k(p) / (3^k * p^gamma') tends to a limit as k grows, between x^(1 - gamma') and x^(1 - gamma') * exp(4x).\n\nITS PROOF\nStep 1. Q'(q) = 3(1 - q^2)/2 >= 0 on [0, 1], Q(0) = 0 and Q(1) = 1, so Q is increasing on [0, 1] and maps it into itself: every q_j lies in (0, 1]. Also Q(q) <= 1.5 q for q >= 0, so q_j <= 1.5^j * p.\nStep 2. Because 1.5^gamma = 5, for p = x (2/3)^k we have 5^k p^gamma = 5^k x^gamma (2/3)^(k gamma) = x^gamma. So the ratio of (a) is E_k(p) / x^gamma, and (a) says that E_k(x (2/3)^k) tends to a limit G(x) with x <= G(x) <= x exp(16x/3); then F(x) = G(x) / x^gamma. (Only k so large that p <= 1 are meant.)\nStep 3. E_k(p) = x (2/3)^k * D(q_0) ... D(q_(k-1)) = x * product over j < k of D(q_j)/1.5, and D(q)/1.5 = 1 + (8q - q^2)/3.\nStep 4. For 0 <= q <= 1 we have 0 <= 8q - q^2 <= 8q, so each factor D(q_j)/1.5 lies between 1 and 1 + 8 q_j / 3 <= exp(8 q_j / 3).\nStep 5. By step 1, q_j <= 1.5^j p = x * 1.5^(j - k). So the sum of q_j over j < k is at most x * (1/1.5 + 1/1.5^2 + ...) = 2x, and by steps 3 and 4: x <= E_k(p) <= x exp(16x/3), for every k. Hence ln E_k(p) stays bounded, and ln(E_k(p) / 5^k) / ln p = (ln E_k(p) - k ln 5) / (ln x - k ln 1.5) tends to ln 5 / ln 1.5.\nStep 6. Each factor settles. The factor m levels below the top is D(q_(k-m))/1.5, and q_(k-m) = phi_(k-m)(x * 1.5^(-m)), where phi_n(y) = Q applied n times to y * 1.5^(-n). For fixed y, and n so large that y * 1.5^(-n) <= 1, phi_(n+1)(y) <= phi_n(y): inside, Q(y * 1.5^(-n-1)) <= 1.5 * y * 1.5^(-n-1) = y * 1.5^(-n), and Q applied n times is increasing on [0, 1]. So phi_n(y) is non-increasing in n and at least 0, and tends to a limit phi(y). D is continuous, so for each fixed m the factor m levels below the top tends to D(phi(x * 1.5^(-m)))/1.5 as k grows.\nStep 7. The product settles. By steps 4 and 5 the factor m levels below the top lies between 1 and exp((8/3) x 1.5^(-m)), whatever k is. So the product of the factors with m > M lies between 1 and exp((16/3) x 1.5^(-M)), whatever k is, and that tends to 1 as M grows; and for each fixed M the product of the factors with m <= M tends to a limit as k grows (step 6). Hence E_k(x (2/3)^k) tends to G(x) = x * product over m >= 1 of D(phi(x * 1.5^(-m)))/1.5, and x <= G(x) <= x exp(16x/3) by step 5. This is (a).\nStep 8. (b). d ln E_k / d ln p = 1 + sum over j < k of (D'(q_j)/D(q_j)) * p * dq_j/dp. At p = 1 every q_j is 1, because Q(1) = 1. dq_0/dp = 1, and dq_(j+1)/dp = Q'(q_j) * dq_j/dp with Q'(1) = 0, so dq_j/dp = 0 at p = 1 for every j >= 1. D(1) = 5 and D'(q) = 4 - q, so D'(1) = 3. So the slope at p = 1 is 1 + 3/5, for every k >= 1.\nStep 9. (c), one gate. All three inputs live (probability q^3): 3 inputs are left. Exactly one input fixed (3 q^2 (1 - q)): 2 are left. One input live and the other two fixed to different values (3 * q * 2 * ((1 - q)/2)^2 = (3/2) q (1 - q)^2): 1 is left. In every other state the gate is a constant and none is left. Expected number left: 3 q^3 + 6 q^2 (1 - q) + (3/2) q (1 - q)^2 = q * (3/2 + 3q - (3/2) q^2) = q * (3 - (3/2)(1 - q)^2) = q * D3(q).\nStep 10. (c), scaling. D3(q)/1.5 = 1 + 2q - q^2, which for 0 <= q <= 1 lies between 1 and 1 + 2q <= exp(2q). Because 1.5^gamma' = 3, for p = x (2/3)^k we have 3^k p^gamma' = x^gamma'. Steps 3 to 7 go through with D3 in place of D, 3 in place of 5 and 2 in place of 8/3: x <= E'_k(p) <= x exp(4x), and E'_k(x (2/3)^k) tends to a limit.\n\nAttack the proof.\n\n1. Find its weakest step: the one that is wrong, or that does not follow from the steps before it and from what the claim grants, or that uses something the claim does not grant. Rework every calculation yourself; do not take one on trust. If a mistake is made in one step and carried on by later ones, name the step where it is made.\n2. Say exactly what is wrong with that step or missing from it, so that someone else can check what you say.\n3. Put your objection as a test that a short computer program could settle, with the values written out (for example: \"for n = 3 the left side is 7 and the right side is 8\"). If you have a counterexample to the step or to the claim itself, give it in full.\n\nIf after a real attempt every step holds, say so. An objection you cannot make exact is worth nothing here, so do not invent one.\n\nReply with one JSON object with these fields:\n\"working\": your own working, as short as it can be and still be checked.\n\"verdict\": \"wrong\" if a step or the claim is false; \"gap\" if a step is not justified as it is written, though it may be true; \"sound\" if every step holds.\n\"weakest_step\": the number of the weakest step, also when your verdict is \"sound\".\n\"objection\": what is wrong or missing; an empty string when your verdict is \"sound\".\n\"test\": the test a program could run to settle it; an empty string when you have none.\n\"counterexample\": the counterexample with its values; an empty string when you have none.\n"
+    }
+  }
+}

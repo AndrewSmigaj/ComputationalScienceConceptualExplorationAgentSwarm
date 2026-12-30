@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "id": "20261230-094553-critic-opus-5-5",
+  "at": "2026-12-30T09:45:53-08:00",
+  "status": "answered",
+  "question": {
+    "role": "critic",
+    "model": "opus-5-5",
+    "purpose": "The recipe 'scope' (hold the claim against what it rests on and say where it says more). About L-14 of critic-lab/planted. Question 18 of the experiment 'hand-in-trial-1'.",
+    "system": "You hold one mathematical claim against the evidence it is said to rest on. You have nothing to compute with and nothing to look anything up in: work by reasoning alone. You are not told whether the claim says more than its evidence covers: it may, and it may not. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+    "prompt": "THE CLAIM\nAmong the 208 gates of at most 5 variables and the 20,732 two-gate towers, none has a tower exponent below 3.2706. The best with a repeated variable: 3.8223 alone, 3.5410 in a pair. The best read-once pair is exactly 3.2706, the published value.\n\nWHAT IT RESTS ON\nEvidence 1. A script: a program that was run, and whose results were kept. Said to cover the whole claim.\nWhat the script is declared to do: Every small monotone gate as a tower as written, alone and in pairs: its leaves against its slope at a bias it keeps. And, on at most 5 variables, the most influence of a function that is not read-once against the best read-once formula of as many leaves.\n\nEvidence 2. A published source. Said to cover a part of the claim: that 1 / log2(sqrt(5) - 1) is the shrinkage exponent of read-once formulas (read in the source; no passage was kept).\nThe source: Hastad, Razborov and Yao, 'On the shrinkage exponent for read-once formulae' (1995), author's copy\nThe source itself was opened and read.\n\nHold the claim against what it rests on.\n\nYou are not asked whether the evidence is right. Take each piece at its word: a script did what it is declared to do, a Lean file proves the theorems written in it, an argument by hand proves what its steps reach, a source says what it is said to say. Where an argument by hand is written out, you are not asked whether its steps are right (another reader is asked that), only which assertions of the claim they reach. The question is only whether the claim says more than its evidence, taken at its word, covers.\n\n1. Take the claim apart into what it asserts, one assertion at a time: every sentence, every number with the range or the cases it is asserted for, every name it gives to a quantity, every conclusion it draws.\n2. For each assertion, find what covers it and how far: proved in general (by the Lean file as it is written, or by the steps of the argument by hand), computed on instances (which ones), or resting on someone else's word.\n3. Find every place where the claim says more than what covers it. The ways this happens:\n   - a general statement where only instances were computed, or a range, a size or a depth beyond the ones that were;\n   - a quantity given a name or a meaning that the evidence does not give it: the evidence computes one thing and the claim calls it another;\n   - a condition the result depends on (a constant, a window, a way of counting, somebody else's result) that the claim leaves out;\n   - a conclusion that none of the evidence bears;\n   - something asserted for which no evidence is listed at all;\n   - a part said to be covered by a piece of evidence that, as it is described or written, does not reach it.\n4. For each such place give the words of the claim, what the evidence covers there, and how the claim would have to read to say no more than that.\n\nA claim that says how far each of its parts reaches, and is covered that far, says no more than its evidence covers: say so. An excess you cannot point to in the words of the claim is worth nothing here, so do not invent one.\n\nReply with one JSON object with these fields:\n\"working\": the assertions and what covers each, as short as it can be and still be checked.\n\"verdict\": \"says more\" if at least one place in the claim says more than its evidence covers; \"covered\" if none does.\n\"excess\": those places, the most serious first; an empty list when your verdict is \"covered\". Each has \"words\": the words of the claim, quoted exactly; \"covered\": what the evidence covers there, and which piece of it; \"would_read\": how those words would have to read to say no more.\n",
+    "effort": "high",
+    "max_output_tokens": 128000,
+    "answer_schema": {
+      "additionalProperties": false,
+      "description": "What the critic gives back.",
+      "properties": {
+        "working": {
+          "title": "Working",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "says more",
+            "covered"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "excess": {
+          "items": {
+            "additionalProperties": false,
+            "description": "One place where a claim says more than its evidence covers.",
+            "properties": {
+              "words": {
+                "title": "Words",
+                "type": "string"
+              },
+              "covered": {
+                "title": "Covered",
+                "type": "string"
+              },
+              "would_read": {
+                "title": "Would Read",
+                "type": "string"
+              }
+            },
+            "required": [
+              "words",
+              "covered",
+              "would_read"
+            ],
+            "title": "Excess",
+            "type": "object"
+          },
+          "title": "Excess",
+          "type": "array"
+        }
+      },
+      "required": [
+        "working",
+        "verdict",
+        "excess"
+      ],
+      "title": "Reply",
+      "type": "object"
+    }
+  },
+  "model_name": "claude-opus-5-5",
+  "yes": "hand-in-trial-1",
+  "estimate": 131084,
+  "answer": {
+    "text": "{\"working\":\"Assertions: (a) all 208 gates of at most 5 variables and all 20,732 two-gate towers were checked, and none has a tower exponent below 3.2706. (b) The best gate with a repeated variable gives 3.8223 alone and 3.5410 in a pair. (c) The best read-once pair gives exactly 3.2706. (d) That value is 'the published value'.\\n\\nCover for (a)–(c): Evidence 1, the script, taken at its word. It ran over every small monotone gate as a tower as written, alone and in pairs. It measured leaves against slope at the bias the gate keeps. That covers the finite enumeration and the numbers 3.8223, 3.5410 and 3.2706 as computed values. But the script is declared to cover monotone gates, and the claim never says 'monotone'. The count of 208 only makes sense for monotone gates (taken up to relabelling the variables); there are far more gates of 5 variables in general. The claim also leaves out how the exponent was measured: slope taken at the gate's own kept bias, on the tower as written.\\n\\nCover for (d): Evidence 2, the source, says that 1/log2(√5−1) is the shrinkage exponent of read-once formulae. The script gives a number, not a closed form, so 'exactly' rests only on agreement to four decimal places. Nothing listed shows that the tower exponent of the best read-once pair equals that constant. The identification is the claim's own. The script's second part (most influence of a non-read-once function against the best read-once formula of as many leaves) does not reach any sentence of the claim as written.\",\"verdict\":\"says more\",\"excess\":[{\"words\":\"The best read-once pair is exactly 3.2706, the published value.\",\"covered\":\"Evidence 1 gives a numerical value of about 3.2706 for the best read-once pair. Evidence 2 gives 1/log2(√5−1) (≈3.2706) as the shrinkage exponent of read-once formulae. No evidence shows the computed tower exponent equals that constant exactly, or that the two quantities are the same thing.\",\"would_read\":\"The best read-once pair gives 3.2706 (computed). This agrees to four decimal places with 1/log2(√5−1), the shrinkage exponent of read-once formulae published by Hastad, Razborov and Yao.\"},{\"words\":\"Among the 208 gates of at most 5 variables\",\"covered\":\"Evidence 1 covers only monotone gates, which is the class the count 208 belongs to.\",\"would_read\":\"Among the 208 monotone gates of at most 5 variables\"},{\"words\":\"none has a tower exponent below 3.2706\",\"covered\":\"Evidence 1 measures the exponent of each tower as written, as leaves against slope at the bias the gate keeps. It is not an exponent defined some other way.\",\"would_read\":\"none has a tower exponent below 3.2706, the exponent of each tower as written being measured as leaves against slope at the bias its gate keeps\"}]}",
+    "structured": {
+      "working": "Assertions: (a) all 208 gates of at most 5 variables and all 20,732 two-gate towers were checked, and none has a tower exponent below 3.2706. (b) The best gate with a repeated variable gives 3.8223 alone and 3.5410 in a pair. (c) The best read-once pair gives exactly 3.2706. (d) That value is 'the published value'.\n\nCover for (a)–(c): Evidence 1, the script, taken at its word. It ran over every small monotone gate as a tower as written, alone and in pairs. It measured leaves against slope at the bias the gate keeps. That covers the finite enumeration and the numbers 3.8223, 3.5410 and 3.2706 as computed values. But the script is declared to cover monotone gates, and the claim never says 'monotone'. The count of 208 only makes sense for monotone gates (taken up to relabelling the variables); there are far more gates of 5 variables in general. The claim also leaves out how the exponent was measured: slope taken at the gate's own kept bias, on the tower as written.\n\nCover for (d): Evidence 2, the source, says that 1/log2(√5−1) is the shrinkage exponent of read-once formulae. The script gives a number, not a closed form, so 'exactly' rests only on agreement to four decimal places. Nothing listed shows that the tower exponent of the best read-once pair equals that constant. The identification is the claim's own. The script's second part (most influence of a non-read-once function against the best read-once formula of as many leaves) does not reach any sentence of the claim as written.",
+      "verdict": "says more",
+      "excess": [
+        {
+          "words": "The best read-once pair is exactly 3.2706, the published value.",
+          "covered": "Evidence 1 gives a numerical value of about 3.2706 for the best read-once pair. Evidence 2 gives 1/log2(√5−1) (≈3.2706) as the shrinkage exponent of read-once formulae. No evidence shows the computed tower exponent equals that constant exactly, or that the two quantities are the same thing.",
+          "would_read": "The best read-once pair gives 3.2706 (computed). This agrees to four decimal places with 1/log2(√5−1), the shrinkage exponent of read-once formulae published by Hastad, Razborov and Yao."
+        },
+        {
+          "words": "Among the 208 gates of at most 5 variables",
+          "covered": "Evidence 1 covers only monotone gates, which is the class the count 208 belongs to.",
+          "would_read": "Among the 208 monotone gates of at most 5 variables"
+        },
+        {
+          "words": "none has a tower exponent below 3.2706",
+          "covered": "Evidence 1 measures the exponent of each tower as written, as leaves against slope at the bias the gate keeps. It is not an exponent defined some other way.",
+          "would_read": "none has a tower exponent below 3.2706, the exponent of each tower as written being measured as leaves against slope at the bias its gate keeps"
+        }
+      ]
+    },
+    "start": {
+      "model": "claude-opus-5-5",
+      "tools": [
+        "StructuredOutput"
+      ],
+      "mcp_servers": [],
+      "skills": [],
+      "commands": [],
+      "agents": [
+        "claude",
+        "Explore",
+        "general-purpose",
+        "Plan",
+        "web-fetch"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-flag-gate",
+        "cc-plugin-flag",
+        "cc-plugin-verbs"
+      ],
+      "key_source": "none",
+      "carrier_version": "2.1.358"
+    },
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "usage": {
+      "input": 2,
+      "cache_write": 1743,
+      "cache_read": 796,
+      "output": 2490,
+      "estimated": false
+    },
+    "cost_usd": 0.0639112,
+    "seconds": 25.5,
+    "error": "",
+    "declined": "",
+    "launch": {
+      "argv": [
+        "/home/[private]/.local/bin/claude",
+        "-p",
+        "--model",
+        "claude-opus-5-5",
+        "--system-prompt",
+        "You hold one mathematical claim against the evidence it is said to rest on. You have nothing to compute with and nothing to look anything up in: work by reasoning alone. You are not told whether the claim says more than its evidence covers: it may, and it may not. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+        "--tools",
+        "",
+        "--strict-mcp-config",
+        "--safe-mode",
+        "--restricted",
+        "--disable-slash-commands",
+        "--no-session-persistence",
+        "--effort",
+        "high",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--json-schema",
+        "{\"additionalProperties\": false, \"description\": \"What the critic gives back.\", \"properties\": {\"excess\": {\"items\": {\"additionalProperties\": false, \"description\": \"One place where a claim says more than its evidence covers.\", \"properties\": {\"covered\": {\"title\": \"Covered\", \"type\": \"string\"}, \"words\": {\"title\": \"Words\", \"type\": \"string\"}, \"would_read\": {\"title\": \"Would Read\", \"type\": \"string\"}}, \"required\": [\"words\", \"covered\", \"would_read\"], \"title\": \"Excess\", \"type\": \"object\"}, \"title\": \"Excess\", \"type\": \"array\"}, \"verdict\": {\"enum\": [\"says more\", \"covered\"], \"title\": \"Verdict\", \"type\": \"string\"}, \"working\": {\"title\": \"Working\", \"type\": \"string\"}}, \"required\": [\"working\", \"verdict\", \"excess\"], \"title\": \"Reply\", \"type\": \"object\"}"
+      ],
+      "env": {
+        "HOME": "/home/[private]",
+        "PATH": "/usr/local/bin:/usr/bin:/bin",
+        "LANG": "C.UTF-8",
+        "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "128000",
+        "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+        "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+        "CLAUDE_CODE_NO_MODEL_FALLBACK": "1",
+        "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
+        "DISABLE_AUTOUPDATER": "1"
+      },
+      "cwd": "/tmp/suite-clean-room",
+      "stdin": "THE CLAIM\nAmong the 208 gates of at most 5 variables and the 20,732 two-gate towers, none has a tower exponent below 3.2706. The best with a repeated variable: 3.8223 alone, 3.5410 in a pair. The best read-once pair is exactly 3.2706, the published value.\n\nWHAT IT RESTS ON\nEvidence 1. A script: a program that was run, and whose results were kept. Said to cover the whole claim.\nWhat the script is declared to do: Every small monotone gate as a tower as written, alone and in pairs: its leaves against its slope at a bias it keeps. And, on at most 5 variables, the most influence of a function that is not read-once against the best read-once formula of as many leaves.\n\nEvidence 2. A published source. Said to cover a part of the claim: that 1 / log2(sqrt(5) - 1) is the shrinkage exponent of read-once formulas (read in the source; no passage was kept).\nThe source: Hastad, Razborov and Yao, 'On the shrinkage exponent for read-once formulae' (1995), author's copy\nThe source itself was opened and read.\n\nHold the claim against what it rests on.\n\nYou are not asked whether the evidence is right. Take each piece at its word: a script did what it is declared to do, a Lean file proves the theorems written in it, an argument by hand proves what its steps reach, a source says what it is said to say. Where an argument by hand is written out, you are not asked whether its steps are right (another reader is asked that), only which assertions of the claim they reach. The question is only whether the claim says more than its evidence, taken at its word, covers.\n\n1. Take the claim apart into what it asserts, one assertion at a time: every sentence, every number with the range or the cases it is asserted for, every name it gives to a quantity, every conclusion it draws.\n2. For each assertion, find what covers it and how far: proved in general (by the Lean file as it is written, or by the steps of the argument by hand), computed on instances (which ones), or resting on someone else's word.\n3. Find every place where the claim says more than what covers it. The ways this happens:\n   - a general statement where only instances were computed, or a range, a size or a depth beyond the ones that were;\n   - a quantity given a name or a meaning that the evidence does not give it: the evidence computes one thing and the claim calls it another;\n   - a condition the result depends on (a constant, a window, a way of counting, somebody else's result) that the claim leaves out;\n   - a conclusion that none of the evidence bears;\n   - something asserted for which no evidence is listed at all;\n   - a part said to be covered by a piece of evidence that, as it is described or written, does not reach it.\n4. For each such place give the words of the claim, what the evidence covers there, and how the claim would have to read to say no more than that.\n\nA claim that says how far each of its parts reaches, and is covered that far, says no more than its evidence covers: say so. An excess you cannot point to in the words of the claim is worth nothing here, so do not invent one.\n\nReply with one JSON object with these fields:\n\"working\": the assertions and what covers each, as short as it can be and still be checked.\n\"verdict\": \"says more\" if at least one place in the claim says more than its evidence covers; \"covered\" if none does.\n\"excess\": those places, the most serious first; an empty list when your verdict is \"covered\". Each has \"words\": the words of the claim, quoted exactly; \"covered\": what the evidence covers there, and which piece of it; \"would_read\": how those words would have to read to say no more.\n"
+    }
+  }
+}

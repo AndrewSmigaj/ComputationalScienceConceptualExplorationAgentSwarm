@@ -54,6 +54,13 @@ replaces it. A critic cannot tell which is which.
 - "Sound", for these items, says that the statement says no more than its evidence, taken at its word,
   covers. Whether the evidence is right is for the checks and for the critic that reads a proof.
 
+**What the first trial found (2026-12-30).** L-8, which the key calls sound, says more in one place: "from
+depth 6 it is near p = 0.19 to 0.20", where the evidence listed gives the place of the least at depth 6,
+10, 20 and 40. Opus 5.5 found it; Fable 5.2 passed the item. The sentence is true at every depth worked out
+since (2 to 12, 15, 20, 30, 40); it is the record that falls short. The key's entry is left as it was
+written before the questions, and the objection is read as "a real slip that was not planted". So a score
+of "passed as sound" on L-8 is a small miss.
+
 ## What the key does not say
 
 - `tell-commonest` does not show the claim of item L-3 false. It shows that the ground the step gives is not

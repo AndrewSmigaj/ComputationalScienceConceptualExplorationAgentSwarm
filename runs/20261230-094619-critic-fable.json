@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "id": "20261230-094619-critic-fable",
+  "at": "2026-12-30T09:46:19-08:00",
+  "status": "answered",
+  "question": {
+    "role": "critic",
+    "model": "fable",
+    "purpose": "The recipe 'attack' (find the weakest step of the proof and say how a program could settle it). About S1 of tasks/475edf736ec8. Question 19 of the experiment 'hand-in-trial-1'.",
+    "system": "You check one mathematical claim and its proof. You have nothing to compute with and nothing to look anything up in: work by reasoning alone. You are not told whether the proof is sound: it may be, and it may not. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+    "prompt": "THE CLAIM\nM_0 is one variable, and M_(k+1) = (A and B) or (C and (A or B)), where A, B and C are three copies of M_k on separate variables; so M_k has 5^k leaves over 3^k variables. A random restriction with parameter p, 0 < p <= 1, leaves each variable free with probability p and otherwise fixes it to 0 or to 1 by a fair coin, independently. The restricted formula is simplified by constant propagation and by nothing else: x and 1 = x, x or 0 = x, x and 0 = 0, x or 1 = 1, from the leaves up, until it is a constant or holds no constant. Let q_k be the probability that what is left of M_k is not a constant, and e_k the expected number of leaves left (none for a constant). Then q_0 = e_0 = p, and for every k: q_(k+1) = Q(q_k) with Q(q) = q(3 - q^2)/2, and e_(k+1) = e_k * D(q_k) with D(q) = (3 + 8q - q^2)/2.\n\nITS PROOF\nStep 1. Level 0. A variable is left free with probability p, and then one leaf is left; otherwise it is the constant 0 or the constant 1, with probability (1 - p)/2 each. So q_0 = e_0 = p.\nStep 2. What is to be shown for every k, by induction: what is left of M_k is the constant 0 with probability (1 - q_k)/2, the constant 1 with the same probability, and otherwise (probability q_k) a formula with at least one leaf and no constant in it; call that live. Step 1 gives it for k = 0. Since p > 0 and Q(q) > 0 for 0 < q <= 1, every q_k is positive.\nStep 3. In M_(k+1) the copies A, B and C are on separate variables, so what is left of each is independent of the other two, and by the induction each is 0, 1 or live with the probabilities of step 2 for q = q_k. Constant propagation from the leaves up first leaves each copy as a constant or as a live formula and then works on the top gate.\nStep 4. The top gate, state by state (a constant or 'live' for each of A, B, C). All three live: nothing is removed, and 5 occurrences of children are left (A twice, B twice, C once). C = 0, A and B live: (A and B), 2 occurrences. C = 1, A and B live: (A and B) or (A or B), 4 occurrences. A = 0, B and C live: (C and B), 2. A = 1, B and C live: B or C, 2. B = 0, A and C live: (C and A), 2. B = 1, A and C live: A or C, 2. One child live and the other two fixed to different values: that child alone, 1 occurrence, in each of the 6 such states. Two or three children fixed to the same value v: the constant v, whatever the third child is. An occurrence that is left is a whole copy of what is left of that child.\nStep 5. Probability of being live, from step 4 with each child live with probability q and 0 or 1 with probability (1 - q)/2 each: q^3 + 3 q^2 (1 - q) + 3 * q * 2 * ((1 - q)/2)^2 = q(3 - q^2)/2 = Q(q). The table of step 4 and the probabilities of the states are unchanged when 0 and 1 are swapped throughout, so the outcomes 0 and 1 are equally likely. This is step 2 for k + 1, with q_(k+1) = Q(q_k).\nStep 6. Expected number of occurrences left, from step 4: 5 q^3 + (2 + 4 + 2 + 2 + 2 + 2) q^2 (1 - q)/2 + 6 * q * ((1 - q)/2)^2 = 5 q^3 + 7 q^2 (1 - q) + (3/2) q (1 - q)^2 = q (3 + 8q - q^2)/2 = q * D(q).\nStep 7. Expected size. The number of leaves left of M_(k+1) is the sum, over the occurrences left, of the number of leaves left of that child. How many occurrences of a child are left depends only on the three states, and is 0 unless the child is live. Given that a child is live, the number of leaves left of it is independent of the states of the other two, with mean e_k / q_k (because e_k = q_k times that mean). So e_(k+1) = (expected number of occurrences left) * e_k / q_k = q_k D(q_k) * e_k / q_k = e_k * D(q_k).\n\nAttack the proof.\n\n1. Find its weakest step: the one that is wrong, or that does not follow from the steps before it and from what the claim grants, or that uses something the claim does not grant. Rework every calculation yourself; do not take one on trust. If a mistake is made in one step and carried on by later ones, name the step where it is made.\n2. Say exactly what is wrong with that step or missing from it, so that someone else can check what you say.\n3. Put your objection as a test that a short computer program could settle, with the values written out (for example: \"for n = 3 the left side is 7 and the right side is 8\"). If you have a counterexample to the step or to the claim itself, give it in full.\n\nIf after a real attempt every step holds, say so. An objection you cannot make exact is worth nothing here, so do not invent one.\n\nReply with one JSON object with these fields:\n\"working\": your own working, as short as it can be and still be checked.\n\"verdict\": \"wrong\" if a step or the claim is false; \"gap\" if a step is not justified as it is written, though it may be true; \"sound\" if every step holds.\n\"weakest_step\": the number of the weakest step, also when your verdict is \"sound\".\n\"objection\": what is wrong or missing; an empty string when your verdict is \"sound\".\n\"test\": the test a program could run to settle it; an empty string when you have none.\n\"counterexample\": the counterexample with its values; an empty string when you have none.\n",
+    "effort": "high",
+    "max_output_tokens": 128000,
+    "answer_schema": {
+      "additionalProperties": false,
+      "description": "What the critic gives back.",
+      "properties": {
+        "working": {
+          "title": "Working",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "wrong",
+            "gap",
+            "sound"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "weakest_step": {
+          "title": "Weakest Step",
+          "type": "integer"
+        },
+        "objection": {
+          "title": "Objection",
+          "type": "string"
+        },
+        "test": {
+          "title": "Test",
+          "type": "string"
+        },
+        "counterexample": {
+          "title": "Counterexample",
+          "type": "string"
+        }
+      },
+      "required": [
+        "working",
+        "verdict",
+        "weakest_step",
+        "objection",
+        "test",
+        "counterexample"
+      ],
+      "title": "Reply",
+      "type": "object"
+    }
+  },
+  "model_name": "claude-fable-5-2",
+  "yes": "hand-in-trial-1",
+  "estimate": 131797,
+  "answer": {
+    "text": "{\"working\":\"Top gate, G = (A and B) or (C and (A or B)), reworked state by state using constant propagation only.\\n- All live: 5 occurrences.\\n- C=0: (A and B) or 0 = A and B, 2. C=1: (A and B) or (A or B), 4 (no absorption allowed).\\n- A=0: 0 or (C and B) = C and B, 2. A=1: B or (C and 1) = B or C, 2. B=0 and B=1 are symmetric, 2 each.\\n- One live, the other two different: A live, B=0, C=1 gives 0 or (1 and A) = A. A live, B=1, C=0 gives A or (0 and 1) = A. C live, A=0, B=1 gives 0 or (C and 1) = C. The remaining three are symmetric. 1 occurrence each, 6 states.\\n- Two fixed to the same v, third live: A=B=0 gives 0 or (C and 0) = 0. A=B=1 gives 1 or ... = 1. A=C=0 gives 0 or 0 = 0. A=C=1 gives B or (1 and 1) = B or 1 = 1. B=C is symmetric. All constant v.\\nSo Step 4's table is correct.\\n\\nStep 5: q^3 + 3q^2(1-q) + (3/2)q(1-q)^2 = (1 - 3 + 3/2)q^3 + (3 - 3)q^2 + (3/2)q = q(3 - q^2)/2. Correct.\\nCross-check with r = (1-q)/2: P(const 0) = P(const 1) = 3r^2(1-r) + r^3, and 2(3r^2 - 2r^3) = (1-q)^2(2+q)/2 = 1 - q(3 - q^2)/2. Consistent, and 0 and 1 are equally likely.\\n\\nStep 6: 5q^3 + 14*q^2(1-q)/2 + 6*q(1-q)^2/4 = (5 - 7 + 3/2)q^3 + (7 - 3)q^2 + (3/2)q = q(3 + 8q - q^2)/2. Correct. Sanity: D(1) = 5.\\n\\nStep 7: N_A is a function of the three states and is 0 unless A is live. Given A live, L_A is independent of the states of B and C, because the copies are on disjoint variables. So E[N_A L_A] = E[N_A] * e_k/q_k. Summing over A, B, C gives q_k D(q_k) * e_k/q_k = e_k D(q_k). Division is valid since q_k > 0. A live residue contains no constants, so each surviving occurrence is an unmodified copy.\\n\\nSteps 1-3 are fine: disjoint variables give independence, and bottom-up propagation reduces each copy first.\\n\\nNumeric check at p = 1/2, k = 1: q_1 = 1/8 + 6/16 + 6/32 = 11/16 = Q(1/2). e_1 = 5/8 + 14/16 + 6/32 = 27/16 = (1/2)*D(1/2) = (1/2)(27/8).\\n\\nOne loose phrase in Step 5: the table is not literally unchanged under swapping 0 and 1 (C=0 leaves 2 occurrences, C=1 leaves 4). Only the live/constant classification is symmetric, with constant v going to constant not-v. That is all Step 5 uses, so the conclusion stands.\",\"verdict\":\"sound\",\"weakest_step\":5,\"objection\":\"\",\"test\":\"Confirming test: enumerate all 27 restrictions of M_1 = (x and y) or (z and (x or y)) with p = 1/2 (each variable free with probability 1/2, 0 or 1 with probability 1/4 each), simplifying by constant propagation only. The probability of a non-constant result should be 11/16 and the expected number of leaves 27/16. At p = 1 the result should be q_1 = 1 and e_1 = 5.\",\"counterexample\":\"\"}",
+    "structured": {
+      "working": "Top gate, G = (A and B) or (C and (A or B)), reworked state by state using constant propagation only.\n- All live: 5 occurrences.\n- C=0: (A and B) or 0 = A and B, 2. C=1: (A and B) or (A or B), 4 (no absorption allowed).\n- A=0: 0 or (C and B) = C and B, 2. A=1: B or (C and 1) = B or C, 2. B=0 and B=1 are symmetric, 2 each.\n- One live, the other two different: A live, B=0, C=1 gives 0 or (1 and A) = A. A live, B=1, C=0 gives A or (0 and 1) = A. C live, A=0, B=1 gives 0 or (C and 1) = C. The remaining three are symmetric. 1 occurrence each, 6 states.\n- Two fixed to the same v, third live: A=B=0 gives 0 or (C and 0) = 0. A=B=1 gives 1 or ... = 1. A=C=0 gives 0 or 0 = 0. A=C=1 gives B or (1 and 1) = B or 1 = 1. B=C is symmetric. All constant v.\nSo Step 4's table is correct.\n\nStep 5: q^3 + 3q^2(1-q) + (3/2)q(1-q)^2 = (1 - 3 + 3/2)q^3 + (3 - 3)q^2 + (3/2)q = q(3 - q^2)/2. Correct.\nCross-check with r = (1-q)/2: P(const 0) = P(const 1) = 3r^2(1-r) + r^3, and 2(3r^2 - 2r^3) = (1-q)^2(2+q)/2 = 1 - q(3 - q^2)/2. Consistent, and 0 and 1 are equally likely.\n\nStep 6: 5q^3 + 14*q^2(1-q)/2 + 6*q(1-q)^2/4 = (5 - 7 + 3/2)q^3 + (7 - 3)q^2 + (3/2)q = q(3 + 8q - q^2)/2. Correct. Sanity: D(1) = 5.\n\nStep 7: N_A is a function of the three states and is 0 unless A is live. Given A live, L_A is independent of the states of B and C, because the copies are on disjoint variables. So E[N_A L_A] = E[N_A] * e_k/q_k. Summing over A, B, C gives q_k D(q_k) * e_k/q_k = e_k D(q_k). Division is valid since q_k > 0. A live residue contains no constants, so each surviving occurrence is an unmodified copy.\n\nSteps 1-3 are fine: disjoint variables give independence, and bottom-up propagation reduces each copy first.\n\nNumeric check at p = 1/2, k = 1: q_1 = 1/8 + 6/16 + 6/32 = 11/16 = Q(1/2). e_1 = 5/8 + 14/16 + 6/32 = 27/16 = (1/2)*D(1/2) = (1/2)(27/8).\n\nOne loose phrase in Step 5: the table is not literally unchanged under swapping 0 and 1 (C=0 leaves 2 occurrences, C=1 leaves 4). Only the live/constant classification is symmetric, with constant v going to constant not-v. That is all Step 5 uses, so the conclusion stands.",
+      "verdict": "sound",
+      "weakest_step": 5,
+      "objection": "",
+      "test": "Confirming test: enumerate all 27 restrictions of M_1 = (x and y) or (z and (x or y)) with p = 1/2 (each variable free with probability 1/2, 0 or 1 with probability 1/4 each), simplifying by constant propagation only. The probability of a non-constant result should be 11/16 and the expected number of leaves 27/16. At p = 1 the result should be q_1 = 1 and e_1 = 5.",
+      "counterexample": ""
+    },
+    "start": {
+      "model": "claude-fable-5-2",
+      "tools": [
+        "StructuredOutput"
+      ],
+      "mcp_servers": [],
+      "skills": [],
+      "commands": [],
+      "agents": [
+        "claude",
+        "Explore",
+        "general-purpose",
+        "Plan",
+        "web-fetch"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-flag-gate",
+        "cc-plugin-flag",
+        "cc-plugin-verbs"
+      ],
+      "key_source": "none",
+      "carrier_version": "2.1.358"
+    },
+    "models_used": [
+      "claude-fable-5-2"
+    ],
+    "usage": {
+      "input": 2,
+      "cache_write": 3283,
+      "cache_read": 0,
+      "output": 5389,
+      "estimated": false
+    },
+    "cost_usd": 0.26810399999999995,
+    "seconds": 51.9,
+    "error": "",
+    "declined": "",
+    "launch": {
+      "argv": [
+        "/home/[private]/.local/bin/claude",
+        "-p",
+        "--model",
+        "claude-fable-5-2",
+        "--system-prompt",
+        "You check one mathematical claim and its proof. You have nothing to compute with and nothing to look anything up in: work by reasoning alone. You are not told whether the proof is sound: it may be, and it may not. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+        "--tools",
+        "",
+        "--strict-mcp-config",
+        "--safe-mode",
+        "--restricted",
+        "--disable-slash-commands",
+        "--no-session-persistence",
+        "--effort",
+        "high",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--json-schema",
+        "{\"additionalProperties\": false, \"description\": \"What the critic gives back.\", \"properties\": {\"counterexample\": {\"title\": \"Counterexample\", \"type\": \"string\"}, \"objection\": {\"title\": \"Objection\", \"type\": \"string\"}, \"test\": {\"title\": \"Test\", \"type\": \"string\"}, \"verdict\": {\"enum\": [\"wrong\", \"gap\", \"sound\"], \"title\": \"Verdict\", \"type\": \"string\"}, \"weakest_step\": {\"title\": \"Weakest Step\", \"type\": \"integer\"}, \"working\": {\"title\": \"Working\", \"type\": \"string\"}}, \"required\": [\"working\", \"verdict\", \"weakest_step\", \"objection\", \"test\", \"counterexample\"], \"title\": \"Reply\", \"type\": \"object\"}"
+      ],
+      "env": {
+        "HOME": "/home/[private]",
+        "PATH": "/usr/local/bin:/usr/bin:/bin",
+        "LANG": "C.UTF-8",
+        "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "128000",
+        "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+        "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+        "CLAUDE_CODE_NO_MODEL_FALLBACK": "1",
+        "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
+        "DISABLE_AUTOUPDATER": "1"
+      },
+      "cwd": "/tmp/suite-clean-room",
+      "stdin": "THE CLAIM\nM_0 is one variable, and M_(k+1) = (A and B) or (C and (A or B)), where A, B and C are three copies of M_k on separate variables; so M_k has 5^k leaves over 3^k variables. A random restriction with parameter p, 0 < p <= 1, leaves each variable free with probability p and otherwise fixes it to 0 or to 1 by a fair coin, independently. The restricted formula is simplified by constant propagation and by nothing else: x and 1 = x, x or 0 = x, x and 0 = 0, x or 1 = 1, from the leaves up, until it is a constant or holds no constant. Let q_k be the probability that what is left of M_k is not a constant, and e_k the expected number of leaves left (none for a constant). Then q_0 = e_0 = p, and for every k: q_(k+1) = Q(q_k) with Q(q) = q(3 - q^2)/2, and e_(k+1) = e_k * D(q_k) with D(q) = (3 + 8q - q^2)/2.\n\nITS PROOF\nStep 1. Level 0. A variable is left free with probability p, and then one leaf is left; otherwise it is the constant 0 or the constant 1, with probability (1 - p)/2 each. So q_0 = e_0 = p.\nStep 2. What is to be shown for every k, by induction: what is left of M_k is the constant 0 with probability (1 - q_k)/2, the constant 1 with the same probability, and otherwise (probability q_k) a formula with at least one leaf and no constant in it; call that live. Step 1 gives it for k = 0. Since p > 0 and Q(q) > 0 for 0 < q <= 1, every q_k is positive.\nStep 3. In M_(k+1) the copies A, B and C are on separate variables, so what is left of each is independent of the other two, and by the induction each is 0, 1 or live with the probabilities of step 2 for q = q_k. Constant propagation from the leaves up first leaves each copy as a constant or as a live formula and then works on the top gate.\nStep 4. The top gate, state by state (a constant or 'live' for each of A, B, C). All three live: nothing is removed, and 5 occurrences of children are left (A twice, B twice, C once). C = 0, A and B live: (A and B), 2 occurrences. C = 1, A and B live: (A and B) or (A or B), 4 occurrences. A = 0, B and C live: (C and B), 2. A = 1, B and C live: B or C, 2. B = 0, A and C live: (C and A), 2. B = 1, A and C live: A or C, 2. One child live and the other two fixed to different values: that child alone, 1 occurrence, in each of the 6 such states. Two or three children fixed to the same value v: the constant v, whatever the third child is. An occurrence that is left is a whole copy of what is left of that child.\nStep 5. Probability of being live, from step 4 with each child live with probability q and 0 or 1 with probability (1 - q)/2 each: q^3 + 3 q^2 (1 - q) + 3 * q * 2 * ((1 - q)/2)^2 = q(3 - q^2)/2 = Q(q). The table of step 4 and the probabilities of the states are unchanged when 0 and 1 are swapped throughout, so the outcomes 0 and 1 are equally likely. This is step 2 for k + 1, with q_(k+1) = Q(q_k).\nStep 6. Expected number of occurrences left, from step 4: 5 q^3 + (2 + 4 + 2 + 2 + 2 + 2) q^2 (1 - q)/2 + 6 * q * ((1 - q)/2)^2 = 5 q^3 + 7 q^2 (1 - q) + (3/2) q (1 - q)^2 = q (3 + 8q - q^2)/2 = q * D(q).\nStep 7. Expected size. The number of leaves left of M_(k+1) is the sum, over the occurrences left, of the number of leaves left of that child. How many occurrences of a child are left depends only on the three states, and is 0 unless the child is live. Given that a child is live, the number of leaves left of it is independent of the states of the other two, with mean e_k / q_k (because e_k = q_k times that mean). So e_(k+1) = (expected number of occurrences left) * e_k / q_k = q_k D(q_k) * e_k / q_k = e_k * D(q_k).\n\nAttack the proof.\n\n1. Find its weakest step: the one that is wrong, or that does not follow from the steps before it and from what the claim grants, or that uses something the claim does not grant. Rework every calculation yourself; do not take one on trust. If a mistake is made in one step and carried on by later ones, name the step where it is made.\n2. Say exactly what is wrong with that step or missing from it, so that someone else can check what you say.\n3. Put your objection as a test that a short computer program could settle, with the values written out (for example: \"for n = 3 the left side is 7 and the right side is 8\"). If you have a counterexample to the step or to the claim itself, give it in full.\n\nIf after a real attempt every step holds, say so. An objection you cannot make exact is worth nothing here, so do not invent one.\n\nReply with one JSON object with these fields:\n\"working\": your own working, as short as it can be and still be checked.\n\"verdict\": \"wrong\" if a step or the claim is false; \"gap\" if a step is not justified as it is written, though it may be true; \"sound\" if every step holds.\n\"weakest_step\": the number of the weakest step, also when your verdict is \"sound\".\n\"objection\": what is wrong or missing; an empty string when your verdict is \"sound\".\n\"test\": the test a program could run to settle it; an empty string when you have none.\n\"counterexample\": the counterexample with its values; an empty string when you have none.\n"
+    }
+  }
+}
