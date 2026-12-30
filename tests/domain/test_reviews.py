@@ -21,6 +21,7 @@ def test_reviews_are_read_back_as_they_were_written() -> None:
         reviews=(
             Review(claim="C1", by=Role.CRITIC, run="20260102-120000-critic-small", objections=(settled,)),
             Review(claim="C1", by=Role.COLLEAGUE, run="20260102-130000-colleague-large"),
+            Review(claim="C1", by=Role.CRITIC, run="20260102-140000-critic-small", part="its two numbers"),
         ),
     )
     assert read_as(ReviewsFile, written(reviews), "reviews.json") == reviews

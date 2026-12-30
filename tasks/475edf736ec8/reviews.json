@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "reviews": [
+    {
+      "claim": "S3",
+      "by": "critic",
+      "run": "20261229-181011-critic-fable",
+      "part": "(a) the scaling exponent and (c) the local exponent next to p = 1: the model was shown the question only and worked both numbers out for itself, and they agree with ours. Parts (b), (d) and (e) of the statement were not asked."
+    },
+    {
+      "claim": "S3",
+      "by": "critic",
+      "run": "20261229-181035-critic-opus-5-5",
+      "part": "(a) the scaling exponent and (c) the local exponent next to p = 1: the model was shown the question only and worked both numbers out for itself, and they agree with ours. Parts (b), (d) and (e) of the statement were not asked."
+    },
+    {
+      "claim": "S5",
+      "by": "critic",
+      "run": "20261229-181105-critic-fable"
+    },
+    {
+      "claim": "S5",
+      "by": "critic",
+      "run": "20261229-181124-critic-opus-5-5"
+    }
+  ]
+}

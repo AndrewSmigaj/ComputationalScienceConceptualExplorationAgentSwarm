@@ -59,6 +59,7 @@ _WORST_LAST = (
 
 class Attack(StrEnum):
     UNTESTED = "untested"  # no critic has looked at it
+    IN_PART = "attacked in part, nothing open"  # critics have looked, none at the whole statement
     NOTHING_OPEN = "attacked, nothing open"
     OPEN = "an open objection"
     REFUTED = "refuted"  # an objection was upheld and stands against the claim as written
@@ -129,7 +130,8 @@ def _said(objection: Objection, review: Review) -> str:
 
 def _attack(reviews: Sequence[Review]) -> tuple[Attack, tuple[str, ...]]:
     """How the claim these reviews are of has been attacked. An objection counts whoever raised it; having
-    been attacked with nothing found counts only from a critic, so a colleague's agreement changes nothing."""
+    been attacked with nothing found counts only from a critic, so a colleague's agreement changes nothing;
+    and it counts for the claim only once a critic has looked at the whole statement."""
     raised = [
         (one, review) for review in reviews for one in review.objections if one.state is not State.ANSWERED
     ]
@@ -139,8 +141,10 @@ def _attack(reviews: Sequence[Review]) -> tuple[Attack, tuple[str, ...]]:
         return Attack.REFUTED, said
     if raised:
         return Attack.OPEN, said
-    by_a_critic = any(review.by is Role.CRITIC for review in reviews)
-    return (Attack.NOTHING_OPEN if by_a_critic else Attack.UNTESTED), said
+    looked_at = [review.part for review in reviews if review.by is Role.CRITIC]
+    if not looked_at:
+        return Attack.UNTESTED, said
+    return (Attack.IN_PART if all(looked_at) else Attack.NOTHING_OPEN), said
 
 
 def _differs(claim: Claim, word: InAWord, ideas: Ideas | None) -> tuple[str, ...]:

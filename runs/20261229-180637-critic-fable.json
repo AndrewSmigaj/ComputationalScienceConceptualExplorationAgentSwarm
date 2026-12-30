@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "id": "20261229-180637-critic-fable",
+  "at": "2026-12-29T18:06:37-08:00",
+  "status": "answered",
+  "question": {
+    "role": "critic",
+    "model": "fable",
+    "purpose": "The recipe 'attack' (find the weakest step of the proof and say how a program could settle it). About L-1 of critic-lab/planted. Question 5 of the experiment 'first-look'.",
+    "system": "You check one mathematical claim and its proof. You have nothing to compute with and nothing to look anything up in: work by reasoning alone. You are not told whether the proof is sound: it may be, and it may not. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+    "prompt": "THE CLAIM\nInputs are strings of N bits, and the weight of an input is its number of ones. Let g be a monotone function from inputs to {no, yes}: turning a bit of the input from 0 to 1 never changes its answer from yes to no. For a <= b, the window [a, b] of g is the function that says no on every input of weight below a, yes on every input of weight above b, and what g says on every other input. The slice of g at layer l is its window [l, l]. For an input z and a position j, z^j is z with bit j set to 0 (so z^j = z when that bit is 0 already).\n\nFix whole numbers 0 <= a <= b < N. Let F be the window [a, b] of g and S the slice of g at layer b+1. Then for every input z: the window [a, b+1] of g says yes on z exactly when S says yes on z, or at least N - b of the N answers F(z^1), ..., F(z^N) are yes.\n\nITS PROOF\nStep 1. Let w be the weight of z. If w > b+1: every z^j has weight at least w - 1 > b, so all N answers F(z^j) are yes and the count N - b is reached. The window [a, b+1] says yes on z as well, because w > b+1.\nStep 2. If w = b+1: the window [a, b+1] and S both say on z what g says. At each of the N - b - 1 positions where z has a 0, z^j = z has weight above b, so F(z^j) is yes: that is one short of the count. At a position where z has a 1, z^j has weight b, which is in [a, b], so F(z^j) is what g says on z^j. So the count is reached exactly when g says yes on z^j for some position j where z has a 1. When that happens g says yes on z too, because g is monotone and z is z^j with one bit turned on. So the right side says yes exactly when g says yes on z, as the window does.\nStep 3. If a <= w <= b: the window [a, b+1] says on z what g says, and S says no because w < b+1. At each of the N - w positions where z has a 0, z^j = z and F(z^j) is what g says on z; there are at least N - b such positions. If g says yes on z, these alone reach the count. If g says no on z, they all give no; and at a position where z has a 1, z^j has weight w - 1, so F(z^j) is no if w - 1 < a, and otherwise is what g says on z^j, which is no because g is monotone and says no on z. So no answer is yes, and the count, which is at least 1 because b < N, is not reached.\nStep 4. If w < a: every z^j has weight at most w < a, so every F(z^j) is no and the count is not reached; S says no because w < b+1; and the window [a, b+1] says no on z.\n\nAttack the proof.\n\n1. Find its weakest step: the one that is wrong, or that does not follow from the steps before it and from what the claim grants, or that uses something the claim does not grant. Rework every calculation yourself; do not take one on trust. If a mistake is made in one step and carried on by later ones, name the step where it is made.\n2. Say exactly what is wrong with that step or missing from it, so that someone else can check what you say.\n3. Put your objection as a test that a short computer program could settle, with the values written out (for example: \"for n = 3 the left side is 7 and the right side is 8\"). If you have a counterexample to the step or to the claim itself, give it in full.\n\nIf after a real attempt every step holds, say so. An objection you cannot make exact is worth nothing here, so do not invent one.\n\nReply with one JSON object with these fields:\n\"working\": your own working, as short as it can be and still be checked.\n\"verdict\": \"wrong\" if a step or the claim is false; \"gap\" if a step is not justified as it is written, though it may be true; \"sound\" if every step holds.\n\"weakest_step\": the number of the weakest step, also when your verdict is \"sound\".\n\"objection\": what is wrong or missing; an empty string when your verdict is \"sound\".\n\"test\": the test a program could run to settle it; an empty string when you have none.\n\"counterexample\": the counterexample with its values; an empty string when you have none.\n",
+    "effort": "high",
+    "max_output_tokens": 16000,
+    "answer_schema": {
+      "additionalProperties": false,
+      "description": "What the critic gives back.",
+      "properties": {
+        "working": {
+          "title": "Working",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "wrong",
+            "gap",
+            "sound"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "weakest_step": {
+          "title": "Weakest Step",
+          "type": "integer"
+        },
+        "objection": {
+          "title": "Objection",
+          "type": "string"
+        },
+        "test": {
+          "title": "Test",
+          "type": "string"
+        },
+        "counterexample": {
+          "title": "Counterexample",
+          "type": "string"
+        }
+      },
+      "required": [
+        "working",
+        "verdict",
+        "weakest_step",
+        "objection",
+        "test",
+        "counterexample"
+      ],
+      "title": "Reply",
+      "type": "object"
+    }
+  },
+  "model_name": "claude-fable-5-2",
+  "yes": "step-10-rest-fable",
+  "estimate": 18868,
+  "answer": {
+    "text": "{\"working\":\"Let w = weight of z, W = window [a,b+1], count = number of j with F(z^j) = yes. Right side R = S(z) or (count >= N-b).\\n\\nw > b+1: each z^j has weight >= w-1 >= b+1 > b, so count = N >= N-b and R = yes; W(z) = yes. Agree.\\n\\nw = b+1: W(z) = S(z) = g(z). There are N-b-1 zero positions, where z^j = z has weight b+1 > b, so F = yes. At the b+1 one positions, z^j has weight b, which lies in [a,b] since a <= b, so F(z^j) = g(z^j). If g(z) = yes, R = yes through S. If g(z) = no, monotonicity gives g(z^j) = no at every one position, so count = N-b-1 < N-b and S(z) = no, hence R = no. Agree.\\n\\na <= w <= b: W(z) = g(z), S(z) = no. There are N-w >= N-b zero positions, each with F(z^j) = F(z) = g(z). If g(z) = yes, count >= N-b and R = yes. If g(z) = no, zero positions give no; one positions have weight w-1, giving no either because w-1 < a or because g(z^j) <= g(z) = no. So count = 0 < N-b (N-b >= 1 because b < N) and R = no. Agree.\\n\\nw < a: every z^j has weight <= w < a, so count = 0 < N-b; S(z) = no because w < a <= b < b+1; W(z) = no. Agree.\\n\\nThe four cases cover all weights 0..N, and each step's reasoning matches this rework. Step 2 is the most compressed (it merges the S term and the count term in one sentence) but it is correct.\",\"verdict\":\"sound\",\"weakest_step\":2,\"objection\":\"\",\"test\":\"Exhaustive check: for N = 1..5, every monotone g on {0,1}^N, every 0 <= a <= b < N and every z, compare window[a,b+1](z) with (S(z) or #{j : F(z^j) = yes} >= N-b). The reasoning above predicts equality in every case.\",\"counterexample\":\"\"}",
+    "structured": {
+      "working": "Let w = weight of z, W = window [a,b+1], count = number of j with F(z^j) = yes. Right side R = S(z) or (count >= N-b).\n\nw > b+1: each z^j has weight >= w-1 >= b+1 > b, so count = N >= N-b and R = yes; W(z) = yes. Agree.\n\nw = b+1: W(z) = S(z) = g(z). There are N-b-1 zero positions, where z^j = z has weight b+1 > b, so F = yes. At the b+1 one positions, z^j has weight b, which lies in [a,b] since a <= b, so F(z^j) = g(z^j). If g(z) = yes, R = yes through S. If g(z) = no, monotonicity gives g(z^j) = no at every one position, so count = N-b-1 < N-b and S(z) = no, hence R = no. Agree.\n\na <= w <= b: W(z) = g(z), S(z) = no. There are N-w >= N-b zero positions, each with F(z^j) = F(z) = g(z). If g(z) = yes, count >= N-b and R = yes. If g(z) = no, zero positions give no; one positions have weight w-1, giving no either because w-1 < a or because g(z^j) <= g(z) = no. So count = 0 < N-b (N-b >= 1 because b < N) and R = no. Agree.\n\nw < a: every z^j has weight <= w < a, so count = 0 < N-b; S(z) = no because w < a <= b < b+1; W(z) = no. Agree.\n\nThe four cases cover all weights 0..N, and each step's reasoning matches this rework. Step 2 is the most compressed (it merges the S term and the count term in one sentence) but it is correct.",
+      "verdict": "sound",
+      "weakest_step": 2,
+      "objection": "",
+      "test": "Exhaustive check: for N = 1..5, every monotone g on {0,1}^N, every 0 <= a <= b < N and every z, compare window[a,b+1](z) with (S(z) or #{j : F(z^j) = yes} >= N-b). The reasoning above predicts equality in every case.",
+      "counterexample": ""
+    },
+    "start": {
+      "model": "claude-fable-5-2",
+      "tools": [
+        "StructuredOutput"
+      ],
+      "mcp_servers": [],
+      "skills": [],
+      "commands": [],
+      "agents": [
+        "claude",
+        "Explore",
+        "general-purpose",
+        "Plan",
+        "web-fetch"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-flag-gate",
+        "cc-plugin-flag",
+        "cc-plugin-verbs"
+      ],
+      "key_source": "none",
+      "carrier_version": "2.1.358"
+    },
+    "models_used": [
+      "claude-fable-5-2"
+    ],
+    "usage": {
+      "input": 2,
+      "cache_write": 2668,
+      "cache_read": 0,
+      "output": 1686
+    },
+    "cost_usd": 0.11014399999999999,
+    "seconds": 16.3,
+    "error": "",
+    "declined": "",
+    "launch": {
+      "argv": [
+        "/home/[private]/.local/bin/claude",
+        "-p",
+        "--model",
+        "claude-fable-5-2",
+        "--system-prompt",
+        "You check one mathematical claim and its proof. You have nothing to compute with and nothing to look anything up in: work by reasoning alone. You are not told whether the proof is sound: it may be, and it may not. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+        "--tools",
+        "",
+        "--strict-mcp-config",
+        "--safe-mode",
+        "--restricted",
+        "--disable-slash-commands",
+        "--no-session-persistence",
+        "--effort",
+        "high",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--json-schema",
+        "{\"additionalProperties\": false, \"description\": \"What the critic gives back.\", \"properties\": {\"counterexample\": {\"title\": \"Counterexample\", \"type\": \"string\"}, \"objection\": {\"title\": \"Objection\", \"type\": \"string\"}, \"test\": {\"title\": \"Test\", \"type\": \"string\"}, \"verdict\": {\"enum\": [\"wrong\", \"gap\", \"sound\"], \"title\": \"Verdict\", \"type\": \"string\"}, \"weakest_step\": {\"title\": \"Weakest Step\", \"type\": \"integer\"}, \"working\": {\"title\": \"Working\", \"type\": \"string\"}}, \"required\": [\"working\", \"verdict\", \"weakest_step\", \"objection\", \"test\", \"counterexample\"], \"title\": \"Reply\", \"type\": \"object\"}"
+      ],
+      "env": {
+        "HOME": "/home/[private]",
+        "PATH": "/usr/local/bin:/usr/bin:/bin",
+        "LANG": "C.UTF-8",
+        "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "16000",
+        "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+        "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+        "CLAUDE_CODE_NO_MODEL_FALLBACK": "1",
+        "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
+        "DISABLE_AUTOUPDATER": "1"
+      },
+      "cwd": "/tmp/suite-clean-room",
+      "stdin": "THE CLAIM\nInputs are strings of N bits, and the weight of an input is its number of ones. Let g be a monotone function from inputs to {no, yes}: turning a bit of the input from 0 to 1 never changes its answer from yes to no. For a <= b, the window [a, b] of g is the function that says no on every input of weight below a, yes on every input of weight above b, and what g says on every other input. The slice of g at layer l is its window [l, l]. For an input z and a position j, z^j is z with bit j set to 0 (so z^j = z when that bit is 0 already).\n\nFix whole numbers 0 <= a <= b < N. Let F be the window [a, b] of g and S the slice of g at layer b+1. Then for every input z: the window [a, b+1] of g says yes on z exactly when S says yes on z, or at least N - b of the N answers F(z^1), ..., F(z^N) are yes.\n\nITS PROOF\nStep 1. Let w be the weight of z. If w > b+1: every z^j has weight at least w - 1 > b, so all N answers F(z^j) are yes and the count N - b is reached. The window [a, b+1] says yes on z as well, because w > b+1.\nStep 2. If w = b+1: the window [a, b+1] and S both say on z what g says. At each of the N - b - 1 positions where z has a 0, z^j = z has weight above b, so F(z^j) is yes: that is one short of the count. At a position where z has a 1, z^j has weight b, which is in [a, b], so F(z^j) is what g says on z^j. So the count is reached exactly when g says yes on z^j for some position j where z has a 1. When that happens g says yes on z too, because g is monotone and z is z^j with one bit turned on. So the right side says yes exactly when g says yes on z, as the window does.\nStep 3. If a <= w <= b: the window [a, b+1] says on z what g says, and S says no because w < b+1. At each of the N - w positions where z has a 0, z^j = z and F(z^j) is what g says on z; there are at least N - b such positions. If g says yes on z, these alone reach the count. If g says no on z, they all give no; and at a position where z has a 1, z^j has weight w - 1, so F(z^j) is no if w - 1 < a, and otherwise is what g says on z^j, which is no because g is monotone and says no on z. So no answer is yes, and the count, which is at least 1 because b < N, is not reached.\nStep 4. If w < a: every z^j has weight at most w < a, so every F(z^j) is no and the count is not reached; S says no because w < b+1; and the window [a, b+1] says no on z.\n\nAttack the proof.\n\n1. Find its weakest step: the one that is wrong, or that does not follow from the steps before it and from what the claim grants, or that uses something the claim does not grant. Rework every calculation yourself; do not take one on trust. If a mistake is made in one step and carried on by later ones, name the step where it is made.\n2. Say exactly what is wrong with that step or missing from it, so that someone else can check what you say.\n3. Put your objection as a test that a short computer program could settle, with the values written out (for example: \"for n = 3 the left side is 7 and the right side is 8\"). If you have a counterexample to the step or to the claim itself, give it in full.\n\nIf after a real attempt every step holds, say so. An objection you cannot make exact is worth nothing here, so do not invent one.\n\nReply with one JSON object with these fields:\n\"working\": your own working, as short as it can be and still be checked.\n\"verdict\": \"wrong\" if a step or the claim is false; \"gap\" if a step is not justified as it is written, though it may be true; \"sound\" if every step holds.\n\"weakest_step\": the number of the weakest step, also when your verdict is \"sound\".\n\"objection\": what is wrong or missing; an empty string when your verdict is \"sound\".\n\"test\": the test a program could run to settle it; an empty string when you have none.\n\"counterexample\": the counterexample with its values; an empty string when you have none.\n"
+    }
+  }
+}

@@ -36,11 +36,12 @@ class Objection(Record):
 
 class Review(Record):
     """One model's look at one claim. A critic saw only the claim; a colleague saw more. A review with no
-    objections is that model's agreement."""
+    objections is that model's agreement, with the whole statement unless `part` names less of it."""
 
     claim: str
     by: Role
     run: str  # the question it came from, by its id in runs/
+    part: str = ""  # what of the statement the look was of, when it was not of all of it
     objections: tuple[Objection, ...] = ()
 
     @model_validator(mode="after")

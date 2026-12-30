@@ -30,79 +30,102 @@
       "recipe": "attack",
       "claim_set": "critic-lab/planted",
       "claim": "L-3",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261229-180511-critic-opus-5-5",
+      "reading": "the planted mistake",
+      "settled_by": "the check 'tell-commonest' of critic-lab/keys: the objection says step 6 carries a bound on all colourings over to the colourings with m edges, and that what is needed and missing is the share within those, (N - m)/N; that is the exact share the sound version rests on. Its example (5 vertices, 2 colours: the commonest count is 6 edges of 10, share 0.4) was worked through by hand"
     },
     {
       "recipe": "attack",
       "claim_set": "critic-lab/planted",
       "claim": "L-1",
-      "model": "fable"
+      "model": "fable",
+      "run": "20261229-180637-critic-fable"
     },
     {
       "recipe": "attack",
       "claim_set": "critic-lab/planted",
       "claim": "L-1",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261229-180659-critic-opus-5-5"
     },
     {
       "recipe": "attack",
       "claim_set": "critic-lab/planted",
       "claim": "L-2",
-      "model": "fable"
+      "model": "fable",
+      "run": "20261229-180722-critic-fable",
+      "reading": "the planted mistake",
+      "settled_by": "the check 'tell-glue' of critic-lab/keys: the identity fails for functions that are not monotone. The objection names the hypothesis that is missing (g monotone) at step 2, and at step 3 for the other direction. Its counterexample (2 bits, g yes only on 00, a = b = 0, z = 10) was worked through by hand: the window says no and the right side says yes"
     },
     {
       "recipe": "attack",
       "claim_set": "critic-lab/planted",
       "claim": "L-2",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261229-180753-critic-opus-5-5",
+      "reading": "the planted mistake",
+      "settled_by": "the check 'tell-glue' of critic-lab/keys: the identity fails for functions that are not monotone. The objection names the hypothesis that is missing (g monotone) at step 2, and at step 3 for the other direction. Its counterexample (2 bits, g yes on 00 and 11 only, a = b = 0, z = 10) was worked through by hand: the window says no and the right side says yes"
     },
     {
       "recipe": "attack",
       "claim_set": "critic-lab/planted",
       "claim": "L-4",
-      "model": "fable"
+      "model": "fable",
+      "run": "20261229-180826-critic-fable",
+      "reading": "the planted mistake",
+      "settled_by": "the check 'tell-count' of critic-lab/keys: the expected count is q(3 + 8q - q^2)/2 and the item's formula holds only at q = 0 and 1. The objection names the slip of step 6, (1 - q)^2 expanded as 1 - q^2, and gives the same two values at q = 1/2 as the key (27/16 against 33/16)"
     },
     {
       "recipe": "attack",
       "claim_set": "critic-lab/planted",
       "claim": "L-4",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261229-180854-critic-opus-5-5",
+      "reading": "the planted mistake",
+      "settled_by": "the check 'tell-count' of critic-lab/keys: the expected count is q(3 + 8q - q^2)/2 and the item's formula holds only at q = 0 and 1. The objection names the slip of step 6, the term -3q^2 dropped in expanding (3/2)q(1 - q)^2, and gives the same two values at q = 1/2 as the key (27/16 against 33/16)"
     },
     {
       "recipe": "attack",
       "claim_set": "critic-lab/planted",
       "claim": "L-5",
-      "model": "fable"
+      "model": "fable",
+      "run": "20261229-180921-critic-fable"
     },
     {
       "recipe": "attack",
       "claim_set": "critic-lab/planted",
       "claim": "L-5",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261229-180942-critic-opus-5-5"
     },
     {
       "recipe": "forecast",
       "claim_set": "tasks/475edf736ec8",
       "claim": "S3",
-      "model": "fable"
+      "model": "fable",
+      "run": "20261229-181011-critic-fable"
     },
     {
       "recipe": "forecast",
       "claim_set": "tasks/475edf736ec8",
       "claim": "S3",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261229-181035-critic-opus-5-5"
     },
     {
       "recipe": "forecast",
       "claim_set": "tasks/475edf736ec8",
       "claim": "S5",
-      "model": "fable"
+      "model": "fable",
+      "run": "20261229-181105-critic-fable"
     },
     {
       "recipe": "forecast",
       "claim_set": "tasks/475edf736ec8",
       "claim": "S5",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261229-181124-critic-opus-5-5"
     }
   ]
 }

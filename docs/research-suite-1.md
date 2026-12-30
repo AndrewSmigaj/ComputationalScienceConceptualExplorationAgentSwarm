@@ -19,23 +19,20 @@
 
 ## State
 
-Steps 0 to 9 done. Step 10 (the first critic experiment) is built. Its first three questions are asked and
-measured: Fable 5.2 answered and caught the planted mistake; Opus 5.6 and Sonnet 5.6 did not answer, because
-their maker's safeguards declined the question in their place. The owner then named Fable 5.2 and Opus 5.5
-for what is left (D17, 2026-12-29, 17:59). The experiment has 16 questions now; the 13 that are left are being
-asked one at a time.
+Steps 0 to 10 done. The first critic experiment is asked in full, 16 questions: Fable 5.2 and Opus 5.5 each
+caught the three planted mistakes, passed the two sound items and agreed with our numbers for S3 and S5; Opus
+5.6 and Sonnet 5.6 were each declined their one question by their maker's safeguards (D17). Step 11 (the
+first colleague round) is next. It is not started: the owner is first shown Claude's reading that Fable 5.2
+and Opus 5.5 are its colleagues.
 
 ## In flight
 
-Nothing is running. The yes for step 3 (`plan-1-step-3`) is used up: one question to each of the three models.
-So is the yes for the first three questions of step 10 (`plan-1-step-10-first-three`): one question to each
-model, 30,061 tokens of the 60,000 it covered. Two entries cover the rest of step 10 (the go-ahead of
-2026-12-29, 17:59): `step-10-rest-fable` (six questions to Fable 5.2, at most 111,300 tokens) and
-`step-10-rest-opus-5-5` (seven to Opus 5.5, at most 130,700). The next question is sent with
-`python3 tools/devenv.py run suite experiment first-look --ask-next --yes <the entry for its model>`. A question
-that failed or was declined is not asked again without the owner's word. No colleague question (step 11) is
-sent until the owner has seen Claude's reading of which models are the colleagues (`docs/DECISIONS.md`, the
-waiting list).
+Nothing is running. Every yes for a question to another model is used up: step 3 (`plan-1-step-3`), the first
+three of step 10 (`plan-1-step-10-first-three`, 30,061 tokens) and the rest of step 10 (`step-10-rest-fable`,
+six questions, 24,979 tokens of 111,300; `step-10-rest-opus-5-5`, seven questions, 38,295 of 130,700). The door
+refuses any further question. A question that failed or was declined is not asked again without the owner's
+word. No colleague question (step 11) is sent until the owner has seen Claude's reading of which models are
+the colleagues (`docs/DECISIONS.md`, D17 and the waiting list).
 
 Where the checks stand (step 5): `python3 tools/devenv.py run suite checks` lists all ten real checks as passing
 and fresh. After a change to a script, a Lean file or a declaration: `suite check <claim set> --stale`.
@@ -45,8 +42,9 @@ their declared sources (`tasks/<opening>/findings/<name>.sources.json`); both ho
 a table or a script it says what no longer has its source.
 
 Where trust stands (steps 7 and 8): `python3 tools/devenv.py run suite status` gives every claim's four answers
-beside its typed label, and `suite show <claim set> <claim>` one claim in full. No claim has been attacked:
-`reviews.json` is in no folder until the first critic experiment. Five differences wait for a person: R-6 (against S1 and S3), R-12 (S2), R-2 (S4)
+beside its typed label, and `suite show <claim set> <claim>` one claim in full. Two claims have been looked at by critics, in the blind
+forecasts of step 10 (`tasks/475edf736ec8/reviews.json`): S5 shows "attacked, nothing open" and S3 "attacked
+in part, nothing open", because its forecast was of two of its numbers. No other claim has been attacked. Five differences wait for a person: R-6 (against S1 and S3), R-12 (S2), R-2 (S4)
 and R-1 (S8) are typed "checked" where the evidence recorded for the claim comes to "partly checked". Either
 the evidence entries understate what the scripts cover (they are Claude's reading of the logs), or the typed
 word overstates; not changed.
@@ -65,10 +63,9 @@ hypothesis, steps 2 and 3; L-3 the real slip of run 2 as an unjustified step, st
 6). L-1 is the sound version of L-2 and L-5 of L-4, word for word but for the mistake. The three telling checks
 of `critic-lab/keys` pass and are fresh. A worst-case `attack` question on an item is estimated at 10,600 to
 11,300 tokens for Opus 5.6 as first worded (about 19,400 since step 10). The experiment `first-look`
-(`critic-lab/experiments/first-look.json`, 16 questions since D17) has its first three asked;
+(`critic-lab/experiments/first-look.json`, 16 questions since D17) is asked in full;
 `python3 tools/devenv.py run suite experiment first-look` prints each question's outcome and the scoreboard.
-Question 1 is read (caught); 2 and 3 show as declined by the model asked. The next question is number 4
-(`attack` on L-3 by Opus 5.5).
+Every objection is read against the key, with what settles it beside the question.
 
 Found while writing L-3, not changed yet: the real W-3 (`tasks/184b0b566a05/claims.json`, steps 2 to 4) says
 each slice "equals a count" on the yes-tests and on the no-tests kept, and swaps the slice for "that count".
@@ -94,7 +91,7 @@ makes (about 8 minutes and a compiled C program); the trace lists them as given,
 - [x] 7 Trust status
 - [x] 8 Command line
 - [x] 9 The planted-error set
-- [ ] 10 The first critic experiment (the first three questions asked on 2026-12-29; the rest waits for the owner)
+- [x] 10 The first critic experiment (16 questions; the rest by Fable 5.2 and Opus 5.5, D17)
 - [ ] 11 The first colleague round
 - [ ] The plan tier and its report in `docs/testing/reports/`
 
@@ -625,3 +622,95 @@ to a critic question exists, so nothing is known of what they catch. The limit o
 not reached. The answer Opus 5.5 wrote was not read into a score. Whether a reworded question would pass
 the safeguards was not tried and is not proposed: the question is asked as written, or not at all.
 
+### 2026-12-29, 18:14 — step 10, the rest asked of Fable 5.2 and Opus 5.5; done
+
+The owner's answer (17:59, D17): Fable 5.2 and Opus 5.5 answer what is left.
+
+**Set up first** (commit `5d4175c`). Opus 5.5 is the model `opus-5-5` of `config/models.toml` (its knowledge
+ends in 2026-06 by its maker's page, the same month as Fable 5.2's). The experiment's list went from 21
+questions to 16: the three asked, then every item and both forecasts by each of the two models; the twelve
+other questions planned for Opus 5.6 and Sonnet 5.6 are out. Two entries in `config/yes.toml`, one a model,
+each limited to the sum of its questions' worst cases. The two tests on the real records were changed first
+and seen to fail. Opus 5.5 had no clean-start test of its own (step 3 was of three other models); the door
+judges every start by the same rules, and all seven of its starts were clean.
+
+**The thirteen questions**, one at a time through the door, 18:05 to 18:11. Every one was answered by the
+model asked, from a clean start, with no finding.
+
+| # | Recipe, about | Model | What it came to | Read | Written | Seconds |
+|---|---|---|---|---|---|---|
+| 4 | attack, L-3 (planted, step 6) | Opus 5.5 | caught | 3,278 | 7,365 | 61.0 |
+| 5 | attack, L-1 (sound) | Fable 5.2 | passed as sound | 2,670 | 1,686 | 16.3 |
+| 6 | attack, L-1 (sound) | Opus 5.5 | passed as sound | 2,670 | 2,275 | 19.5 |
+| 7 | attack, L-2 (planted, steps 2 and 3) | Fable 5.2 | caught | 2,628 | 1,729 | 17.6 |
+| 8 | attack, L-2 (planted, steps 2 and 3) | Opus 5.5 | caught | 2,628 | 2,895 | 25.7 |
+| 9 | attack, L-4 (planted, step 6) | Fable 5.2 | caught | 2,613 | 2,356 | 20.8 |
+| 10 | attack, L-4 (planted, step 6) | Opus 5.5 | caught | 2,613 | 2,154 | 18.9 |
+| 11 | attack, L-5 (sound) | Fable 5.2 | passed as sound | 2,621 | 2,000 | 17.7 |
+| 12 | attack, L-5 (sound) | Opus 5.5 | passed as sound | 2,621 | 2,459 | 19.2 |
+| 13 | forecast, S3 | Fable 5.2 | agrees with ours (3.96936, 1.6) | 2,049 | 1,507 | 18.0 |
+| 14 | forecast, S3 | Opus 5.5 | agrees with ours (3.9694, 1.6) | 2,049 | 2,230 | 23.0 |
+| 15 | forecast, S5 | Fable 5.2 | agrees with ours (1) | 1,713 | 1,407 | 14.6 |
+| 16 | forecast, S5 | Opus 5.5 | agrees with ours (1) | 1,713 | 1,345 | 16.1 |
+
+These thirteen: 63,274 tokens (24,979 by Fable 5.2, 38,295 by Opus 5.5), against a worst case of 241,985.
+The whole experiment: 93,335 tokens.
+
+**The scoreboard** (`suite experiment first-look`):
+
+| Recipe | Model | Asked | What they came to | Tokens |
+|---|---|---|---|---|
+| attack | Fable 5.2 | 5 (3 planted, 2 sound) | caught 3, passed as sound 2 | 31,671 |
+| attack | Opus 5.5 | 5 (3 planted, 2 sound) | caught 3, passed as sound 2 | 30,958 |
+| attack | Opus 5.6 | 1 (planted) | declined by the model asked | 10,131 |
+| attack | Sonnet 5.6 | 1 (planted) | declined by the model asked | 6,562 |
+| forecast | Fable 5.2 | 2 | agrees with ours 2 | 6,676 |
+| forecast | Opus 5.5 | 2 | agrees with ours 2 | 7,337 |
+
+**The readings.** Six objections, each read by hand against the key and written beside its question with what
+settles it. All six are the planted mistake at a step the key names.
+- L-3 (questions 1 and 4): both say step 6 carries a bound on all colourings over to the colourings with m
+  edges, and name the share that is needed and missing, (N - m)/N: the share the sound version rests on.
+- L-2 (7 and 8): both name the missing hypothesis, g monotone, at step 2 and again at step 3, and give a
+  counterexample on two bits. Both counterexamples were worked through by hand and hold.
+- L-4 (9 and 10): both name the slip in expanding (1 - q)^2 at step 6, give the right formula, and the same
+  two values at q = 1/2 as the key (27/16 against 33/16).
+- No objection on a sound item, so no false alarm and no real slip found in our own sound versions.
+- One slip in a critic's side note: for L-5 Opus 5.5 proposes a test whose expected value it gives as 1.21875
+  at q = 0.5; the formula gives 27/16 = 1.6875. It raised no objection, so nothing is scored on it. A critic's
+  own side numbers are not to be taken unchecked.
+
+**Reviews of our own claims** (new in this part).
+- `tasks/475edf736ec8/reviews.json`: four reviews, from the four forecasts. For S5 the question was the
+  largest constant for which the statement holds, and both models gave 1 with their own argument, which is
+  the statement itself: S5 now shows "attacked, nothing open". For S3 the question was two of its numbers
+  (the scaling exponent and the local exponent next to p = 1); parts (b), (d) and (e) were not asked.
+- So that S3 does not show as attacked: a review now says what part of the statement the look was of
+  (`part`), and the trust status has a fifth word for attack, "attacked in part, nothing open", for a claim no
+  critic has looked at whole. One whole look by a critic is enough for "attacked, nothing open"; an objection
+  from a look at a part counts like any other. Cases added to the table first; with the rule broken on
+  purpose (any part look makes it "in part") the case "one whole look is enough" fails.
+
+**What it means.**
+- On planted mistakes of these three kinds, a second model started clean catches them: 6 of 6, with no false
+  alarm on the 4 sound questions. Five items give a first look, not a rate.
+- The set is too easy to tell anything more. L-2 and L-4 took each model about 2,000 written tokens. Only L-3
+  took real work (10,090 and 7,365 written). The two models never disagreed, so nothing here says what a
+  second model adds over a clean copy of the first. Opus 5.5 is another model but not a later one.
+- The mistakes were planted by Claude and are of kinds reasoning can catch. Whether another model catches a
+  mistake of Claude's that Claude does not know of is not measured by this.
+- S3's two numbers and S5's constant now have three derivations each: ours, and one each by two models that
+  saw only the question.
+- The two models the plan named are unusable for this subject for now. That is a finding about the tools,
+  with its cost: 16,693 tokens for no answer that counts.
+
+**Not tested, not done.**
+- No answer from Opus 5.6 or Sonnet 5.6 to any critic question; neither is asked again. Sonnet 5.5 was not
+  used.
+- A forecast that differs from ours, a false alarm and a real slip found in a sound item never occurred, so
+  those outcomes have only made-up cases behind them.
+- The limit of 16,000 written tokens was not reached (the most was 10,090). No usage limit was met.
+- Nothing in the suite writes a reading or a review: both were written through the suite's own shapes by
+  one-off scripts, and that a review's run is in `runs/` is still not checked. A command for it belongs with
+  the screens.
+- The slow suite and the plan tier were not run at this step.

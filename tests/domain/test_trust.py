@@ -47,6 +47,10 @@ def review(role: Role = Role.CRITIC, *objections: Objection, claim: str = "C1") 
     return Review(claim=claim, by=role, run=f"20260102-120000-{role.value}-small", objections=objections)
 
 
+# A critic that worked out two of the claim's numbers for itself and was shown nothing else of it.
+OF_A_PART = Review(claim="C1", by=Role.CRITIC, run="20260102-130000-critic-small", part="its two numbers")
+
+
 @pytest.mark.parametrize(
     ("evidence", "support", "word"),
     [
@@ -134,6 +138,14 @@ def test_stale_evidence_shows_as_stale_and_the_support_is_still_named() -> None:
         ((review(), review(), review(Role.CRITIC, UPHELD, A_GAP)), Attack.REFUTED,
          ("upheld: step 2: Step 2 uses n > 1. (critic, 20260102-120000-critic-small)",
           "open: step 2: Step 2 uses n > 1. (critic, 20260102-120000-critic-small)")),
+        # A look at a part of the statement is not a look at the claim: it shows as what it is, until a
+        # critic has looked at all of it.
+        ((OF_A_PART,), Attack.IN_PART, ()),
+        ((OF_A_PART, OF_A_PART), Attack.IN_PART, ()),
+        ((OF_A_PART, review()), Attack.NOTHING_OPEN, ()),
+        ((OF_A_PART, review(Role.COLLEAGUE)), Attack.IN_PART, ()),
+        ((OF_A_PART.model_copy(update={"objections": (A_GAP,)}),), Attack.OPEN,
+         ("open: step 2: Step 2 uses n > 1. (critic, 20260102-130000-critic-small)",)),
         # Another claim's review says nothing about this one.
         ((review(), review(Role.CRITIC, UPHELD, claim="C2")), Attack.NOTHING_OPEN, ()),
     ],

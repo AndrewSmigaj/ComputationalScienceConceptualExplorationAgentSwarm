@@ -71,10 +71,12 @@ separate answers that do not move each other:
   statement), partly checked, by hand, idea only.
 - **freshness**: the worst of the checks the evidence names: fresh, stale, never run, could not run, a check
   fails. A result on files that have changed since is stale, whatever it was.
-- **attack**: untested, attacked with nothing open, an open objection, refuted. It comes from the claim set's
-  `reviews.json`: one entry for each look another model took at a claim, with its objections and what became
-  of each. An objection counts whoever raised it; having been attacked with nothing found counts only from a
-  critic, so a colleague's agreement changes nothing.
+- **attack**: untested, attacked in part with nothing open, attacked with nothing open, an open objection,
+  refuted. It comes from the claim set's `reviews.json`: one entry for each look another model took at a
+  claim, with its objections and what became of each. An objection counts whoever raised it; having been
+  attacked with nothing found counts only from a critic, so a colleague's agreement changes nothing. A review
+  says what part of the statement the look was of when it was not all of it (a blind forecast of two of a
+  claim's numbers); until a critic has looked at the whole statement, the claim shows as attacked in part.
 - **known**: not looked, not found in the sources opened, known with the source opened, known from a summary
   only, stated on the hub; "a part only" when that is all the source covers.
 
