@@ -15,7 +15,7 @@ SHOWN = Blind(question="How many gears can a widget of size 7 have at most?", wa
 
 def test_the_question_is_made_of_the_blind_view_and_the_recipes_own_words() -> None:
     asked = question(forecast.RECIPE, SHOWN, MODEL, "About C1 of tasks/made-up.")
-    assert (asked.role, asked.model, asked.effort) == (Role.CRITIC, "small", Effort.HIGH)
+    assert (asked.role, asked.model, asked.effort) == (Role.CRITIC, "small", Effort.XHIGH)
     assert asked.system == forecast.SYSTEM
     assert asked.prompt == (
         "THE QUESTION\nHow many gears can a widget of size 7 have at most?\n\n"

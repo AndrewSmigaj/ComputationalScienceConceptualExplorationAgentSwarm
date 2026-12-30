@@ -37,7 +37,7 @@ SHOWN = Scoped(
 
 def test_the_question_is_the_claim_each_piece_of_its_evidence_and_the_argument_by_hand() -> None:
     asked = question(scope.RECIPE, SHOWN, MODEL, "About C1 of tasks/made-up.")
-    assert (asked.role, asked.model, asked.effort) == (Role.CRITIC, "small", Effort.HIGH)
+    assert (asked.role, asked.model, asked.effort) == (Role.CRITIC, "small", Effort.XHIGH)
     assert asked.system == scope.SYSTEM
     assert asked.prompt == (
         "THE CLAIM\nEvery widget of size n has at most n gears.\n\n"

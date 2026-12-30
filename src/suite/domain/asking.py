@@ -65,10 +65,9 @@ class Effort(StrEnum):
 
 
 # The thinking setting Claude itself runs at. A colleague's question is asked at it (the owner's decision
-# D18); a critic's is asked one setting lower, which the owner chose after seeing what each had taken
-# (suite.critics.recipe, D22). Neither has a limit of ours on what the model may write: the one limit left
-# is its maker's. A limit of ours was tried once, 24,000 tokens: the model thought past it four times and
-# never answered.
+# D18), and since D24 a critic's is too (suite.critics.recipe; under D22 it was one setting lower). Neither
+# has a limit of ours on what the model may write: the one limit left is its maker's. A limit of ours was
+# tried once, 24,000 tokens: the model thought past it four times and never answered.
 AS_CLAUDE_WORKS = Effort.XHIGH
 
 

@@ -7,16 +7,17 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from suite.critics.subjects import Claimed, Written
-from suite.domain.asking import Effort, Model, Question, Role, answer_shape
+from suite.domain.asking import AS_CLAUDE_WORKS, Model, Question, Role, answer_shape
 from suite.domain.reviews import Said
 from suite.domain.shapes import Record
 
-# The thinking setting every critic is asked at: one below Claude's own, by the owner's choice (D22). It is
-# a setting and not a cap: the model still ends its answer itself, and nothing limits what it may write but
-# its maker. Measured before the choice: at this setting a critic's question took 3,000 to 13,400 tokens
-# and both models caught every planted mistake of the first experiment; at Claude's own setting the one
-# colleague question took 88,000 and 119,000.
-EFFORT = Effort.HIGH
+# The thinking setting every critic is asked at: Claude's own, by the owner's choice of 2026-12-30 (D24),
+# which replaced the setting one below it (D22). It is a setting and not a cap: the model still ends its
+# answer itself, and nothing limits what it may write but its maker. Measured at the lower setting: a
+# critic's question took 3,000 to 13,400 tokens and both models caught every planted mistake of the first
+# experiment. Nothing is measured for a critic at this one yet; the one colleague question at it, with far
+# more to read, took 88,000 and 119,000.
+EFFORT = AS_CLAUDE_WORKS
 
 
 class Reply(Record):

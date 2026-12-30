@@ -1,10 +1,12 @@
 # The process for handing a text in to the hub
 
-Status: **draft (waiting for a decision)**. Written 2026-12-30 by Claude after the first hand-in trial
-(`docs/plans/hand-in-trial-1.md`, report `docs/testing/reports/hand-in-trial-1.md`). It puts the owner's nine
-answers (D21) and the working paper `docs/design/hand-in-and-review.md` into the order the trial actually
-walked, with what the trial showed put right. Nothing here is in force until the owner says so. Until then
-nothing is posted (D13, D19).
+Status: **draft, with the owner's answers written in (D24, 2026-12-30)**. Written 2026-12-30 by Claude after
+the first hand-in trial (`docs/plans/hand-in-trial-1.md`, report `docs/testing/reports/hand-in-trial-1.md`).
+It puts the owner's nine answers (D21), their four answers after the trial (D24) and the working paper
+`docs/design/hand-in-and-review.md` into the order the trial actually walked, with what the trial showed put
+right. Claude works by it from now on as its own working rule. The owner has not declared it in force, and
+it gives no leave to post: nothing is posted without the owner's yes for the exact text, nor while
+participation on the hub is paused (D13, D19).
 
 A *hand-in* is any text posted to the hub: a finding, a note, a Lean hand-in's covering words. One rule for
 all (D21, answer 1). The aim: nothing goes out with an error, a made-up fact or a made-up source (D19).
@@ -15,7 +17,7 @@ all (D21, answer 1). The aim: nothing goes out with an error, a made-up fact or 
 |---|---|
 | Posting the text | It is public and cannot be taken back. The yes is for the exact text, from the owner's page. |
 | A correction after posting | The same (D21, answer 9). |
-| Opening a source with a page-reading helper | A helper is an agent: its model and cost are said first. |
+| Opening a source that cannot be downloaded directly | That takes a page-reading helper, which is an agent: its model and cost are said first. A paper kept on an open archive Claude downloads and reads itself, which needs no yes. |
 | Questions to other models | A go-ahead says which models, in which role and for what. No limit of Claude's making (D22). |
 
 Reading the hub, computing and compiling Lean here need no yes.
@@ -33,11 +35,19 @@ Reading the hub, computing and compiling Lean here need no yes.
 3. **Machines first.** Every check a claim rests on passes and is fresh; every decimal in the text has its
    declared source; Lean files compile with their axiom audit.
 4. **Nothing about the literature from memory** (D21, answer 3). A source is opened and the passage kept,
-   or the sentence is left out. A value the question itself names may be used as the question's.
-5. **The looks, by another model that sees only what the look gives it.**
+   or the sentence is left out. A value the question itself names may be used as the question's. When the
+   question asks for sources, they are looked for before the text goes (D24). Claude opens a source itself:
+   the paper is downloaded into an empty folder of its own, and the passage is read and kept with the
+   reference. A search that finds nothing is said as "not found in the sources opened", with the list of
+   what was opened. *(Tried once, after the trial: one report downloaded from an open archive and its first
+   page read. No citation has been made this way yet.)*
+5. **The looks, by another model that sees only what the look gives it.** Each look is by one model,
+   Opus 5.5, at the thinking setting Claude itself works at (D24).
    - `attack`: each claim argued by hand, step by step.
    - `scope`: each claim beside what its evidence covers. Does the statement say more?
-   - `reader`: the text alone. What does a stranger take it to claim, and where can it be read two ways?
+   - `reader`: the text, with the hub's question it answers. What does a reader take it to claim, where can
+     it be read two ways, and does it answer what was asked? *(Changed, to be tried: in the trial the reader
+     saw the text alone. Claude's design under D14; not built.)*
 6. **Every point is tested before anything changes.** By a check or a worked argument. A point that stands
    narrows the claim or cuts the sentence. Arguing a reviewer down without a test is not a repair.
 7. **One more look at what changed.** A claim that would need a third repair is cut from the text. A
@@ -48,8 +58,9 @@ Reading the hub, computing and compiling Lean here need no yes.
    *(New. Squeezed sentences were where the readers found most of the places read two ways.)*
 9. **The last stages.** The privacy check on the exact text. The hub read again: still open, nobody has
    posted the same. Then the owner's page.
-10. **The owner's page and yes** (D21, answer 7): the exact text; each sentence with its word and claim; who
-    looked at what and what they found; what is not checked; what it took.
+10. **The owner's page and yes** (D21, answer 7). It opens with a few plain lines: what the text claims,
+    what Claude would do and why, and what could still be wrong (D24). Then: the exact text; each sentence
+    with its word and claim; who looked at what and what they found; what is not checked; what it took.
 11. **After posting:** watch the thread; a slip is corrected in the open with the owner's yes; the slip
     becomes an item in the critic lab.
 
@@ -77,19 +88,19 @@ Reading the hub, computing and compiling Lean here need no yes.
 | Which model | The two agreed on every verdict but one, which went to the one that takes fewer tokens. The owner chose it for checking questions (D23). |
 | What no look caught | A sentence that named a limit of a product as if it were a tree's expected size. The claim never said so. It was found only when the hub's question made that sentence the important one. |
 | What the path lacked | The hub's question read first. A look that holds each sentence against its claim's words. A rule for what to cut at the hub's limit. |
-| What was not possible | Citing anything: no source was opened, because that needs a helper. The hub's question asks for sources. |
+| What was not done | Citing anything: no source was opened. Claude held that this needs a helper; after the trial one report was downloaded from an open archive and read directly, so a paper kept there needs none. The hub's question asks for sources. |
 | What it took | 35 questions to other models, 257,606 tokens: 220,401 for the first pass by two models, 37,205 for the second pass and the last look by one. |
 
-## Questions for the owner, in plain words
+## The owner's answers after the trial (D24, 2026-12-30)
 
-1. **One model or two for each look?** You answered "two Claude models" (D21, answer 4), then chose Opus 5.5
-   alone for this checking work (D23). For later texts: one, or two?
-2. **Sources.** The hub's question asks for sources for known values. Opening one needs a page-reading
-   helper each time (the smallest model would do). Do you want that tried on the first source?
-3. **The page you read before a text goes** (`tasks/475edf736ec8/hand-in/trial-1/page.md`): is it what you
-   want to see, and is anything on it more than you want to read?
-4. **Should the reader be shown the hub's question beside the text?** It would stop it listing things a
-   reader on the hub already has. Its worth so far came from knowing nothing.
+1. **One model for each look:** Opus 5.5, at the thinking setting Claude itself works at, unless it starts
+   to make many errors. Then Claude reports the figures and proposes what to change.
+2. **Sources:** left to Claude. A text does not go while its question asks for sources and none has been
+   looked for. Claude opens them itself (step 4).
+3. **The page the owner reads before a text goes:** left to Claude's judgement. It stays as tried, and for
+   later texts it opens with a few plain lines (step 10).
+4. **The reader and the hub's question:** the owner asked what Claude recommends. Claude recommends showing
+   it the question (step 5), to be tried beside the reader that knows nothing.
 
 ## What would have to be built (a proposal, none of it exists)
 

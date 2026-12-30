@@ -349,6 +349,50 @@ This log was started on 2026-12-29. D1 to D8 were made on 2026-12-28 and were ke
   trial's report and the draft process page; the next plan that asks checking questions.
 - **Why it was written down.** It answers the waiting-list question of D22, and it changes who looks.
 
+### D24 — Each look is by Opus 5.5 alone, at Claude's own thinking setting; the page, the sources and the reader's look are left to Claude (2026-12-30)
+- **The decision.** The owner's answers to the four questions of the draft process page, after reading
+  the page of the first trial. (1) Each look at a statement or a text is by one model, Opus 5.5, at the
+  thinking setting Claude itself works at (`xhigh`), unless it starts to make many errors. (2) The page
+  the owner reads before a text goes: left to Claude's judgement; if Claude holds it to be good, it is
+  good. (3) Sources: left to Claude, who has read what the hub asks for. (4) Whether the reader's look is
+  shown the hub's question: the owner asked what Claude recommends.
+- **Where it comes from.** The owner's message of 2026-12-30, 14:01, sent after reading
+  `tasks/475edf736ec8/hand-in/trial-1/page.md`. On the page and on the sources the owner said that Claude
+  now knows more than they do about what is wanted.
+- **Claude's reading.** (a) Answer 1 is the owner's own change to two earlier points: "each look is by two
+  Claude models" (answer 4 of D21) and the critics' setting `high` (D22). D23 stands: Opus 5.5 checks,
+  Fable 5.2 is kept for exploration. One setting still holds for every critic, and it is now Claude's own.
+  (b) "Many errors": Claude reads it both ways, answers that prove wrong (seen on the lab's items, which
+  have a key, and when a point it raises is tested) and runs that fail or are cut off. In either case
+  Claude reports the figures and proposes what to change (a second model, or the setting below); it does
+  not switch by itself, and a failed question is still not asked again by itself. (c) No critic has been
+  asked at this setting yet. The first questions at it are measured (tokens, time) and reported; the
+  estimate in a plan is not a limit (D22). (d) The page: Claude's judgement is that the page as tried
+  serves, with one addition for later texts: it opens with a few plain lines saying what the text claims,
+  what Claude would do and why, and what could still be wrong, so that the owner's yes does not rest on
+  following the mathematics. The questions at its end belonged to the trial and are not part of the page.
+  (e) Sources: a text does not go while the question it answers asks for sources and none has been looked
+  for. Claude opens them itself: a paper is downloaded into an empty folder of its own and the passage is
+  read and kept. Tried on 2026-12-30: one report was downloaded from an open archive and its first page
+  read as text, with the PDF reader already on this computer, so a paper kept on such an archive needs no
+  page-reading helper and no agent is started. No citation is made from it yet. The title Claude had in
+  memory for that report was not its title, which is what the rule against citing from memory is for.
+  What Claude wrote before, that no source could be opened without a helper, was wrong for such papers. "Not found in the sources opened" is a result and is said as such. (f) The reader's look:
+  Claude recommends showing it the hub's question and asking it one thing more, whether the text answers
+  what the question asks. A reader on the hub has the question in front of them, and the trial's most
+  useful finding (the text compared with something not asked for) is what such a reader could have caught
+  and no look did. What is given up is the test that the text stands alone, which a text of 2,000
+  characters cannot pass anyway. Under D14 this is Claude's to design; it is tried as an experiment beside
+  the reader that knows nothing, on the trial's text and on its earlier cut with the wrong comparison,
+  which is a real slip with a known answer. Not built. (g) The draft process page carries these answers.
+  Claude works by it from now on as its own working rule; the owner has not declared it in force, and
+  nothing is posted without the owner's yes for the exact text (answer 7 of D21), nor while participation
+  is paused (D13).
+- **What it binds.** `EFFORT` in `suite.critics.recipe` (now Claude's own setting); the process page
+  `docs/process/handing-in.md`; the next plan; the waiting list.
+- **Why it was written down.** It answers the four questions the trial left, and it changes two earlier
+  answers.
+
 ## One-time go-aheads
 
 A yes for one action. It does not carry over to the next one.
@@ -375,23 +419,22 @@ A yes for one action. It does not carry over to the next one.
   (D20) belong; the shape of `tasks/<id>/ideas.json` (a draft, read unchanged
   for now); how a question to another model gets its yes later (each one by the owner, or a standing one);
   the suite's name.
-- Opus 5.5 beside Fable 5.2: answered for checking questions (D23, 2026-12-30: Opus 5.5 alone). What
-  still waits: whether a later text's looks are by one model or by two (answer 4 of D21 said two);
-  the draft process page of the trial puts it in plain words. Which model explores is settled when
-  an exploration is planned.
-- Handing in (D19, D21): the first trial is finished (2026-12-30; report
-  `docs/testing/reports/hand-in-trial-1.md`, run log `docs/hand-in-trial-1.md`). Nothing was posted. What
-  waits: the owner's word on the page they read before a text goes, now that the first one exists
-  (`tasks/475edf736ec8/hand-in/trial-1/page.md`; answer 7); the draft process page
-  `docs/process/handing-in.md`, in force only when the owner says so; whether the reader's look should be
-  shown the hub's question beside the text; whether a model of another maker is ever tried for the last
-  look.
+- Which model explores: settled when an exploration is planned (D23). One model or two for a look is
+  answered (D24, 2026-12-30: Opus 5.5 alone, at Claude's own thinking setting).
+- Handing in (D19, D21, D24): the first trial is finished (2026-12-30; report
+  `docs/testing/reports/hand-in-trial-1.md`, run log `docs/hand-in-trial-1.md`). Nothing was posted. The
+  owner's four answers after it are in D24 and in the process page `docs/process/handing-in.md`. What
+  waits: the owner's word on what is done next (Claude recommends a second, short trial: the sources the
+  hub's question asks for, and the reader shown that question); whether a model of another maker is ever
+  tried for the last look.
 - What becomes of a colleague's suggestion that is taken: round 1's are recorded with Claude's answers in
   `tasks/475edf736ec8/colleagues/round-1.json` and are in no list of ideas (the shape of `ideas.json` waits,
   above).
 - Opening the sources round 1 named (first the 2018 report on compositions with majority, then Boppana 1989,
-  Dubiner and Zwick, Mossel and O'Donnell, Laplante, Lee and Szegedy): Claude cannot read a web page here
-  without a page-reading agent, which needs the owner's yes each time (the cheapest model would do).
+  Dubiner and Zwick, Mossel and O'Donnell, Laplante, Lee and Szegedy): left to Claude (D24). None is opened
+  yet; it is the first step of the next plan. Claude downloads a paper itself where an open archive keeps
+  it (tried 2026-12-30 on one report, which could be read); a page that cannot be had that way would still take a
+  page-reading agent, which needs the owner's yes each time (the cheapest model would do).
   The hub's question `b8327bb1efd7` asks for sources for any known value, and the trial's text has none
   (2026-12-30).
 - The two hub texts, on hold (D13): the approved note for `184b0b566a05`, and the draft finding for

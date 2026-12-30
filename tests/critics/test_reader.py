@@ -16,7 +16,7 @@ SHOWN = Read(text="Finding: every widget of size n has at most n gears. [argued]
 
 def test_the_question_is_the_text_and_the_recipes_own_words() -> None:
     asked = question(reader.RECIPE, SHOWN, MODEL, "About note.txt of tasks/made-up.")
-    assert (asked.role, asked.model, asked.effort) == (Role.CRITIC, "small", Effort.HIGH)
+    assert (asked.role, asked.model, asked.effort) == (Role.CRITIC, "small", Effort.XHIGH)
     assert asked.system == reader.SYSTEM
     assert asked.prompt == (
         "THE TEXT\nFinding: every widget of size n has at most n gears. [argued]\n\n" + reader.TASK

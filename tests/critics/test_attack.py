@@ -20,7 +20,7 @@ SHOWN = View(
 
 def test_the_question_is_a_critics_and_is_made_of_the_view_and_the_recipes_own_words() -> None:
     asked = question(attack.RECIPE, SHOWN, MODEL, "About C1 of tasks/made-up. The cheaper model first.")
-    assert (asked.role, asked.model, asked.effort) == (Role.CRITIC, "small", Effort.HIGH)
+    assert (asked.role, asked.model, asked.effort) == (Role.CRITIC, "small", Effort.XHIGH)
     assert asked.system == attack.SYSTEM
     assert asked.prompt == (
         "THE CLAIM\nEvery widget of size n has at most n gears.\n\n"
@@ -48,7 +48,7 @@ def test_it_is_shown_the_view_of_a_proof_reader() -> None:
 
 def test_a_critic_is_asked_at_the_setting_the_owner_chose_with_no_limit_of_ours_on_what_it_writes() -> None:
     asked = question(attack.RECIPE, SHOWN, MODEL, "")
-    assert (asked.effort, asked.max_output_tokens) == (Effort.HIGH, MODEL.most_written)
+    assert (asked.effort, asked.max_output_tokens) == (Effort.XHIGH, MODEL.most_written)
     # No recipe can set a thinking setting or a limit of its own: there is no place to write one.
     assert not {"effort", "max_output_tokens"} & set(attack.RECIPE.__dataclass_fields__)
 

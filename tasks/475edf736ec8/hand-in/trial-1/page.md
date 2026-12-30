@@ -96,6 +96,9 @@ The session's own work is not in these figures.
 
 Nothing to approve for posting: this trial posts nothing.
 
+*Answered on 2026-12-30 (D24 in `docs/DECISIONS.md`). On question 2: a helper turned out not to be needed
+for a paper kept on an open archive; Claude downloads and reads it itself.*
+
 1. **Is this the page you want before a text goes?** What would you take out, and what is missing?
 2. **Sources.** The question asks for them, and the text has none. Opening one needs a small page-reading
    helper each time, which needs your yes. Until then a text like this goes out saying "no source opened",
