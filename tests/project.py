@@ -18,12 +18,15 @@ from suite.domain.ideas import Idea, Ideas
 from suite.domain.keys import Key
 from suite.domain.numbers import FromOutput, Sources
 from suite.domain.reviews import Objection, Review, ReviewsFile
+from suite.domain.rounds import Asked as Colleague
+from suite.domain.rounds import Response, Round
 from suite.domain.shapes import written
 from suite.store.claimsets import FileClaimSets
 from tests.support import PRIVATE
 
 SET = "tasks/widgets"
 LOOK = "a-look"  # its one experiment, once a test writes it
+ROUND = "a-round"  # its one colleague round, once a test writes it
 
 LOG = "# Widgets\n\nSome words.\n\n## The gear count\n\n## The gear bound\n"
 COUNT_PY = """\
@@ -34,6 +37,18 @@ with open(os.path.join(HERE, "gears.json"), "w") as out:
 print("counted")
 """
 NOTE = "A widget of size 3 has 3 gears: 1.5 for every two parts.\n"
+# The technique library's page: how to use it, then the index, which is the part a colleague is shown.
+LIBRARY = """\
+# The widget techniques
+
+How an agent uses it: open the entry whose line fits.
+
+## Index
+
+| Entry | Reach for it when |
+|---|---|
+| count-the-gears | a widget is small enough to count |
+"""
 
 COUNT = ScriptCheck.model_validate(
     {
@@ -129,6 +144,18 @@ models = ["small"]
 questions_per_model = 2
 tokens = 50000
 """
+# Kept apart from the others: only the tests of a colleague round have it.
+COLLEAGUE_YES = """
+[[yes]]
+id = "made-up-colleague-yes"
+given = "2026-01-02 11:00"
+record = "a made-up decision log"
+covers = "One question to the small model as a colleague."
+roles = ["colleague"]
+models = ["small"]
+questions_per_model = 1
+tokens = 50000
+"""
 # What a critic might give back to the recipe "attack".
 AN_ATTACK = {
     "working": "A lid is a part and has no gear.",
@@ -137,6 +164,19 @@ AN_ATTACK = {
     "objection": "A part can be added without a gear.",
     "test": "List the parts of the widget of size 4 and count those with a gear.",
     "counterexample": "",
+}
+# What a colleague might give back to the first question of a round.
+A_VIEW: dict[str, Any] = {
+    "reading": "A count and a bound; the bound rests on one case.",
+    "to_try": [
+        {"what": "Count the widget of size 4.", "why": "One case is thin.", "first_step": "Run it for 4."}
+    ],
+    "weakest": [
+        {"where": "C2", "what": "Adding a part need not add a gear.", "settle": "List the parts of size 4."}
+    ],
+    "resembles": [
+        {"where": "C2", "result": "The gear lemma (Example 1990).", "says": "It is known.", "sure": "unsure"}
+    ],
 }
 # Stands where the program that carries a question to a model would stand. It writes down what it was handed
 # and prints, in that program's form, the reply a test left beside it, so a test can read exactly what would
@@ -208,6 +248,23 @@ class Project:
         path.write_text(written(look), encoding="utf-8")
         return path
 
+    def round(self, *colleagues: Colleague, responses: tuple[Response, ...] = ()) -> Path:
+        """Write its opening's one colleague round, as the suite keeps them, and say where."""
+        held = Round(
+            version=1,
+            id=ROUND,
+            what="What a colleague makes of it.",
+            questions=colleagues,
+            responses=responses,
+        )
+        self.store.write_round(SET, held)
+        return self.folder / "colleagues" / f"{ROUND}.json"
+
+    def allow_a_colleague(self) -> None:
+        """Add the yes that covers one question to the small model as a colleague."""
+        with (self.root / "config" / "yes.toml").open("a", encoding="utf-8") as yeses:
+            yeses.write(COLLEAGUE_YES)
+
     def key(self, key: Key) -> None:
         """Write an answer key where the critic lab keeps its own."""
         path = self.root / "critic-lab" / "keys" / "key.json"
@@ -244,6 +301,7 @@ def a_project(base: Path) -> Project:
         project.folder / "count.py": COUNT_PY,
         project.folder / "note.txt": NOTE,
         project.folder / "ideas.json": IDEAS.model_dump_json(indent=2) + "\n",
+        project.root / "docs" / "techniques" / "README.md": LIBRARY,
     }
     for path, text in files.items():
         path.parent.mkdir(parents=True, exist_ok=True)

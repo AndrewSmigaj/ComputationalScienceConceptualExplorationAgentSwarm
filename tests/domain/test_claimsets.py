@@ -13,6 +13,7 @@ from suite.domain.ideas import Idea, Ideas
 from suite.domain.keys import Entry
 from suite.domain.numbers import FromOutput, Sources
 from suite.domain.reviews import Objection, Review
+from suite.domain.rounds import Asked, Novelty, Response, Round, Taken
 from tests.support import A_PROOF, A_SCRIPT, a_claim, a_claim_set, a_key, a_key_set, a_planted
 
 
@@ -86,6 +87,15 @@ def a_review(claim: str = "C1", step: int | None = None) -> Review:
     return Review(claim=claim, by=Role.CRITIC, run="20260102-120000-critic-small", objections=objections)
 
 
+def a_round(*points: str) -> Round:
+    """A round with one colleague, 'small', and an answer to each of the points named."""
+    answers = tuple(
+        Response(point=point, taken=Taken.NO, why="Not worth it.", novelty=Novelty.NEW) for point in points
+    )
+    asked = (Asked(model="small"),)
+    return Round(version=1, id="round-1", what="A first look.", questions=asked, responses=answers)
+
+
 def some_sources(text: str, *numbers: FromOutput) -> dict[str, Sources]:
     return {"findings/note.sources.json": Sources(version=1, text=text, numbers=numbers)}
 
@@ -120,6 +130,10 @@ def some_sources(text: str, *numbers: FromOutput) -> dict[str, Sources]:
          "review 20260102-120000-critic-small: it is of the claim 'C9', which is not there"),
         ({"reviews": (a_review(step=1),)},
          "review 20260102-120000-critic-small: it points at step 1 of C1, whose proof has 0 steps"),
+        ({"rounds": (a_round(), a_round())}, "the round 'round-1' is there more than once"),
+        ({"rounds": (a_round("small/try/1", "large/weak/2"),)},
+         "round round-1: an answer is to the point 'large/weak/2', and 'large' is not a colleague of the "
+         "round"),
         ({"ideas": some_ideas(an_idea(), an_idea())}, "the idea 'R-1' is there more than once"),
         ({"ideas": some_ideas(an_idea(status="proved"))},
          "idea R-1: its status 'proved' is not one of the file's status words"),

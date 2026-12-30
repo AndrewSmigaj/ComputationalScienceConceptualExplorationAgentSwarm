@@ -12,6 +12,7 @@ from suite.domain.ideas import Ideas
 from suite.domain.keys import Key
 from suite.domain.numbers import Sources
 from suite.domain.reviews import ReviewsFile
+from suite.domain.rounds import Round
 from suite.domain.shapes import Broken, Record, line, read_as, written
 from suite.store.files import write_whole
 
@@ -20,12 +21,18 @@ KEY = "key.json"
 RESULTS = "checks/results.jsonl"
 # The declared sources of the numbers of a text: findings/<name>.sources.json
 FINDINGS, SOURCES = "findings/", ".sources.json"
+# One colleague round a file: colleagues/<id>.json
+ROUNDS = "colleagues/"
 NOT_RECORDS = "__pycache__"
 
 
 def headings_of(markdown: str) -> tuple[str, ...]:
     lines = (line.strip() for line in markdown.splitlines())
     return tuple(line.lstrip("#").strip() for line in lines if line.startswith("#"))
+
+
+def _is_a_round(name: str) -> bool:
+    return name.startswith(ROUNDS) and name.endswith(".json") and "/" not in name[len(ROUNDS) :]
 
 
 class FileClaimSets:
@@ -66,6 +73,7 @@ class FileClaimSets:
             results=self._results(claim_set_id),
             ideas=self._read(Ideas, folder, IDEAS),
             reviews=() if reviews is None else reviews.reviews,
+            rounds=tuple(self._round(folder, name) for name in sorted(files) if _is_a_round(name)),
             key=self._read(Key, folder, KEY),
             sources={
                 name: read_as(Sources, (folder / name).read_text(encoding="utf-8"), f"{claim_set_id}/{name}")
@@ -90,6 +98,10 @@ class FileClaimSets:
     def write_sources(self, claim_set_id: str, name: str, sources: Sources) -> None:
         """Write the declared sources of one text as findings/<name>.sources.json."""
         write_whole(self.root / claim_set_id / f"{FINDINGS}{name}{SOURCES}", written(sources))
+
+    def write_round(self, claim_set_id: str, held: Round) -> None:
+        """Write one colleague round as colleagues/<its id>.json."""
+        write_whole(self.root / claim_set_id / f"{ROUNDS}{held.id}.json", written(held))
 
     def text(self, claim_set_id: str, name: str) -> str | None:
         path = self.root / claim_set_id / name
@@ -119,6 +131,14 @@ class FileClaimSets:
             for number, text in lines
             if text.strip()
         )
+
+    def _round(self, folder: Path, name: str) -> Round:
+        held = self._read(Round, folder, name)
+        assert held is not None  # the file was just listed
+        if f"{ROUNDS}{held.id}.json" != name:
+            where = f"{folder.relative_to(self.root).as_posix()}/{name}"
+            raise Broken(f"{where} holds the round '{held.id}'; a round's file is named by its id")
+        return held
 
     def _read[Shape: Record](self, shape: type[Shape], folder: Path, name: str) -> Shape | None:
         path = folder / name

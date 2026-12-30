@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "round-1",
+  "what": "The first colleague round on this opening: whether a second model shown the log, the ideas and the technique index adds something that is not there. Fable 5.2 is the model Claude itself runs on, a clean copy of it; Opus 5.5 is another model whose knowledge ends in the same month.",
+  "questions": [
+    {
+      "model": "fable"
+    },
+    {
+      "model": "opus-5-5"
+    }
+  ]
+}

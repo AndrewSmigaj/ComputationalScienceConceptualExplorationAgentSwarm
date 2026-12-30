@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from suite.domain.asking import Effort, Question, Role
+from suite.domain.asking import Effort, Question, Role, answer_shape
 from suite.domain.claims import Claim
 from suite.domain.reviews import Said
 from suite.domain.shapes import Record
@@ -43,5 +43,5 @@ def question[Shown](recipe: Recipe[Shown], shown: Shown, model_key: str, why: st
         prompt=recipe.prompt(shown),
         effort=recipe.effort,
         max_output_tokens=recipe.max_output_tokens,
-        answer_schema=recipe.answer.model_json_schema(),
+        answer_schema=answer_shape(recipe.answer),
     )

@@ -16,6 +16,7 @@ How this project is checked, and where everything lives. The rules behind it are
 | research checks | `tasks/<opening>/checks.json` | `suite check` | the declared, re-runnable checks behind each claim; their results are in `checks/results.jsonl` |
 | critic gates | `docs/testing/critics/` | by hand | experience no test can judge (the screens, later) |
 | iteration loops | `docs/testing/loops/` | one JSON line a round | every measure-and-change loop on the software |
+| colleague rounds | `tasks/<opening>/colleagues/` | `suite round` | an opening shown to other models as colleagues: who was asked, what each said, and Claude's answer to every point; its runs are in `runs/` |
 | the critic lab | `critic-lab/` | `suite` commands | experiments on ways of checking a claim with other models: the items tried on critics, their answer key with the checks behind it, and each experiment's list of questions; its runs are in `runs/` |
 
 Research scripts in `tasks/` are not part of the test suite: each is guarded by a declared research check.
@@ -153,6 +154,29 @@ hold, and with 2 when it refuses (the reason on the error stream).
 - The lab's folders `planted` and `keys` are claim sets; `experiments` is not, and is not read as one
   (`LAB_CLAIM_SETS` in `src/suite/app.py`).
 
+## Colleague rounds
+
+    python3 tools/devenv.py run suite round <claim set> <round>                        what each colleague said, Claude's answer to each point, the tally
+    python3 tools/devenv.py run suite round <claim set> <round> --ask-next --dry-run   read the next colleague's question
+
+- **A round** (`tasks/<opening>/colleagues/<id>.json`) names the colleagues of an opening, each with the run
+  that answered it, and holds Claude's answer to each point. `--ask-next --yes <id>` puts the round's
+  question to one colleague a call through the door and writes the run down, a failed one too.
+- **What a colleague is shown** is the opening's log (every file its claims are written down in), its ideas
+  put in words, and the technique library's page from its index on (`src/suite/colleagues/views.py`), and
+  nothing else: no claim's record, no review, no check's result, no key. The part that makes it is under
+  the same rule as the critics' (`[tool.suite.unseen]`): it cannot import a whole claim set.
+- **The points** (something to try, a weak place, a known result) are read out of the runs each time, so the
+  round's file cannot misquote a colleague. A run that was declined, failed, used another model or is not
+  in the shape asked for gives no points and says why.
+- **Claude's answer to a point** says whether it is taken and why, whether it was already in what the
+  colleague was shown (and where), and what a first check found, if one was made. The tally by colleague is
+  counted from these each time: points, new, taken, surviving a first check.
+- **Nothing a colleague says moves a claim's trust by itself.** A weak place that stands is written into the
+  claim set's `reviews.json` as an objection like any other; a colleague's agreement counts for nothing.
+- `suite round` ends with 1 when the records do not fit: a run that is not in `runs/` or is not the round's
+  question to that colleague, or an answer to a point no colleague made.
+
 ## The tiers
 
 `python3 tools/verify.py --tier commit|step|plan|release` (the protocol, section 2).
@@ -201,7 +225,11 @@ makes what a critic is shown imports a module a critic must never see (`[tool.su
 | `tests/cli/test_clean_start.py` | clean-start and clean-runs as commands. A start is judged, judged again unsent; records cleaned. |
 | `tests/cli/test_experiment.py` | the experiment command. One question a call, through the door; the scores and a scoreboard. |
 | `tests/cli/test_reading.py` | the commands that only read: validate, checks, numbers. In words and in JSON, with their ends. |
+| `tests/cli/test_round.py` | the round command. One colleague a call, through the door; each point answered; a tally. |
 | `tests/cli/test_status.py` | status and show. Each claim's four answers beside the typed label; a changed file shows stale. |
+| `tests/colleagues/test_first.py` | a round's first question. It holds the three things shown and the task, and its reply is points. |
+| `tests/colleagues/test_round_1.py` | the real first colleague round. Its records fit; its question shows the log, ideas and index. |
+| `tests/colleagues/test_views.py` | what a colleague is shown of an opening. Its log, its ideas in words, the library's index only. |
 | `tests/critics/test_attack.py` | the recipe "attack". Its question is the view alone; it asks where a mistake is first made. |
 | `tests/critics/test_first_look.py` | the real first experiment. Its records fit; the forecasts it sends hold nothing of our answers. |
 | `tests/critics/test_forecast.py` | the recipe "forecast". The critic gets the question and the names wanted, never our answer. |
@@ -219,6 +247,7 @@ makes what a critic is shown imports a module a critic must never see (`[tool.su
 | `tests/domain/test_numbers.py` | the number trace. Each decimal of a text has a declared source that gives it as written. |
 | `tests/domain/test_private.py` | private strings are found whatever their capitals and are gone from anything written down. |
 | `tests/domain/test_reviews.py` | the shape of a review. An objection says how it was settled; a probe cannot review. |
+| `tests/domain/test_rounds.py` | the shape of a colleague round and its tally. Each point answered once, with why. |
 | `tests/domain/test_trust.py` | trust status. Four answers worked out from the records; a colleague's agreement changes nothing. |
 | `tests/e2e/test_command_line.py` | the suite as a program. Started as the launcher starts it, it reads, runs, refuses and ends. |
 | `tests/meta/test_layers.py` | the layer rule. No forbidden import; pure parts stay pure; a critic's view never imports a key. |
@@ -231,12 +260,14 @@ makes what a critic is shown imports a module a critic must never see (`[tool.su
 | `tests/services/test_lab.py` | the lab at work. The next question goes through the door once; scores come from the records. |
 | `tests/services/test_probe.py` | the clean-start test. The door's findings and the model's own account make one verdict. |
 | `tests/services/test_records.py` | validating the records. Every claim set is read; one that cannot be read does not hide the rest. |
+| `tests/services/test_rounds.py` | a colleague round at work. Only the log, ideas and index are sent; each point gets an answer. |
 | `tests/services/test_status.py` | trust status on disk. A changed file shows as stale at once; every real claim has its status. |
 | `tests/services/test_tracing.py` | tracing numbers on disk. Texts, tables and checks are read as they stand; the real texts hold. |
 | `tests/slow/test_lean_checks.py` | a real Lean compile with the axiom audit. The real proof passes; one with a step left out fails. |
 | `tests/store/test_claimsets.py` | claim sets on disk. Written and read back unchanged; every file optional; the real folders load. |
 | `tests/store/test_experiments.py` | experiments on disk. One file each, named by its id; written and read back unchanged. |
 | `tests/store/test_ledger.py` | the log of questions. A record is read back as written; dry runs are kept apart, not counted. |
+| `tests/store/test_library.py` | the technique library on disk. Its one page that lists the techniques is read; none is none. |
 | `tests/store/test_settings.py` | the settings files. The project's own load; a broken one is refused; no private list is empty. |
 <!-- catalogue:end -->
 

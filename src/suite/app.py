@@ -19,12 +19,14 @@ from suite.services.checking import Checking
 from suite.services.critique import Critique
 from suite.services.door import Door
 from suite.services.lab import Lab
+from suite.services.rounds import Rounds
 from suite.services.status import Status
 from suite.services.tracing import Tracing
 from suite.store import settings
 from suite.store.claimsets import FileClaimSets
 from suite.store.experiments import FileExperiments
 from suite.store.ledger import FileLedger
+from suite.store.library import FileLibrary
 
 LAUNCHER = "python3 tools/devenv.py run suite"
 # Every folder directly under one of these is a claim set: the openings.
@@ -33,6 +35,8 @@ CLAIM_SET_PARENTS = ("tasks",)
 # its checks. The lab's other folder is not one: it holds the lab's experiments, one file each.
 LAB_CLAIM_SETS = ("critic-lab/planted", "critic-lab/keys")
 EXPERIMENTS = "critic-lab/experiments"
+# The technique library: one page a technique, and one page that lists them all.
+LIBRARY = "docs/techniques"
 # A Lean compile against the whole library takes about two minutes here; this is where it is given up.
 LEAN_SECONDS = 900
 
@@ -118,6 +122,10 @@ class Suite:
     @cached_property
     def critique(self) -> Critique:
         return Critique(self.claim_sets, self.door)
+
+    @cached_property
+    def rounds(self) -> Rounds:
+        return Rounds(self.claim_sets, FileLibrary(self.root / LIBRARY), self.door)
 
     @cached_property
     def lab(self) -> Lab:

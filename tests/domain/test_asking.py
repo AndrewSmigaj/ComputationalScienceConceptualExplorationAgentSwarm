@@ -10,9 +10,13 @@ from suite.domain.asking import (
     Answer,
     Question,
     Role,
+    RunRecord,
+    Status,
     Usage,
     Yes,
+    answer_shape,
     estimate,
+    not_an_answer,
     refusal,
     start_findings,
     tokens_sent_at_most,
@@ -20,6 +24,7 @@ from suite.domain.asking import (
     unsendable,
 )
 from suite.domain.private import MARK, hits
+from suite.domain.shapes import Record
 from tests.support import CARRIER, MODEL, PRIVATE, a_question, a_record, a_start, a_yes, an_answer
 
 SHAPE = {"type": "object", "properties": {"verdict": {"type": "string"}}, "required": ["verdict"]}
@@ -174,3 +179,53 @@ def test_what_can_go_nowhere_and_what_no_yes_covers_are_told_apart() -> None:
     assert uncovered(a_question(), a_yes(), [], CARRIER) is None
     assert "no yes of the owner's is named" in (uncovered(a_question(), None, [], CARRIER) or "")
     assert refusal(private, MODEL, None, [], PRIVATE, CARRIER) == unsendable(private, MODEL, PRIVATE)
+
+
+class Part(Record):
+    what: str
+
+
+class Whole(Record):
+    reading: str
+    parts: tuple[Part, ...]
+
+
+def test_an_answer_shape_is_written_out_whole_with_nothing_pointing_elsewhere_in_it() -> None:
+    shape = answer_shape(Whole)
+    assert "$defs" not in shape and "$ref" not in json.dumps(shape)
+    part = shape["properties"]["parts"]["items"]
+    assert (part["type"], list(part["properties"]), part["additionalProperties"]) == (
+        "object",
+        ["what"],
+        False,
+    )
+    assert shape["required"] == ["reading", "parts"]
+    # A shape that holds no other shape is its schema as it stands.
+    assert answer_shape(Part) == Part.model_json_schema()
+
+
+@pytest.mark.parametrize(
+    ("record", "said"),
+    [
+        (a_record(), ()),
+        (a_record(answer=None), ("nothing came back",)),
+        (
+            a_record(status=Status.FAILED, answer=an_answer(error="no answer after 900 seconds; stopped")),
+            ("no answer after 900 seconds; stopped",),
+        ),
+        (
+            a_record(answer=an_answer(declined="a safeguard: flagged", models_used=(MODEL.name, "other-1"))),
+            ("a safeguard: flagged", "answered in its place, and not counted: other-1"),
+        ),
+        (
+            a_record(status=Status.FAILED, answer=an_answer(declined="a safeguard: flagged", error="x")),
+            ("a safeguard: flagged",),
+        ),
+        (
+            a_record(answer=an_answer(models_used=(MODEL.name, "other-1"))),
+            ("other models were used, so it is not this model's answer: other-1",),
+        ),
+    ],
+)
+def test_a_run_that_is_not_the_asked_models_answer_says_why(record: RunRecord, said: tuple[str, ...]) -> None:
+    assert not_an_answer(record) == said

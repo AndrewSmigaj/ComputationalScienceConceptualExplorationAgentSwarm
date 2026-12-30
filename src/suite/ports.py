@@ -9,6 +9,7 @@ from suite.domain.asking import Answer, Carrier, Question, RunRecord
 from suite.domain.checks import Check, Result, Verdict
 from suite.domain.claimsets import ClaimSet
 from suite.domain.experiments import Experiment
+from suite.domain.rounds import Round
 
 
 class ModelRunner(Protocol):
@@ -64,6 +65,22 @@ class ReadableClaimSets(ClaimSets, Protocol):
 
     def text(self, claim_set_id: str, name: str) -> str | None:
         """What one file of the claim set holds, or None when it is not there or is not text."""
+        ...
+
+
+class RoundClaimSets(ReadableClaimSets, Protocol):
+    """The claim sets as a colleague round needs them: what their files say, and a place for the round."""
+
+    def write_round(self, claim_set_id: str, held: Round) -> None:
+        """Write one colleague round of the claim set, in the place of what was written of it before."""
+        ...
+
+
+class Library(Protocol):
+    """The technique library."""
+
+    def page(self) -> str | None:
+        """Its one page that lists every technique, or None when there is no library."""
         ...
 
 

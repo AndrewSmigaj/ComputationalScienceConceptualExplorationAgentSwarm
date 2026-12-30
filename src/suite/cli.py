@@ -14,6 +14,10 @@ suite experiment <experiment>                      an experiment of the critic l
                                                    to, and the scoreboard by recipe and model
 suite experiment <experiment> --ask-next [--yes <id>] [--dry-run]
                                                    put its next question that has not been asked; one a call
+suite round <claim set> <round>                    a colleague round of an opening: what each colleague
+                                                   said, Claude's answer to each point, and the tally
+suite round <claim set> <round> --ask-next [--yes <id>] [--dry-run]
+                                                   put the round's question to its next colleague; one a call
 suite clean-start <model> --yes <id> [--dry-run]   ask a model what it was shown at start-up, and judge it
 suite clean-start --run <id>                       judge a stored answer to that question again; ask nothing
 suite clean-runs                                   rewrite stored answers that hold a private string
@@ -33,17 +37,19 @@ from typing import Any
 
 from suite import app
 from suite.app import Suite
-from suite.domain import experiments
+from suite.domain import experiments, rounds
 from suite.domain.asking import RunRecord, Status
 from suite.domain.checks import Outcome, Result, Standing
 from suite.domain.claims import Evidence
 from suite.domain.claimsets import NotThere
 from suite.domain.experiments import Line, Score
 from suite.domain.reviews import Finding, Numbers
+from suite.domain.rounds import Count, Entry, Heard
 from suite.domain.shapes import Broken
 from suite.domain.trust import Trust
 from suite.services import door, probe, records
 from suite.services.lab import Board
+from suite.services.rounds import Sheet
 
 OK, NOT_OK, REFUSED = 0, 1, 2
 
@@ -272,7 +278,7 @@ def ask(suite: Suite, args: argparse.Namespace) -> int:
 
 
 def put_asked(suite: Suite, record: RunRecord, yes_id: str, as_json: bool) -> int:
-    """Print what became of one question to a critic, and say by the ending whether all was well."""
+    """Print what became of one question to another model, and say by the ending whether all was well."""
     dry = record.status is Status.DRY_RUN
     not_covered = suite.door.uncovered(record.question, yes_id) if dry else None
     report = asked_report(record, suite.door.findings(record), not_covered)
@@ -346,6 +352,79 @@ def experiment(suite: Suite, args: argparse.Namespace) -> int:
         print(line_in_words(line))
     print("problems:" + ("".join(f"\n  - {problem}" for problem in board.problems) or " none"))
     return NOT_OK if board.problems else OK
+
+
+def heard_lines(one: Heard) -> list[str]:
+    """One colleague of a round: what asking it came to, what it took, and how it read the work."""
+    lines = [f"  {one.question.model}: {one.came.value}"]
+    if one.question.run:
+        took = f"{one.read:,} tokens read, {one.written:,} written, {one.seconds:.1f} s"
+        lines[0] += f"; {took}; {one.question.run}"
+    if one.reading:
+        lines.append(f"     its reading: {one.reading}")
+    return lines + [f"     - {note}" for note in one.notes]
+
+
+def entry_lines(entry: Entry) -> list[str]:
+    """One point: what the colleague said, part by part, then Claude's answer to it."""
+    point, response = entry.point, entry.response
+    lines = [f"  {point.id}"] + [f"     {name}: {text}" for name, text in point.parts.items()]
+    if response is None:
+        return [*lines, "     Claude: not answered yet"]
+    where = f" ({response.where})" if response.where else ""
+    lines.append(f"     Claude: {response.taken.value}; {response.novelty.value}{where}. {response.why}")
+    found = f": {response.found}" if response.found else ""
+    return [*lines, f"     first check: {response.first_check.value}{found}"]
+
+
+def count_in_words(line: Count) -> str:
+    """One line of a round's tally."""
+    kinds = ", ".join(f"{times} {kind.value}" for kind, times in line.kinds.items())
+    waiting = f"; {line.unanswered} not answered yet" if line.unanswered else ""
+    checks = f"{line.survive} survive, {line.fail} fail, {line.unchecked} not checked"
+    return (
+        f"  {line.model}: {line.points} points ({kinds}). Of the {line.answered} answered: {line.new} new, "
+        f"{line.taken} taken; first check: {checks}{waiting}"
+    )
+
+
+def sheet_report(sheet: Sheet) -> dict[str, Any]:
+    return {
+        "claim_set": sheet.claim_set,
+        "round": sheet.round.id,
+        "what": sheet.round.what,
+        "colleagues": [one.model_dump(mode="json") for one in sheet.heard],
+        "points": [entry.model_dump(mode="json") for entry in sheet.entries],
+        "tally": [
+            line.model_dump(mode="json") | {"answered": line.answered, "unchecked": line.unchecked}
+            for line in rounds.tally(sheet.entries)
+        ],
+        "problems": list(sheet.problems),
+    }
+
+
+def colleague_round(suite: Suite, args: argparse.Namespace) -> int:
+    if args.ask_next:
+        record = suite.rounds.ask_next(args.claim_set, args.round, args.yes, dry_run=args.dry_run)
+        return put_asked(suite, record, args.yes, args.json)
+    sheet = suite.rounds.sheet(args.claim_set, args.round)
+    if args.json:
+        print(json.dumps(sheet_report(sheet), indent=2))
+        return NOT_OK if sheet.problems else OK
+    asked = sum(bool(one.question.run) for one in sheet.heard)
+    print(f"{sheet.claim_set}, {sheet.round.id}: {sheet.round.what}")
+    print(f"{asked} of {len(sheet.heard)} colleagues asked")
+    for one in sheet.heard:
+        print("\n".join(heard_lines(one)))
+    print("points:" + ("" if sheet.entries else " none yet"))
+    for entry in sheet.entries:
+        print("\n".join(entry_lines(entry)))
+    lines = rounds.tally(sheet.entries)
+    print("tally, by colleague:" + ("" if lines else " nothing to count yet"))
+    for line in lines:
+        print(count_in_words(line))
+    print("problems:" + ("".join(f"\n  - {problem}" for problem in sheet.problems) or " none"))
+    return NOT_OK if sheet.problems else OK
 
 
 def clean_start_report(outcome: probe.CleanStart) -> dict[str, Any]:
@@ -458,6 +537,20 @@ def parser() -> argparse.ArgumentParser:
     )
     lab.set_defaults(run=experiment)
 
+    together = commands.add_parser(
+        "round", help="a colleague round of an opening: what was said and answered, or its next question"
+    )
+    together.add_argument("claim_set", metavar="claim-set", help="such as tasks/475edf736ec8")
+    together.add_argument("round", help="a round's id, such as round-1")
+    together.add_argument(
+        "--ask-next", action="store_true", help="put the round's question to its next colleague"
+    )
+    together.add_argument("--yes", default="", help="the id of the owner's yes that covers the question")
+    together.add_argument(
+        "--dry-run", action="store_true", help="with --ask-next: write the question out and send nothing"
+    )
+    together.set_defaults(run=colleague_round)
+
     start = commands.add_parser("clean-start", help="ask a model what it was shown at start-up, and judge it")
     start.add_argument("model", nargs="?", help="a model's key in config/models.toml")
     start.add_argument("--yes", default="", help="the id of the owner's yes that covers the question")
@@ -470,7 +563,7 @@ def parser() -> argparse.ArgumentParser:
     runs = commands.add_parser("clean-runs", help="rewrite stored answers that hold a private string")
     runs.set_defaults(run=clean_runs)
 
-    for command in (whole, trusted, claim, stand, one, traced, critic, lab, start, runs):
+    for command in (whole, trusted, claim, stand, one, traced, critic, lab, together, start, runs):
         command.add_argument("--json", action="store_true", help="answer in JSON")
     return top
 

@@ -15,6 +15,7 @@ from suite.domain.ideas import Ideas
 from suite.domain.keys import Key
 from suite.domain.numbers import FromOutput, Sources
 from suite.domain.reviews import Review
+from suite.domain.rounds import Round
 from suite.domain.shapes import Record
 
 
@@ -30,6 +31,7 @@ class ClaimSet(Record):
     ideas: Ideas | None = None
     sources: dict[str, Sources] = {}  # the declared sources of a text's numbers, by the file they are in
     reviews: tuple[Review, ...] = ()  # what other models, asked about a claim, objected to
+    rounds: tuple[Round, ...] = ()  # its colleague rounds: who was asked, and the answer to each point
     key: Key | None = None  # the answer key to another claim set's items, if this folder holds one
     files: frozenset[str] = frozenset()  # every file of the folder, as paths from it
     headings: dict[str, tuple[str, ...]] = {}  # the headings of each Markdown file among them
@@ -148,10 +150,25 @@ def _of_ideas(ideas: Ideas) -> list[str]:
     return found
 
 
+def _of_rounds(claim_set: ClaimSet) -> list[str]:
+    """What is wrong with the colleague rounds as the folder holds them. Whether an answer is to a point a
+    colleague really made needs the runs, and is said where a round is shown."""
+    found = [f"the round '{name}' is there more than once" for name in _twice(r.id for r in claim_set.rounds)]
+    for held in claim_set.rounds:
+        asked = {one.model for one in held.questions}
+        found += [
+            f"round {held.id}: an answer is to the point '{one.point}', and '{one.point.split('/')[0]}' "
+            "is not a colleague of the round"
+            for one in held.responses
+            if one.point.split("/")[0] not in asked
+        ]
+    return found
+
+
 def problems(claim_set: ClaimSet) -> tuple[str, ...]:
     """What in a claim set does not hold together: a name used twice, or a pointer to something that is not
     there. Empty when it does. Each file's own shape is checked when it is read, not here."""
     of_ideas = [] if claim_set.ideas is None else _of_ideas(claim_set.ideas)
     of_key = [] if claim_set.key is None else _of_key(claim_set, claim_set.key)
     of_records = (*_of_claims(claim_set), *_of_checks(claim_set), *_of_sources(claim_set))
-    return (*of_records, *_of_reviews(claim_set), *of_key, *of_ideas)
+    return (*of_records, *_of_reviews(claim_set), *_of_rounds(claim_set), *of_key, *of_ideas)

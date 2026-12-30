@@ -12,6 +12,7 @@ from suite.domain.checks import Outcome, fingerprint
 from suite.domain.claimsets import problems
 from suite.domain.numbers import FromFormula, Given, Sources
 from suite.domain.reviews import Review, ReviewsFile
+from suite.domain.rounds import Asked, Novelty, Response, Round, Taken
 from suite.domain.shapes import Broken, written
 from suite.store.claimsets import FileClaimSets, headings_of
 from tests.support import A_SCRIPT, a_claim_set, a_folder, a_key, a_result, a_verdict
@@ -196,6 +197,36 @@ def test_an_answer_key_is_read_when_it_is_there_and_a_broken_one_refused_by_name
     (folder / "key.json").write_text('{"version": 1, "to": "tasks/made-up"}', encoding="utf-8")
     with pytest.raises(Broken, match=r"lab/keys/key.json: entries: Field required"):
         store.load("lab/keys")
+
+
+def test_colleague_rounds_are_read_back_as_written_each_from_the_file_named_by_its_id(tmp_path: Path) -> None:
+    folder = a_folder(tmp_path)
+    store = FileClaimSets(tmp_path, ("tasks",))
+    answer = Response(point="small/try/1", taken=Taken.YES, why="One case is thin.", novelty=Novelty.NEW)
+    first = Round(version=1, id="round-1", what="A first look.", questions=(Asked(model="small"),))
+    second = first.model_copy(update={"id": "round-2", "responses": (answer,)})
+    store.write_round("tasks/made-up", second)
+    store.write_round("tasks/made-up", first)
+    assert (folder / "colleagues" / "round-2.json").exists()
+    assert store.load("tasks/made-up").rounds == (first, second)
+    # Only a file directly in the folder of rounds is one.
+    (folder / "colleagues" / "kept").mkdir()
+    (folder / "colleagues" / "kept" / "notes.json").write_text("{}", encoding="utf-8")
+    (folder / "colleagues" / "notes.txt").write_text("not a round\n", encoding="utf-8")
+    assert store.load("tasks/made-up").rounds == (first, second)
+
+
+def test_a_round_in_a_file_of_another_name_and_a_broken_round_are_refused_by_name(tmp_path: Path) -> None:
+    folder = a_folder(tmp_path)
+    store = FileClaimSets(tmp_path, ("tasks",))
+    held = Round(version=1, id="round-1", what="A first look.", questions=(Asked(model="small"),))
+    (folder / "colleagues").mkdir()
+    (folder / "colleagues" / "first.json").write_text(written(held), encoding="utf-8")
+    with pytest.raises(Broken, match="tasks/made-up/colleagues/first.json holds the round 'round-1'"):
+        store.load("tasks/made-up")
+    (folder / "colleagues" / "first.json").write_text('{"version": 1, "id": "first"}', encoding="utf-8")
+    with pytest.raises(Broken, match=r"tasks/made-up/colleagues/first.json: what: Field required"):
+        store.load("tasks/made-up")
 
 
 def test_headings_are_read_without_their_marks() -> None:

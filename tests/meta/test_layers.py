@@ -113,7 +113,9 @@ def violations(package_dir: Path, rules: Rules) -> list[str]:
                 found.append(f"{where}: '{part}' holds rules only and may not import '{top}'")
             hidden = next((one for one in sorted(rules.unseen) if f"{name}.".startswith(f"{one}.")), None)
             if part in rules.blind and hidden:
-                found.append(f"{where}: '{part}' makes what a critic is shown and may not import '{hidden}'")
+                found.append(
+                    f"{where}: '{part}' makes what another model is shown and may not import '{hidden}'"
+                )
         if part in rules.pure and opens_a_file(tree):
             found.append(f"{where}: '{part}' holds rules only and may not open a file")
     return found
@@ -202,7 +204,7 @@ def test_what_makes_a_critics_view_may_not_import_what_a_critic_must_not_see(
 ) -> None:
     found = violations(made_up_suite(tmp_path, {"critics/views.py": line + "\n"}), RULES)
     assert found == [
-        f"critics/views.py: 'critics' makes what a critic is shown and may not import '{hidden}'"
+        f"critics/views.py: 'critics' makes what another model is shown and may not import '{hidden}'"
     ]
 
 

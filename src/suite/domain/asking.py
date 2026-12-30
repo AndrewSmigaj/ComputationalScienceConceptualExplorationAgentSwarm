@@ -145,6 +145,24 @@ class Answer(Record):
     launch: Launch | None = None
 
 
+def answer_shape(shape: type[BaseModel]) -> dict[str, Any]:
+    """The JSON schema an answer must fit, written out whole: where a shape holds other shapes, each is put
+    in its place, so nothing in the schema points elsewhere in it and any program that reads schemas can
+    read this one."""
+    schema = shape.model_json_schema()
+    parts = schema.pop("$defs", {})
+
+    def whole(node: Any) -> Any:
+        if isinstance(node, dict):
+            if "$ref" in node:
+                return whole(parts[node["$ref"].rsplit("/", 1)[-1]])
+            return {key: whole(value) for key, value in node.items()}
+        return [whole(item) for item in node] if isinstance(node, list) else node
+
+    written_out: dict[str, Any] = whole(schema)
+    return written_out
+
+
 def json_in(text: str) -> Any:
     """The JSON object in a model's reply, whether bare or wrapped in a fence or a sentence; None if none."""
     first, last = text.find("{"), text.rfind("}")
@@ -194,6 +212,25 @@ def others_used(record: RunRecord) -> tuple[str, ...]:
     the answer of the model asked."""
     used = record.answer.models_used if record.answer else ()
     return tuple(name for name in used if name != record.model_name)
+
+
+def not_an_answer(record: RunRecord) -> tuple[str, ...]:
+    """Why a run gives no answer of the model that was asked: it declined, the run failed, or other models
+    were used. Empty when the run is that model's answer. Whether the answer has the shape asked for is
+    another question, and the asker's."""
+    answer = record.answer
+    if answer is None:
+        return ("nothing came back",)
+    others = others_used(record)
+    if answer.declined:
+        # Whatever another model wrote in its place is not an answer of the model that was asked.
+        instead = (f"answered in its place, and not counted: {', '.join(others)}",) if others else ()
+        return (answer.declined, *instead)
+    if record.status is not Status.ANSWERED:
+        return (answer.error,)
+    if others:
+        return (f"other models were used, so it is not this model's answer: {', '.join(others)}",)
+    return ()
 
 
 def tokens_sent_at_most(question: Question, carrier: Carrier) -> int:

@@ -64,9 +64,10 @@ __main__ = ["cli"]
 parts = ["domain", "critics", "colleagues"]
 forbidden = ["os", "pathlib", "subprocess", "shutil", "tempfile", "glob", "socket", "http", "urllib", "sys", "time", "io"]
 
-# Parts that make what a critic is shown. They may not import these modules, which hold what a critic must
-# never see: the answer key of the planted items, a whole claim set, which can carry one, and the scoring of
-# an experiment, which is done by the key.
+# Parts that make what another model is shown. They may not import these modules, which hold what neither a
+# critic nor a colleague may see: the answer key of the planted items, a whole claim set, which can carry
+# one (and, for a colleague, carries the reviews and the checks' results it is not shown either), and the
+# scoring of an experiment, which is done by the key.
 [tool.suite.unseen]
-parts = ["critics"]
+parts = ["critics", "colleagues"]
 modules = ["suite.domain.keys", "suite.domain.claimsets", "suite.domain.experiments"]

@@ -41,3 +41,13 @@ roles = ["critic"]
 models = ["opus-5-5"]
 questions_per_model = 7
 tokens = 130700
+
+[[yes]]
+id = "plan-1-step-11"
+given = "2026-12-29 12:01"
+record = "docs/DECISIONS.md, the table of go-aheads: the approval of docs/plans/research-suite-1.md, and for the models the row of 2026-12-29, 19:14"
+covers = "Step 11, the first colleague round: one question each to Fable 5.2 and Opus 5.5 about the opening 475edf736ec8, and at most one follow-up each. The limit is the plan's for the step."
+roles = ["colleague"]
+models = ["fable", "opus-5-5"]
+questions_per_model = 2
+tokens = 150000
