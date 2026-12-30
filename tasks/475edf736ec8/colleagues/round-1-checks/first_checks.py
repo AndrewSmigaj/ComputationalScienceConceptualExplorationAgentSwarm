@@ -43,7 +43,7 @@ for key, name, factor, per_gate in (
     ("constant_3_5_leaves", "5 leaves a gate", D5, 5),
     ("constant_3_3_inputs", "3 inputs a gate", D3, 3),
 ):
-    found = {k: yardstick(factor, per_gate, k, 3) for k in (2, 3, 10)}
+    found = {k: yardstick(factor, per_gate, k, 3) for k in (2, 3, 4, 6, 10)}
     OUT["A"][key] = {f"depth_{k}": {"value": value, "at_p": p} for k, (value, p) in found.items()}
     row = ", ".join(f"depth {k}: {value:.4f} at p={p:.3f}" for k, (value, p) in found.items())
     print(f"   constant 3, {name}: {row}")

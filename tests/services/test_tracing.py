@@ -100,7 +100,7 @@ def test_a_text_that_is_gone_is_the_one_problem(tmp_path: Path) -> None:
     assert problems(service) == ("note.txt is not there, or is not text",)
 
 
-def test_every_decimal_of_the_two_real_texts_has_a_source_that_gives_it() -> None:
+def test_every_decimal_of_the_real_texts_has_a_source_that_gives_it() -> None:
     """Against the real texts and tables as they are stored. Whether the checks that wrote the tables still
     hold is not asked here (`suite numbers` asks it): each is taken as having passed."""
     store = FileClaimSets(PROJECT, ("tasks",))
@@ -111,11 +111,15 @@ def test_every_decimal_of_the_two_real_texts_has_a_source_that_gives_it() -> Non
         ]
 
     service = Tracing(store, all_passed)
-    (finding,) = service.traces("tasks/475edf736ec8")
+    finding, rebuilt = service.traces("tasks/475edf736ec8")
     (note,) = service.traces("tasks/184b0b566a05")
     assert (finding.text, finding.problems) == ("draft-hub-finding.txt", ())
     assert (note.text, note.problems) == ("draft-hub-note.txt", ())
     assert finding.rests_on == ("mk",) and finding.given == ()
+    # The text rebuilt from the claims (the first hand-in trial): four checks hold its numbers.
+    assert (rebuilt.text, rebuilt.problems, rebuilt.given) == ("hand-in/trial-1/text.txt", (), ())
+    assert rebuilt.rests_on == ("argued-steps", "mk", "round-1-amplitude", "round-1-first-checks")
+    assert rebuilt.decimals == 18
     assert (finding.decimals, note.decimals) == (24, 1)
     # The note's gate counts are in a table no declared check makes: listed as given until one does.
     assert len(note.given) == 4 and note.rests_on == ()

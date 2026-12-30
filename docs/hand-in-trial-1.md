@@ -21,21 +21,30 @@
 
 ## State
 
-Step 1 is done: the five statements with objections are restated, every objection has its answer, and
-the opening's 11 declared checks hold. Nothing asked of any model yet.
+Steps 1 and 2 are done. The five statements with objections are restated and every objection has its
+answer. The text is rebuilt from the claims: `tasks/475edf736ec8/hand-in/trial-1/text.txt` (1,991
+characters), with `trace.md` beside it, and every one of its decimals has its source. The opening's 12
+declared checks hold. Nothing asked of any model yet.
 
 ## In flight
 
-Step 2, rebuilding the text from the claims, is next and not started. It owes three things step 1 turned
-up (the entry of 23:40 below): S4 restated with its proof in numbered steps; a proof in numbered steps for
-S3 (a), (c) and (d); and a decision, sentence by sentence, on what the old draft said about smallest
-formulas and about the literature.
+Step 3, the two new looks for critics (`scope` and `reader`), is next and not started. It is code: a
+module each in `src/suite/critics/`, a line each in `table.py`, their views in `views.py`, tests in
+`tests/critics/`, then a dry run of every question of steps 4 and 5 for the cost.
+
+The questions those steps need, as the text now stands: step 4, the four statements as they stood and
+their four repaired versions, each to both models: 16. Step 5: `scope` on the four claims the text uses
+(S1, S3, S4, S11), `attack` on the three with a proof (S1, S3, S4), `reader` on the text, each to both
+models: 16. Together 16 to each model, which leaves at most 4 each for the second pass under the limit of
+20. The yes is not yet in `config/yes.toml`; it goes in with step 3.
+
+The statements as they stood before repair, for step 4: `git show 52a2bf0:tasks/475edf736ec8/claims.json`.
 
 ## Checklist
 
 - [x] 1. Repair the claims (S2, S3, S6, S7, S9; ideas R-3, R-10, R-11; the five differences; round-1 scripts
       declared as checks; answers in `reviews.json`)
-- [ ] 2. Rebuild the text from the claims, each sentence with its word
+- [x] 2. Rebuild the text from the claims, each sentence with its word
 - [ ] 3. Two new looks for critics (`scope`, `reader`), with dry runs of every question
 - [ ] 4. Is `scope` any good: the four statements as they stood, both models
 - [ ] 5. The looks this text needs
@@ -117,3 +126,58 @@ uses it; it is restated in step 2.
   part of no claim: both rest on results from the literature that have not been opened.
 - S8's two numbers (majority of 5 needs 14 leaves; 2.0 against 1.5) are still held by no check.
 - Two variables read twice each: a sample only. More than 11 leaves: nothing.
+
+### 2026-12-29, 23:54 — step 2: the text rebuilt from the claims
+
+**The text:** `tasks/475edf736ec8/hand-in/trial-1/text.txt`, 1,991 characters (the hub's limit for a finding
+is 2,000). Each sentence that asserts something carries its word in brackets. `trace.md` beside it has the
+table of the plan's check: 16 rows, every sentence, its claim, its word, what holds it and a second route.
+Three of the six words are used (proved, computed, argued); nothing in the text is "observed", "cited" or
+"not checked". `suite numbers` passes: 18 decimals, 5 from formulas and 13 from the output files of four
+checks.
+
+**The claims it is made of:**
+
+- **S1**, the one-level map: now with its proof in 7 numbered steps. Lean proves two of the steps (the laws
+  for one gate); the steps that carry them to the family are by hand.
+- **S3**, restructured: it keeps what is argued by hand, with a proof in 10 steps: (a) the scaling exponent,
+  now with bounds; (b) the slope at p = 1; (c) the exponent when a majority gate is charged 3 inputs.
+- **S11**, new: the lead's yardstick values, which are computed and were parts (b) and (e) of S3.
+- **S4**, restated with a proof in 8 steps: what ln(leaves) / ln(slope) measures is a tower's influence
+  against its size, with two worked examples (3.9694 and 3.2706).
+
+**Why S3 was taken apart.** A critic is shown a claim's statement and its proof and nothing else. A
+statement that mixes what is argued with what is computed gives a critic numbers it cannot check and a
+proof that does not cover them. So: one claim, one kind of support. This is a finding for the gate: the six
+words want claims of one kind each.
+
+**A new declared check, `argued-steps`** (`steps.py`): every step of the three proofs that a script can
+settle, and a second route for the numbers that rest on them. The 27 states of one gate, exactly; the
+bounds of the scaling proof up to depth 80; both exponents as slopes of the limit curve (3.969362 and
+2.709511); the slope at p = 1 as exactly 8/5 at depth 1 to 6; a tower's influence counted input by input
+against the slope to the power of the depth. `round-1-first-checks` now gives the yardstick at depth 4 and 6
+too, so each yardstick value up to depth 10 comes from two programs.
+
+**What the text lost against the old draft** (the table in `trace.md`): the sentence from memory; the two
+citations (no passage kept, so 3.2706 is given as our own number and not as the known read-once value);
+the sentence on smallest formulas (it rests on another account's finding, and the argument, once thought
+through, needs something nobody has shown: that the smallest size of M_k grows evenly); "2 for XOR"; the
+conclusion "no witness of slow shrinkage".
+
+**What it gained:** the constant-1 result that shows what the yardstick's values are; bounds on the limit;
+"for k = 10, 20, 40" where the old draft said "for k >= 10"; the setting written out, so the text does not
+rest on another account's note for it.
+
+**Four tests pinned the real records and were changed with them:** ten statements are now eleven
+(`tests/store/test_claimsets.py`, `tests/services/test_status.py`), one text of this opening with declared
+sources is now two (`tests/services/test_tracing.py`, `tests/store/test_claimsets.py`), and S4 is no longer
+"known" for the whole of it (`tests/services/test_status.py`).
+
+**Not done, not tested:**
+
+- No other model has seen the proofs. Claude wrote them and Claude checked their algebra; that is one
+  reader. Steps 4 to 6 are the review.
+- The scripts check the proofs' steps on instances and their algebra exactly. They do not prove a limit.
+- The pointer to the hub note in the text rests on views saved on 2026-12-29; step 7 reads the hub.
+- The old draft `draft-hub-finding.txt` and its sources are left as they were.
+

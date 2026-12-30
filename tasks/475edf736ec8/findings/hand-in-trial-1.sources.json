@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "text": "hand-in/trial-1/text.txt",
+  "numbers": [
+    {
+      "number": "27",
+      "kind": "formula",
+      "formula": "3^3"
+    },
+    {
+      "number": "19683",
+      "kind": "formula",
+      "formula": "3^9"
+    },
+    {
+      "number": "1.5",
+      "times": 3,
+      "kind": "formula",
+      "formula": "3/2"
+    },
+    {
+      "number": "3.9694",
+      "where": "ln 5/ln 1.5 = 3.9694",
+      "kind": "formula",
+      "formula": "ln(5)/ln(1.5)"
+    },
+    {
+      "number": "3.9694",
+      "where": "gives 3.9694 too",
+      "kind": "output",
+      "file": "steps.json",
+      "at": [
+        "3_exponent_second_route",
+        "five_leaves",
+        "slope"
+      ]
+    },
+    {
+      "number": "3.9694",
+      "where": "is 3.9694 for M_k",
+      "kind": "output",
+      "file": "steps.json",
+      "at": [
+        "5_tower_influence",
+        "majority_of_3",
+        "ln_leaves_over_ln_slope"
+      ]
+    },
+    {
+      "number": "2.3154",
+      "kind": "output",
+      "file": "mk.json",
+      "at": [
+        "window_cp_k2",
+        0
+      ]
+    },
+    {
+      "number": "2.6389",
+      "kind": "output",
+      "file": "mk.json",
+      "at": [
+        "window_cp_k3",
+        0
+      ]
+    },
+    {
+      "number": "2.8892",
+      "kind": "output",
+      "file": "mk.json",
+      "at": [
+        "window_cp_k4",
+        0
+      ]
+    },
+    {
+      "number": "3.1425",
+      "kind": "output",
+      "file": "mk.json",
+      "at": [
+        "window_cp_k6",
+        0
+      ]
+    },
+    {
+      "number": "3.1448",
+      "where": "and 3.1448 for k",
+      "kind": "output",
+      "file": "mk.json",
+      "at": [
+        "window_cp_k10",
+        0
+      ]
+    },
+    {
+      "number": "3.1448",
+      "where": "rise to 3.1448",
+      "kind": "output",
+      "file": "colleagues/round-1-checks/amplitude.json",
+      "at": [
+        "limit_curve_yardstick",
+        "value"
+      ]
+    },
+    {
+      "number": "0.19",
+      "kind": "output",
+      "file": "mk.json",
+      "at": [
+        "window_cp_k6",
+        1
+      ]
+    },
+    {
+      "number": "0.20",
+      "kind": "output",
+      "file": "mk.json",
+      "at": [
+        "window_cp_k10",
+        1
+      ]
+    },
+    {
+      "number": "1.6000",
+      "kind": "output",
+      "file": "colleagues/round-1-checks/first_checks.json",
+      "at": [
+        "A",
+        "constant_1_5_leaves",
+        "depth_2",
+        "value"
+      ]
+    },
+    {
+      "number": "3.2706",
+      "kind": "output",
+      "file": "steps.json",
+      "at": [
+        "5_tower_influence",
+        "and_or_4",
+        "ln_leaves_over_ln_slope"
+      ]
+    },
+    {
+      "number": "0.6180",
+      "kind": "output",
+      "file": "steps.json",
+      "at": [
+        "5_tower_influence",
+        "and_or_4",
+        "bias"
+      ]
+    },
+    {
+      "number": "2.7095",
+      "kind": "formula",
+      "formula": "ln(3)/ln(1.5)"
+    }
+  ]
+}

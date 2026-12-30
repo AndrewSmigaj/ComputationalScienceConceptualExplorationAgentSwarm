@@ -1639,6 +1639,58 @@
             3.88595,
             3.88605
           ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "A",
+            "constant_3_5_leaves",
+            "depth_4",
+            "value"
+          ],
+          "within": [
+            2.88915,
+            2.88925
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "A",
+            "constant_3_5_leaves",
+            "depth_4",
+            "at_p"
+          ],
+          "within": [
+            0.1111,
+            0.1112
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "A",
+            "constant_3_5_leaves",
+            "depth_6",
+            "value"
+          ],
+          "within": [
+            3.14245,
+            3.14255
+          ]
+        },
+        {
+          "file": "colleagues/round-1-checks/first_checks.json",
+          "at": [
+            "A",
+            "constant_3_5_leaves",
+            "depth_6",
+            "at_p"
+          ],
+          "within": [
+            0.18,
+            0.2
+          ]
         }
       ]
     },
@@ -1972,6 +2024,461 @@
           "within": [
             28.8741,
             28.8742
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "script",
+      "id": "argued-steps",
+      "what": "The steps of the arguments by hand behind S1, S3 and S4 that a script can settle, and a second route for the numbers that rest on those arguments: one gate state by state, the bounds of the scaling argument, the exponents as slopes of the limit curve, the slope at p = 1 by exact differentiation, and a tower's influence counted input by input.",
+      "script": "steps.py",
+      "seconds": 120,
+      "code": [
+        "steps.py"
+      ],
+      "writes": [
+        "steps.json"
+      ],
+      "expects": [
+        {
+          "file": "steps.json",
+          "at": [
+            "1_one_gate",
+            "five_leaves_live_is_Q"
+          ],
+          "equals": true
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "1_one_gate",
+            "five_leaves_left_is_q_D"
+          ],
+          "equals": true
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "1_one_gate",
+            "five_leaves_0_and_1_equally_likely"
+          ],
+          "equals": true
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "1_one_gate",
+            "three_inputs_live_is_Q"
+          ],
+          "equals": true
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "1_one_gate",
+            "three_inputs_left_is_q_D3"
+          ],
+          "equals": true
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "1_one_gate",
+            "three_inputs_0_and_1_equally_likely"
+          ],
+          "equals": true
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "2_scaling_bounds",
+            "five_leaves",
+            "x=0.25",
+            "within_the_bounds"
+          ],
+          "equals": true
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "2_scaling_bounds",
+            "five_leaves",
+            "x=1",
+            "within_the_bounds"
+          ],
+          "equals": true
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "2_scaling_bounds",
+            "five_leaves",
+            "x=4",
+            "within_the_bounds"
+          ],
+          "equals": true
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "2_scaling_bounds",
+            "three_inputs",
+            "x=0.25",
+            "within_the_bounds"
+          ],
+          "equals": true
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "2_scaling_bounds",
+            "three_inputs",
+            "x=1",
+            "within_the_bounds"
+          ],
+          "equals": true
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "2_scaling_bounds",
+            "three_inputs",
+            "x=4",
+            "within_the_bounds"
+          ],
+          "equals": true
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "2_scaling_bounds",
+            "five_leaves",
+            "x=0.25",
+            "moved_from_depth_60_to_80"
+          ],
+          "within": [
+            0.0,
+            1e-8
+          ]
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "2_scaling_bounds",
+            "five_leaves",
+            "x=1",
+            "moved_from_depth_60_to_80"
+          ],
+          "within": [
+            0.0,
+            1e-8
+          ]
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "2_scaling_bounds",
+            "five_leaves",
+            "x=4",
+            "moved_from_depth_60_to_80"
+          ],
+          "within": [
+            0.0,
+            1e-8
+          ]
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "2_scaling_bounds",
+            "three_inputs",
+            "x=0.25",
+            "moved_from_depth_60_to_80"
+          ],
+          "within": [
+            0.0,
+            1e-8
+          ]
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "2_scaling_bounds",
+            "three_inputs",
+            "x=1",
+            "moved_from_depth_60_to_80"
+          ],
+          "within": [
+            0.0,
+            1e-8
+          ]
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "2_scaling_bounds",
+            "three_inputs",
+            "x=4",
+            "moved_from_depth_60_to_80"
+          ],
+          "within": [
+            0.0,
+            1e-8
+          ]
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "2_scaling_bounds",
+            "five_leaves",
+            "x=0.25",
+            "over_x_to_the_gamma"
+          ],
+          "within": [
+            198.0,
+            198.2
+          ]
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "3_exponent_second_route",
+            "five_leaves",
+            "slope"
+          ],
+          "within": [
+            3.96935,
+            3.96945
+          ]
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "3_exponent_second_route",
+            "three_inputs",
+            "slope"
+          ],
+          "within": [
+            2.70945,
+            2.70955
+          ]
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "4_slope_at_p_1",
+            "five_leaves",
+            "depth_1"
+          ],
+          "equals": "8/5"
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "4_slope_at_p_1",
+            "five_leaves",
+            "depth_2"
+          ],
+          "equals": "8/5"
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "4_slope_at_p_1",
+            "five_leaves",
+            "depth_3"
+          ],
+          "equals": "8/5"
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "4_slope_at_p_1",
+            "five_leaves",
+            "depth_4"
+          ],
+          "equals": "8/5"
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "4_slope_at_p_1",
+            "five_leaves",
+            "depth_5"
+          ],
+          "equals": "8/5"
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "4_slope_at_p_1",
+            "five_leaves",
+            "depth_6"
+          ],
+          "equals": "8/5"
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "5_tower_influence",
+            "majority_of_3",
+            "ln_leaves_over_ln_slope"
+          ],
+          "within": [
+            3.96935,
+            3.96945
+          ]
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "5_tower_influence",
+            "and_or_4",
+            "ln_leaves_over_ln_slope"
+          ],
+          "within": [
+            3.27055,
+            3.27065
+          ]
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "5_tower_influence",
+            "and_or_4",
+            "bias"
+          ],
+          "within": [
+            0.61803,
+            0.61804
+          ]
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "5_tower_influence",
+            "and_or_4",
+            "slope"
+          ],
+          "within": [
+            1.52786,
+            1.52787
+          ]
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "5_tower_influence",
+            "read_once_value"
+          ],
+          "within": [
+            3.27055,
+            3.27065
+          ]
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "5_tower_influence",
+            "majority_of_3",
+            "depth_1",
+            "apart"
+          ],
+          "within": [
+            0.0,
+            1e-9
+          ]
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "5_tower_influence",
+            "majority_of_3",
+            "depth_2",
+            "apart"
+          ],
+          "within": [
+            0.0,
+            1e-9
+          ]
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "5_tower_influence",
+            "and_or_4",
+            "depth_1",
+            "apart"
+          ],
+          "within": [
+            0.0,
+            1e-9
+          ]
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "5_tower_influence",
+            "and_or_4",
+            "depth_2",
+            "apart"
+          ],
+          "within": [
+            0.0,
+            1e-9
+          ]
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "5_tower_influence",
+            "majority_of_3",
+            "depth_1",
+            "chance_of_1_less_bias"
+          ],
+          "within": [
+            0.0,
+            1e-9
+          ]
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "5_tower_influence",
+            "majority_of_3",
+            "depth_2",
+            "chance_of_1_less_bias"
+          ],
+          "within": [
+            0.0,
+            1e-9
+          ]
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "5_tower_influence",
+            "and_or_4",
+            "depth_1",
+            "chance_of_1_less_bias"
+          ],
+          "within": [
+            0.0,
+            1e-9
+          ]
+        },
+        {
+          "file": "steps.json",
+          "at": [
+            "5_tower_influence",
+            "and_or_4",
+            "depth_2",
+            "chance_of_1_less_bias"
+          ],
+          "within": [
+            0.0,
+            1e-9
           ]
         }
       ]

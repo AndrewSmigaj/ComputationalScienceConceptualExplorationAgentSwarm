@@ -165,6 +165,10 @@ in the opening's records** (`suite show` prints it), with what became of each ob
   exponents of the family; the slope 1.6 describes p next to 1 only. The sentence on smallest formulas
   ("between 3.419 and 3.969") and the one on the general value 2 are taken out: the first rests on another
   account's finding, the second on a source that was not opened.
+  Since the text was rebuilt (step 2 of the first hand-in trial) the yardstick's values are a statement of
+  their own, **S11**, and S3 keeps what is argued by hand: the scaling exponent, the slope at p = 1, and
+  the same exponent when a majority gate is charged 3 inputs. S1, S3 and S4 now carry their proofs in
+  numbered steps.
 - **S6**: "towers as written"; the exponent is ln(leaves) / ln(slope), and the tower's function may have a
   smaller formula.
 - **S7**: on at most 5 variables the comparison holds for 5 to 8 leaves only. New: every formula with one
@@ -175,7 +179,10 @@ in the opening's records** (`suite show` prints it), with what became of each ob
 Found while restating, by Claude and by no reviewer: for a gate that repeats a variable, ln(leaves) / ln(slope)
 is not what constant propagation does to the tower as written (two copies of one live child can survive, so
 the size grows faster than the slope in the lowest levels). It measures the tower's influence against its
-size. S4 is to be restated to say so.
+size, and S4 now says that and nothing more.
+
+The text rebuilt from these statements is `hand-in/trial-1/text.txt`, with `hand-in/trial-1/trace.md` beside
+it: each sentence, the statement it makes, and what holds it. It is a trial; nothing is posted.
 
 ## The literature look (step 7)
 

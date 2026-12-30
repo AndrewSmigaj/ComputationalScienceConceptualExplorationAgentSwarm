@@ -4,27 +4,67 @@
     {
       "id": "S1",
       "title": "The one-level map of the hub's family",
-      "statement": "If each child of a gate is live with probability q and its expected size is e, the gate is live with probability Q(q) = q(3 - q^2)/2 and has expected size e * D(q), D(q) = (3 + 8q - q^2)/2, starting from q = e = p.",
+      "statement": "M_0 is one variable, and M_(k+1) = (A and B) or (C and (A or B)), where A, B and C are three copies of M_k on separate variables; so M_k has 5^k leaves over 3^k variables. A random restriction with parameter p, 0 < p <= 1, leaves each variable free with probability p and otherwise fixes it to 0 or to 1 by a fair coin, independently. The restricted formula is simplified by constant propagation and by nothing else: x and 1 = x, x or 0 = x, x and 0 = 0, x or 1 = 1, from the leaves up, until it is a constant or holds no constant. Let q_k be the probability that what is left of M_k is not a constant, and e_k the expected number of leaves left (none for a constant). Then q_0 = e_0 = p, and for every k: q_(k+1) = Q(q_k) with Q(q) = q(3 - q^2)/2, and e_(k+1) = e_k * D(q_k) with D(q) = (3 + 8q - q^2)/2.",
       "place": {
         "file": "exploration-log.md",
         "heading": "The statements, with how far to trust each"
       },
-      "label": "Proved in Lean for one gate; checked by script; the map is already on the hub",
+      "label": "Proved in Lean for one gate; from one gate to the family by hand; checked by script on instances; the map is already on the hub",
       "ideas": [
         "R-6"
+      ],
+      "proof": [
+        {
+          "n": 1,
+          "text": "Level 0. A variable is left free with probability p, and then one leaf is left; otherwise it is the constant 0 or the constant 1, with probability (1 - p)/2 each. So q_0 = e_0 = p."
+        },
+        {
+          "n": 2,
+          "text": "What is to be shown for every k, by induction: what is left of M_k is the constant 0 with probability (1 - q_k)/2, the constant 1 with the same probability, and otherwise (probability q_k) a formula with at least one leaf and no constant in it; call that live. Step 1 gives it for k = 0. Since p > 0 and Q(q) > 0 for 0 < q <= 1, every q_k is positive."
+        },
+        {
+          "n": 3,
+          "text": "In M_(k+1) the copies A, B and C are on separate variables, so what is left of each is independent of the other two, and by the induction each is 0, 1 or live with the probabilities of step 2 for q = q_k. Constant propagation from the leaves up first leaves each copy as a constant or as a live formula and then works on the top gate."
+        },
+        {
+          "n": 4,
+          "text": "The top gate, state by state (a constant or 'live' for each of A, B, C). All three live: nothing is removed, and 5 occurrences of children are left (A twice, B twice, C once). C = 0, A and B live: (A and B), 2 occurrences. C = 1, A and B live: (A and B) or (A or B), 4 occurrences. A = 0, B and C live: (C and B), 2. A = 1, B and C live: B or C, 2. B = 0, A and C live: (C and A), 2. B = 1, A and C live: A or C, 2. One child live and the other two fixed to different values: that child alone, 1 occurrence, in each of the 6 such states. Two or three children fixed to the same value v: the constant v, whatever the third child is. An occurrence that is left is a whole copy of what is left of that child."
+        },
+        {
+          "n": 5,
+          "text": "Probability of being live, from step 4 with each child live with probability q and 0 or 1 with probability (1 - q)/2 each: q^3 + 3 q^2 (1 - q) + 3 * q * 2 * ((1 - q)/2)^2 = q(3 - q^2)/2 = Q(q). The table of step 4 and the probabilities of the states are unchanged when 0 and 1 are swapped throughout, so the outcomes 0 and 1 are equally likely. This is step 2 for k + 1, with q_(k+1) = Q(q_k)."
+        },
+        {
+          "n": 6,
+          "text": "Expected number of occurrences left, from step 4: 5 q^3 + (2 + 4 + 2 + 2 + 2 + 2) q^2 (1 - q)/2 + 6 * q * ((1 - q)/2)^2 = 5 q^3 + 7 q^2 (1 - q) + (3/2) q (1 - q)^2 = q (3 + 8q - q^2)/2 = q * D(q)."
+        },
+        {
+          "n": 7,
+          "text": "Expected size. The number of leaves left of M_(k+1) is the sum, over the occurrences left, of the number of leaves left of that child. How many occurrences of a child are left depends only on the three states, and is 0 unless the child is live. Given that a child is live, the number of leaves left of it is independent of the states of the other two, with mean e_k / q_k (because e_k = q_k times that mean). So e_(k+1) = (expected number of occurrences left) * e_k / q_k = q_k D(q_k) * e_k / q_k = e_k * D(q_k)."
+        }
       ],
       "evidence": [
         {
           "kind": "lean",
           "covers": "a part",
-          "what": "the two laws for one gate in the constant-propagation model (theorems live_law and count_law); not that the model is what happens to the formula",
+          "what": "steps 5 and 6: with the table of step 4 written out as a definition, the two laws for one gate whose three children are independent, each live with chance q (theorems live_law and count_law). Not steps 1 to 3 and 7, which carry the laws to the family",
           "check": "maj3-level"
+        },
+        {
+          "kind": "by hand",
+          "covers": "the whole statement"
         },
         {
           "kind": "script",
           "covers": "instances only",
-          "what": "exactly equal to brute force over all 27 and all 19,683 restrictions, at four values of p",
+          "what": "q_1, e_1, q_2 and e_2 exactly equal to a count over all 27 and all 19,683 restrictions, at four values of p",
           "check": "mk"
+        },
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "steps 4 to 6 a second way: the 27 states gone through by a program, exact at five values of q, and 0 and 1 equally likely",
+          "check": "argued-steps"
         },
         {
           "kind": "hub",
@@ -68,39 +108,80 @@
     },
     {
       "id": "S3",
-      "title": "The limit (answers child b8327bb1efd7)",
-      "statement": "E_k(p) is the expected size of M_k after a random restriction and constant propagation, by the one-level map of S1. (a) Scaling exponent: for x > 0 held fixed and p = x * (2/3)^k, E_k(p) / (5^k * p^gamma) tends to a positive limit F(x) as k grows, with gamma = ln 5 / ln 1.5 = 3.9694. (b) The lead's fixed-window yardstick, the least of ln(3 * 5^k / E_k(p)) / ln(1/p) over p in [1/9, 1), is 2.3154, 2.6389, 2.8892, 3.1425 at depth 2, 3, 4, 6 and 3.1448 at depth 10, 20 and 40; read off the limit curve of E_k / 5^k it is 3.1448 as well. Up to depth 4 the least is at p = 1/9; from depth 6 it is near p = 0.19 to 0.20. These values depend on the yardstick's constant: with 1 in place of 3 the same yardstick gives 1.6000 at depth 2, 3, 6 and 10. They are properties of the window and the constant, and none of them is the exponent of (a). (c) At p = 1 the slope of ln E_k against ln p is 1 + 3/5 = 1.6, at every depth k >= 1. It describes p next to 1 only. (d) If a majority gate is charged 3 inputs in place of 5 leaves, the argument of (a) gives ln 3 / ln 1.5 = 2.7095 in place of 3.9694. (e) So the yardstick's values at small depth, 2.3154 and 2.6389, do not approach 1, or 2, or a value between them: the yardstick rises to 3.1448, and the exponent of the family as written is 3.9694.",
+      "title": "The exponent of the family as written (answers child b8327bb1efd7)",
+      "statement": "Let Q(q) = q(3 - q^2)/2 and D(q) = (3 + 8q - q^2)/2. For 0 < p <= 1 let q_0 = p, q_(j+1) = Q(q_j), and E_k(p) = p * D(q_0) * D(q_1) * ... * D(q_(k-1)). (By S1, E_k(p) is the expected number of leaves left of the family M_k, which has 5^k leaves, after a random restriction with parameter p and constant propagation.) Let gamma = ln 5 / ln 1.5 = 3.9694. (a) Scaling exponent. For every fixed x > 0, with p = x * (2/3)^k, the ratio E_k(p) / (5^k * p^gamma) tends to a limit F(x) as k grows, and x^(1 - gamma) <= F(x) <= x^(1 - gamma) * exp(16x/3). In particular ln(E_k(p) / 5^k) / ln p tends to gamma. (b) At p = 1 the slope of ln E_k(p) against ln p is 1 + 3/5 = 1.6, for every depth k >= 1. It describes p next to 1 only. (c) Charge a majority gate as one gate of 3 inputs in place of 5 leaves: count what is left in inputs of gates, where a majority gate with one input fixed is an AND or an OR of the other two, with two inputs fixed to different values it is the third input, and with two fixed to the same value it is that value. Then, for a gate whose three inputs are independently live with probability q and otherwise 0 or 1 by a fair coin, the expected number of inputs left is q * D3(q) with D3(q) = 3 - (3/2)(1 - q)^2. And with E'_k(p) = p * D3(q_0) * ... * D3(q_(k-1)) and gamma' = ln 3 / ln 1.5 = 2.7095: for every fixed x > 0, with p = x * (2/3)^k, the ratio E'_k(p) / (3^k * p^gamma') tends to a limit as k grows, between x^(1 - gamma') and x^(1 - gamma') * exp(4x).",
       "place": {
         "file": "exploration-log.md",
         "heading": "The statements, with how far to trust each"
       },
-      "label": "By hand for (a), (c) and (d); checked by script for (b)",
+      "label": "By hand, with its proof in numbered steps; checked by script where a script can",
       "ideas": [
         "R-6"
+      ],
+      "proof": [
+        {
+          "n": 1,
+          "text": "Q'(q) = 3(1 - q^2)/2 >= 0 on [0, 1], Q(0) = 0 and Q(1) = 1, so Q is increasing on [0, 1] and maps it into itself: every q_j lies in (0, 1]. Also Q(q) <= 1.5 q for q >= 0, so q_j <= 1.5^j * p."
+        },
+        {
+          "n": 2,
+          "text": "Because 1.5^gamma = 5, for p = x (2/3)^k we have 5^k p^gamma = 5^k x^gamma (2/3)^(k gamma) = x^gamma. So the ratio of (a) is E_k(p) / x^gamma, and (a) says that E_k(x (2/3)^k) tends to a limit G(x) with x <= G(x) <= x exp(16x/3); then F(x) = G(x) / x^gamma. (Only k so large that p <= 1 are meant.)"
+        },
+        {
+          "n": 3,
+          "text": "E_k(p) = x (2/3)^k * D(q_0) ... D(q_(k-1)) = x * product over j < k of D(q_j)/1.5, and D(q)/1.5 = 1 + (8q - q^2)/3."
+        },
+        {
+          "n": 4,
+          "text": "For 0 <= q <= 1 we have 0 <= 8q - q^2 <= 8q, so each factor D(q_j)/1.5 lies between 1 and 1 + 8 q_j / 3 <= exp(8 q_j / 3)."
+        },
+        {
+          "n": 5,
+          "text": "By step 1, q_j <= 1.5^j p = x * 1.5^(j - k). So the sum of q_j over j < k is at most x * (1/1.5 + 1/1.5^2 + ...) = 2x, and by steps 3 and 4: x <= E_k(p) <= x exp(16x/3), for every k. Hence ln E_k(p) stays bounded, and ln(E_k(p) / 5^k) / ln p = (ln E_k(p) - k ln 5) / (ln x - k ln 1.5) tends to ln 5 / ln 1.5."
+        },
+        {
+          "n": 6,
+          "text": "Each factor settles. The factor m levels below the top is D(q_(k-m))/1.5, and q_(k-m) = phi_(k-m)(x * 1.5^(-m)), where phi_n(y) = Q applied n times to y * 1.5^(-n). For fixed y, and n so large that y * 1.5^(-n) <= 1, phi_(n+1)(y) <= phi_n(y): inside, Q(y * 1.5^(-n-1)) <= 1.5 * y * 1.5^(-n-1) = y * 1.5^(-n), and Q applied n times is increasing on [0, 1]. So phi_n(y) is non-increasing in n and at least 0, and tends to a limit phi(y). D is continuous, so for each fixed m the factor m levels below the top tends to D(phi(x * 1.5^(-m)))/1.5 as k grows."
+        },
+        {
+          "n": 7,
+          "text": "The product settles. By steps 4 and 5 the factor m levels below the top lies between 1 and exp((8/3) x 1.5^(-m)), whatever k is. So the product of the factors with m > M lies between 1 and exp((16/3) x 1.5^(-M)), whatever k is, and that tends to 1 as M grows; and for each fixed M the product of the factors with m <= M tends to a limit as k grows (step 6). Hence E_k(x (2/3)^k) tends to G(x) = x * product over m >= 1 of D(phi(x * 1.5^(-m)))/1.5, and x <= G(x) <= x exp(16x/3) by step 5. This is (a)."
+        },
+        {
+          "n": 8,
+          "text": "(b). d ln E_k / d ln p = 1 + sum over j < k of (D'(q_j)/D(q_j)) * p * dq_j/dp. At p = 1 every q_j is 1, because Q(1) = 1. dq_0/dp = 1, and dq_(j+1)/dp = Q'(q_j) * dq_j/dp with Q'(1) = 0, so dq_j/dp = 0 at p = 1 for every j >= 1. D(1) = 5 and D'(q) = 4 - q, so D'(1) = 3. So the slope at p = 1 is 1 + 3/5, for every k >= 1."
+        },
+        {
+          "n": 9,
+          "text": "(c), one gate. All three inputs live (probability q^3): 3 inputs are left. Exactly one input fixed (3 q^2 (1 - q)): 2 are left. One input live and the other two fixed to different values (3 * q * 2 * ((1 - q)/2)^2 = (3/2) q (1 - q)^2): 1 is left. In every other state the gate is a constant and none is left. Expected number left: 3 q^3 + 6 q^2 (1 - q) + (3/2) q (1 - q)^2 = q * (3/2 + 3q - (3/2) q^2) = q * (3 - (3/2)(1 - q)^2) = q * D3(q)."
+        },
+        {
+          "n": 10,
+          "text": "(c), scaling. D3(q)/1.5 = 1 + 2q - q^2, which for 0 <= q <= 1 lies between 1 and 1 + 2q <= exp(2q). Because 1.5^gamma' = 3, for p = x (2/3)^k we have 3^k p^gamma' = x^gamma'. Steps 3 to 7 go through with D3 in place of D, 3 in place of 5 and 2 in place of 8/3: x <= E'_k(p) <= x exp(4x), and E'_k(x (2/3)^k) tends to a limit."
+        }
       ],
       "evidence": [
         {
           "kind": "by hand",
-          "covers": "a part",
-          "what": "(a) the scaling form and its exponent; (c) the slope at p = 1; (d) the same argument when a gate is charged 3 inputs"
+          "covers": "the whole statement"
         },
         {
           "kind": "script",
           "covers": "a part",
-          "what": "(b) the yardstick with constant 3 at depth 2, 3, 4, 6, 10, 20 and 40, least over 2,000 values of p, and where each is reached; (a) on two instances only: at x = 0.25 the ratio is 197.2 at k = 14 and 198.0 at k = 20",
+          "what": "steps 2 to 7 and 10 on instances (the bounds hold and the size settles for x = 0.25, 1 and 4 up to depth 80); gamma and gamma' a second way, as the slope of the limit curve in ln p; step 8 by exact differentiation for depth 1 to 6; step 9 over the 27 states, exact at five values of q",
+          "check": "argued-steps"
+        },
+        {
+          "kind": "script",
+          "covers": "instances only",
+          "what": "(a) on two instances: at x = 0.25 the ratio is 197.2 at k = 14 and 198.0 at k = 20",
           "check": "mk"
         },
         {
           "kind": "script",
-          "covers": "a part",
-          "what": "(b) the yardstick with constant 1 at depth 2, 3, 6 and 10, least over 20,000 values of p; (c) the slope next to p = 1, in decimals, at depth 1, 2, 3, 6 and 10",
+          "covers": "instances only",
+          "what": "(b) in decimals, at depth 1, 2, 3, 6 and 10",
           "check": "round-1-first-checks"
-        },
-        {
-          "kind": "script",
-          "covers": "a part",
-          "what": "(b) the yardstick read off the limit curve, which is worked out to 40 digits by another program",
-          "check": "round-1-amplitude"
         }
       ],
       "forecast": {
@@ -121,28 +202,73 @@
     },
     {
       "id": "S4",
-      "title": "Tower exponent",
-      "statement": "gamma = ln L(g) / ln f_g'(b) at a bias b the tower keeps, where f_g(b) is the chance that g is 1 at input bias b.",
+      "title": "A tower's influence against its size",
+      "statement": "Let g be a monotone Boolean function of n inputs, written as a formula with L leaves, and let f(b) be the probability that g is 1 when each input is 1 with probability b, independently. The tower T_k of g: T_0 is one variable, and T_(k+1) is g's formula with each leaf that reads input i replaced by a copy of T_k, the copies for different inputs on separate variables. Suppose f(b) = b for some 0 < b < 1 (the tower keeps the bias b). Then for every k: (i) T_k has L^k leaves as written; (ii) T_k is 1 with probability b when each variable is 1 with probability b, independently; (iii) the total influence of T_k at bias b is f'(b)^k, where the total influence at bias b is the sum, over the variables, of the probability that flipping that variable changes the value, when each variable is 1 with probability b independently. So when f'(b) > 1, L^k = (f'(b)^k)^a with a = ln L / ln f'(b): the number a measures the tower's influence against its size as written. Examples. (1) Majority of 3 written with 5 leaves, at b = 1/2: f'(1/2) = 3/2 and a = ln 5 / ln 1.5 = 3.9694. (2) g = (x1 and x2) or (x3 and x4), 4 leaves, at b = (sqrt(5) - 1)/2 = 0.6180: f'(b) = 4 b^2 = 1.5279 and a = 1 / log2(sqrt(5) - 1) = 3.2706.",
       "place": {
         "file": "exploration-log.md",
         "heading": "The statements, with how far to trust each"
       },
-      "label": "Known (source opened); that the slope equals the total influence is checked by script",
+      "label": "By hand, with its proof in numbered steps; checked by script on two towers",
       "ideas": [
         "R-2"
       ],
+      "proof": [
+        {
+          "n": 1,
+          "text": "(i) by induction: T_(k+1) is g's formula with each of its L leaves replaced by a copy of T_k, which has L^k leaves, so it has L * L^k leaves."
+        },
+        {
+          "n": 2,
+          "text": "(ii). Let F_k(c) be the probability that T_k is 1 when each variable is 1 with probability c, independently. In T_(k+1) the copies of T_k that stand for the n inputs of g are on separate variables, hence independent, and each is 1 with probability F_k(c); so F_(k+1)(c) = f(F_k(c)), and F_0(c) = c. With f(b) = b this gives F_k(b) = b for every k."
+        },
+        {
+          "n": 3,
+          "text": "Slope and influence, for any monotone function h of N variables. Let P(b_1, ..., b_N) be the probability that h is 1 when variable i is 1 with probability b_i, independently. P is linear in each b_i: P = b_i * P[h = 1 given x_i = 1] + (1 - b_i) * P[h = 1 given x_i = 0]. So the partial derivative of P in b_i is P[h = 1 given x_i = 1] - P[h = 1 given x_i = 0], and because h is monotone this is the probability that h is 1 with x_i = 1 and 0 with x_i = 0, the other variables being the same: the probability that flipping variable i changes h. Setting every b_i = c, the chain rule gives: the derivative of P(c, ..., c) in c is the sum of these probabilities, which is the total influence of h at bias c."
+        },
+        {
+          "n": 4,
+          "text": "T_k is monotone, being built from monotone functions. By step 3 its total influence at bias c is F_k'(c)."
+        },
+        {
+          "n": 5,
+          "text": "By step 2 and the chain rule F_(k+1)'(c) = f'(F_k(c)) * F_k'(c). At c = b, where F_k(b) = b: F_(k+1)'(b) = f'(b) * F_k'(b), and F_0' = 1. So F_k'(b) = f'(b)^k, and with step 4 this is (iii)."
+        },
+        {
+          "n": 6,
+          "text": "If f'(b) > 1 and a = ln L / ln f'(b), then f'(b)^a = L, so (f'(b)^k)^a = L^k."
+        },
+        {
+          "n": 7,
+          "text": "Example 1. Majority of 3 is 1 when at least two inputs are 1: f(b) = 3 b^2 (1 - b) + b^3 = 3 b^2 - 2 b^3. f(1/2) = 3/4 - 1/4 = 1/2. f'(b) = 6b - 6b^2, and f'(1/2) = 3 - 3/2 = 3/2. With L = 5: a = ln 5 / ln 1.5 = 3.9694."
+        },
+        {
+          "n": 8,
+          "text": "Example 2. g = (x1 and x2) or (x3 and x4): f(b) = 1 - (1 - b^2)^2 = 2 b^2 - b^4. Let b = (sqrt(5) - 1)/2, so that b^2 = 1 - b. Then f(b) = b^2 (2 - b^2) = (1 - b)(1 + b) = 1 - b^2 = b. f'(b) = 4b - 4b^3 = 4b(1 - b^2) = 4b * b = 4 b^2 = 4(1 - b) = 1.5279, which is above 1. With L = 4: a = ln 4 / ln(4 b^2) = 2 ln 2 / (2 ln 2 + 2 ln b) = 1 / (1 + log2 b) = 1 / log2(2b) = 1 / log2(sqrt(5) - 1) = 3.2706."
+        }
+      ],
       "evidence": [
         {
-          "kind": "literature",
-          "covers": "the whole statement",
-          "source": "Boppana's bound on that slope, 'at the heart' of Hastad, Razborov and Yao, 'On the shrinkage exponent for read-once formulae' (1995), author's copy",
-          "opened": true
+          "kind": "by hand",
+          "covers": "the whole statement"
         },
         {
           "kind": "script",
-          "covers": "a part",
-          "what": "that the slope equals the total influence, on all 208 gates",
+          "covers": "instances only",
+          "what": "(ii) and (iii) for the two examples at depth 1 and 2: the tower's chance of being 1 and its influence, counted input by input over every input, against b and f'(b)^k; and the two values of a",
+          "check": "argued-steps"
+        },
+        {
+          "kind": "script",
+          "covers": "instances only",
+          "what": "that the slope of f is the total influence counted input by input, on all 208 gates at three biases; and example 2's value, which is the lowest of its table",
           "check": "towers"
+        },
+        {
+          "kind": "literature",
+          "covers": "a part",
+          "what": "that the slope of f is what bounds shrinkage for read-once formulas (Boppana's bound, as read in the source; no passage was kept)",
+          "source": "Hastad, Razborov and Yao, 'On the shrinkage exponent for read-once formulae' (1995), author's copy",
+          "opened": true
         }
       ]
     },
@@ -339,6 +465,39 @@
         {
           "kind": "by hand",
           "covers": "the whole statement"
+        }
+      ]
+    },
+    {
+      "id": "S11",
+      "title": "The lead's fixed-window yardstick on this family",
+      "statement": "Let Q(q) = q(3 - q^2)/2 and D(q) = (3 + 8q - q^2)/2. For 0 < p <= 1 let q_0 = p, q_(j+1) = Q(q_j), and E_k(p) = p * D(q_0) * D(q_1) * ... * D(q_(k-1)). The lead's fixed-window yardstick at depth k is the least of ln(3 * 5^k / E_k(p)) / ln(1/p) over p in [1/9, 1). (a) It is 2.3154, 2.6389, 2.8892, 3.1425 at depth 2, 3, 4, 6 and 3.1448 at depth 10, 20 and 40; read off the limit curve of E_k / 5^k it is 3.1448. Up to depth 4 the least is at p = 1/9; from depth 6 it is near p = 0.19 to 0.20. (b) The values depend on the yardstick's constant: with 1 in place of 3 the same yardstick gives 1.6000 at depth 2, 3, 6 and 10, and the least is then taken next to p = 1. (c) So the values of (a) are properties of the window and of the constant. None of them is the scaling exponent ln 5 / ln 1.5 = 3.9694 of S3 (a); and the values at small depth, 2.3154 and 2.6389, do not approach 1, or 2, or a value between them: the yardstick rises to 3.1448.",
+      "place": {
+        "file": "exploration-log.md",
+        "heading": "The statements, with how far to trust each"
+      },
+      "label": "Checked by script, by two programs at each depth up to 10 and a third for the limit curve",
+      "ideas": [
+        "R-6"
+      ],
+      "evidence": [
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "(a) at depth 2, 3, 4, 6, 10, 20 and 40, least over 2,000 values of p, and where each is reached",
+          "check": "mk"
+        },
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "(a) a second time at depth 2, 3, 4, 6 and 10, least over 20,000 values of p; (b) at depth 2, 3, 6 and 10, and that the least is taken above p = 0.999",
+          "check": "round-1-first-checks"
+        },
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "(a) the yardstick read off the limit curve, which another program works out to 40 digits",
+          "check": "round-1-amplitude"
         }
       ]
     }

@@ -5,13 +5,13 @@
       "claim": "S3",
       "by": "critic",
       "run": "20261229-181011-critic-fable",
-      "part": "(a) the scaling exponent and (c) the local exponent next to p = 1: the model was shown the question only and worked both numbers out for itself, and they agree with ours. Parts (b), (d) and (e) of the statement were not asked."
+      "part": "(a) the scaling exponent and (b) the slope at p = 1: the model was shown the question only and worked both numbers out for itself, and they agree with ours. Part (c) of the statement and the bounds in (a) were not asked."
     },
     {
       "claim": "S3",
       "by": "critic",
       "run": "20261229-181035-critic-opus-5-5",
-      "part": "(a) the scaling exponent and (c) the local exponent next to p = 1: the model was shown the question only and worked both numbers out for itself, and they agree with ours. Parts (b), (d) and (e) of the statement were not asked."
+      "part": "(a) the scaling exponent and (b) the slope at p = 1: the model was shown the question only and worked both numbers out for itself, and they agree with ours. Part (c) of the statement and the bounds in (a) were not asked."
     },
     {
       "claim": "S5",
@@ -99,12 +99,12 @@
       "claim": "S3",
       "by": "colleague",
       "run": "20261229-212911-colleague-opus-5-5",
-      "part": "(b) the fixed-window values and (c) the local exponent next to p = 1, as they are labelled",
+      "part": "the fixed-window values and the slope at p = 1, as they were labelled when both stood in S3",
       "objections": [
         {
           "text": "3.1448 is below 3.27 and 1.6 is below 2; printed bare beside 3.9694 they read as the family beating the read-once bound, or the general one. They are to be labelled as properties of the window and the constant, in S3 and in the draft finding.",
           "state": "answered",
-          "answer": "It stood against the earlier wording, and the statement was restated (2026-12-29, step 1 of the first hand-in trial). Part (b) now says its values are properties of the window and the constant and that none is the exponent of (a); part (c) says it describes p next to 1 only; part (e) names 3.1448 as the yardstick's value and 3.9694 as the family's exponent. The draft finding is rebuilt from the restated claims in step 2 of the trial."
+          "answer": "It stood against the earlier wording, and the statement was restated (2026-12-29, step 1 of the first hand-in trial). Part (b) now says its values are properties of the window and the constant and that none is the exponent of (a); part (c) says it describes p next to 1 only; part (e) names 3.1448 as the yardstick's value and 3.9694 as the family's exponent. The draft finding is rebuilt from the restated claims in step 2 of the trial. Since step 2 of the trial the fixed-window values are statement S11 and S3 keeps the scaling exponent (a), the slope at p = 1 (b) and the 3-input charge (c)."
         }
       ]
     },
@@ -112,12 +112,12 @@
       "claim": "S3",
       "by": "colleague",
       "run": "20261229-214144-colleague-fable",
-      "part": "(b) the fixed-window values and (c) the local exponent next to p = 1, as they are labelled",
+      "part": "the fixed-window values and the slope at p = 1, as they were labelled when both stood in S3",
       "objections": [
         {
           "text": "The constant 3 sets where the minimum falls: with constant 1 the same yardstick returns 1.6 at every depth (colleagues/round-1-checks/first_checks.py, part A). The limit 3.1448 near p = 0.2 is where the constant balances the true 3.97; it is not a property of the family.",
           "state": "answered",
-          "answer": "It stood against the earlier wording, and the statement was restated (2026-12-29, step 1 of the first hand-in trial). Part (b) now carries both computations: with constant 1 the yardstick gives 1.6000 at depth 2, 3, 6 and 10 (round-1-first-checks), and the limit curve gives 3.1448 near p = 0.198 (round-1-amplitude)."
+          "answer": "It stood against the earlier wording, and the statement was restated (2026-12-29, step 1 of the first hand-in trial). Part (b) now carries both computations: with constant 1 the yardstick gives 1.6000 at depth 2, 3, 6 and 10 (round-1-first-checks), and the limit curve gives 3.1448 near p = 0.198 (round-1-amplitude). Since step 2 of the trial the fixed-window values are statement S11 and S3 keeps the scaling exponent (a), the slope at p = 1 (b) and the 3-input charge (c)."
         }
       ]
     },

@@ -243,7 +243,7 @@ def test_the_real_task_folders_load_and_hold_together() -> None:
     loaded = {name: store.load(name) for name in REAL}
     assert {name: problems(claim_set) for name, claim_set in loaded.items()} == dict.fromkeys(REAL, ())
     assert [claim.id for claim in loaded["tasks/184b0b566a05"].claims] == ["W-1", "W-2", "W-3", "W-4"]
-    assert [claim.id for claim in loaded["tasks/475edf736ec8"].claims] == [f"S{n}" for n in range(1, 11)]
+    assert [claim.id for claim in loaded["tasks/475edf736ec8"].claims] == [f"S{n}" for n in range(1, 12)]
     assert (loaded["tasks/ac06f268fe5f"].claims, loaded["tasks/ac06f268fe5f"].checks) == ((), ())
 
 
@@ -258,7 +258,7 @@ def test_writing_the_real_claim_sets_again_changes_no_byte(tmp_path: Path) -> No
 def test_writing_the_real_declared_sources_again_changes_no_byte(tmp_path: Path) -> None:
     real, copy = FileClaimSets(PROJECT, ("tasks",)), FileClaimSets(tmp_path, ("tasks",))
     held = {name: real.load(name).sources for name in REAL}
-    assert [len(sources) for sources in held.values()] == [1, 1, 0]
+    assert [len(sources) for sources in held.values()] == [1, 2, 0]
     for name, file in ((name, file) for name, sources in held.items() for file in sources):
         stem = file.removeprefix("findings/").removesuffix(".sources.json")
         copy.write_sources(name, stem, held[name][file])
