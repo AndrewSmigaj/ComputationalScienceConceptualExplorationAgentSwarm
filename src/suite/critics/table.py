@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from suite.critics import attack
+from typing import Any
+
+from suite.critics import attack, forecast
 from suite.critics.recipe import Recipe
 
-RECIPES: dict[str, Recipe] = {one.id: one for one in (attack.RECIPE,)}
+# Each recipe is made for one view of a claim; the table holds them whatever view that is.
+RECIPES: dict[str, Recipe[Any]] = {one.id: one for one in (attack.RECIPE, forecast.RECIPE)}

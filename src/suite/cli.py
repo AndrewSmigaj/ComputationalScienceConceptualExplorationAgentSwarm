@@ -10,13 +10,17 @@ suite numbers [<claim set> ...]                    trace each number of the text
 suite ask <recipe> <claim set> <claim> --model <model> [--yes <id>] [--why <words>] [--dry-run]
                                                    put a recipe's question about a claim to a model; with
                                                    --dry-run it is only written out, to be read first
+suite experiment <experiment>                      an experiment of the critic lab: what each question came
+                                                   to, and the scoreboard by recipe and model
+suite experiment <experiment> --ask-next [--yes <id>] [--dry-run]
+                                                   put its next question that has not been asked; one a call
 suite clean-start <model> --yes <id> [--dry-run]   ask a model what it was shown at start-up, and judge it
 suite clean-start --run <id>                       judge a stored answer to that question again; ask nothing
 suite clean-runs                                   rewrite stored answers that hold a private string
 
 A command ends with 0 when all is well; with 1 when something does not hold (a problem in the records, a check
-that does not pass, a number without its source, a start that was not clean); and with 2 when it refuses, the
-reason on the error stream.
+that does not pass, a number without its source, a start that was not clean, an experiment whose records do
+not fit); and with 2 when it refuses, the reason on the error stream.
 """
 
 from __future__ import annotations
@@ -29,13 +33,17 @@ from typing import Any
 
 from suite import app
 from suite.app import Suite
+from suite.domain import experiments
 from suite.domain.asking import RunRecord, Status
 from suite.domain.checks import Outcome, Result, Standing
 from suite.domain.claims import Evidence
 from suite.domain.claimsets import NotThere
+from suite.domain.experiments import Line, Score
+from suite.domain.reviews import Finding, Numbers
 from suite.domain.shapes import Broken
 from suite.domain.trust import Trust
 from suite.services import door, probe, records
+from suite.services.lab import Board
 
 OK, NOT_OK, REFUSED = 0, 1, 2
 
@@ -260,17 +268,84 @@ def ask(suite: Suite, args: argparse.Namespace) -> int:
     record = suite.critique.ask(
         args.recipe, args.claim_set, args.claim, args.model, args.yes, why=args.why, dry_run=args.dry_run
     )
+    return put_asked(suite, record, args.yes, args.json)
+
+
+def put_asked(suite: Suite, record: RunRecord, yes_id: str, as_json: bool) -> int:
+    """Print what became of one question to a critic, and say by the ending whether all was well."""
     dry = record.status is Status.DRY_RUN
-    not_covered = suite.door.uncovered(record.question, args.yes) if dry else None
+    not_covered = suite.door.uncovered(record.question, yes_id) if dry else None
     report = asked_report(record, suite.door.findings(record), not_covered)
-    if args.json or not dry:
-        put(report, args.json)
+    if as_json or not dry:
+        put(report, as_json)
     else:
         long = {name: report.pop(name) for name in ("system", "prompt", "answer_shape")}
         put(report, as_json=False)
         print(f"--- the system text ---\n{long['system']}\n--- the prompt ---\n{long['prompt']}")
         print(f"--- the shape its answer must have ---\n{json.dumps(long['answer_shape'], indent=2)}")
     return OK if dry or (record.status is Status.ANSWERED and report["clean"]) else NOT_OK
+
+
+def said_in_words(score: Score) -> str:
+    said = score.said
+    if isinstance(said, Finding):
+        return f"it objects at step {said.step}" if said.objects else "it does not object"
+    if isinstance(said, Numbers):
+        return "it gives " + ", ".join(f"{value:.6g}" for value in said.values)
+    return ""
+
+
+def score_lines(number: int, score: Score) -> list[str]:
+    """One question of an experiment: what it came to, then what the answer said and what it took."""
+    question = score.question
+    lines = [f"  {number}. {question.name}: {score.outcome.value}"]
+    if question.run:
+        took = f"{score.read:,} tokens read, {score.written:,} written, {score.seconds:.1f} s"
+        lines.append("     " + "; ".join(part for part in (said_in_words(score), took, question.run) if part))
+    if question.reading:
+        lines.append(f"     read as: {question.reading.value} ({question.settled_by})")
+    return lines + [f"     - {note}" for note in score.notes]
+
+
+def line_in_words(line: Line) -> str:
+    """One line of the scoreboard."""
+    kinds = (
+        f" ({line.planted} with a planted mistake, {line.sound} sound)" if line.planted + line.sound else ""
+    )
+    outcomes = "; ".join(f"{outcome.value}: {times}" for outcome, times in line.outcomes.items())
+    tokens = f"{line.tokens:,} tokens ({line.read:,} read, {line.written:,} written), {line.seconds:.1f} s"
+    return f"  {line.recipe}, {line.model}: {line.asked} asked{kinds}. {outcomes}. {tokens}"
+
+
+def board_report(board: Board) -> dict[str, Any]:
+    return {
+        "experiment": board.experiment.id,
+        "what": board.experiment.what,
+        "questions": [score.model_dump(mode="json") for score in board.scores],
+        "scoreboard": [line.model_dump(mode="json") for line in experiments.scoreboard(board.scores)],
+        "problems": list(board.problems),
+    }
+
+
+def experiment(suite: Suite, args: argparse.Namespace) -> int:
+    if args.ask_next:
+        record = suite.lab.ask_next(args.experiment, args.yes, dry_run=args.dry_run)
+        return put_asked(suite, record, args.yes, args.json)
+    board = suite.lab.board(args.experiment)
+    if args.json:
+        print(json.dumps(board_report(board), indent=2))
+        return NOT_OK if board.problems else OK
+    asked = sum(bool(score.question.run) for score in board.scores)
+    print(f"{board.experiment.id}: {board.experiment.what}")
+    print(f"{asked} of {len(board.scores)} questions asked")
+    for number, score in enumerate(board.scores, start=1):
+        print("\n".join(score_lines(number, score)))
+    lines = experiments.scoreboard(board.scores)
+    print("scoreboard, by recipe and model:" + ("" if lines else " nothing asked yet"))
+    for line in lines:
+        print(line_in_words(line))
+    print("problems:" + ("".join(f"\n  - {problem}" for problem in board.problems) or " none"))
+    return NOT_OK if board.problems else OK
 
 
 def clean_start_report(outcome: probe.CleanStart) -> dict[str, Any]:
@@ -372,6 +447,17 @@ def parser() -> argparse.ArgumentParser:
     )
     critic.set_defaults(run=ask)
 
+    lab = commands.add_parser(
+        "experiment", help="an experiment of the critic lab: its scores, or its next question"
+    )
+    lab.add_argument("experiment", help="an experiment's id, such as first-look")
+    lab.add_argument("--ask-next", action="store_true", help="put its next question that has not been asked")
+    lab.add_argument("--yes", default="", help="the id of the owner's yes that covers the question")
+    lab.add_argument(
+        "--dry-run", action="store_true", help="with --ask-next: write the question out and send nothing"
+    )
+    lab.set_defaults(run=experiment)
+
     start = commands.add_parser("clean-start", help="ask a model what it was shown at start-up, and judge it")
     start.add_argument("model", nargs="?", help="a model's key in config/models.toml")
     start.add_argument("--yes", default="", help="the id of the owner's yes that covers the question")
@@ -384,7 +470,7 @@ def parser() -> argparse.ArgumentParser:
     runs = commands.add_parser("clean-runs", help="rewrite stored answers that hold a private string")
     runs.set_defaults(run=clean_runs)
 
-    for command in (whole, trusted, claim, stand, one, traced, critic, start, runs):
+    for command in (whole, trusted, claim, stand, one, traced, critic, lab, start, runs):
         command.add_argument("--json", action="store_true", help="answer in JSON")
     return top
 

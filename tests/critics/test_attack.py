@@ -1,13 +1,14 @@
-"""Guards: the recipe "attack". Its question is made of the view alone, and it needs a proof in steps."""
+"""Guards: the recipe "attack". Its question is the view alone; it asks where a mistake is first made."""
 
 from __future__ import annotations
 
 from suite.critics import attack
 from suite.critics.recipe import question
 from suite.critics.table import RECIPES
-from suite.critics.views import View
+from suite.critics.views import View, view
 from suite.domain.asking import Effort, Role
 from suite.domain.claims import Step
+from suite.domain.reviews import Finding
 
 SHOWN = View(
     statement="Every widget of size n has at most n gears.",
@@ -35,6 +36,30 @@ def test_the_critic_is_not_told_whether_the_proof_is_sound() -> None:
     assert "do not invent one" in attack.TASK
 
 
+def test_it_is_asked_for_the_step_where_a_mistake_is_made_not_one_that_carries_it_on() -> None:
+    assert "carried on by later ones, name the step where it is made" in " ".join(attack.TASK.split())
+
+
+def test_it_is_shown_the_view_of_a_proof_reader_and_may_write_enough_to_think() -> None:
+    assert attack.RECIPE.shows is view
+    assert attack.RECIPE.max_output_tokens == 16_000
+
+
+def test_a_reply_comes_to_an_objection_at_its_step_or_to_none() -> None:
+    reply = {
+        "working": "w",
+        "weakest_step": 2,
+        "objection": "A lid has no gear.",
+        "test": "",
+        "counterexample": "",
+    }
+    for verdict in ("wrong", "gap"):
+        said = attack.Reply.model_validate(reply | {"verdict": verdict}).said()
+        assert said == Finding(objects=True, step=2, text="A lid has no gear.")
+    # A critic that finds the proof sound still names its weakest step; that is not an objection.
+    assert attack.Reply.model_validate(reply | {"verdict": "sound"}).said() == Finding(objects=False)
+
+
 def test_the_answer_names_a_step_and_a_verdict_of_three() -> None:
     shape = attack.Reply.model_json_schema()
     assert shape["properties"]["verdict"]["enum"] == ["wrong", "gap", "sound"]
@@ -56,5 +81,5 @@ def test_a_claim_whose_proof_is_not_in_steps_cannot_be_attacked() -> None:
 
 
 def test_the_table_lists_each_recipe_under_its_own_name() -> None:
-    assert RECIPES["attack"] is attack.RECIPE
+    assert RECIPES["attack"] is attack.RECIPE and list(RECIPES) == ["attack", "forecast"]
     assert all(name == recipe.id for name, recipe in RECIPES.items())

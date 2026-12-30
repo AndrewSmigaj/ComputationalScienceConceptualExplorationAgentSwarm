@@ -16,7 +16,7 @@ How this project is checked, and where everything lives. The rules behind it are
 | research checks | `tasks/<opening>/checks.json` | `suite check` | the declared, re-runnable checks behind each claim; their results are in `checks/results.jsonl` |
 | critic gates | `docs/testing/critics/` | by hand | experience no test can judge (the screens, later) |
 | iteration loops | `docs/testing/loops/` | one JSON line a round | every measure-and-change loop on the software |
-| the critic lab | `critic-lab/` | `suite` commands | experiments on ways of checking a claim with other models: the items tried on critics, their answer key with the checks behind it; its runs are in `runs/` |
+| the critic lab | `critic-lab/` | `suite` commands | experiments on ways of checking a claim with other models: the items tried on critics, their answer key with the checks behind it, and each experiment's list of questions; its runs are in `runs/` |
 
 Research scripts in `tasks/` are not part of the test suite: each is guarded by a declared research check.
 
@@ -107,6 +107,8 @@ hold, and with 2 when it refuses (the reason on the error stream).
     python3 tools/devenv.py run suite checks critic-lab/keys          where the checks behind the answer key stand
     python3 tools/devenv.py run suite check critic-lab/keys --stale   run those that need it
     python3 tools/devenv.py run suite ask attack critic-lab/planted L-3 --model opus --dry-run
+    python3 tools/devenv.py run suite experiment first-look           what each question came to; the scoreboard
+    python3 tools/devenv.py run suite experiment first-look --ask-next --dry-run    read the next question
 
 - **The items** (`critic-lab/planted/claims.json`) are five claims with proofs in numbered steps, written by
   hand from the project's own claims: two sound, three with one known mistake each (a missing hypothesis, an
@@ -119,11 +121,27 @@ hold, and with 2 when it refuses (the reason on the error stream).
 - **No critic is shown the key.** Three things keep it so, each with its tests: a view is made of a claim's
   statement and steps only; the key lies in a folder that holds no claim, and `suite validate` reports a key
   found beside claims; and the part that makes what a critic is shown may not import the key's record shape
-  or a whole claim set (`pyproject.toml`, `[tool.suite.unseen]`, checked by `tests/meta/test_layers.py`).
+  a whole claim set, or the scoring of an experiment (`pyproject.toml`, `[tool.suite.unseen]`, checked by
+  `tests/meta/test_layers.py`).
 - `suite validate` holds a key against its items: every item keyed once, every faulty step a step the item
   has. `tests/critics/test_planted.py` reads the real lab: the key fits, each telling check passes and is
   fresh, the five items differ in nothing but their mathematics, and no word that would give an item away
   is in what a critic is sent.
+- **An experiment** (`critic-lab/experiments/<id>.json`) is a list of questions, each a recipe, a claim and a
+  model, with the run that answered it. `suite experiment <id> --ask-next --yes <id>` puts one question a
+  call through the door and writes the run down, a failed one too. What each answer came to is worked out
+  each time and stored nowhere: an attack on a lab item is held against the key, a forecast against our own
+  numbers (`ours`, a formula the suite works out, with the band a model's number may lie in).
+- **An objection counts only once it is read.** Whether an objection is the mistake the key names cannot be
+  told from a step number, so each is read by hand and the reading is written beside the question with what
+  settles it (`reading`, `settled_by`). Until then the question shows as "to be read". The rules are at the
+  head of `src/suite/domain/experiments.py` and in the table of cases in `tests/domain/test_experiments.py`.
+- **Two recipes, two views.** `attack` is shown a claim's statement and steps; `forecast` is shown only the
+  question written for the claim and the names of the numbers wanted, never the statement or a number of
+  ours. `tests/critics/test_first_look.py` reads the real experiment: its 21 questions are the ones the plan
+  names, each can be asked, and no forecast it sends holds our answer.
+- The lab's folders `planted` and `keys` are claim sets; `experiments` is not, and is not read as one
+  (`LAB_CLAIM_SETS` in `src/suite/app.py`).
 
 ## The tiers
 
@@ -171,16 +189,21 @@ makes what a critic is shown imports a module a critic must never see (`[tool.su
 | `tests/cli/test_ask.py` | the ask command. A dry run shows all that would be sent and sends nothing; no yes, no question. |
 | `tests/cli/test_check.py` | the check command. It really runs a script, keeps the result, and can be aimed at one claim. |
 | `tests/cli/test_clean_start.py` | clean-start and clean-runs as commands. A start is judged, judged again unsent; records cleaned. |
+| `tests/cli/test_experiment.py` | the experiment command. One question a call, through the door; the scores and a scoreboard. |
 | `tests/cli/test_reading.py` | the commands that only read: validate, checks, numbers. In words and in JSON, with their ends. |
 | `tests/cli/test_status.py` | status and show. Each claim's four answers beside the typed label; a changed file shows stale. |
-| `tests/critics/test_attack.py` | the recipe "attack". Its question is made of the view alone, and it needs a proof in steps. |
+| `tests/critics/test_attack.py` | the recipe "attack". Its question is the view alone; it asks where a mistake is first made. |
+| `tests/critics/test_first_look.py` | the real first experiment. Its records fit; the forecasts it sends hold nothing of our answers. |
+| `tests/critics/test_forecast.py` | the recipe "forecast". The critic gets the question and the names wanted, never our answer. |
 | `tests/critics/test_planted.py` | the lab's real items and key. Every item keyed, each mistake told by a fresh check, no key sent. |
-| `tests/critics/test_views.py` | what a critic is shown of a claim. The statement and the steps of its proof, and nothing else. |
+| `tests/critics/test_views.py` | what a critic is shown of a claim. A proof reader: statement, steps. A forecaster: the question. |
 | `tests/domain/test_asking.py` | the door's rules. When a question is refused, how it is estimated, what makes a start not clean. |
 | `tests/domain/test_checks.py` | the rules of checks. What a check reads, when a value is as expected, when a result is stale. |
 | `tests/domain/test_claims.py` | the shape of a claim. Evidence fits its kind, steps are numbered, a broken file is refused. |
 | `tests/domain/test_claimsets.py` | a claim set holds together. A name used twice or a pointer to nothing is found and named. |
 | `tests/domain/test_cleanstart.py` | the clean-start test. A model's own account of its start is read, and anything extra is found. |
+| `tests/domain/test_experiments.py` | scoring an experiment. Each answer held against the key or our numbers; unread counts for none. |
+| `tests/domain/test_forecasts.py` | a forecast. Our numbers are worked out from formulas; a model's agree only within the band. |
 | `tests/domain/test_formulas.py` | the formula reader. It works out arithmetic and a few named functions, and refuses all else. |
 | `tests/domain/test_keys.py` | the answer key. An entry is sound or says all of what was planted; a key must fit its items. |
 | `tests/domain/test_numbers.py` | the number trace. Each decimal of a text has a declared source that gives it as written. |
@@ -193,14 +216,16 @@ makes what a critic is shown imports a module a critic must never see (`[tool.su
 | `tests/meta/test_privacy.py` | the privacy check. A private string in a file git would take is found, and never repeated. |
 | `tests/models/test_claude_code.py` | how a second Claude is started. The exact start-up line and environment; reading its output. |
 | `tests/services/test_checking.py` | running checks. Every run is kept with what it read; a changed file makes a pass stale. |
-| `tests/services/test_critique.py` | asking a critic about a claim. Only its view is sent, through the door; a dry run sends nothing. |
+| `tests/services/test_critique.py` | asking a critic about a claim. Only its recipe's view is sent, through the door, or nothing. |
 | `tests/services/test_door.py` | the one door to models. It refuses, writes every question down, and never sends on a dry run. |
+| `tests/services/test_lab.py` | the lab at work. The next question goes through the door once; scores come from the records. |
 | `tests/services/test_probe.py` | the clean-start test. The door's findings and the model's own account make one verdict. |
 | `tests/services/test_records.py` | validating the records. Every claim set is read; one that cannot be read does not hide the rest. |
 | `tests/services/test_status.py` | trust status on disk. A changed file shows as stale at once; every real claim has its status. |
 | `tests/services/test_tracing.py` | tracing numbers on disk. Texts, tables and checks are read as they stand; the real texts hold. |
 | `tests/slow/test_lean_checks.py` | a real Lean compile with the axiom audit. The real proof passes; one with a step left out fails. |
 | `tests/store/test_claimsets.py` | claim sets on disk. Written and read back unchanged; every file optional; the real folders load. |
+| `tests/store/test_experiments.py` | experiments on disk. One file each, named by its id; written and read back unchanged. |
 | `tests/store/test_ledger.py` | the log of questions. A record is read back as written; dry runs are kept apart, not counted. |
 | `tests/store/test_settings.py` | the settings files. The project's own load; a broken one is refused; no private list is empty. |
 <!-- catalogue:end -->

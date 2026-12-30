@@ -71,7 +71,10 @@ def test_without_a_yes_no_question_is_sent(project: Project, run: Run) -> None:
 
 def test_what_cannot_be_asked_is_refused_before_anything_is_written(project: Project, run: Run) -> None:
     for argv, said in (
-        (("flatter", SET, "C2", "--model", "small"), "there is no recipe 'flatter' (there are: attack)"),
+        (
+            ("flatter", SET, "C2", "--model", "small"),
+            "there is no recipe 'flatter' (there are: attack, forecast)",
+        ),
         (("attack", SET, "C1", "--model", "small"), f"'attack' cannot be asked about C1 of {SET}: its proof"),
         (("attack", SET, "C9", "--model", "small"), f"{SET} holds no claim 'C9' (it holds: C1, C2)"),
         (("attack", SET, "C2", "--model", "huge"), "'huge' is not a model in config/models.toml"),

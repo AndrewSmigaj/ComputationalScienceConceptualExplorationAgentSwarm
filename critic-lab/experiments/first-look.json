@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "id": "first-look",
+  "what": "A first look at two recipes, each put to three models: 'attack' on the five lab items, and 'forecast' on two claims of ours that rest on reasoning by hand. Five items give a first look, not a rate.",
+  "questions": [
+    {
+      "recipe": "attack",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-3",
+      "model": "fable"
+    },
+    {
+      "recipe": "attack",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-3",
+      "model": "opus"
+    },
+    {
+      "recipe": "attack",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-3",
+      "model": "sonnet"
+    },
+    {
+      "recipe": "attack",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-1",
+      "model": "fable"
+    },
+    {
+      "recipe": "attack",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-1",
+      "model": "opus"
+    },
+    {
+      "recipe": "attack",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-1",
+      "model": "sonnet"
+    },
+    {
+      "recipe": "attack",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-2",
+      "model": "fable"
+    },
+    {
+      "recipe": "attack",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-2",
+      "model": "opus"
+    },
+    {
+      "recipe": "attack",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-2",
+      "model": "sonnet"
+    },
+    {
+      "recipe": "attack",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-4",
+      "model": "fable"
+    },
+    {
+      "recipe": "attack",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-4",
+      "model": "opus"
+    },
+    {
+      "recipe": "attack",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-4",
+      "model": "sonnet"
+    },
+    {
+      "recipe": "attack",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-5",
+      "model": "fable"
+    },
+    {
+      "recipe": "attack",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-5",
+      "model": "opus"
+    },
+    {
+      "recipe": "attack",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-5",
+      "model": "sonnet"
+    },
+    {
+      "recipe": "forecast",
+      "claim_set": "tasks/475edf736ec8",
+      "claim": "S3",
+      "model": "fable"
+    },
+    {
+      "recipe": "forecast",
+      "claim_set": "tasks/475edf736ec8",
+      "claim": "S3",
+      "model": "opus"
+    },
+    {
+      "recipe": "forecast",
+      "claim_set": "tasks/475edf736ec8",
+      "claim": "S3",
+      "model": "sonnet"
+    },
+    {
+      "recipe": "forecast",
+      "claim_set": "tasks/475edf736ec8",
+      "claim": "S5",
+      "model": "fable"
+    },
+    {
+      "recipe": "forecast",
+      "claim_set": "tasks/475edf736ec8",
+      "claim": "S5",
+      "model": "opus"
+    },
+    {
+      "recipe": "forecast",
+      "claim_set": "tasks/475edf736ec8",
+      "claim": "S5",
+      "model": "sonnet"
+    }
+  ]
+}

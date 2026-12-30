@@ -1,4 +1,4 @@
-"""Guards: asking a critic about a claim. Only its view is sent, through the door; a dry run sends nothing."""
+"""Guards: asking a critic about a claim. Only its recipe's view is sent, through the door, or nothing."""
 
 from __future__ import annotations
 
@@ -7,11 +7,12 @@ from typing import Any
 
 import pytest
 
-from suite.critics import attack
-from suite.critics.views import View
+from suite.critics import attack, forecast
+from suite.critics.views import Blind, View
 from suite.domain.asking import Role, Status
 from suite.domain.claims import Step
 from suite.domain.claimsets import NotThere
+from suite.domain.forecasts import Forecast, Quantity
 from suite.domain.keys import Entry
 from suite.domain.shapes import written
 from suite.models.standin import StandIn
@@ -30,7 +31,8 @@ def critique(root: Path, *answers: Any, **claim_changes: Any) -> Critique:
     store = FileClaimSets(root, ("tasks",))
     proved = a_claim(label="Refuted in review", proof=STEPS, **claim_changes)
     store.write(a_claim_set(claims=(proved, a_claim(id="C2"))))
-    return Critique(store, a_door(root, *answers))
+    # A critic may write far more than the made-up yes allows for by itself, so this one allows for it.
+    return Critique(store, a_door(root, *answers, tokens=100_000))
 
 
 def sent(service: Critique) -> list[str]:
@@ -68,7 +70,7 @@ def test_without_a_yes_nothing_is_sent(tmp_path: Path) -> None:
 
 def test_a_recipe_or_a_claim_that_is_not_there_and_a_claim_without_steps_are_refused(tmp_path: Path) -> None:
     service = critique(tmp_path, an_answer())
-    with pytest.raises(Refused, match=r"there is no recipe 'flatter' \(there are: attack\)"):
+    with pytest.raises(Refused, match=r"there is no recipe 'flatter' \(there are: attack, forecast\)"):
         service.ask("flatter", SET, "C1", "small", "made-up-yes")
     with pytest.raises(NotThere, match="holds no claim 'C9'"):
         service.ask("attack", SET, "C9", "small", "made-up-yes")
@@ -96,3 +98,21 @@ def test_whatever_an_answer_key_says_of_a_claim_none_of_it_is_in_the_question(tm
     after = service.ask("attack", SET, "C1", "small", "made-up-yes").question
     assert (after.system, after.prompt) == (before.system, before.prompt)
     assert "KEY-" not in "".join(sent(service)) and "tasks/keys" not in "".join(sent(service))
+
+
+def test_a_forecast_sends_the_question_written_for_the_claim_and_nothing_of_our_answer(
+    tmp_path: Path,
+) -> None:
+    asked = Forecast(
+        question="How many gears can a widget of size 7 have at most?",
+        quantities=(Quantity(name="gears", ours="3 + 4", within=0.0),),
+    )
+    service = critique(tmp_path, an_answer(), forecast=asked)
+    record = service.ask("forecast", SET, "C1", "small", "made-up-yes")
+    (shown,) = sent(service)
+    assert shown == forecast.SYSTEM + forecast.prompt(Blind(question=asked.question, wanted=("gears",)))
+    for kept_back in ("at most n gears", "3 + 4", "one gear", "Adding a part", "Refuted", "C1", "made-up"):
+        assert kept_back not in shown
+    assert record.question.purpose.startswith("The recipe 'forecast' (answer the question the claim answers")
+    with pytest.raises(Refused, match="'forecast' cannot be asked about C2 of tasks/made-up: no question is"):
+        service.ask("forecast", SET, "C2", "small", "made-up-yes")

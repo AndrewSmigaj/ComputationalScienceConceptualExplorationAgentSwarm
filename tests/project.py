@@ -13,7 +13,9 @@ from suite.domain.asking import Role
 from suite.domain.checks import ScriptCheck
 from suite.domain.claims import Claim, Covers, Evidence, Kind, Place, Step
 from suite.domain.claimsets import ClaimSet
+from suite.domain.experiments import Asked, Experiment
 from suite.domain.ideas import Idea, Ideas
+from suite.domain.keys import Key
 from suite.domain.numbers import FromOutput, Sources
 from suite.domain.reviews import Objection, Review, ReviewsFile
 from suite.domain.shapes import written
@@ -21,6 +23,7 @@ from suite.store.claimsets import FileClaimSets
 from tests.support import PRIVATE
 
 SET = "tasks/widgets"
+LOOK = "a-look"  # its one experiment, once a test writes it
 
 LOG = "# Widgets\n\nSome words.\n\n## The gear count\n\n## The gear bound\n"
 COUNT_PY = """\
@@ -196,6 +199,20 @@ class Project:
         """Write the reviews of its opening, as a critic experiment would leave them."""
         text = written(ReviewsFile(version=1, reviews=reviews))
         (self.folder / "reviews.json").write_text(text, encoding="utf-8")
+
+    def experiment(self, *questions: Asked) -> Path:
+        """Write its one experiment, as the critic lab keeps them, and say where."""
+        look = Experiment(version=1, id=LOOK, what="Whether a critic finds the gear.", questions=questions)
+        path = self.root / "critic-lab" / "experiments" / f"{LOOK}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(written(look), encoding="utf-8")
+        return path
+
+    def key(self, key: Key) -> None:
+        """Write an answer key where the critic lab keeps its own."""
+        path = self.root / "critic-lab" / "keys" / "key.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(written(key), encoding="utf-8")
 
     def change_the_script(self) -> None:
         """Change the script its check runs, without changing what the script does."""

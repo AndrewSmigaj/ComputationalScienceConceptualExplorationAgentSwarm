@@ -49,6 +49,16 @@ def test_claim_sets_are_the_folders_under_the_named_folders_and_nothing_else(tmp
         store.load("elsewhere/c")
 
 
+def test_a_folder_named_outright_is_a_claim_set_and_its_neighbours_are_not(tmp_path: Path) -> None:
+    for name in ("tasks/a", "lab/items", "lab/keys", "lab/experiments"):
+        (tmp_path / name).mkdir(parents=True)
+    store = FileClaimSets(tmp_path, ("tasks",), ("lab/items", "lab/keys", "lab/not-made-yet"))
+    assert store.ids() == ["lab/items", "lab/keys", "tasks/a"]
+    assert store.load("lab/keys").id == "lab/keys"
+    with pytest.raises(Broken, match="there is no claim set 'lab/experiments'"):
+        store.load("lab/experiments")
+
+
 def test_what_a_program_left_behind_is_not_counted_among_the_files(tmp_path: Path) -> None:
     folder = a_folder(tmp_path)
     (folder / "__pycache__").mkdir()

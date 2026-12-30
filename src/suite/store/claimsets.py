@@ -29,20 +29,22 @@ def headings_of(markdown: str) -> tuple[str, ...]:
 
 
 class FileClaimSets:
-    """Every folder directly under one of `parents` (folders of the project) is a claim set, named by its
-    path from the project's folder."""
+    """The claim sets of a project: every folder directly under one of `parents`, and each folder that is
+    `named`. Each is known by its path from the project's folder."""
 
-    def __init__(self, root: Path, parents: Sequence[str]) -> None:
+    def __init__(self, root: Path, parents: Sequence[str], named: Sequence[str] = ()) -> None:
         self.root = root
         self.parents = tuple(parents)
+        self.named = tuple(named)
 
     def ids(self) -> list[str]:
-        folders = (
+        under = (
             folder
             for parent in self.parents
             if (self.root / parent).is_dir()
             for folder in (self.root / parent).iterdir()
         )
+        folders = {*under, *(self.root / name for name in self.named)}
         return sorted(folder.relative_to(self.root).as_posix() for folder in folders if folder.is_dir())
 
     def load(self, claim_set_id: str) -> ClaimSet:

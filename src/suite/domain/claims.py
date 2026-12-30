@@ -7,6 +7,7 @@ from typing import Literal, Self
 
 from pydantic import model_validator
 
+from suite.domain.forecasts import Forecast
 from suite.domain.shapes import Record
 
 
@@ -84,6 +85,7 @@ class Claim(Record):
     proof: tuple[Step, ...] = ()
     evidence: tuple[Evidence, ...] = ()
     looked_in: tuple[str, ...] = ()  # sources opened in which it was looked for and not found
+    forecast: Forecast | None = None  # the question it answers, without our answer, if one is written
 
     @property
     def checks(self) -> tuple[str, ...]:

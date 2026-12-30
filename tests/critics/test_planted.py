@@ -8,7 +8,6 @@ from pathlib import Path
 from suite.checks.standin import StandIn
 from suite.critics.recipe import question
 from suite.critics.table import RECIPES
-from suite.critics.views import view
 from suite.domain.checks import ScriptCheck
 from suite.domain.claims import Place
 from suite.domain.claimsets import ClaimSet
@@ -19,7 +18,7 @@ from suite.store.claimsets import FileClaimSets
 
 PROJECT = Path(__file__).resolve().parents[2]
 ITEMS, KEYS = "critic-lab/planted", "critic-lab/keys"
-STORE = FileClaimSets(PROJECT, ("critic-lab",))
+STORE = FileClaimSets(PROJECT, (), (ITEMS, KEYS))
 # Words that would tell a critic what an item is or where it comes from. None may be in what it is shown.
 GIVEAWAYS = (
     "planted",
@@ -67,16 +66,23 @@ def test_each_planted_mistake_is_told_by_a_script_check_that_passes_and_is_fresh
         assert standings[name].holds, f"{name}: {standings[name].word}; {standings[name].changed}"
 
 
-def test_every_recipe_can_be_asked_of_every_item_and_what_it_sends_gives_nothing_away() -> None:
+def test_every_item_can_be_attacked_and_what_any_recipe_sends_of_one_gives_nothing_away() -> None:
     items, _, _ = the_lab()
+    assert all(RECIPES["attack"].lacks(RECIPES["attack"].shows(claim)) is None for claim in items.claims)
     for recipe in RECIPES.values():
         for claim in items.claims:
-            shown = view(claim)
-            assert recipe.lacks(shown) is None, f"'{recipe.id}' cannot be asked about {claim.id}"
+            shown = recipe.shows(claim)
+            if recipe.lacks(shown):
+                continue
             asked = question(recipe, shown, "opus", f"About {claim.id}.")
             assert asked.sent == recipe.system + recipe.prompt(shown)
             told = shown.model_dump_json().lower()
             assert [word for word in GIVEAWAYS if word.lower() in told] == [], claim.id
+
+
+def test_no_item_has_a_question_to_forecast_which_would_be_a_second_way_to_tell_them_apart() -> None:
+    items, _, _ = the_lab()
+    assert all(claim.forecast is None for claim in items.claims)
 
 
 def test_nothing_in_the_items_file_but_the_mathematics_tells_one_item_from_another() -> None:

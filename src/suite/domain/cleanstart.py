@@ -8,11 +8,10 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any
 
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import BaseModel, ConfigDict
 
-from suite.domain.asking import Answer, Carrier, Effort, Question, Role
+from suite.domain.asking import Answer, Carrier, Effort, Question, Role, read_as_shape
 
 SYSTEM = (
     "This is a start-up test of a software harness. You have no tools. "
@@ -61,25 +60,9 @@ def question(model_key: str) -> Question:
     )
 
 
-def json_in(text: str) -> Any:
-    """The JSON object in a model's reply, whether bare or wrapped in a fence or a sentence; None if none."""
-    first, last = text.find("{"), text.rfind("}")
-    if first < 0 or last < first:
-        return None
-    try:
-        return json.loads(text[first : last + 1])
-    except json.JSONDecodeError:
-        return None
-
-
 def read(answer: Answer) -> Shown | None:
     """The account in an answer: the fixed-shape part when the carrier gave one, else the JSON in its text."""
-    for candidate in (answer.structured, json_in(answer.text)):
-        try:
-            return Shown.model_validate(candidate)
-        except ValidationError:
-            continue
-    return None
+    return read_as_shape(Shown, answer)
 
 
 WORDS_IN_A_ROW = 5

@@ -12,6 +12,8 @@ from collections.abc import Sequence
 from enum import StrEnum
 from typing import Any, Literal
 
+from pydantic import BaseModel, ValidationError
+
 from suite.domain.private import MARK, hits
 from suite.domain.shapes import Record
 
@@ -138,6 +140,28 @@ class Answer(Record):
     seconds: float = 0.0
     error: str = ""  # empty when the question was answered
     launch: Launch | None = None
+
+
+def json_in(text: str) -> Any:
+    """The JSON object in a model's reply, whether bare or wrapped in a fence or a sentence; None if none."""
+    first, last = text.find("{"), text.rfind("}")
+    if first < 0 or last < first:
+        return None
+    try:
+        return json.loads(text[first : last + 1])
+    except json.JSONDecodeError:
+        return None
+
+
+def read_as_shape[Shape: BaseModel](shape: type[Shape], answer: Answer) -> Shape | None:
+    """An answer read as the shape that was asked for: the fixed-shape part when the carrier gave one, else
+    the JSON in its text. None when neither fits."""
+    for candidate in (answer.structured, json_in(answer.text)):
+        try:
+            return shape.model_validate(candidate)
+        except ValidationError:
+            continue
+    return None
 
 
 class Status(StrEnum):

@@ -50,6 +50,24 @@ class Review(Record):
         return self
 
 
+class Finding(Record):
+    """What a critic who read a proof came to: an objection at a step, or none."""
+
+    objects: bool
+    step: int | None = None  # the step it points at
+    text: str = ""  # what it objects to
+
+
+class Numbers(Record):
+    """What a critic who was asked for numbers gave, in the order they were asked for."""
+
+    values: tuple[float, ...]
+
+
+# What a critic's reply comes to, whatever recipe asked for it.
+Said = Finding | Numbers
+
+
 class ReviewsFile(Record):
     """reviews.json."""
 

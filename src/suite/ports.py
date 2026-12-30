@@ -8,6 +8,7 @@ from typing import Protocol
 from suite.domain.asking import Answer, Carrier, Question, RunRecord
 from suite.domain.checks import Check, Result, Verdict
 from suite.domain.claimsets import ClaimSet
+from suite.domain.experiments import Experiment
 
 
 class ModelRunner(Protocol):
@@ -43,6 +44,19 @@ class ClaimSets(Protocol):
         """The claim set as its folder holds it now. Raises `Broken` when there is no such folder or one of
         its files cannot be read as its shape."""
         ...
+
+
+class Experiments(Protocol):
+    """The critic lab's experiments."""
+
+    def ids(self) -> Sequence[str]: ...
+
+    def load(self, experiment_id: str) -> Experiment:
+        """The experiment as it is written now. Raises `Broken` when there is none of that name or its file
+        cannot be read as its shape."""
+        ...
+
+    def write(self, experiment: Experiment) -> None: ...
 
 
 class ReadableClaimSets(ClaimSets, Protocol):
