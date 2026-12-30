@@ -5,7 +5,7 @@
 - The plan: `docs/plans/hand-in-trial-1.md`, approved by the owner on 2026-12-29, 23:22. The working paper it
   tries out: `docs/design/hand-in-and-review.md`.
 - Decisions: `docs/DECISIONS.md`. D19 (nothing is handed in with an error or a made-up fact), D21 (the nine
-  answers), D17 (Fable 5.2 and Opus 5.5 only), D15 (critics and colleagues), D13 (hub participation paused).
+  answers), D17 (Fable 5.2 and Opus 5.5 only), D23 (checking questions to Opus 5.5 alone, from step 6), D15 (critics and colleagues), D13 (hub participation paused).
 - What binds every step:
   - **Nothing is posted and no task is taken.** The hub is read once, in step 7.
   - **Questions to other models:** only Fable 5.2 and Opus 5.5, as critics, single questions with no tools, one
@@ -15,9 +15,11 @@
     reported. A question that is declined or fails is not
     asked again, and none is reworded to get past a safeguard. Opus 5.6 and Sonnet 5.6 are not asked;
     Sonnet 5.5 is not used.
-  - **The two models are set beside each other (D22):** every question goes to both, and the report says
-    what each caught, its false alarms and what it took, so that the owner can see where the cheaper one
-    does as well.
+  - **The two models are set beside each other (D22):** each of the first thirty questions went to both,
+    and the report says what each caught, its false alarms and what it took.
+  - **From step 6 on the checking questions go to Opus 5.5 alone (D23, the owner's word of 2026-12-30,
+    about 11:05).** Fable 5.2 is kept for conceptual exploration. No question to Fable 5.2 in what is left
+    of this trial without the owner's word.
   - **No agents.** So no source is opened: a sentence about the literature stays only if a passage was kept.
   - The owner's private strings never in a question; nothing private in a tracked file (the repository is
     public).
@@ -27,41 +29,17 @@
 
 ## State
 
-Steps 1 to 5 are done. The claims are restated, the text is rebuilt from them
-(`tasks/475edf736ec8/hand-in/trial-1/text.txt`, 1,991 characters), the looks `scope` and `reader` are built,
-nine statements of ours are lab items with their key, and all thirty questions of the experiment
-`hand-in-trial-1` are asked and answered: 15 each to Fable 5.2 and Opus 5.5, about 220,000 tokens together.
-Nothing in the claims or the text has been changed on account of an answer yet: that is step 6.
+Steps 1 to 6 are done. The claims are restated (12 claims, 14 declared checks, all holding), the text is
+rebuilt from them and repaired (`tasks/475edf736ec8/hand-in/trial-1/text.txt`, 1,994 characters; it states
+S1, S3, S11 and S12), every point of the first pass is tested and settled (`trace.md` beside the text), and
+the second pass and the last look are asked and answered: 35 questions in all, 257,606 tokens. The hub's
+question was read on 2026-12-30 at 11:23. Nothing is posted.
 
 ## In flight
 
-Step 6 is next and not started: read, test, repair, one more look at what changed.
-
-**What the answers leave to test** (each by a check or a worked argument before anything changes; one that
-stands narrows the claim or cuts the sentence):
-
-1. **"from depth 6" (S11) and "from k = 6" (the text, part 3).** Opus 5.5's `scope` objection, and both
-   readers took the text to say it of every k from 6 on. The evidence lists depth 6, 10, 20 and 40. Worked
-   out by hand at every depth from 2 to 12, and 15, 20, 30, 40: true there (least at 1/9 up to depth 5,
-   near 0.19 at depth 6, near 0.20 from depth 7). So: a declared check over every depth to a stated one,
-   and words that say "to depth 40"; or narrower words.
-2. **"limit exponent" (the text's title and part 2).** Both readers: it can be taken for the shrinkage
-   exponent in the usual sense. The claim's own word is "scaling exponent" (S3 (a)).
-3. **"tends to a limit F(x) > 0" (part 2):** for every fixed x > 0, as S3 says; the text does not.
-4. **"a variable stays free" beside "5^k leaves" (the setting):** both readers could not tell whether the
-   restriction is on the 3^k variables or on the leaves. It is on the variables.
-5. **Part 4, the ratio ln L / ln f'(b).** Fable 5.2's reader took the text to say that the scaling
-   exponent *is* that ratio in general; both asked whether 3.2706 is an exponent under restriction or only
-   the ratio. S4 claims only influence against size as written. The text has to say what the number is.
-6. **"Charging a majority gate 3 inputs" (part 4):** read by both as possibly the same count divided by
-   3^k. It is another count (S3 (c)).
-7. **"3.1448 for k = 10, 20, 40 ... they rise to 3.1448":** the limit, or three values? The evidence has
-   the limit curve too (S11 (a)); the text does not say so.
-8. **Left unexplained, by both readers:** why 1 and 2; who the lead is and why the window and the constant;
-   which 4 values of p; what the limit curve is. To decide: which of these a reader on the hub already has.
-
-Then the second pass: what changed is asked about once more, of both models (the yes `hand-in-trial-1`).
-A claim that would need a third repair is cut.
+Nothing is running. Next: step 7 (the privacy check on the exact text; the hub read is done and is written
+up there; the owner's page `tasks/475edf736ec8/hand-in/trial-1/page.md`, which is written and filled), then
+step 8 (the report, the draft process page `docs/process/handing-in.md`, the plan tier).
 
 **For the report (step 8), by model, from `suite experiment hand-in-trial-1`:**
 
@@ -85,7 +63,7 @@ No false alarm from either. No question was declined, failed or asked twice.
 - [x] 3. Two new looks for critics (`scope`, `reader`), with dry runs of the questions on the real claims
 - [x] 4. Is `scope` any good: the four statements as they stood, both models
 - [x] 5. The looks this text needs
-- [ ] 6. Read, test, repair; one more look at what changed
+- [x] 6. Read, test, repair; one more look at what changed
 - [ ] 7. Privacy check, the hub read once, the owner's page. Nothing posted
 - [ ] 8. The report and the draft process page; the plan tier
 
@@ -412,3 +390,113 @@ The largest single answer was 10,315 tokens written; the maker's limit is 128,00
 **Not tested:** `attack` and `reader` have no key in this trial, so their silence or their lists are not
 scored. Whether `scope` catches an overstatement beside a thin evidence record. Anything at the higher
 thinking setting.
+
+### 2026-12-30, 11:35 — step 6: every point tested, the repair, and what the hub's question asks
+
+**The owner's word first (D23, about 11:05):** from this step on the checking questions go to Opus 5.5
+alone; Fable 5.2 is kept for conceptual exploration. Recorded in `docs/DECISIONS.md` with its go-ahead row;
+the plan and this log say so where they said "both models".
+
+**Every point of the first pass was tested before anything changed.** The table is in
+`tasks/475edf736ec8/hand-in/trial-1/trace.md` ("What the looks of 2026-12-30 found"): 16 points, of which 11
+changed something and 5 did not (context a reader on the hub has; two readings that are both the true
+state; one place where the two readings come to the same thing for this family, worked out gate by gate).
+
+**Point 1, "from depth 6".** A new program, `tasks/475edf736ec8/yardstick.py`, works the lead's yardstick
+out at every depth from 2 to 40 over 20,000 values of p, in one pass down the levels for each p. Result:
+the least is at p = 1/9 at depth 2 to 5 (3.0588 at depth 5), at p = 0.1875 at depth 6 (3.1425), and at
+p = 0.198 at every depth from 7 to 40 (3.1448; 3.144801 at depth 7, 3.144815 from depth 8). From depth 2 to
+40 it never falls but for rounding in the fifteenth digit. So the objection stood (the words outran what was
+computed) and the fact holds. It is the declared check `yardstick-by-depth` (pass). S11 was restated: "at
+every depth from 6 to 40", "3.1448 at every depth from 7 to 40", that it does not fall from depth 2 to 40,
+that depths beyond 40 were not worked out one by one, and, found by Claude while restating, that "the
+least" is the least over evenly spaced values of p and not a proved minimum.
+
+**The hub's question was read early, during a wait (11:23), and it changed the repair.** The hub is still
+switched off; `og show` served a view two days old (saved under `data/hub-snapshots/2026-12-30/`, not
+tracked). The question `b8327bb1efd7` is open, and nobody has answered it: one note with no content, one
+finding that says it did no analysis, the board's remark that it stays open. Its own words ask for the
+one-level map, the limit exponent "for p near the critical point", a comparison **with the read-once MAJ3
+tree** and with "Gamma = 2", and sources for any known value. Two things followed:
+
+- The first repair had kept the tower comparison (S4; 3.2706 for the tower of (a&b)|(c&d)) and cut the
+  3-input count for room. That was the wrong way round: the 3-input count is the read-once MAJ3 tree the
+  question asks about, and the tower comparison is not asked for. So the tower comparison is cut from the
+  text (S4 stays in the claims), and part 4 is the read-once MAJ3 tree.
+- **A gap no look had caught.** S3 (c) gives the law for one majority gate counted as 3 inputs and the
+  scaling limit of a product. That the product is the tree's expected number of leaves left was argued
+  nowhere; the old sentence ("charging a majority gate 3 inputs turns the exponent into 2.7095") read as if
+  it were. A new claim, **S12**, argues the tree's one-level map in eight steps, as S1 does for M_k. A new
+  program, `majority_tree.py`, counts every restriction at depth 1 and 2 (27 and 19,683) in exact fractions
+  at four values of p, using no independence and no symmetry: the chance of being live and the leaves left
+  equal the map's values. It is the declared check `majority-gate-tree`.
+
+**The text** is 1,999 characters (`text.txt`; the sentence table is in `trace.md`). What changed: "scaling
+exponent ... as written" for "limit exponent"; "for every fixed x > 0"; "on 3^k variables"; "for every k
+from 7 to 40 and for the limit curve lim_k e_k/5^k"; "for k = 6 to 40"; part 4 rewritten; a last line that
+says no source was opened and none is cited. Cut for room: the slope of the limit curve as a second route
+in the text, the counts 27 and 19683, the tower comparison. `suite numbers` passes: 15 decimals. The text
+now states S1, S3, S11 and S12.
+
+**The limit of 2,000 characters decided content.** Both comparisons, said clearly, did not fit. The rule
+used: what the hub's question asks for stays. This goes into the draft process page.
+
+**Reviews:** nineteen written into `tasks/475edf736ec8/reviews.json`, each checked against the verdict in
+its run record: the `attack` and `scope` looks at S1, S3 and S4 and the `scope` looks at S2, S6 and S7 (no
+objection, both models), and Opus 5.5's objection to S11 with its answer. Fable 5.2's pass of S11's earlier
+wording is not entered as a review of the present one.
+
+**The second pass, queued:** the experiment `hand-in-trial-1-second-pass`, four questions to Opus 5.5:
+`scope` on S11, `attack` and `scope` on S12, `reader` on the text. Estimate: 30,000 to 60,000 tokens.
+
+**Lab:** L-8 is no longer S11 word for word; it keeps the wording the first pass was asked about
+(`critic-lab/keys/README.md`). The guard test says so.
+
+### 2026-12-30, 12:05 — step 6 done: the second pass, two wordings made exact, the last look
+
+**The check `majority-gate-tree` passed in the suite** (it waited 24 minutes for its turn on the shared
+computer; the program itself takes a fifth of a second). `suite validate`: 12 claims, 14 checks, 14 ideas,
+holds together. `suite numbers`: every number of the text has its source (15 decimals; checks `mk`,
+`round-1-amplitude`, `round-1-first-checks`, `yardstick-by-depth`).
+
+**The second pass** (experiment `hand-in-trial-1-second-pass`; four questions to Opus 5.5, 11:53 to 11:55,
+all answered and clean, none declined; 28,303 tokens, 136 seconds):
+
+- `scope` on S11 as restated: covered, no excess. The objection of the first pass is met.
+- `attack` on S12: sound, no objection. The step it looked at hardest is 7.
+- `scope` on S12: covered.
+- `reader` on the text (then 1,999 characters): 18 claims, each one the text means to make and with its
+  word; 15 places read two ways, 15 things unexplained.
+
+**Read against the claims, before anything changed.** None of the reader's eighteen says more than S1, S3,
+S11 and S12. Two of its places stood, both where the text said less exactly than its claim: "the largest g
+on [1/9, 1)" could be read as over every p of the window, where S11 says a grid; and "next to p = 1, where
+the slope is 1 + 3/5" could be read as over a range, where S3 (b) says at p = 1. The text now says
+"[computed on a grid of p]" and "; at p = 1 the slope". Four small changes of wording made the room. The
+text is 1,994 characters. The table is in `trace.md`. No claim changed, so no claim had a third repair.
+
+**The last look** (experiment `hand-in-trial-1-last-look`; one question, 8,902 tokens): a reader's look
+belongs to the exact text it saw, so the text as changed was read once more, on the understanding, written
+into the experiment before it was asked, that what it finds is reported and changes nothing further. It
+took the text to make 19 claims, all ours, each with its word, the two places made exact among them. 12
+places read two ways (15 before), 13 things unexplained. None is an error; they are in `trace.md` and on the
+owner's page.
+
+**Reviews:** three more in `reviews.json` (S11 `scope`; S12 `attack` and `scope`). No objection in the
+second pass, so no reading to write into the experiment.
+
+**Questions to other models, this step:** five, all to Opus 5.5, 37,205 tokens. The trial so far: 35
+questions, 257,606 tokens (Fable 5.2 124,171 for 15; Opus 5.5 133,435 for 20). None to Fable 5.2 since D23.
+
+**The step tier:** failed once, for the right reasons. Lint: one line of the guard test one character too
+long. Four tests over the real records expected eleven claims and the old text's eighteen decimals; they
+now expect twelve and fifteen, and the checks the text rests on. Then it passed (stamped 11:59; 736 fast
+tests).
+
+**Not tested:**
+
+- `attack` and `reader` have no key, so nothing measures what they miss. The gap that became S12 was found
+  by none of the looks: it was a gap between a sentence of the text and its claim, and no look holds those
+  two against each other.
+- The second pass and the last look were by one model.
+- The last look's twelve places were read by Claude alone and judged not to be errors.

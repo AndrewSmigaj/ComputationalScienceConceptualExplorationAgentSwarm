@@ -1,0 +1,54 @@
+{
+ "values_of_p": [
+  "1/9",
+  "1/3",
+  "1/2",
+  "7/10"
+ ],
+ "depth_1": {
+  "restrictions": 27,
+  "live_is_q": true,
+  "leaves_left_is_e": true,
+  "counted": {
+   "1/9": {
+    "live": "121/729",
+    "leaves_left": "49/243"
+   },
+   "1/3": {
+    "live": "13/27",
+    "leaves_left": "7/9"
+   },
+   "1/2": {
+    "live": "11/16",
+    "leaves_left": "21/16"
+   },
+   "7/10": {
+    "live": "1757/2000",
+    "leaves_left": "4011/2000"
+   }
+  }
+ },
+ "depth_2": {
+  "restrictions": 19683,
+  "live_is_q": true,
+  "leaves_left_is_e": true,
+  "counted": {
+   "1/9": {
+    "live": "95570761/387420489",
+    "leaves_left": "16983841/43046721"
+   },
+   "1/3": {
+    "live": "13117/19683",
+    "leaves_left": "4417/2187"
+   },
+   "1/2": {
+    "live": "7117/8192",
+    "leaves_left": "30681/8192"
+   },
+   "7/10": {
+    "live": "15660054907/16000000000",
+    "leaves_left": "95553463383/16000000000"
+   }
+  }
+ }
+}

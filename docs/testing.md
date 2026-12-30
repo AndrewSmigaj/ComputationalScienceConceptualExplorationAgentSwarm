@@ -248,7 +248,7 @@ makes what a critic is shown imports a module a critic must never see (`[tool.su
 | `tests/critics/test_attack.py` | the recipe "attack". Its question is the view alone; it asks where a mistake is first made. |
 | `tests/critics/test_first_look.py` | the real first experiment. Its records fit; the forecasts it sends hold nothing of our answers. |
 | `tests/critics/test_forecast.py` | the recipe "forecast". The critic gets the question and the names wanted, never our answer. |
-| `tests/critics/test_hand_in_trial_1.py` | the real experiment of the first hand-in trial. Both models, the plan's order; its records fit. |
+| `tests/critics/test_hand_in_trial_1.py` | the real experiments of the first hand-in trial. The first: both models, the plan's order. The |
 | `tests/critics/test_planted.py` | the lab's real items and key. Every item keyed, each mistake told by a fresh check, no key sent. |
 | `tests/critics/test_reader.py` | the recipe "reader". Its question is the text alone; it asks what a stranger takes it to claim. |
 | `tests/critics/test_scope.py` | the recipe "scope". Its question is the claim beside what it rests on; it asks what goes beyond. |

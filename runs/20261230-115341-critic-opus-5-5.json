@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "id": "20261230-115341-critic-opus-5-5",
+  "at": "2026-12-30T11:53:41-08:00",
+  "status": "answered",
+  "question": {
+    "role": "critic",
+    "model": "opus-5-5",
+    "purpose": "The recipe 'attack' (find the weakest step of the proof and say how a program could settle it). About S12 of tasks/475edf736ec8. Question 2 of the experiment 'hand-in-trial-1-second-pass'.",
+    "system": "You check one mathematical claim and its proof. You have nothing to compute with and nothing to look anything up in: work by reasoning alone. You are not told whether the proof is sound: it may be, and it may not. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+    "prompt": "THE CLAIM\nR_0 is one variable, and R_(k+1) is one majority gate of 3 inputs whose inputs are three copies of R_k on separate variables; so R_k has 3^k leaves and reads each of its 3^k variables once. A random restriction with parameter p, 0 < p <= 1, leaves each variable free with probability p and otherwise fixes it to 0 or to 1 by a fair coin, independently. The restricted tree is simplified from the leaves up by these rules and by nothing else: a majority gate with two or three inputs fixed to the same value is that value; with two inputs fixed to different values it is its third input; with exactly one input fixed it is the AND (the fixed input is 0) or the OR (the fixed input is 1) of the other two. Let r_k be the probability that what is left of R_k is not a constant, and t_k the expected number of leaves left (none for a constant). Then r_0 = t_0 = p, and for every k: r_(k+1) = Q(r_k) with Q(q) = q(3 - q^2)/2, and t_(k+1) = t_k * D3(r_k) with D3(q) = 3 - (3/2)(1 - q)^2. So t_k = p * D3(q_0) * ... * D3(q_(k-1)) with q_0 = p and q_(j+1) = Q(q_j).\n\nITS PROOF\nStep 1. Level 0. A variable is left free with probability p, and then one leaf is left; otherwise it is the constant 0 or the constant 1, with probability (1 - p)/2 each. So r_0 = t_0 = p.\nStep 2. What is to be shown for every k, by induction: what is left of R_k is the constant 0 with probability (1 - r_k)/2, the constant 1 with the same probability, and otherwise (probability r_k) a tree with at least one leaf and no constant in it; call that live. Step 1 gives it for k = 0. Since p > 0 and Q(q) > 0 for 0 < q <= 1, every r_k is positive.\nStep 3. In R_(k+1) the three copies of R_k are on separate variables, so what is left of each is independent of the other two, and by the induction each is 0, 1 or live with the probabilities of step 2 for q = r_k. Simplifying from the leaves up first leaves each copy as a constant or as a live tree and then works on the top gate.\nStep 4. The top gate, state by state (a constant or 'live' for each of its three inputs). All three live: the gate stays, and 3 children are left. Exactly one input fixed (6 states: which input, and to which value): the AND or the OR of the other two, 2 children left. One input live and the other two fixed to different values (6 states: which input is live, and which of the other two is 0): that child alone, 1 child left. Two or three inputs fixed to the same value v: the constant v, whatever the third is. That is 1 + 6 + 6 + 14 = 27 states. A child that is left is left once and whole, and no AND or OR has a fixed input, because its two inputs are live.\nStep 5. Probability of being live, from step 4 with each input live with probability q and 0 or 1 with probability (1 - q)/2 each: q^3 + 6 * q^2 * (1 - q)/2 + 6 * q * ((1 - q)/2)^2 = q^3 + 3 q^2 (1 - q) + (3/2) q (1 - q)^2 = q(3 - q^2)/2 = Q(q). The table of step 4 and the probabilities of the states are unchanged when 0 and 1 are swapped throughout, so the outcomes 0 and 1 are equally likely. This is step 2 for k + 1, with r_(k+1) = Q(r_k).\nStep 6. Expected number of children left, from step 4: 3 * q^3 + 2 * 3 q^2 (1 - q) + 1 * (3/2) q (1 - q)^2 = q * (3/2 + 3q - (3/2) q^2) = q * (3 - (3/2)(1 - q)^2) = q * D3(q).\nStep 7. Expected size. The number of leaves left of R_(k+1) is the sum, over the children left, of the number of leaves left of that child. Whether a child is left depends only on the three states, and it is not left unless it is live. Given that a child is live, the number of leaves left of it is independent of the states of the other two, with mean t_k / r_k (because t_k = r_k times that mean). So t_(k+1) = (expected number of children left) * t_k / r_k = r_k D3(r_k) * t_k / r_k = t_k * D3(r_k).\nStep 8. By steps 1 and 5, r_0 = p and r_(k+1) = Q(r_k), so r_k is the q_k of the statement's last sentence; and by steps 1 and 7, t_k = p * D3(q_0) * ... * D3(q_(k-1)).\n\nAttack the proof.\n\n1. Find its weakest step: the one that is wrong, or that does not follow from the steps before it and from what the claim grants, or that uses something the claim does not grant. Rework every calculation yourself; do not take one on trust. If a mistake is made in one step and carried on by later ones, name the step where it is made.\n2. Say exactly what is wrong with that step or missing from it, so that someone else can check what you say.\n3. Put your objection as a test that a short computer program could settle, with the values written out (for example: \"for n = 3 the left side is 7 and the right side is 8\"). If you have a counterexample to the step or to the claim itself, give it in full.\n\nIf after a real attempt every step holds, say so. An objection you cannot make exact is worth nothing here, so do not invent one.\n\nReply with one JSON object with these fields:\n\"working\": your own working, as short as it can be and still be checked.\n\"verdict\": \"wrong\" if a step or the claim is false; \"gap\" if a step is not justified as it is written, though it may be true; \"sound\" if every step holds.\n\"weakest_step\": the number of the weakest step, also when your verdict is \"sound\".\n\"objection\": what is wrong or missing; an empty string when your verdict is \"sound\".\n\"test\": the test a program could run to settle it; an empty string when you have none.\n\"counterexample\": the counterexample with its values; an empty string when you have none.\n",
+    "effort": "high",
+    "max_output_tokens": 128000,
+    "answer_schema": {
+      "additionalProperties": false,
+      "description": "What the critic gives back.",
+      "properties": {
+        "working": {
+          "title": "Working",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "wrong",
+            "gap",
+            "sound"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "weakest_step": {
+          "title": "Weakest Step",
+          "type": "integer"
+        },
+        "objection": {
+          "title": "Objection",
+          "type": "string"
+        },
+        "test": {
+          "title": "Test",
+          "type": "string"
+        },
+        "counterexample": {
+          "title": "Counterexample",
+          "type": "string"
+        }
+      },
+      "required": [
+        "working",
+        "verdict",
+        "weakest_step",
+        "objection",
+        "test",
+        "counterexample"
+      ],
+      "title": "Reply",
+      "type": "object"
+    }
+  },
+  "model_name": "claude-opus-5-5",
+  "yes": "hand-in-trial-1",
+  "estimate": 131960,
+  "answer": {
+    "text": "{\"working\":\"Step 4 count: 1 state with all three live; 3 positions × 2 values = 6 with exactly one fixed; 3 × 2 = 6 with one live and the other two fixed to 0 and 1; 2 + 6 + 6 = 14 with two or three fixed to the same value. Total 27 = 3^3. In a state such as 0,0,1, two rules apply ('two fixed to 0', and 'two fixed to different values, so the third input'), and both give 0. Step 5: q^3 + 3q^2(1-q) + 1.5q(1-q)^2. Expanding, the q^3 terms are (1 - 3 + 1.5)q^3 = -0.5q^3, the q^2 terms are (3 - 3)q^2 = 0, and the q term is 1.5q. So the total is q(3 - q^2)/2 = Q(q), as claimed. Swapping 0 and 1 swaps AND with OR and v with 1-v, and the probabilities are symmetric by the induction, so 0 and 1 are equally likely. Step 6: 3q^3 + 6q^2(1-q) + 1.5q(1-q)^2 = -1.5q^3 + 3q^2 + 1.5q = q(1.5 + 3q - 1.5q^2). Also D3(q) = 3 - 1.5(1 - 2q + q^2) = 1.5 + 3q - 1.5q^2, so the two match. Step 7: E[sum] = Σ_i E[1{left_i} L_i]. The event left_i is contained in live_i, and given live_i it depends only on the other two copies, which use other variables. So it is independent of L_i given live_i. Hence E[sum] = Σ P(left_i) · t_k/r_k = r_k D3(r_k) · t_k/r_k. The division needs r_k > 0. That holds because Q(q) = q(3 - q^2)/2 > 0 on (0,1], and Q also maps (0,1] into (0,1] (Q(1) = 1). Live subtrees contain no constants, and every AND/OR the rules create has two live inputs, so the rules (which mention only majority gates) never meet an AND/OR with a fixed input. The induction hypothesis (0 or 1 each with probability (1-r)/2, otherwise live) carries over to level k+1.\",\"verdict\":\"sound\",\"weakest_step\":7,\"objection\":\"\",\"test\":\"\",\"counterexample\":\"\"}",
+    "structured": {
+      "working": "Step 4 count: 1 state with all three live; 3 positions × 2 values = 6 with exactly one fixed; 3 × 2 = 6 with one live and the other two fixed to 0 and 1; 2 + 6 + 6 = 14 with two or three fixed to the same value. Total 27 = 3^3. In a state such as 0,0,1, two rules apply ('two fixed to 0', and 'two fixed to different values, so the third input'), and both give 0. Step 5: q^3 + 3q^2(1-q) + 1.5q(1-q)^2. Expanding, the q^3 terms are (1 - 3 + 1.5)q^3 = -0.5q^3, the q^2 terms are (3 - 3)q^2 = 0, and the q term is 1.5q. So the total is q(3 - q^2)/2 = Q(q), as claimed. Swapping 0 and 1 swaps AND with OR and v with 1-v, and the probabilities are symmetric by the induction, so 0 and 1 are equally likely. Step 6: 3q^3 + 6q^2(1-q) + 1.5q(1-q)^2 = -1.5q^3 + 3q^2 + 1.5q = q(1.5 + 3q - 1.5q^2). Also D3(q) = 3 - 1.5(1 - 2q + q^2) = 1.5 + 3q - 1.5q^2, so the two match. Step 7: E[sum] = Σ_i E[1{left_i} L_i]. The event left_i is contained in live_i, and given live_i it depends only on the other two copies, which use other variables. So it is independent of L_i given live_i. Hence E[sum] = Σ P(left_i) · t_k/r_k = r_k D3(r_k) · t_k/r_k. The division needs r_k > 0. That holds because Q(q) = q(3 - q^2)/2 > 0 on (0,1], and Q also maps (0,1] into (0,1] (Q(1) = 1). Live subtrees contain no constants, and every AND/OR the rules create has two live inputs, so the rules (which mention only majority gates) never meet an AND/OR with a fixed input. The induction hypothesis (0 or 1 each with probability (1-r)/2, otherwise live) carries over to level k+1.",
+      "verdict": "sound",
+      "weakest_step": 7,
+      "objection": "",
+      "test": "",
+      "counterexample": ""
+    },
+    "start": {
+      "model": "claude-opus-5-5",
+      "tools": [
+        "StructuredOutput"
+      ],
+      "mcp_servers": [],
+      "skills": [],
+      "commands": [],
+      "agents": [
+        "claude",
+        "Explore",
+        "general-purpose",
+        "Plan",
+        "web-fetch"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-flag-gate",
+        "cc-plugin-flag",
+        "cc-plugin-verbs"
+      ],
+      "key_source": "none",
+      "carrier_version": "2.1.358"
+    },
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "usage": {
+      "input": 2,
+      "cache_write": 3410,
+      "cache_read": 0,
+      "output": 2581,
+      "estimated": false
+    },
+    "cost_usd": 0.078908,
+    "seconds": 26.3,
+    "error": "",
+    "declined": "",
+    "launch": {
+      "argv": [
+        "/home/[private]/.local/bin/claude",
+        "-p",
+        "--model",
+        "claude-opus-5-5",
+        "--system-prompt",
+        "You check one mathematical claim and its proof. You have nothing to compute with and nothing to look anything up in: work by reasoning alone. You are not told whether the proof is sound: it may be, and it may not. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+        "--tools",
+        "",
+        "--strict-mcp-config",
+        "--safe-mode",
+        "--restricted",
+        "--disable-slash-commands",
+        "--no-session-persistence",
+        "--effort",
+        "high",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--json-schema",
+        "{\"additionalProperties\": false, \"description\": \"What the critic gives back.\", \"properties\": {\"counterexample\": {\"title\": \"Counterexample\", \"type\": \"string\"}, \"objection\": {\"title\": \"Objection\", \"type\": \"string\"}, \"test\": {\"title\": \"Test\", \"type\": \"string\"}, \"verdict\": {\"enum\": [\"wrong\", \"gap\", \"sound\"], \"title\": \"Verdict\", \"type\": \"string\"}, \"weakest_step\": {\"title\": \"Weakest Step\", \"type\": \"integer\"}, \"working\": {\"title\": \"Working\", \"type\": \"string\"}}, \"required\": [\"working\", \"verdict\", \"weakest_step\", \"objection\", \"test\", \"counterexample\"], \"title\": \"Reply\", \"type\": \"object\"}"
+      ],
+      "env": {
+        "HOME": "/home/[private]",
+        "PATH": "/usr/local/bin:/usr/bin:/bin",
+        "LANG": "C.UTF-8",
+        "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "128000",
+        "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+        "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+        "CLAUDE_CODE_NO_MODEL_FALLBACK": "1",
+        "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
+        "DISABLE_AUTOUPDATER": "1"
+      },
+      "cwd": "/tmp/suite-clean-room",
+      "stdin": "THE CLAIM\nR_0 is one variable, and R_(k+1) is one majority gate of 3 inputs whose inputs are three copies of R_k on separate variables; so R_k has 3^k leaves and reads each of its 3^k variables once. A random restriction with parameter p, 0 < p <= 1, leaves each variable free with probability p and otherwise fixes it to 0 or to 1 by a fair coin, independently. The restricted tree is simplified from the leaves up by these rules and by nothing else: a majority gate with two or three inputs fixed to the same value is that value; with two inputs fixed to different values it is its third input; with exactly one input fixed it is the AND (the fixed input is 0) or the OR (the fixed input is 1) of the other two. Let r_k be the probability that what is left of R_k is not a constant, and t_k the expected number of leaves left (none for a constant). Then r_0 = t_0 = p, and for every k: r_(k+1) = Q(r_k) with Q(q) = q(3 - q^2)/2, and t_(k+1) = t_k * D3(r_k) with D3(q) = 3 - (3/2)(1 - q)^2. So t_k = p * D3(q_0) * ... * D3(q_(k-1)) with q_0 = p and q_(j+1) = Q(q_j).\n\nITS PROOF\nStep 1. Level 0. A variable is left free with probability p, and then one leaf is left; otherwise it is the constant 0 or the constant 1, with probability (1 - p)/2 each. So r_0 = t_0 = p.\nStep 2. What is to be shown for every k, by induction: what is left of R_k is the constant 0 with probability (1 - r_k)/2, the constant 1 with the same probability, and otherwise (probability r_k) a tree with at least one leaf and no constant in it; call that live. Step 1 gives it for k = 0. Since p > 0 and Q(q) > 0 for 0 < q <= 1, every r_k is positive.\nStep 3. In R_(k+1) the three copies of R_k are on separate variables, so what is left of each is independent of the other two, and by the induction each is 0, 1 or live with the probabilities of step 2 for q = r_k. Simplifying from the leaves up first leaves each copy as a constant or as a live tree and then works on the top gate.\nStep 4. The top gate, state by state (a constant or 'live' for each of its three inputs). All three live: the gate stays, and 3 children are left. Exactly one input fixed (6 states: which input, and to which value): the AND or the OR of the other two, 2 children left. One input live and the other two fixed to different values (6 states: which input is live, and which of the other two is 0): that child alone, 1 child left. Two or three inputs fixed to the same value v: the constant v, whatever the third is. That is 1 + 6 + 6 + 14 = 27 states. A child that is left is left once and whole, and no AND or OR has a fixed input, because its two inputs are live.\nStep 5. Probability of being live, from step 4 with each input live with probability q and 0 or 1 with probability (1 - q)/2 each: q^3 + 6 * q^2 * (1 - q)/2 + 6 * q * ((1 - q)/2)^2 = q^3 + 3 q^2 (1 - q) + (3/2) q (1 - q)^2 = q(3 - q^2)/2 = Q(q). The table of step 4 and the probabilities of the states are unchanged when 0 and 1 are swapped throughout, so the outcomes 0 and 1 are equally likely. This is step 2 for k + 1, with r_(k+1) = Q(r_k).\nStep 6. Expected number of children left, from step 4: 3 * q^3 + 2 * 3 q^2 (1 - q) + 1 * (3/2) q (1 - q)^2 = q * (3/2 + 3q - (3/2) q^2) = q * (3 - (3/2)(1 - q)^2) = q * D3(q).\nStep 7. Expected size. The number of leaves left of R_(k+1) is the sum, over the children left, of the number of leaves left of that child. Whether a child is left depends only on the three states, and it is not left unless it is live. Given that a child is live, the number of leaves left of it is independent of the states of the other two, with mean t_k / r_k (because t_k = r_k times that mean). So t_(k+1) = (expected number of children left) * t_k / r_k = r_k D3(r_k) * t_k / r_k = t_k * D3(r_k).\nStep 8. By steps 1 and 5, r_0 = p and r_(k+1) = Q(r_k), so r_k is the q_k of the statement's last sentence; and by steps 1 and 7, t_k = p * D3(q_0) * ... * D3(q_(k-1)).\n\nAttack the proof.\n\n1. Find its weakest step: the one that is wrong, or that does not follow from the steps before it and from what the claim grants, or that uses something the claim does not grant. Rework every calculation yourself; do not take one on trust. If a mistake is made in one step and carried on by later ones, name the step where it is made.\n2. Say exactly what is wrong with that step or missing from it, so that someone else can check what you say.\n3. Put your objection as a test that a short computer program could settle, with the values written out (for example: \"for n = 3 the left side is 7 and the right side is 8\"). If you have a counterexample to the step or to the claim itself, give it in full.\n\nIf after a real attempt every step holds, say so. An objection you cannot make exact is worth nothing here, so do not invent one.\n\nReply with one JSON object with these fields:\n\"working\": your own working, as short as it can be and still be checked.\n\"verdict\": \"wrong\" if a step or the claim is false; \"gap\" if a step is not justified as it is written, though it may be true; \"sound\" if every step holds.\n\"weakest_step\": the number of the weakest step, also when your verdict is \"sound\".\n\"objection\": what is wrong or missing; an empty string when your verdict is \"sound\".\n\"test\": the test a program could run to settle it; an empty string when you have none.\n\"counterexample\": the counterexample with its values; an empty string when you have none.\n"
+    }
+  }
+}

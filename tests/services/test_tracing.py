@@ -116,10 +116,11 @@ def test_every_decimal_of_the_real_texts_has_a_source_that_gives_it() -> None:
     assert (finding.text, finding.problems) == ("draft-hub-finding.txt", ())
     assert (note.text, note.problems) == ("draft-hub-note.txt", ())
     assert finding.rests_on == ("mk",) and finding.given == ()
-    # The text rebuilt from the claims (the first hand-in trial): four checks hold its numbers.
+    # The text rebuilt from the claims (the first hand-in trial), as repaired in its step 6: four checks
+    # hold its numbers.
     assert (rebuilt.text, rebuilt.problems, rebuilt.given) == ("hand-in/trial-1/text.txt", (), ())
-    assert rebuilt.rests_on == ("argued-steps", "mk", "round-1-amplitude", "round-1-first-checks")
-    assert rebuilt.decimals == 18
+    assert rebuilt.rests_on == ("mk", "round-1-amplitude", "round-1-first-checks", "yardstick-by-depth")
+    assert rebuilt.decimals == 15
     assert (finding.decimals, note.decimals) == (24, 1)
     # The note's gate counts are in a table no declared check makes: listed as given until one does.
     assert len(note.given) == 4 and note.rests_on == ()

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "id": "hand-in-trial-1-last-look",
+  "what": "The last look of the first hand-in trial (docs/plans/hand-in-trial-1.md, step 6): the reader's look at the exact text as it stands after the second pass, asked of Opus 5.5 alone (D23). The second pass's reader took the text to claim what its claims say; two of the places it could read two ways stood, and the wording was made exact there. A reader's look belongs to the exact text it saw, so the text as changed is read once more. Whatever this look finds is reported and changes nothing further.",
+  "questions": [
+    {
+      "recipe": "reader",
+      "claim_set": "tasks/475edf736ec8",
+      "text": "hand-in/trial-1/text.txt",
+      "model": "opus-5-5",
+      "run": "20261230-115805-critic-opus-5-5"
+    }
+  ]
+}

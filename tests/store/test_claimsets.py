@@ -243,7 +243,7 @@ def test_the_real_task_folders_load_and_hold_together() -> None:
     loaded = {name: store.load(name) for name in REAL}
     assert {name: problems(claim_set) for name, claim_set in loaded.items()} == dict.fromkeys(REAL, ())
     assert [claim.id for claim in loaded["tasks/184b0b566a05"].claims] == ["W-1", "W-2", "W-3", "W-4"]
-    assert [claim.id for claim in loaded["tasks/475edf736ec8"].claims] == [f"S{n}" for n in range(1, 12)]
+    assert [claim.id for claim in loaded["tasks/475edf736ec8"].claims] == [f"S{n}" for n in range(1, 13)]
     assert (loaded["tasks/ac06f268fe5f"].claims, loaded["tasks/ac06f268fe5f"].checks) == ((), ())
 
 

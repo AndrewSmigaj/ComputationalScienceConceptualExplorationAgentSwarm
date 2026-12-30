@@ -3,48 +3,15 @@
   "text": "hand-in/trial-1/text.txt",
   "numbers": [
     {
-      "number": "27",
-      "kind": "formula",
-      "formula": "3^3"
-    },
-    {
-      "number": "19683",
-      "kind": "formula",
-      "formula": "3^9"
-    },
-    {
       "number": "1.5",
-      "times": 3,
+      "times": 4,
       "kind": "formula",
       "formula": "3/2"
     },
     {
       "number": "3.9694",
-      "where": "ln 5/ln 1.5 = 3.9694",
       "kind": "formula",
       "formula": "ln(5)/ln(1.5)"
-    },
-    {
-      "number": "3.9694",
-      "where": "gives 3.9694 too",
-      "kind": "output",
-      "file": "steps.json",
-      "at": [
-        "3_exponent_second_route",
-        "five_leaves",
-        "slope"
-      ]
-    },
-    {
-      "number": "3.9694",
-      "where": "is 3.9694 for M_k",
-      "kind": "output",
-      "file": "steps.json",
-      "at": [
-        "5_tower_influence",
-        "majority_of_3",
-        "ln_leaves_over_ln_slope"
-      ]
     },
     {
       "number": "2.3154",
@@ -86,10 +53,11 @@
       "number": "3.1448",
       "where": "and 3.1448 for k",
       "kind": "output",
-      "file": "mk.json",
+      "file": "yardstick.json",
       "at": [
-        "window_cp_k10",
-        0
+        "summary",
+        "from_depth_7",
+        "lowest_value"
       ]
     },
     {
@@ -105,19 +73,21 @@
     {
       "number": "0.19",
       "kind": "output",
-      "file": "mk.json",
+      "file": "yardstick.json",
       "at": [
-        "window_cp_k6",
-        1
+        "summary",
+        "least_inside",
+        "lowest_p"
       ]
     },
     {
       "number": "0.20",
       "kind": "output",
-      "file": "mk.json",
+      "file": "yardstick.json",
       "at": [
-        "window_cp_k10",
-        1
+        "summary",
+        "least_inside",
+        "highest_p"
       ]
     },
     {
@@ -129,26 +99,6 @@
         "constant_1_5_leaves",
         "depth_2",
         "value"
-      ]
-    },
-    {
-      "number": "3.2706",
-      "kind": "output",
-      "file": "steps.json",
-      "at": [
-        "5_tower_influence",
-        "and_or_4",
-        "ln_leaves_over_ln_slope"
-      ]
-    },
-    {
-      "number": "0.6180",
-      "kind": "output",
-      "file": "steps.json",
-      "at": [
-        "5_tower_influence",
-        "and_or_4",
-        "bias"
       ]
     },
     {

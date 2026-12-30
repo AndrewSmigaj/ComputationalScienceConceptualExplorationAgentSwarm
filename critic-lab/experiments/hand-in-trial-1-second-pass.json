@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "hand-in-trial-1-second-pass",
+  "what": "The second pass of the first hand-in trial (docs/plans/hand-in-trial-1.md, step 6): one more look at what the repair changed, asked of Opus 5.5 alone (D23). 'scope' on S11 as it was restated, beside its evidence with the new check over every depth; 'attack' and 'scope' on S12, the new claim for the read-once tree of majority gates; and 'reader' on the repaired text. The claims the repair did not touch (S1, S3, S4) are not asked about again.",
+  "questions": [
+    {
+      "recipe": "scope",
+      "claim_set": "tasks/475edf736ec8",
+      "claim": "S11",
+      "model": "opus-5-5",
+      "run": "20261230-115315-critic-opus-5-5"
+    },
+    {
+      "recipe": "attack",
+      "claim_set": "tasks/475edf736ec8",
+      "claim": "S12",
+      "model": "opus-5-5",
+      "run": "20261230-115341-critic-opus-5-5"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "tasks/475edf736ec8",
+      "claim": "S12",
+      "model": "opus-5-5",
+      "run": "20261230-115412-critic-opus-5-5"
+    },
+    {
+      "recipe": "reader",
+      "claim_set": "tasks/475edf736ec8",
+      "text": "hand-in/trial-1/text.txt",
+      "model": "opus-5-5",
+      "run": "20261230-115435-critic-opus-5-5"
+    }
+  ]
+}

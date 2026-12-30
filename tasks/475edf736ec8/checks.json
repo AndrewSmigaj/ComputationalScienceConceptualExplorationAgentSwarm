@@ -2482,6 +2482,501 @@
           ]
         }
       ]
+    },
+    {
+      "kind": "script",
+      "id": "yardstick-by-depth",
+      "what": "The lead's fixed-window yardstick on the family at every depth from 2 to 40, least over 20,000 values of p: its value, where on the window it is reached, and that it does not fall from one depth to the next.",
+      "script": "yardstick.py",
+      "seconds": 60,
+      "code": [
+        "yardstick.py"
+      ],
+      "writes": [
+        "yardstick.json"
+      ],
+      "expects": [
+        {
+          "file": "yardstick.json",
+          "at": [
+            "by_depth",
+            "2",
+            "value"
+          ],
+          "within": [
+            2.31535,
+            2.31545
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "by_depth",
+            "2",
+            "at_p"
+          ],
+          "within": [
+            0.1111,
+            0.1112
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "by_depth",
+            "3",
+            "value"
+          ],
+          "within": [
+            2.63885,
+            2.63895
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "by_depth",
+            "3",
+            "at_p"
+          ],
+          "within": [
+            0.1111,
+            0.1112
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "by_depth",
+            "4",
+            "value"
+          ],
+          "within": [
+            2.88915,
+            2.88925
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "by_depth",
+            "4",
+            "at_p"
+          ],
+          "within": [
+            0.1111,
+            0.1112
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "by_depth",
+            "5",
+            "value"
+          ],
+          "within": [
+            3.05875,
+            3.05885
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "by_depth",
+            "5",
+            "at_p"
+          ],
+          "within": [
+            0.1111,
+            0.1112
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "by_depth",
+            "6",
+            "value"
+          ],
+          "within": [
+            3.14245,
+            3.14255
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "by_depth",
+            "6",
+            "at_p"
+          ],
+          "within": [
+            0.185,
+            0.195
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "by_depth",
+            "7",
+            "value"
+          ],
+          "within": [
+            3.14475,
+            3.14485
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "by_depth",
+            "7",
+            "at_p"
+          ],
+          "within": [
+            0.195,
+            0.205
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "by_depth",
+            "8",
+            "value"
+          ],
+          "within": [
+            3.14475,
+            3.14485
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "by_depth",
+            "8",
+            "at_p"
+          ],
+          "within": [
+            0.195,
+            0.205
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "by_depth",
+            "10",
+            "value"
+          ],
+          "within": [
+            3.14475,
+            3.14485
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "by_depth",
+            "10",
+            "at_p"
+          ],
+          "within": [
+            0.195,
+            0.205
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "by_depth",
+            "20",
+            "value"
+          ],
+          "within": [
+            3.14475,
+            3.14485
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "by_depth",
+            "20",
+            "at_p"
+          ],
+          "within": [
+            0.195,
+            0.205
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "by_depth",
+            "40",
+            "value"
+          ],
+          "within": [
+            3.14475,
+            3.14485
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "by_depth",
+            "40",
+            "at_p"
+          ],
+          "within": [
+            0.195,
+            0.205
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "by_depth"
+          ],
+          "count": 39
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "summary",
+            "depths"
+          ],
+          "equals": 39
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "summary",
+            "least_at_one_ninth"
+          ],
+          "count": 4
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "summary",
+            "least_at_one_ninth",
+            0
+          ],
+          "equals": 2
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "summary",
+            "least_at_one_ninth",
+            3
+          ],
+          "equals": 5
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "summary",
+            "least_inside",
+            "shallowest"
+          ],
+          "equals": 6
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "summary",
+            "least_inside",
+            "deepest"
+          ],
+          "equals": 40
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "summary",
+            "least_inside",
+            "depths"
+          ],
+          "equals": 35
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "summary",
+            "least_inside",
+            "lowest_p"
+          ],
+          "within": [
+            0.185,
+            0.195
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "summary",
+            "least_inside",
+            "highest_p"
+          ],
+          "within": [
+            0.195,
+            0.205
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "summary",
+            "from_depth_7",
+            "depths"
+          ],
+          "equals": 34
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "summary",
+            "from_depth_7",
+            "lowest_value"
+          ],
+          "within": [
+            3.14475,
+            3.14485
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "summary",
+            "from_depth_7",
+            "highest_value"
+          ],
+          "within": [
+            3.14475,
+            3.14485
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "summary",
+            "from_depth_7",
+            "lowest_p"
+          ],
+          "within": [
+            0.195,
+            0.205
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "summary",
+            "from_depth_7",
+            "highest_p"
+          ],
+          "within": [
+            0.195,
+            0.205
+          ]
+        },
+        {
+          "file": "yardstick.json",
+          "at": [
+            "summary",
+            "largest_fall_from_one_depth_to_the_next"
+          ],
+          "within": [
+            0.0,
+            1e-9
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "script",
+      "id": "majority-gate-tree",
+      "what": "The read-once tree of majority gates, each one gate of 3 inputs, at depth 1 and 2: the chance that it is left live and the expected number of leaves left, counted over every restriction (27 and 19,683 of them) in exact fractions at four values of p, against the one-level map. The count uses no independence between subtrees and no symmetry between 0 and 1.",
+      "script": "majority_tree.py",
+      "seconds": 60,
+      "code": [
+        "majority_tree.py"
+      ],
+      "writes": [
+        "majority_tree.json"
+      ],
+      "expects": [
+        {
+          "file": "majority_tree.json",
+          "at": [
+            "values_of_p"
+          ],
+          "count": 4
+        },
+        {
+          "file": "majority_tree.json",
+          "at": [
+            "depth_1",
+            "restrictions"
+          ],
+          "equals": 27
+        },
+        {
+          "file": "majority_tree.json",
+          "at": [
+            "depth_1",
+            "live_is_q"
+          ],
+          "equals": true
+        },
+        {
+          "file": "majority_tree.json",
+          "at": [
+            "depth_1",
+            "leaves_left_is_e"
+          ],
+          "equals": true
+        },
+        {
+          "file": "majority_tree.json",
+          "at": [
+            "depth_2",
+            "restrictions"
+          ],
+          "equals": 19683
+        },
+        {
+          "file": "majority_tree.json",
+          "at": [
+            "depth_2",
+            "live_is_q"
+          ],
+          "equals": true
+        },
+        {
+          "file": "majority_tree.json",
+          "at": [
+            "depth_2",
+            "leaves_left_is_e"
+          ],
+          "equals": true
+        },
+        {
+          "file": "majority_tree.json",
+          "at": [
+            "depth_1",
+            "counted",
+            "1/2",
+            "leaves_left"
+          ],
+          "equals": "21/16"
+        }
+      ]
     }
   ]
 }

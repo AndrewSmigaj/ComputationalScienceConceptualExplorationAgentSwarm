@@ -49,8 +49,10 @@ Each step ends with its check, the step tier, a commit (files added by name), a 
   each model, a stop at 450,000 tokens, the thinking setting `high` and caps of 16,000 and 32,000 tokens on
   what a critic writes. All of that was Claude's own and is taken out. The three points below are as they
   stand now.
-- **How many:** as many as the trial's list comes to: 30 on the first pass, then the second pass on what
-  changed.
+- **Changed on 2026-12-30 by the owner's word (D23):** from step 6 on, the checking questions go to Opus 5.5
+  alone; Fable 5.2 is kept for conceptual exploration. So the second pass is asked of one model, not two.
+- **How many:** as many as the trial's list comes to: 30 on the first pass (15 to each model), then the
+  second pass on what changed (Opus 5.5).
 - **Tokens:** no ceiling. What each question took is reported, and the two models are set beside each other:
   what each caught and what each took.
 - **Settings:** every critic is asked at the thinking setting `high`, one below Claude's own (the owner's
@@ -106,6 +108,8 @@ docs/process/handing-in.md                                the process page, a dr
   only a claim's own fields, or only the text.
 - **D22 (2026-12-30):** no limit of Claude's making; it replaces what this plan said of counts, ceilings
   and critics' settings.
+- **D23 (2026-12-30):** the second pass is asked of Opus 5.5 alone; this changes "two models each" for
+  what is left of the trial.
 - **D17:** Fable 5.2 and Opus 5.5 only. **D18:** this plan first said that critics keep a setting of their
   own; D22 ends that.
 - **D13:** nothing posted, no task taken; the hub is only read. **D11:** the approved process page is not

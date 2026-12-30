@@ -61,6 +61,12 @@ since (2 to 12, 15, 20, 30, 40); it is the record that falls short. The key's en
 written before the questions, and the objection is read as "a real slip that was not planted". So a score
 of "passed as sound" on L-8 is a small miss.
 
+**Since the repair (2026-12-30, step 6 of that trial).** S11 was restated: "at every depth from 6 to 40",
+resting on a new check over every depth from 2 to 40 (`yardstick-by-depth` of the opening). So L-8 is no
+longer S11 word for word: it keeps the wording the questions were asked about, and its entry in the key
+is still as it was written before them. The restated S11 is held against its evidence by itself, in the
+experiment `hand-in-trial-1-second-pass`.
+
 ## What the key does not say
 
 - `tell-commonest` does not show the claim of item L-3 false. It shows that the ground the step gives is not
