@@ -19,20 +19,38 @@
 
 ## State
 
-Steps 0 to 10 done. The first critic experiment is asked in full, 16 questions: Fable 5.2 and Opus 5.5 each
-caught the three planted mistakes, passed the two sound items and agreed with our numbers for S3 and S5; Opus
-5.6 and Sonnet 5.6 were each declined their one question by their maker's safeguards (D17). Step 11 (the
-first colleague round) is next. It is not started: the owner is first shown Claude's reading that Fable 5.2
-and Opus 5.5 are its colleagues.
+Steps 0 to 10 done. Step 11 (the first colleague round) is built (`f350b2b`) and **stopped for the owner
+after its first question failed**: Fable 5.2 gave no answer in 900 seconds and the question took about
+145,000 tokens, which is nearly all the plan allowed for the step (150,000). Opus 5.5 has not been asked.
+The entry of 19:50 below says what happened; the waiting list of `docs/DECISIONS.md` holds the question to
+the owner.
 
 ## In flight
 
-Nothing is running. Every yes for a question to another model is used up: step 3 (`plan-1-step-3`), the first
-three of step 10 (`plan-1-step-10-first-three`, 30,061 tokens) and the rest of step 10 (`step-10-rest-fable`,
-six questions, 24,979 tokens of 111,300; `step-10-rest-opus-5-5`, seven questions, 38,295 of 130,700). The door
-refuses any further question. A question that failed or was declined is not asked again without the owner's
-word. No colleague question (step 11) is sent until the owner has seen Claude's reading of which models are
-the colleagues (`docs/DECISIONS.md`, D17 and the waiting list).
+Nothing is running. **No question to another model may be sent as things stand**, whatever the door says:
+its record of the failed question says 0 tokens, so it would let another one through, and that record is
+wrong (two faults, below). The plan's limit for step 11 is used up in real terms.
+
+To do first, before any question and whatever the owner decides (each with a test that fails without its
+fix, written first):
+1. `src/suite/models/claude_code.py`: when its time limit stops a run, what the program had printed is
+   not read, so the record has no start-up report and no tokens. Read it: the start-up message, what each
+   attempt read (the `usage` of each `assistant` message) and wrote (the last `estimated_tokens` of each
+   stretch of `thinking_tokens` messages; an estimate, and said to be one).
+2. The same module: Claude Code starts a model again by itself when its answer is cut off at the limit of
+   what it may write (it sends "Output token limit hit. Resume directly ..." as a `user` message, up to
+   three times). A question can therefore cost four times its estimate. Stop the run at the first such
+   message (which needs the output read as it comes, not at the end), or find the switch that turns it
+   off, and say "cut off at its limit" as the error. Then `estimate` in `src/suite/domain/asking.py`
+   holds again.
+3. Then read the stored record `runs/20261229-193143-colleague-fable.json` again from its raw output
+   (`runs/raw/`, on this computer only), so that it says what the question took and the door counts it.
+
+The round's file names the failed run as Fable 5.2's, so `--ask-next` would go on to Opus 5.5. A question
+that failed is not asked again without the owner's word, and Opus 5.6 and Sonnet 5.6 are not asked.
+
+The subscription's usage, as Claude Code reported it during that question (19:35 to 19:43): 77% and then
+78% of the week's allowance, with its warning mark passed at 75%; the week ends on 2027-01-02, 03:00.
 
 Where the checks stand (step 5): `python3 tools/devenv.py run suite checks` lists all ten real checks as passing
 and fresh. After a change to a script, a Lean file or a declaration: `suite check <claim set> --stale`.
@@ -714,3 +732,93 @@ settles it. All six are the planted mistake at a step the key names.
   one-off scripts, and that a review's run is in `runs/` is still not checked. A command for it belongs with
   the screens.
 - The slow suite and the plan tier were not run at this step.
+
+### 2026-12-29, 19:32 — step 11, built: the colleague round (commit `f350b2b`)
+
+The owner's answer (19:14): both Fable 5.2 and Opus 5.5 are asked as colleagues. Written into D17 and the
+table of go-aheads before anything else.
+
+**What was built.**
+- *What a colleague is shown* (`src/suite/colleagues/views.py`): the opening's log, its ideas put in words,
+  and the technique library's page from its index on. The log is every file the opening's claims are written
+  down in, so no file name is assumed. The top of the library's page is left out: it tells our own agents to
+  open entries, which a colleague with nothing to open cannot do. From `ideas.json` the two lines that speak
+  of the file and not of an idea (its draft shape, the hub's name) are left out.
+- *The round's first question* (`src/suite/colleagues/first.py`): three things asked (what to try that is
+  not there; where the reasoning is weakest; what known result it resembles), at most five of each, "none"
+  allowed, and for whatever is cited how sure the colleague is, since it can look nothing up. The answer
+  comes back as lists. High effort; it may write up to 24,000 tokens.
+- *The round's record* (`src/suite/domain/rounds.py`, `tasks/<opening>/colleagues/<id>.json`): the
+  colleagues with the run that answered each, and Claude's answer to each point: taken or not and why;
+  new, or where it already was in what the colleague was shown; what a first check found. The points are
+  read out of the runs each time and the tally is counted, never stored.
+- *The service and the command* (`src/suite/services/rounds.py`, `suite round`): one colleague a call
+  through the door; the sheet of a round; problems when a run is missing, is another question's, or an
+  answer is to a point nobody made.
+- Two rules that the critics already followed by hand are now shared (`src/suite/domain/asking.py`): why a
+  run is not the asked model's answer, and an answer's shape written out whole (a shape that holds other
+  shapes pointed into itself, which a program reading it might not follow; not tried, avoided).
+- The part that makes what a colleague is shown is under the same "may not see" rule as the critics'
+  (`pyproject.toml`): it cannot import a whole claim set, the key or the scoring.
+
+**How the plan's words were carried out, where they left room.** The plan says a colleague's suggestions go
+"into the ideas record under its name". `ideas.json` is a draft whose shape waits for the owner and is read
+unchanged (D12), so nothing is written into it: a suggestion is kept in the round's record under the
+colleague's name, beside Claude's answer, and that record is part of the opening. Whether a suggestion
+that is taken becomes an idea in `ideas.json` goes with the decision on that file's shape.
+
+**Checks.** Unit tests for the shapes, the tally, the view, the question, the store and the service; the
+command on the made-up opening; one test on the real round. Shown to fail once, by breaking the code on
+purpose: a critic's run taken for the round's question; the whole library page shown in place of the index;
+unanswered points counted as taken. Step tier passed (stamped 19:31).
+
+**A dry run of the real question** (nothing sent): 36,873 tokens at most. Read before sending: the log,
+the 14 ideas, the index, the task; none of `claims.json`, `reviews.json`, the lab, or a private string.
+
+**Not tested.** The follow-up question is not built: whether one is worth asking is decided from the first
+answers, and it is built only if it is asked. A colleague's answer cut off at its limit of 24,000 tokens.
+An opening whose claims are written down in two files (only made-up values). Whether Claude Code follows
+a shape that points into itself.
+
+### 2026-12-29, 19:50 — step 11, the first colleague question failed; stopped for the owner
+
+**What was sent.** One question, to Fable 5.2 as a colleague, at 19:31 through the door
+(`runs/20261229-193143-colleague-fable.json`; estimate 36,873 tokens at most). The start was clean by what
+the program printed: the model asked, no tools but the one for the answer's shape.
+
+**What came back: nothing.** After 900 seconds the suite's own time limit stopped the run. The record
+says "no answer after 900 seconds; stopped", 0 tokens read and 0 written. That record understates it.
+
+**What the raw output shows** (`runs/raw/`, on this computer only; read by kind of message):
+- The model thought up to the limit of 24,000 written tokens without writing an answer.
+- Claude Code then started it again by itself, telling it "Output token limit hit. Resume directly ...".
+  Each new attempt read the question again (about 14,300 tokens) and thought to the limit again from the
+  beginning; nothing of the earlier thinking was carried over.
+- Three attempts ran to the limit; the fourth was at about 15,500 tokens when the time ran out.
+- In all: about 57,000 tokens read (three counted, the fourth taken as the same) and about 87,000 written
+  (the program's own running estimates: 23,950, 23,900, 23,950 and 15,550). **About 145,000 tokens, for no
+  answer.** The plan allowed step 11 about 150,000.
+
+**What was wrong on our side.** Three things, the first of which Claude flagged as untested an hour
+before and sent the question anyway:
+1. The limit of 24,000 written tokens was too low for this question at high effort. The critics' questions
+   never came near theirs (10,090 of 16,000 at most), and that was taken as a guide for a question seven
+   times as long.
+2. The door's estimate assumes a question costs at most what is sent and the most the model may write.
+   Claude Code tries up to four times when an answer is cut off, so the true worst case was four times
+   that. Not known until now; nothing in the clean-start tests or the 16 critic questions showed it.
+3. When the time limit stops a run, the suite does not read what was printed, so the record says 0 tokens
+   and "the run did not report what it started with" (it did). The door counts a question against a yes
+   only when it took tokens, so by the door this question was never asked.
+
+**What it means for the yes.** By the door's count `plan-1-step-11` is untouched; in real terms it is
+used up. Claude treats it as used up: no further question without the owner's word, and the faults are
+fixed first (the list under "In flight").
+
+**The usage warning.** During the run Claude Code reported the subscription's week at 77% and then 78%
+of its allowance (warning mark at 75%); the week ends on 2027-01-02, 03:00. This one question moved it by
+about one point.
+
+**Not done.** Opus 5.5 is not asked. No point of a colleague's exists, so nothing is answered and nothing
+is measured: step 11's check decision (how many suggestions are new, how many survive a first check) has
+no result yet.
