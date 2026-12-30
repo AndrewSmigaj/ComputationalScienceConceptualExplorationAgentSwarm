@@ -19,29 +19,33 @@
 
 ## State
 
-Steps 0 to 10 done. Step 11 (the first colleague round) is built (`f350b2b`); its first question, to Fable
-5.2, brought no answer (the entry of 19:50). The owner then decided how a colleague is to work (D18,
-2026-12-29, 21:09): as Claude itself does, at the thinking setting `xhigh` and with no limit of Claude's on
-what it may write; and that both colleagues are asked, Opus 5.5 once and Fable 5.2 once more. The three
-faults the first try showed are mended (the entry of 21:28 below).
+Steps 0 to 11 done. The first colleague round (step 11) is asked and answered: Opus 5.5 and Fable 5.2 gave
+14 points each, Claude answered all 28 in `tasks/475edf736ec8/colleagues/round-1.json` with a first check of
+23 of them, and five statements (S2, S3, S6, S7, S9) now carry open objections in
+`tasks/475edf736ec8/reviews.json` (the entry of 22:11 below). What is left of the plan: the plan tier and
+its report.
 
 ## In flight
 
-Being asked, one at a time, under the yes `step-11-as-claude-works` (`config/yes.toml`; one question to
-each of the two, no token ceiling, no follow-up): first Opus 5.5
-(`suite round tasks/475edf736ec8 round-1 --ask-next --yes step-11-as-claude-works`), then Fable 5.2 once
-more (`... --ask-again fable --yes step-11-as-claude-works`). Each can take at most about 141,000 tokens
-(about 13,000 read and the model's own maximum of 128,000 written); a reply cut off even there ends the
-run and is not started again. If either fails or is declined it is not asked again without the owner's
-word. Then: Claude answers every point in `tasks/475edf736ec8/colleagues/round-1.json`, writes a weak place
-that stands into `reviews.json`, and the round is measured.
+Nothing is being asked, and every yes is used up (`config/yes.toml`). Next: the plan tier
+(`python3 tools/verify.py --tier plan`, its slow suite through `mlock heavy`) and the report
+`docs/testing/reports/research-suite-1.md`.
 
-`suite round tasks/475edf736ec8 round-1` says where the round stands. Opus 5.6 and Sonnet 5.6 are not
-asked (D17).
+`suite round tasks/475edf736ec8 round-1` prints the round: each colleague's points, Claude's answer to each
+and the tally. Opus 5.6 and Sonnet 5.6 are not asked (D17).
 
-The subscription's usage, as Claude Code reported it during the first question (19:35 to 19:43): 77% and
-then 78% of the week's allowance, with its warning mark passed at 75%; the week ends on 2027-01-02, 03:00.
-If a usage limit is met, the work stops and is reported.
+What round 1 leaves to do on the opening itself (Claude's list; no plan covers it yet): restate S7 from the
+merge search, S6's headline ("towers as written, of gates of at most 5 variables"), S2's third number as
+conditional on the sibling's open value, and S3 with the draft finding so that 3.1448 and 1.6 are labelled as
+properties of the window and the constant; reword R-3 as a one-sided bound, R-10 with its reading as a gauge
+and the known bounds, R-11 with the threshold found. Then the computations taken: the weighted bound for the
+one gate left between floor and ceiling, the per-gate inequality over the other gates, the pair inequality
+of fable/try/2, the proof of fable/try/3 written out. The sources to open first are on the owner's waiting
+list in `docs/DECISIONS.md`.
+
+The subscription's usage, as Claude Code reported it at the end of the last question (21:59): 81% of the
+week's allowance, status "allowed, with a warning"; the week ends on 2027-01-02, 03:00. If a usage limit is
+met, the work stops and is reported.
 
 Where the checks stand (step 5): `python3 tools/devenv.py run suite checks` lists all ten real checks as passing
 and fresh. After a change to a script, a Lean file or a declaration: `suite check <claim set> --stale`.
@@ -53,7 +57,8 @@ a table or a script it says what no longer has its source.
 Where trust stands (steps 7 and 8): `python3 tools/devenv.py run suite status` gives every claim's four answers
 beside its typed label, and `suite show <claim set> <claim>` one claim in full. Two claims have been looked at by critics, in the blind
 forecasts of step 10 (`tasks/475edf736ec8/reviews.json`): S5 shows "attacked, nothing open" and S3 "attacked
-in part, nothing open", because its forecast was of two of its numbers. No other claim has been attacked. Five differences wait for a person: R-6 (against S1 and S3), R-12 (S2), R-2 (S4)
+in part, nothing open", because its forecast was of two of its numbers. Since step 11 five statements (S2, S3,
+S6, S7, S9) show "an open objection", each from a colleague's point that a first check bore out. Five differences wait for a person: R-6 (against S1 and S3), R-12 (S2), R-2 (S4)
 and R-1 (S8) are typed "checked" where the evidence recorded for the claim comes to "partly checked". Either
 the evidence entries understate what the scripts cover (they are Claude's reading of the logs), or the typed
 word overstates; not changed.
@@ -101,7 +106,7 @@ makes (about 8 minutes and a compiled C program); the trace lists them as given,
 - [x] 8 Command line
 - [x] 9 The planted-error set
 - [x] 10 The first critic experiment (16 questions; the rest by Fable 5.2 and Opus 5.5, D17)
-- [ ] 11 The first colleague round
+- [x] 11 The first colleague round (Opus 5.5 and Fable 5.2, D17 and D18)
 - [ ] The plan tier and its report in `docs/testing/reports/`
 
 ## Entries
@@ -857,3 +862,91 @@ and answer shape as the first try.
 against a made-up program that prints the real program's messages); whether Claude Code accepts 128,000
 as the most a model may write or lowers it by itself (its own text says it may lower a limit the service
 rejects); a cut inside the answer's own words, of which the program prints no running count.
+
+### 2026-12-29, 22:11 — step 11 done: both colleagues answered; every point answered, most with a first check
+
+**The questions** (both under the yes `step-11-as-claude-works`, at `xhigh`, free to write 128,000 tokens;
+no follow-up):
+
+| Colleague | Sent, ended | Tokens read | Tokens written | Seconds | Points |
+|---|---|---|---|---|---|
+| Opus 5.5 | 21:29, 21:40 | 14,268 | 73,562 | 640 | 14 (4 to try, 5 weak places, 5 known results) |
+| Fable 5.2, second try | 21:41, 21:59 | 14,268 | 104,295 | 1,003 | 14 (4, 5, 5) |
+
+Neither reply was cut off. With the first try that brought no answer (at least 130,388 tokens, about
+145,000), the questions of step 11 took about 351,000 tokens; the plan had said about 50,000 and at most
+about 150,000. The difference is D18 (a colleague thinks as long as Claude does) and the lost first try.
+
+**A fault found and mended.** Both runs were reported as "not clean" (and `suite round --ask-next` ended
+with code 1) for one reason: "it read 14268 tokens, and a clean start reads at most 12873". Nothing else was
+loaded; the door's bound was wrong. It counted three characters a token and called that generous; over the
+questions in `runs/` a token took 2.6 to 2.7 characters, and the carrier's allowance of 1,300 tokens (it uses
+about 900) had hidden it for the short questions. Test first: the characters and tokens of every clean start
+in the log, as a table (`tests/models/test_claude_code.py`), failed for the colleague question; the bound is
+now 2.5 characters a token, said to be measured and not known (`src/suite/domain/asking.py`). Both runs now
+read as clean. The run of step 10 that really read twice its text is still found.
+
+**What came, and Claude's answers** (`suite round tasks/475edf736ec8 round-1`):
+
+| Colleague | Points | New | Already here | Taken | First check: survives | fails | not checked |
+|---|---|---|---|---|---|---|---|
+| Opus 5.5 | 14 | 12 | 2 (S2's caveat in the log; R-10's inequality) | 12 | 11 | 1 | 2 |
+| Fable 5.2 | 14 | 14 | 0 | 13 | 11 | 0 | 3 |
+
+- **Both found the same weak places**, and the first checks bear them out: S7's comparison is decided by the
+  cap of 5 variables from 9 leaves on (the read-once side is at 1.9102 there, above the most any function of
+  5 variables has, 1.875); S6 is about towers as written, at one bias, from gates of at most 5 variables;
+  R-3 runs one way only; the yardstick numbers 3.1448 and 1.6 and S9's place 298 are properties of the
+  window, the constant and the 5-leaf charge. Opus 5.5 alone: S2's third number rests on the sibling
+  question's open value. Fable 5.2 alone: R-11 is wrong as stated.
+- **Twelve of Opus 5.5's fourteen points and ten of Fable 5.2's are also the other's.** Only Opus 5.5: S2 and the sibling; the
+  log-periodic structure (its use of it failed). Only Fable 5.2: a potential for all monotone functions
+  (try/2); a proof sketch that the influence form of the conjecture holds for formulas with few repeated
+  variables (try/3, which holds step by step by hand); the correction of R-11; the amplification literature
+  with the inequality in a form that can be computed; Mossel and O'Donnell. Under D15 the agreement of two
+  colleagues raises no trust; it is reported as overlap only.
+- **Whether the same model as Claude adds as much as a different one:** here it added at least as much.
+  What only Fable 5.2 brought includes the one proof sketch and the one correction of an idea of Claude's,
+  both borne out; it also wrote 42% more. One round on one opening: a first look, not a rate.
+- **One point failed its first check:** Opus 5.5's reading that the fixed window reads off a log-periodic
+  oscillation. The amplitude does repeat with period ln 1.5 but swings by 1.6 parts in a million.
+
+**First checks made** (scripts kept in `tasks/475edf736ec8/colleagues/round-1-checks/`, run with the
+system Python; none is a declared check of a claim yet):
+
+- `first_checks.py` A: the yardstick is 1.6000 at every depth with constant 1; counting a majority gate as
+  3 inputs M_2 scores 1.9233 at depth 2 (2.3154 with 5 leaves; the table's best is 2.0948).
+- B: the two-line map for a lean in the fixed values, iterated 200 levels: the formula stays live for a lean
+  of 0.01, 0.1, 0.3 times p and becomes constant for 1, 3, 10 times p, at p = 0.01 and 0.001.
+- C: the entropy form of Boppana's inequality on a grid: AND gives 1.000000 at 0.618 (the theorem's
+  equality); majority of 3 with its 5-leaf formula gives at most 0.9945.
+- D: a floor for any formula of a tower (the square of the spectral norm of the matrix joining 0-inputs to
+  1-inputs at distance 1, which multiplies up a tower): of the 34 stored towers of a repeating gate, 32 have
+  their floor at or above 3.2706; 2 (the gate (a|d)&((a&e)|(b&c)) and its dual) have 3.2530 under a ceiling
+  of 3.8860.
+- `merges.py`: one pair and two pairs of leaves made equal in the 12 best read-once formulas, 5 to 11
+  leaves: read-once stays ahead at every size (1.9258 against 1.9492 at 10, 1.9766 against 2.0381 at 11); it
+  finds repeating formulas the 5-variable table missed (1.6875 at 7 leaves, 1.75 at 8, 1.8438 at 9).
+- `amplitude.py` (mpmath, 40 digits): the amplitude's swing, and 3.1448 at p = 0.1984 reproduced without
+  the opening's own script.
+- Five web searches, summaries only, no source opened: Valiant's n^5.3 and the n^2 lower bound for majority;
+  Laplante, Lee and Szegedy; Derrida, Itzykson and Luck; Garban, Pete and Schramm; a 2018 report said to
+  state the link between the monotone shrinkage exponent and the formula size of majority.
+
+**Written down:** 28 answers in `colleagues/round-1.json`; 9 reviews by a colleague, each with one open
+objection, in `reviews.json` (two each for S7, S6, S9, S3, one for S2). No suggestion was added to
+`ideas.json` (its shape waits for the owner). No statement was reworded: `suite status` shows the five as
+"an open objection" until they are.
+
+**Check decision carried out:** `measurement` (the two tables above). For the mended bound: `unit`, the new
+test seen to fail before the fix (12,873 allowed against 14,268 read). Step tier passed.
+
+**Not tested / not done:** the answers and objections were written by a one-off script through the suite's
+shapes; no command of the suite writes a response or a review yet. Five points have no first check (three
+sources not looked up, the atlas test of fable/try/2, the percolation figures). No source was opened, so
+every citation is a model's memory or a search summary. The first checks are grids and floating point, not
+proofs: the entropy inequality is not checked near the corners finer than a 199-point grid; the floor is
+the unweighted bound, on the 40 stored towers only, not on all 208 gates; the merge search stops at 11
+leaves and two merges. The identity fable/weak/1 gives for a merge's effect was not checked by itself. That
+the bound multiplies under composition is from memory (two models' and Claude's). The 2.5 characters a
+token is measured on the 20 answered questions in the log; a denser one would again be called not clean.

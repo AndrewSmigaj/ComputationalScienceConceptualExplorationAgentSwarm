@@ -17,8 +17,11 @@ from pydantic import BaseModel, ValidationError
 from suite.domain.private import MARK, hits
 from suite.domain.shapes import Record
 
-# A token is at least about three characters of English or mathematics, so this never counts too few.
-CHARS_PER_TOKEN = 3
+# How few characters of our text a token may stand for. Measured, not known: over the questions in runs/ a
+# token took 2.6 to 2.7 characters (tables, numbers and ids take the fewest), and three characters a token
+# counted a real question too few. A denser text than any asked so far would be counted too few again, and
+# its run would then say that it read more than a clean start may.
+CHARS_PER_TOKEN = 2.5
 
 
 class Role(StrEnum):

@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 
 from suite.domain import cleanstart
-from suite.domain.asking import NO_RESULT, Effort, Status, Usage, start_findings
+from suite.domain.asking import NO_RESULT, Effort, Status, Usage, start_findings, tokens_sent_at_most
 from suite.domain.private import redacted
 from suite.models.claude_code import CARRIER, CUT_OFF, ClaudeCode, read_output, started_again
 from tests.support import a_question, a_record
@@ -417,3 +417,24 @@ def test_a_question_declined_with_nobody_in_the_models_place_is_an_answer_with_a
 def test_without_a_table_by_model_the_usage_is_the_runs_own() -> None:
     result = {"type": "result", "subtype": "success", "usage": {"input_tokens": 7, "output_tokens": 5}}
     assert read_output(json.dumps(result)).usage == Usage(input=7, output=5)
+
+
+# What clean starts really read, from the log of questions (runs/): the characters of our text and answer
+# shape, and the tokens the model's maker counted, the carrier's own text included.
+MEASURED = [
+    (1515, 1527),  # the door's probes
+    (2084, 1713),  # the critics' questions, shortest to longest
+    (2789, 2049),
+    (4148, 2613),
+    (4157, 2621),
+    (4581, 2628),
+    (4704, 2670),
+    (6319, 3278),
+    (34719, 14268),  # a colleague's question: tables, numbers and ids, about 2.6 characters a token
+]
+
+
+@pytest.mark.parametrize(("characters", "read"), MEASURED)
+def test_no_clean_start_in_the_log_read_more_than_a_clean_start_may(characters: int, read: int) -> None:
+    question = a_question(system="s" * (characters - 1), prompt="p")
+    assert tokens_sent_at_most(question, CARRIER) >= read

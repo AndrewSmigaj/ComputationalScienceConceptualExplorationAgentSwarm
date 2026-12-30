@@ -5,10 +5,232 @@
   "questions": [
     {
       "model": "fable",
-      "run": "20261229-193143-colleague-fable"
+      "run": "20261229-214144-colleague-fable",
+      "earlier": [
+        "20261229-193143-colleague-fable"
+      ]
     },
     {
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261229-212911-colleague-opus-5-5"
+    }
+  ],
+  "responses": [
+    {
+      "point": "opus-5-5/try/1",
+      "taken": "taken",
+      "why": "It closes a gap in S6: a tower is charged the size it is written with, while any formula of the tower's function counts. Formula size is at least the square of the adversary bound and that bound multiplies up a tower, so each gate gets a floor beside its ceiling. Same suggestion as fable/try/4. Next on this opening: the weighted bound for the one gate left in between, and the gates beyond the 40 towers that are stored.",
+      "novelty": "new",
+      "first_check": "survives a first check",
+      "found": "colleagues/round-1-checks/first_checks.py, part D, with the simplest bound of this kind (the 0/1 matrix joining 0-inputs to 1-inputs at distance 1). Of the 40 towers kept in towers.json, 34 are of a gate that repeats a variable: for 32 the floor is at or above 3.2706, so no formula for those towers beats read-once; for 2 (the gate (a|d)&((a&e)|(b&c)) and its dual) the floor is 3.2530 under a ceiling of 3.8860. That is the lead the colleague described. By hand the bound gives 3.419 for majority of 3 and 3.2706 for the AND/OR gate, as it says. Not run: the weighted bound (a semidefinite program); the gates not stored."
+    },
+    {
+      "point": "opus-5-5/try/2",
+      "taken": "taken",
+      "why": "The first test of R-4 that the cap of 5 variables does not decide. Same as the settling step of fable/weak/1. By fable/try/3 a formula one or two merges from read-once can test the sharp bound only, not the exponent; it is kept for what it is. Next: more leaves, more merges, and the seeds named here.",
+      "novelty": "new",
+      "first_check": "survives a first check",
+      "found": "colleagues/round-1-checks/merges.py: from the 12 best read-once formulas at each size, every pair of leaves made one variable, and every two pairs, 5 to 11 leaves. Read-once stays ahead at every size (1.9258 against 1.9492 at 10 leaves, 1.9766 against 2.0381 at 11). It reproduces the stored table at 5 and 6 leaves (1.5, 1.5625) and finds repeating formulas the 5-variable table could not hold: 1.6875 at 7 leaves (table 1.625), 1.75 at 8 (1.625), 1.8438 at 9 (1.75). Not run: 12 leaves and more, three or more merges, starts below the best 12, the bridge and the Hex seeds."
+    },
+    {
+      "point": "opus-5-5/try/3",
+      "taken": "taken",
+      "why": "It would turn S6 from a table of towers into a statement about every formula built from small gates on separate blocks, at any mixture of biases. Same idea as fable/try/1, which gives it in a form that could be computed at once. The colleague's own potential, from the read-once frontier, comes after that.",
+      "novelty": "new",
+      "first_check": "survives a first check",
+      "found": "colleagues/round-1-checks/first_checks.py, part C, in the entropy form of fable/try/1: majority of 3 with its 5-leaf formula passes on a grid of 199 points a side (largest ratio 0.9945, at the corner where the gate is a wire; 0.9377 on the diagonal), and AND comes out at 1.000000 at 0.618, as the theorem says. The colleague's own potential was not computed."
+    },
+    {
+      "point": "opus-5-5/try/4",
+      "taken": "taken",
+      "why": "R-10 states this inequality and reads it one way only. Read the other way it measures how hard the conjecture is: a proof would be a new lower bound for majority. That reading goes into R-10, with the bounds. Same as fable/known/5.",
+      "novelty": "already in the ideas",
+      "where": "R-10 (the same inequality, read in one direction)",
+      "first_check": "survives a first check",
+      "found": "By hand: restricting majority on n inputs with a constant p leaves, up to a drift of order sqrt(n), a majority on about pn inputs, so shrinkage with exponent g gives L(n) at least p^-g L(pn)/C, and repeating it gives n^(g - o(1)); with g = 2 it gives back n^2. A search (summaries only, no source opened): the best lower bound for majority is still of order n^2, for monotone formulas too, and Valiant's n^5.3 the best upper bound; a 2018 report (ECCC TR18-160, on cubic formula lower bounds by composition with majority) is said to state this very link with the monotone shrinkage exponent. That report is the one to open first."
+    },
+    {
+      "point": "opus-5-5/weak/1",
+      "taken": "taken",
+      "why": "S7 says less than it reads. It is written into reviews.json as an open objection, and S7 is to be restated from the merge search. Same point as fable/weak/1.",
+      "novelty": "new",
+      "first_check": "survives a first check",
+      "found": "towers.json: the read-once best is 1.9102 at 9 leaves, above 1.875, which is the influence of majority of 5 and so the most a monotone function of 5 variables can have; from 9 leaves on the cap decides the comparison. colleagues/round-1-checks/merges.py then finds repeating formulas on 6 and 7 variables that the table missed (1.6875 at 7 leaves, 1.75 at 8), still under read-once."
+    },
+    {
+      "point": "opus-5-5/weak/2",
+      "taken": "taken",
+      "why": "The headline is to say 'among towers as written, of gates of at most 5 variables'. Open objection to S6 in reviews.json. Only part (a), larger gates, was already in the log under what was not checked. Same point as fable/weak/4.",
+      "novelty": "new",
+      "first_check": "survives a first check",
+      "found": "towers.py charges a tower L(g)^k leaves, the size of the tower as written (its own header says so). colleagues/round-1-checks/first_checks.py, part D, shows the two can differ: for one gate a floor for any formula is 3.2530 against 3.8860 as written. The towers at a bias other than 1/2 are held there by assumption, as the colleague says."
+    },
+    {
+      "point": "opus-5-5/weak/3",
+      "taken": "taken",
+      "why": "R-3's 'the open question becomes' is to read 'a necessary condition is', and the summary's 'agrees with a conjecture' is to say that the search closes one route to a counterexample and supports nothing more. No statement S1 to S10 carries the overreach (S5 itself stands), so this is a correction to R-3 and to the summary, not an objection in reviews.json. Same point as fable/weak/2.",
+      "novelty": "new",
+      "first_check": "survives a first check",
+      "found": "By hand: S5 with shrinkage of exponent G and an additive term forces influence at most a constant times L^(1/G) (take p near L^(-1/G)); that is the one direction there is. Nothing in the log or in the two papers opened gives the converse."
+    },
+    {
+      "point": "opus-5-5/weak/4",
+      "taken": "taken",
+      "why": "Open objections to S9 and to S3 in reviews.json. The draft finding is to lead with 3.9694 and to label 3.1448 and 1.6 as properties of the window and the constant. Same point as fable/weak/3. The colleague's explanation of the moving sharp point is not taken: it fails the check.",
+      "novelty": "new",
+      "first_check": "survives a first check",
+      "found": "S9's own table gives a read-once formula 2.0948 where read-once formulas have at least 3.27, so at depth 2 the yardstick is not an exponent. colleagues/round-1-checks/first_checks.py, part A: with constant 1 the yardstick is 1.6000 at every depth. One part fails: the limit amplitude size/(L p^3.969) does repeat with period ln 1.5 as p falls, but swings by 1.6 parts in a million, 28.874123 to 28.874170 (colleagues/round-1-checks/amplitude.py, 40 digits). It cannot be why the sharp point moves to 0.198; that comes from the constant 3 and from the amplitude falling from 28.87 at small p to 1 at p = 1."
+    },
+    {
+      "point": "opus-5-5/weak/5",
+      "taken": "taken",
+      "why": "Sharper than the log: S2 says the size rule was not confirmed at 9 variables; the colleague shows that this is the sibling question's open value, so the number is conditional on an open question and S2 is to say so. Open objection to S2 in reviews.json.",
+      "novelty": "already in the log",
+      "where": "S2 ('not on the 9-variable case')",
+      "first_check": "survives a first check",
+      "found": "By arithmetic: the rule gives 2(5+5+5) - 5 = 25 leaves for M_2, and the log's own line on sibling c623696b0fb7 has two levels between 16 and 25, open."
+    },
+    {
+      "point": "opus-5-5/known/1",
+      "taken": "taken",
+      "why": "S4's 'checked by script on all 208 gates' is to be labelled a check of the program against a theorem, and the library entry tower-exponent-from-slope is to name the identity. Claude knows it from memory as well, which is no check; fable/known/4 cites the same. No source was looked up in this round.",
+      "novelty": "new"
+    },
+    {
+      "point": "opus-5-5/known/2",
+      "taken": "taken",
+      "why": "It names where S3's lower end 3.419 comes from, and it is what opus-5-5/try/1 and fable/try/4 rest on. The library gets an entry for the method once Laplante, Lee and Szegedy's paper has been opened.",
+      "novelty": "new",
+      "first_check": "survives a first check",
+      "found": "A search (summaries only): Laplante, Lee and Szegedy's paper is found and is said to show that the square of the adversary quantity is a lower bound on formula size, generalising Khrapchenko's bound; Reichardt and Spalek's algorithm is said to be optimal for the balanced majority-of-3 formula, the figure 2^k not in the summary. By hand: majority of 3 has adversary bound at least 2 (each input with two ones is one flip away from two inputs with one, and back). That the bound multiplies under composition was not looked up."
+    },
+    {
+      "point": "opus-5-5/known/3",
+      "taken": "taken",
+      "why": "R-10's cap is weaker than the read-once cap already in hand; its worth is the reading of opus-5-5/try/4. R-10 is to cite these bounds.",
+      "novelty": "new",
+      "first_check": "survives a first check",
+      "found": "A search (summaries only, no source opened): Valiant's n^5.3 is the best upper bound for monotone formulas of majority and n^2 the best lower bound. Boppana's optimality result and Radhakrishnan's bound were not looked up."
+    },
+    {
+      "point": "opus-5-5/known/4",
+      "taken": "not taken",
+      "why": "Nothing in the run changes: the amplitude's swing is under two parts in a million. The name of the structure is kept here for the library entry similarity-variable when it is next edited.",
+      "novelty": "new",
+      "first_check": "fails a first check",
+      "found": "What the colleague drew from it fails: colleagues/round-1-checks/amplitude.py (40 digits) finds the limit amplitude periodic in ln p with period ln 1.5, as the cited structure says, but it swings by 1.6 parts in a million (28.874123 to 28.874170), so a fixed window does not read off an oscillation, and the sharp point moves for another reason (see opus-5-5/weak/4). The colleague had said it had not checked. The paper itself is found by a search (summary only): Derrida, Itzykson and Luck 1984, on hierarchical lattices a power law is multiplied by a periodic function of the logarithm."
+    },
+    {
+      "point": "opus-5-5/known/5",
+      "taken": "not taken",
+      "why": "R-9 stays parked (rank 10); the figures are kept with it for when it is taken up. The arithmetic holds given the exponent (n^2 cells, each pivotal with chance n^(-5/4), give N^(3/8), and that beats a tree only for a formula under N^1.23). A search found the paper of Garban, Pete and Schramm but not the figures, so they are two models' memory (fable/known/2 gives the same) and not checked.",
+      "novelty": "new"
+    },
+    {
+      "point": "fable/try/1",
+      "taken": "taken",
+      "why": "It would turn S6 from a table of towers into a statement about every formula built from AND, OR and the gate on separate blocks, at any mixture of biases. Same idea as opus-5-5/try/3. Next: the loop over the other gates, and Boppana's paper opened for the exact inequality, which is from the colleague's memory.",
+      "novelty": "new",
+      "first_check": "survives a first check",
+      "found": "colleagues/round-1-checks/first_checks.py, part C: majority of 3 with its 5-leaf formula passes on a grid of 199 points a side (largest ratio 0.9945, at the corner where the gate is a wire; 0.9377 on the diagonal, the colleague's 0.94). The calibration holds: AND gives 1.000000 at 0.618. Not done: the other gates; anything finer than a grid near the corners, where the ratio tends to 1."
+    },
+    {
+      "point": "fable/try/2",
+      "taken": "taken",
+      "why": "A sharper form of R-4: one inequality with a yes or a no on every pair of functions, in place of a comparison of table maxima. Queued after the floors and the per-gate inequality. Its first step needs the atlas of 7,579 functions read in and was not made in this round.",
+      "novelty": "new"
+    },
+    {
+      "point": "fable/try/3",
+      "taken": "taken",
+      "why": "A proof for a restricted class, which R-4 asked for, and a handle for R-14, which had none. It says where a counterexample must be (more than about L^0.61 repeated variables) and that a formula a merge or two from read-once, as in S7 and in merges.py, tests the sharp bound and not the exponent. To be written out in full and, if it stands, made a statement with its own check.",
+      "novelty": "new",
+      "first_check": "survives a first check",
+      "found": "By hand, step by step: with the r repeated variables fixed the rest is read-once of size at most L, so the other variables' influence, averaged over the 2^r settings, is at most C L^(1/3.27) (the bound of Impagliazzo and Kabanets the log cites, source opened); the repeated variables' influences are degree-1 Fourier coefficients of a monotone function, whose squares sum to at most 1, so together at most sqrt(r). The sketch holds. Not checked: that the bound is attained, which the colleague only believes."
+    },
+    {
+      "point": "fable/try/4",
+      "taken": "taken",
+      "why": "Same suggestion as opus-5-5/try/1; this one's first step is the one that was run.",
+      "novelty": "new",
+      "first_check": "survives a first check",
+      "found": "colleagues/round-1-checks/first_checks.py, part D, exactly the step named: of 34 stored towers of a repeating gate, 32 have their floor at or above 3.2706 and 2 (one gate and its dual) have 3.2530 under a ceiling of 3.8860. Those two are the 'honest residue' and go to the weighted bound next. By hand: majority of 5 gives 2 ln 3/ln 1.875 = 3.50, as the colleague says."
+    },
+    {
+      "point": "fable/weak/1",
+      "taken": "taken",
+      "why": "Same point as opus-5-5/weak/1, with one thing more: the table is incomplete already at 7 and 8 leaves. Open objection to S7 in reviews.json.",
+      "novelty": "new",
+      "first_check": "survives a first check",
+      "found": "colleagues/round-1-checks/merges.py ran the settling step named here for 5 to 11 leaves: read-once stays ahead at every size, by 1.2% at 10 leaves and 3% at 11. It confirms that the table misses formulas at 7 and 8 leaves (1.6875 and 1.75 against the table's 1.625). The colleague's identity for what a merge does to each variable's influence was not checked by itself."
+    },
+    {
+      "point": "fable/weak/2",
+      "taken": "taken",
+      "why": "Same point as opus-5-5/weak/3 and answered there: R-3 becomes a one-sided bound and the summary says so.",
+      "novelty": "new",
+      "first_check": "survives a first check",
+      "found": "By hand: the two directions quoted in R-3 are one inequality (exponent at most the reciprocal of the influence exponent); nothing shown gives shrinkage from a bound on influence."
+    },
+    {
+      "point": "fable/weak/3",
+      "taken": "taken",
+      "why": "Same point as opus-5-5/weak/4, with two computations that settle it. Open objections to S9 and S3 in reviews.json; the note to the lead is to give the table under both ways of charging a gate.",
+      "novelty": "new",
+      "first_check": "survives a first check",
+      "found": "colleagues/round-1-checks/first_checks.py, part A: counting a majority gate as 3 inputs, M_2 scores 1.9233 at depth 2, below the table's best of 2.0948 (the colleague's 1.92); with constant 1 the yardstick gives 1.6000 at depth 2, 3, 6 and 10. Not computed: where M_2 would stand among the 625 under that charge, since the other formulas with majority gates move too."
+    },
+    {
+      "point": "fable/weak/4",
+      "taken": "taken",
+      "why": "Same point as opus-5-5/weak/2, with one thing more: a 5-variable gate can only win at bias 1/2 with at most 7 leaves, so the search saw a thin slice. Open objection to S6 in reviews.json.",
+      "novelty": "new",
+      "first_check": "survives a first check",
+      "found": "As for opus-5-5/weak/2 (colleagues/round-1-checks/first_checks.py, part D). The arithmetic of part (c) holds: 1.875^3.27 = 7.8."
+    },
+    {
+      "point": "fable/weak/5",
+      "taken": "taken",
+      "why": "R-11 as stated is wrong: the formula collapses only when the lean is of the order of p or more. R-11 is to be corrected and its 'next check' is done. It is an idea and no statement S1 to S10, so it is not an objection in reviews.json.",
+      "novelty": "new",
+      "first_check": "survives a first check",
+      "found": "By hand: both lines of the colleague's map re-derived from the three states of a child (live, fixed to 1, fixed to 0) and they hold. colleagues/round-1-checks/first_checks.py, part B: after 200 levels the formula is live with chance 1 and the lean gone for a lean of 0.01, 0.1 and 0.3 times p, and constant for 1, 3 and 10 times p; the same at p = 0.01 and at p = 0.001."
+    },
+    {
+      "point": "fable/known/1",
+      "taken": "taken",
+      "why": "It names the problem these statements are: amplification, where 'largest influence of a monotone formula of a given size' and 'smallest monotone amplifier' are one question. The library entry tower-exponent-from-slope is to carry the entropy form once Boppana's paper has been opened.",
+      "novelty": "new",
+      "first_check": "survives a first check",
+      "found": "colleagues/round-1-checks/first_checks.py, part C, reproduces what the remembered form predicts for AND: equality at the golden-ratio bias. A search (summary only) confirms Valiant's n^5.3. Boppana's paper and Dubiner and Zwick's were not opened, so the exact form of the inequality is still from memory."
+    },
+    {
+      "point": "fable/known/2",
+      "taken": "not taken",
+      "why": "R-9 stays parked (rank 10). If the paper is as remembered, R-9's frame collision is already in print and it is the first thing to read when R-9 is taken up. Not looked up in this round; the percolation figures agree with opus-5-5/known/5, which is two models' memory and no check.",
+      "novelty": "new"
+    },
+    {
+      "point": "fable/known/3",
+      "taken": "taken",
+      "why": "If it is as remembered, R-5 is their computation with another price (formula size in place of the number of variables), and their better cells are inputs for towers.py beyond 5 variables. To be opened before R-5 is extended. Not looked up in this round.",
+      "novelty": "new"
+    },
+    {
+      "point": "fable/known/4",
+      "taken": "taken",
+      "why": "S5 gets its one-line proof, and candidate check 4 (S5 in Lean) drops down the list: it would buy little. S4's script check is to be labelled a check against a theorem (as opus-5-5/known/1).",
+      "novelty": "new",
+      "first_check": "survives a first check",
+      "found": "By hand: a variable left free keeps, on average over the rest of the restriction, exactly its influence, so the expected influence after restriction is p times the influence before; and a function's influence is at most the number of variables it depends on, so at most its formula size. That is S5. The citations were not looked up."
+    },
+    {
+      "point": "fable/known/5",
+      "taken": "taken",
+      "why": "Same reading as opus-5-5/try/4: any proof of an exponent above 2 for all monotone formulas is a new lower bound for majority, so a proof for a class is cheap only if the class holds no good majority formula. It also names S3's 2.7095.",
+      "novelty": "new",
+      "first_check": "survives a first check",
+      "found": "A search (summaries only): n^5.3 above and n^2 below for monotone formulas of majority, and a 2018 report said to state the link with the monotone shrinkage exponent. By arithmetic ln 3/ln 1.5 = 2.7095. Gupta and Mahajan's paper was not looked up."
     }
   ]
 }
