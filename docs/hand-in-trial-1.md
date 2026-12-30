@@ -39,6 +39,21 @@ as it stood and its repaired version are shown beside the same evidence and diff
 The key (`critic-lab/keys/key.json`) needs a kind of mistake that is in the statement and at no step; the
 key's record and its scoring (`against_key`) expect a step today.
 
+How step 4 is to be built (Claude's design, not yet built):
+
+- `suite.domain.keys`: a fourth kind of mistake, "says more than its evidence covers", which names no step;
+  a planted mistake may name its telling check as declared in another claim set (`declared_in`, as evidence
+  does), so that each item as it stood points at the opening's check that bore its objection out
+  (`round-1-first-checks`, `one-repeat`, `round-1-merges`, `argued-steps`) and no script is copied.
+  `suite.domain.experiments.against_key`: an objection read as the planted mistake is "caught" when the key
+  names no step. `suite validate` says when such a check is not declared there.
+- The nine items copy the evidence of today's claims with `declared_in = "tasks/475edf736ec8"`; the item
+  from the old S3 has the evidence of today's S3 and S11 together and today's proof of S3.
+- `tests/critics/test_planted.py` pins that no lab item has evidence and that every item can be attacked;
+  both change (the new items have evidence, and four of them have no proof in steps).
+- Then the experiment `critic-lab/experiments/hand-in-trial-1.json` with the thirty questions in the order
+  given below, a dry run of each of the eighteen of step 4, and only then the first question.
+
 **The count.** Step 4: nine items to both models, 18. Step 5: `scope` on S1 and S4 (S3 and S11 are among the
 nine, word for word), `attack` on S1, S3 and S4, `reader` on the text, each to both models: 12. Together 15
 to each model, which leaves 5 each for the second pass under the limit of 20.
