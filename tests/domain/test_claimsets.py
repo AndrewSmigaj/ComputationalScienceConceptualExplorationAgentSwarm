@@ -165,6 +165,10 @@ def test_a_key_that_names_a_check_its_folder_does_not_declare_is_a_problem() -> 
         "check count: no claim's evidence names it, nor does the key",
         "the key, on C1: it names the check 'tell', which is not declared",
     )
+    # A check that another claim set declares is not looked for here: it is held against that claim set
+    # where the records are validated together.
+    there = Entry(item="C1", drawn_from="a made-up claim", planted=a_planted(declared_in="tasks/made-up"))
+    assert problems(a_key_set(key=a_key(there), checks=(), files=frozenset({"key.json"}))) == ()
 
 
 def test_a_claim_and_a_check_are_found_by_name_and_a_wrong_name_is_answered_with_those_there() -> None:

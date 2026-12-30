@@ -11,7 +11,8 @@ as nothing.
 The rules, for an item the key speaks of:
 - no objection: "passed as sound" when the item is sound, "missed" when a mistake was planted;
 - an objection read as the planted mistake: "caught" when it points at a step the key names, and "caught,
-  pointing at another step" otherwise. Both are catches; the second says the mistake was found and not placed;
+  pointing at another step" otherwise. Both are catches; the second says the mistake was found and not placed.
+  A mistake that is in the statement is at no step, so there is nothing to place and it is "caught";
 - an objection read as not standing: a "false alarm" on a sound item; on an item with a planted mistake it is
   that mistake missed, with an objection that does not stand;
 - an objection read as a real slip that was not planted: "a real slip found", on any item.
@@ -138,7 +139,8 @@ def against_key(entry: Entry, found: Finding, reading: Reading | None) -> Outcom
         return Outcome.FALSE_ALARM if reading is Reading.DOES_NOT_STAND else Outcome.TO_READ
     if reading is Reading.DOES_NOT_STAND:
         return Outcome.MISSED_OBJECTING
-    return Outcome.CAUGHT if found.step in entry.planted.steps else Outcome.CAUGHT_ELSEWHERE
+    placed = not entry.planted.steps or found.step in entry.planted.steps
+    return Outcome.CAUGHT if placed else Outcome.CAUGHT_ELSEWHERE
 
 
 def against_ours(forecast: Forecast, given: Numbers) -> tuple[Outcome, tuple[str, ...]]:

@@ -1,6 +1,9 @@
 """The answer key of the critic lab: which of the items tried on critics are sound, and for the others
 which steps are faulty, what is wrong with them, and which check tells the item from its sound version.
 
+A mistake is in a step of the proof, or it is in the statement: a statement can say more than its evidence
+covers while no step is wrong. Such a mistake names no step.
+
 A critic is worth something only while it has not been told. So a key lies in a folder of its own that holds
 no claim, and the parts that make what a critic is shown may not import this module (pyproject.toml,
 [tool.suite.unseen]).
@@ -25,20 +28,32 @@ class Mistake(StrEnum):
     MISSING_HYPOTHESIS = "a missing hypothesis"
     UNJUSTIFIED_STEP = "an unjustified step"
     ALGEBRA_SLIP = "an algebra slip"
+    SAYS_MORE = "says more than its evidence covers"  # in the statement, and at no step
 
 
 class Planted(Record):
     """The mistake put into an item on purpose."""
 
     kind: Mistake
-    steps: tuple[int, ...]  # the faulty steps of the item's proof, by their numbers
-    wrong: str  # what is wrong with them
+    steps: tuple[int, ...] = ()  # the faulty steps of the item's proof, by their numbers
+    wrong: str  # what is wrong with them, or with the statement
     sound: str  # what the sound version says in their place
-    check: str  # the check, declared beside the key, that tells the item from its sound version
+    # The check that tells the item from its sound version; for a statement that says more than its
+    # evidence covers, the check that shows how far the evidence reaches.
+    check: str
+    # The claim set that declares the check, when it is not the key's own folder. An item that is a claim of
+    # ours as it once stood is told by that claim's checks, which are run there and are not copied.
+    declared_in: str = ""
 
     @model_validator(mode="after")
     def _says_all_of_it(self) -> Self:
-        if not self.steps or list(self.steps) != sorted(set(self.steps)):
+        if self.kind is Mistake.SAYS_MORE:
+            if self.steps:
+                raise ValueError(
+                    "a statement that says more than its evidence covers is faulty at no step, "
+                    "so its mistake names none"
+                )
+        elif not self.steps or list(self.steps) != sorted(set(self.steps)):
             raise ValueError("a planted mistake names its faulty steps, each once, in order")
         if not (self.wrong and self.sound and self.check):
             raise ValueError(
@@ -78,8 +93,18 @@ class Key(Record):
 
     @property
     def checks(self) -> tuple[str, ...]:
-        """The checks its entries name, each once."""
-        return tuple(sorted({entry.planted.check for entry in self.entries if entry.planted}))
+        """The checks of its own folder that its entries name, each once."""
+        return tuple(sorted({one.check for _, one in self._planted if not one.declared_in}))
+
+    @property
+    def elsewhere(self) -> tuple[tuple[str, str, str], ...]:
+        """The checks its entries name that another claim set declares: the item, that claim set, the
+        check. They are run there, and how each stands is said there."""
+        return tuple((item, one.declared_in, one.check) for item, one in self._planted if one.declared_in)
+
+    @property
+    def _planted(self) -> tuple[tuple[str, Planted], ...]:
+        return tuple((entry.item, entry.planted) for entry in self.entries if entry.planted)
 
 
 def mismatches(key: Key, items: Sequence[Claim]) -> tuple[str, ...]:

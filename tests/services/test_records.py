@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from suite.domain.claims import Covers, Evidence, Kind
 from suite.domain.claimsets import ClaimSet
-from suite.domain.keys import Entry
+from suite.domain.keys import Entry, Mistake
 from suite.domain.shapes import Broken
 from suite.services.records import Validation, validate
 from tests.support import A_PROOF, A_SCRIPT, a_claim, a_claim_set, a_key, a_key_set, a_planted
@@ -90,5 +90,24 @@ def test_a_check_named_in_another_claim_set_must_be_declared_there() -> None:
     )
     assert found(drawn("count", "tasks/gone")) == (
         "claim C1: its check 'count' is of 'tasks/gone', which cannot be read: "
+        "there is no claim set 'tasks/gone'",
+    )
+
+
+def test_a_check_a_key_names_in_another_claim_set_must_be_declared_there() -> None:
+    def keyed(check: str, other: str) -> ClaimSet:
+        told = a_planted(kind=Mistake.SAYS_MORE, steps=(), check=check, declared_in=other)
+        key = a_key(Entry(item="C1", drawn_from="a made-up claim", planted=told))
+        return a_key_set(key=key, checks=(), files=frozenset({"key.json"}))
+
+    def found(keys: ClaimSet) -> tuple[str, ...]:
+        return validate(MadeUpClaimSets(a_claim_set(), keys), ["lab/keys"])[0].problems
+
+    assert found(keyed("count", "tasks/made-up")) == ()
+    assert found(keyed("tally", "tasks/made-up")) == (
+        "the key, on C1: it names the check 'tally' of tasks/made-up, which does not declare it",
+    )
+    assert found(keyed("count", "tasks/gone")) == (
+        "the key, on C1: its check 'count' is of 'tasks/gone', which cannot be read: "
         "there is no claim set 'tasks/gone'",
     )

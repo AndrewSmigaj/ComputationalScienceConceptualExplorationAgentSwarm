@@ -4,42 +4,20 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from suite import app
 from suite.critics import forecast
 from suite.critics.recipe import question
 from suite.critics.subjects import Claimed
 from suite.critics.table import RECIPES
 from suite.domain.forecasts import differences
-from suite.services.critique import Critique
-from suite.services.lab import Lab
-from suite.store.claimsets import FileClaimSets
-from suite.store.experiments import FileExperiments
-from suite.store.ledger import FileLedger
-from tests.support import MODEL, a_door
+from tests.critics.real import EXPERIMENTS, ITEMS, OPENING, STORE, the_lab
+from tests.support import MODEL
 
-PROJECT = Path(__file__).resolve().parents[2]
-ITEMS, OPENING = "critic-lab/planted", "tasks/475edf736ec8"
-STORE = FileClaimSets(PROJECT, app.CLAIM_SET_PARENTS, app.LAB_CLAIM_SETS)
 MODELS = ("fable", "opus", "sonnet")  # the plan's three: each was put the first question
 REST = ("fable", "opus-5-5")  # the two the owner named for the rest, once two of the three had been declined
 
 
-def the_lab(tmp_path: Path) -> Lab:
-    """The real experiment, claims and runs, with a door that can send nothing."""
-    door = a_door(tmp_path)
-    real = type(door)(
-        runner=door.runner,
-        ledger=FileLedger(PROJECT / "runs"),
-        models=dict.fromkeys((*MODELS, *REST), door.models["small"]),
-        yeses={},
-        private=door.private,
-        now=door.now,
-    )
-    return Lab(FileExperiments(PROJECT / app.EXPERIMENTS), STORE, Critique(STORE, real))
-
-
 def test_the_experiment_asks_what_the_owner_decided_and_its_records_fit(tmp_path: Path) -> None:
-    board = the_lab(tmp_path).board("first-look")
+    board = the_lab(tmp_path, (*MODELS, *REST)).board("first-look")
     asked = [(one.recipe, one.claim_set, one.claim, one.model) for one in board.experiment.questions]
     # The first three, which were measured before the rest was asked for: one item put to each model.
     first = [("attack", ITEMS, "L-3", model) for model in MODELS]
@@ -54,7 +32,7 @@ def test_the_experiment_asks_what_the_owner_decided_and_its_records_fit(tmp_path
 
 
 def test_every_question_of_it_can_be_asked_as_the_records_stand() -> None:
-    experiment = FileExperiments(PROJECT / app.EXPERIMENTS).load("first-look")
+    experiment = EXPERIMENTS.load("first-look")
     for one in experiment.questions:
         recipe = RECIPES[one.recipe]
         shown = recipe.shows(Claimed(claim=STORE.load(one.claim_set).claim(one.claim)))

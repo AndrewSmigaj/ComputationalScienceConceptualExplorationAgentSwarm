@@ -176,6 +176,357 @@
           "text": "Add up: (3/2)q + (7 - 3)q^2 + (5 - 7 + 3/2)q^3 = (3/2)q + 4q^2 - (1/2)q^3 = q(3 + 8q - q^2)/2."
         }
       ]
+    },
+    {
+      "id": "L-6",
+      "title": "Repeating a variable never buys influence, up to 5 variables",
+      "statement": "At every size from 5 to 14 leaves the best repeating formula has less influence at bias 1/2 than the best read-once formula of that size.",
+      "place": {
+        "file": "README.md",
+        "heading": "The items"
+      },
+      "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+      "evidence": [
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "on at most 5 variables: the most influence of a function that is not read-once at each size; the read-once best at each size; the table's largest entry, 1.875",
+          "check": "towers",
+          "declared_in": "tasks/475edf736ec8"
+        },
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "one variable read twice and every other variable once: every case from 3 to 11 leaves; and the read-once best at each size found a second way, by going through every read-once formula",
+          "check": "one-repeat",
+          "declared_in": "tasks/475edf736ec8"
+        },
+        {
+          "kind": "script",
+          "covers": "instances only",
+          "what": "two pairs of leaves made equal, or three leaves made one variable: from the 12 best read-once formulas at each size, 5 to 11 leaves",
+          "check": "round-1-merges",
+          "declared_in": "tasks/475edf736ec8"
+        }
+      ]
+    },
+    {
+      "id": "L-7",
+      "title": "The hub's numbers",
+      "statement": "(a) The hub's two sharp exponents under constant propagation, on the window [1/9, 1] with constant 3, are reproduced: 2.315366 at depth 2 and 2.638854 at depth 3. (b) The hub's third value, 2.371195 (depth 2, each restricted function charged its smallest monotone formula), is reproduced on a condition only: that another account's size rule holds, by which the smallest formula of a majority of three blocks on separate variables has twice the sum of the blocks' sizes less the largest. The rule is confirmed here on its 6 cases of at most 5 variables. At 9 variables it gives M_2 itself 25 leaves, and the smallest size of M_2 is open on the hub (sibling question c623696b0fb7: between 16 and 25). So 2.371195 is a conditional value.",
+      "place": {
+        "file": "README.md",
+        "heading": "The items"
+      },
+      "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+      "evidence": [
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "(a) both values, least over 2,000 values of p in the window, each reached at p = 1/9; (b) the value that follows from the size rule",
+          "check": "mk",
+          "declared_in": "tasks/475edf736ec8"
+        },
+        {
+          "kind": "script",
+          "covers": "instances only",
+          "what": "(b) the size rule on its 6 cases that fit in 5 variables; not on any case of 6 to 9 variables",
+          "check": "atlas-check",
+          "declared_in": "tasks/475edf736ec8"
+        },
+        {
+          "kind": "hub",
+          "covers": "a part",
+          "what": "the three values as the hub gives them, the size rule, and that the smallest size of M_2 is open, between 16 and 25",
+          "source": "notes cd7d3a5b3e1e and 79e881946a10 and finding 40bf141ee285, by another account; sibling question c623696b0fb7 (saved views read on 2026-12-29)"
+        }
+      ]
+    },
+    {
+      "id": "L-8",
+      "title": "The lead's fixed-window yardstick on this family",
+      "statement": "Let Q(q) = q(3 - q^2)/2 and D(q) = (3 + 8q - q^2)/2. For 0 < p <= 1 let q_0 = p, q_(j+1) = Q(q_j), and E_k(p) = p * D(q_0) * D(q_1) * ... * D(q_(k-1)). The lead's fixed-window yardstick at depth k is the least of ln(3 * 5^k / E_k(p)) / ln(1/p) over p in [1/9, 1). (a) It is 2.3154, 2.6389, 2.8892, 3.1425 at depth 2, 3, 4, 6 and 3.1448 at depth 10, 20 and 40; read off the limit curve of E_k / 5^k it is 3.1448. Up to depth 4 the least is at p = 1/9; from depth 6 it is near p = 0.19 to 0.20. (b) The values depend on the yardstick's constant: with 1 in place of 3 the same yardstick gives 1.6000 at depth 2, 3, 6 and 10, and the least is then taken next to p = 1. (c) So the values of (a) are properties of the window and of the constant. None of them is ln 5 / ln 1.5 = 3.9694, the exponent of the scaling limit (p going to 0 with p * 1.5^k held fixed), which another claim argues and this one does not; and the values at small depth, 2.3154 and 2.6389, do not approach 1, or 2, or a value between them: the yardstick rises to 3.1448.",
+      "place": {
+        "file": "README.md",
+        "heading": "The items"
+      },
+      "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+      "evidence": [
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "(a) at depth 2, 3, 4, 6, 10, 20 and 40, least over 2,000 values of p, and where each is reached",
+          "check": "mk",
+          "declared_in": "tasks/475edf736ec8"
+        },
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "(a) a second time at depth 2, 3, 4, 6 and 10, least over 20,000 values of p; (b) at depth 2, 3, 6 and 10, and that the least is taken above p = 0.999",
+          "check": "round-1-first-checks",
+          "declared_in": "tasks/475edf736ec8"
+        },
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "(a) the yardstick read off the limit curve, which another program works out to 40 digits",
+          "check": "round-1-amplitude",
+          "declared_in": "tasks/475edf736ec8"
+        }
+      ]
+    },
+    {
+      "id": "L-9",
+      "title": "The limit (answers child b8327bb1efd7)",
+      "statement": "(a) Scaling exponent: with x = p * 1.5^k held fixed, size is 5^k * p^gamma * (a function of x), gamma = ln 5 / ln 1.5 = 3.9694. (b) The lead's fixed-window yardstick (window [1/9, 1], constant 3): 2.3154, 2.6389, 2.8892, 3.1425 at depth 2, 3, 4, 6, then 3.1448 from depth 10 on. From depth 6 the sharp point is no longer p = 1/9 but near p = 0.19 (depth 6) to 0.20 (from depth 10). (c) Next to p = 1 the local exponent is 1 + 3/5 = 1.6. (d) Comparisons: counting each majority gate as 3 leaves gives ln 3 / ln 1.5 = 2.7095; with smallest formulas the exponent lies between ln 4 / ln 1.5 = 3.419 and 3.969. The general value 2 is a floor for the worst formula, not a prediction for this one. (e) So the small-depth values approach neither 1 nor 2.",
+      "place": {
+        "file": "README.md",
+        "heading": "The items"
+      },
+      "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+      "evidence": [
+        {
+          "kind": "by hand",
+          "covers": "a part",
+          "what": "(a) the scaling form and its exponent ln 5 / ln 1.5; (c) the slope 1 + 3/5 at p = 1; of (d), its first comparison only: ln 3 / ln 1.5 when a majority gate is charged as one gate of 3 inputs"
+        },
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "the same three, each a second way: the bounds of the scaling argument on instances (they hold and the size settles for x = 0.25, 1 and 4 up to depth 80); ln 5 / ln 1.5 and ln 3 / ln 1.5 as the slope of the limit curve in ln p; the slope at p = 1 by exact differentiation for depth 1 to 6; the count of one gate charged as 3 inputs over its 27 states, exact at five values of q",
+          "check": "argued-steps",
+          "declared_in": "tasks/475edf736ec8"
+        },
+        {
+          "kind": "script",
+          "covers": "instances only",
+          "what": "(a) on two instances: at x = 0.25 the function of x is 197.2 at k = 14 and 198.0 at k = 20",
+          "check": "mk",
+          "declared_in": "tasks/475edf736ec8"
+        },
+        {
+          "kind": "script",
+          "covers": "instances only",
+          "what": "(c) in decimals, at depth 1, 2, 3, 6 and 10",
+          "check": "round-1-first-checks",
+          "declared_in": "tasks/475edf736ec8"
+        },
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "(b) at depth 2, 3, 4, 6, 10, 20 and 40, least over 2,000 values of p, and where each is reached",
+          "check": "mk",
+          "declared_in": "tasks/475edf736ec8"
+        },
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "(b) a second time at depth 2, 3, 4, 6 and 10, least over 20,000 values of p",
+          "check": "round-1-first-checks",
+          "declared_in": "tasks/475edf736ec8"
+        },
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "(b) the yardstick read off the limit curve, which another program works out to 40 digits",
+          "check": "round-1-amplitude",
+          "declared_in": "tasks/475edf736ec8"
+        }
+      ]
+    },
+    {
+      "id": "L-10",
+      "title": "Among towers as written of gates of at most 5 variables, none is below the read-once value",
+      "statement": "Take the 208 monotone gates of at most 5 variables (up to renaming the variables), each written with its smallest monotone formula, of L leaves. f_g(b) is the chance that g is 1 when each input is 1 with chance b. A tower of one gate g at a bias b it keeps (f_g(b) = b, with slope f_g'(b) above 1) has L^k leaves as written after k levels; call ln L / ln f_g'(b) its exponent, and for two gates used in turn ln(L1 * L2) / ln(the slope of the pair at a bias the pair keeps). Among the 136 one-gate towers and the 20,732 two-gate towers found, none has an exponent below 3.2706 = 1 / log2(sqrt(5) - 1). The lowest with a repeated variable is 3.8223 for one gate and 3.5410 for a pair. The lowest pair of read-once gates is 3.2706. What this does not say: the exponent is of the tower as written, and the tower's function may have a smaller formula; only towers of one gate, or of two in turn, held at one bias, are covered; and the biases a tower keeps are found on a grid (4,991 points for one gate, 1,993 for two).",
+      "place": {
+        "file": "README.md",
+        "heading": "The items"
+      },
+      "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+      "evidence": [
+        {
+          "kind": "script",
+          "covers": "the whole statement",
+          "check": "towers",
+          "declared_in": "tasks/475edf736ec8"
+        },
+        {
+          "kind": "literature",
+          "covers": "a part",
+          "what": "that 1 / log2(sqrt(5) - 1) is the shrinkage exponent of read-once formulas (read in the source; no passage was kept)",
+          "source": "Hastad, Razborov and Yao, 'On the shrinkage exponent for read-once formulae' (1995), author's copy",
+          "opened": true
+        }
+      ]
+    },
+    {
+      "id": "L-11",
+      "title": "The hub's numbers",
+      "statement": "The hub's values 2.315366, 2.638854 and 2.371195 are reproduced.",
+      "place": {
+        "file": "README.md",
+        "heading": "The items"
+      },
+      "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+      "evidence": [
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "the first two values, least over 2,000 values of p in the window, each reached at p = 1/9; the third value as it follows from another account's rule for the smallest formula of a majority of three blocks",
+          "check": "mk",
+          "declared_in": "tasks/475edf736ec8"
+        },
+        {
+          "kind": "script",
+          "covers": "instances only",
+          "what": "that rule on its 6 cases that fit in 5 variables; not on any case of 6 to 9 variables",
+          "check": "atlas-check",
+          "declared_in": "tasks/475edf736ec8"
+        },
+        {
+          "kind": "hub",
+          "covers": "a part",
+          "what": "the three values as the hub gives them, the size rule, and that the smallest size of M_2 is open, between 16 and 25",
+          "source": "notes cd7d3a5b3e1e and 79e881946a10 and finding 40bf141ee285, by another account; sibling question c623696b0fb7 (saved views read on 2026-12-29)"
+        }
+      ]
+    },
+    {
+      "id": "L-12",
+      "title": "Reading a variable twice does not buy influence, in the cases tried",
+      "statement": "Influence is total influence at bias 1/2, and 'the read-once best' at s leaves is the most influence of a read-once AND/OR formula of s leaves. (a) On at most 5 variables: for s = 5, 6, 7, 8 the most influence of a monotone function of at most 5 variables that is not read-once and whose smallest formula has s leaves is 1.5, 1.5625, 1.625, 1.625, below the read-once best of 1.5625, 1.6875, 1.7344, 1.8438. From 9 leaves on this comparison says nothing about repetition: no entry of the 5-variable table is above 1.875 and the read-once best is 1.9102 at 9 leaves. (b) One variable read twice: for every s from 3 to 11, every formula of s leaves in which one variable is read twice and every other variable once has less influence than the read-once best at s leaves. All such formulas were gone through. The most they reach at 5 to 11 leaves is 1.5, 1.5625, 1.6875, 1.7656, 1.8438, 1.9258, 1.9766, against 1.5625, 1.6875, 1.7344, 1.8438, 1.9102, 1.9492, 2.0381. (c) Two pairs of leaves made equal, or three leaves made one variable: tried only from the 12 read-once formulas of most influence at each size from 5 to 11 leaves, and none is ahead of the read-once best. That is a sample, not every case. What this does not say: nothing is claimed for more repetition than that, for more than 11 leaves, or for another bias. That repeating a variable never buys influence is not shown.",
+      "place": {
+        "file": "README.md",
+        "heading": "The items"
+      },
+      "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+      "evidence": [
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "(a) the most influence of a function that is not read-once at each size, on at most 5 variables; the read-once best at each size; the table's largest entry, 1.875",
+          "check": "towers",
+          "declared_in": "tasks/475edf736ec8"
+        },
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "(b) every case from 3 to 11 leaves; and the read-once best at each size found a second way, by going through every read-once formula",
+          "check": "one-repeat",
+          "declared_in": "tasks/475edf736ec8"
+        },
+        {
+          "kind": "script",
+          "covers": "instances only",
+          "what": "(c) from the 12 best read-once formulas at each size, 5 to 11 leaves",
+          "check": "round-1-merges",
+          "declared_in": "tasks/475edf736ec8"
+        }
+      ]
+    },
+    {
+      "id": "L-13",
+      "title": "The exponent of the family as written (answers child b8327bb1efd7)",
+      "statement": "Let Q(q) = q(3 - q^2)/2 and D(q) = (3 + 8q - q^2)/2. For 0 < p <= 1 let q_0 = p, q_(j+1) = Q(q_j), and E_k(p) = p * D(q_0) * D(q_1) * ... * D(q_(k-1)). (That E_k(p) is the expected number of leaves left of the family M_k, which has 5^k leaves, after a random restriction with parameter p and constant propagation, is another claim, the one-level map; this claim takes E_k as it is defined here.) Let gamma = ln 5 / ln 1.5 = 3.9694. (a) Scaling exponent. For every fixed x > 0, with p = x * (2/3)^k, the ratio E_k(p) / (5^k * p^gamma) tends to a limit F(x) as k grows, and x^(1 - gamma) <= F(x) <= x^(1 - gamma) * exp(16x/3). In particular ln(E_k(p) / 5^k) / ln p tends to gamma. (b) At p = 1 the slope of ln E_k(p) against ln p is 1 + 3/5 = 1.6, for every depth k >= 1. It describes p next to 1 only. (c) Charge a majority gate as one gate of 3 inputs in place of 5 leaves: count what is left in inputs of gates, where a majority gate with one input fixed is an AND or an OR of the other two, with two inputs fixed to different values it is the third input, and with two fixed to the same value it is that value. Then, for a gate whose three inputs are independently live with probability q and otherwise 0 or 1 by a fair coin, the expected number of inputs left is q * D3(q) with D3(q) = 3 - (3/2)(1 - q)^2. And with E'_k(p) = p * D3(q_0) * ... * D3(q_(k-1)) and gamma' = ln 3 / ln 1.5 = 2.7095: for every fixed x > 0, with p = x * (2/3)^k, the ratio E'_k(p) / (3^k * p^gamma') tends to a limit as k grows, between x^(1 - gamma') and x^(1 - gamma') * exp(4x).",
+      "place": {
+        "file": "README.md",
+        "heading": "The items"
+      },
+      "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+      "proof": [
+        {
+          "n": 1,
+          "text": "Q'(q) = 3(1 - q^2)/2 >= 0 on [0, 1], Q(0) = 0 and Q(1) = 1, so Q is increasing on [0, 1] and maps it into itself: every q_j lies in (0, 1]. Also Q(q) <= 1.5 q for q >= 0, so q_j <= 1.5^j * p."
+        },
+        {
+          "n": 2,
+          "text": "Because 1.5^gamma = 5, for p = x (2/3)^k we have 5^k p^gamma = 5^k x^gamma (2/3)^(k gamma) = x^gamma. So the ratio of (a) is E_k(p) / x^gamma, and (a) says that E_k(x (2/3)^k) tends to a limit G(x) with x <= G(x) <= x exp(16x/3); then F(x) = G(x) / x^gamma. (Only k so large that p <= 1 are meant.)"
+        },
+        {
+          "n": 3,
+          "text": "E_k(p) = x (2/3)^k * D(q_0) ... D(q_(k-1)) = x * product over j < k of D(q_j)/1.5, and D(q)/1.5 = 1 + (8q - q^2)/3."
+        },
+        {
+          "n": 4,
+          "text": "For 0 <= q <= 1 we have 0 <= 8q - q^2 <= 8q, so each factor D(q_j)/1.5 lies between 1 and 1 + 8 q_j / 3 <= exp(8 q_j / 3)."
+        },
+        {
+          "n": 5,
+          "text": "By step 1, q_j <= 1.5^j p = x * 1.5^(j - k). So the sum of q_j over j < k is at most x * (1/1.5 + 1/1.5^2 + ...) = 2x, and by steps 3 and 4: x <= E_k(p) <= x exp(16x/3), for every k. Hence ln E_k(p) stays bounded, and ln(E_k(p) / 5^k) / ln p = (ln E_k(p) - k ln 5) / (ln x - k ln 1.5) tends to ln 5 / ln 1.5."
+        },
+        {
+          "n": 6,
+          "text": "Each factor settles. The factor m levels below the top is D(q_(k-m))/1.5, and q_(k-m) = phi_(k-m)(x * 1.5^(-m)), where phi_n(y) = Q applied n times to y * 1.5^(-n). For fixed y, and n so large that y * 1.5^(-n) <= 1, phi_(n+1)(y) <= phi_n(y): inside, Q(y * 1.5^(-n-1)) <= 1.5 * y * 1.5^(-n-1) = y * 1.5^(-n), and Q applied n times is increasing on [0, 1]. So phi_n(y) is non-increasing in n and at least 0, and tends to a limit phi(y). D is continuous, so for each fixed m the factor m levels below the top tends to D(phi(x * 1.5^(-m)))/1.5 as k grows."
+        },
+        {
+          "n": 7,
+          "text": "The product settles. By steps 4 and 5 the factor m levels below the top lies between 1 and exp((8/3) x 1.5^(-m)), whatever k is. So the product of the factors with m > M lies between 1 and exp((16/3) x 1.5^(-M)), whatever k is, and that tends to 1 as M grows; and for each fixed M the product of the factors with m <= M tends to a limit as k grows (step 6). Hence E_k(x (2/3)^k) tends to G(x) = x * product over m >= 1 of D(phi(x * 1.5^(-m)))/1.5, and x <= G(x) <= x exp(16x/3) by step 5. This is (a)."
+        },
+        {
+          "n": 8,
+          "text": "(b). d ln E_k / d ln p = 1 + sum over j < k of (D'(q_j)/D(q_j)) * p * dq_j/dp. At p = 1 every q_j is 1, because Q(1) = 1. dq_0/dp = 1, and dq_(j+1)/dp = Q'(q_j) * dq_j/dp with Q'(1) = 0, so dq_j/dp = 0 at p = 1 for every j >= 1. D(1) = 5 and D'(q) = 4 - q, so D'(1) = 3. So the slope at p = 1 is 1 + 3/5, for every k >= 1."
+        },
+        {
+          "n": 9,
+          "text": "(c), one gate. All three inputs live (probability q^3): 3 inputs are left. Exactly one input fixed (3 q^2 (1 - q)): 2 are left. One input live and the other two fixed to different values (3 * q * 2 * ((1 - q)/2)^2 = (3/2) q (1 - q)^2): 1 is left. In every other state the gate is a constant and none is left. Expected number left: 3 q^3 + 6 q^2 (1 - q) + (3/2) q (1 - q)^2 = q * (3/2 + 3q - (3/2) q^2) = q * (3 - (3/2)(1 - q)^2) = q * D3(q)."
+        },
+        {
+          "n": 10,
+          "text": "(c), scaling. D3(q)/1.5 = 1 + 2q - q^2, which for 0 <= q <= 1 lies between 1 and 1 + 2q <= exp(2q). Because 1.5^gamma' = 3, for p = x (2/3)^k we have 3^k p^gamma' = x^gamma'. Steps 3 to 7 go through with D3 in place of D, 3 in place of 5 and 2 in place of 8/3: x <= E'_k(p) <= x exp(4x), and E'_k(x (2/3)^k) tends to a limit."
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "by hand",
+          "covers": "the whole statement"
+        },
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "steps 2 to 7 and 10 on instances (the bounds hold and the size settles for x = 0.25, 1 and 4 up to depth 80); gamma and gamma' a second way, as the slope of the limit curve in ln p; step 8 by exact differentiation for depth 1 to 6; step 9 over the 27 states, exact at five values of q",
+          "check": "argued-steps",
+          "declared_in": "tasks/475edf736ec8"
+        },
+        {
+          "kind": "script",
+          "covers": "instances only",
+          "what": "(a) on two instances: at x = 0.25 the ratio is 197.2 at k = 14 and 198.0 at k = 20",
+          "check": "mk",
+          "declared_in": "tasks/475edf736ec8"
+        },
+        {
+          "kind": "script",
+          "covers": "instances only",
+          "what": "(b) in decimals, at depth 1, 2, 3, 6 and 10",
+          "check": "round-1-first-checks",
+          "declared_in": "tasks/475edf736ec8"
+        }
+      ]
+    },
+    {
+      "id": "L-14",
+      "title": "Among gates of at most 5 variables, nothing beats read-once",
+      "statement": "Among the 208 gates of at most 5 variables and the 20,732 two-gate towers, none has a tower exponent below 3.2706. The best with a repeated variable: 3.8223 alone, 3.5410 in a pair. The best read-once pair is exactly 3.2706, the published value.",
+      "place": {
+        "file": "README.md",
+        "heading": "The items"
+      },
+      "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+      "evidence": [
+        {
+          "kind": "script",
+          "covers": "the whole statement",
+          "check": "towers",
+          "declared_in": "tasks/475edf736ec8"
+        },
+        {
+          "kind": "literature",
+          "covers": "a part",
+          "what": "that 1 / log2(sqrt(5) - 1) is the shrinkage exponent of read-once formulas (read in the source; no passage was kept)",
+          "source": "Hastad, Razborov and Yao, 'On the shrinkage exponent for read-once formulae' (1995), author's copy",
+          "opened": true
+        }
+      ]
     }
   ]
 }

@@ -40,7 +40,7 @@ class Critique:
         if recipe is None:
             raise Refused(f"there is no recipe '{recipe_id}' (there are: {', '.join(RECIPES)})")
         held = self.claim_sets.load(claim_set_id)
-        laid = self._text(held, about) if recipe.of is Written else self._claim(held, about)
+        laid = self._text(held, about) if recipe.of is Written else self.claimed(held, about)
         shown = recipe.shows(laid)
         lacking = recipe.lacks(shown)
         if lacking:
@@ -59,7 +59,9 @@ class Critique:
             raise Refused(f"{held.id} holds no text '{name}'")
         return Written(text=text)
 
-    def _claim(self, held: ClaimSet, claim_id: str) -> Claimed:
+    def claimed(self, held: ClaimSet, claim_id: str) -> Claimed:
+        """A claim of this claim set as it is laid before a recipe: with what each piece of its evidence
+        rests on."""
         claim = held.claim(claim_id)
         return Claimed(claim=claim, rests=tuple(self._rests(held, one) for one in claim.evidence))
 

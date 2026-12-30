@@ -135,7 +135,7 @@ def _of_key(claim_set: ClaimSet, key: Key) -> list[str]:
     found += [
         f"the key, on {entry.item}: it names the check '{entry.planted.check}', which is not declared"
         for entry in key.entries
-        if entry.planted and entry.planted.check not in checks
+        if entry.planted and not entry.planted.declared_in and entry.planted.check not in checks
     ]
     return found
 

@@ -31,38 +31,25 @@ Steps 1 to 3 are done. The five statements with objections are restated and ever
 answer. The text is rebuilt from the claims: `tasks/475edf736ec8/hand-in/trial-1/text.txt` (1,991
 characters), with `trace.md` beside it, and every one of its decimals has its source. The two new looks for
 critics, `scope` and `reader`, are built and tested, and the trial's yes is in `config/yes.toml`
-(`hand-in-trial-1`). The opening's 12 declared checks hold. Nothing asked of any model yet.
+(`hand-in-trial-1`). The opening's 12 declared checks hold. Step 4 is built (the nine items, their key,
+the experiment); what its questions came to is in the entries below.
 
 ## In flight
 
-Step 4 is next and not started: the statements as they stood join the lab's items, with their key.
+Step 4 is built and its questions are being asked: the nine items are in `critic-lab/planted/claims.json`
+(L-6 to L-14) with their entries in `critic-lab/keys/key.json`, and the trial's thirty questions are the
+experiment `critic-lab/experiments/hand-in-trial-1.json`, in the order they are asked.
 
-**The items of step 4.** The four statements as they stood (S2, S3, S6, S7, from
-`git show 52a2bf0:tasks/475edf736ec8/claims.json`) and the five statements that replace them (S2, S3, S6,
-S7 and S11, because the old S3 became S3 and S11): nine items in `critic-lab/planted/claims.json`, each with
-the evidence of the claim as it stands today, named as declared in the opening (`declared_in`). So an item
-as it stood and its repaired version are shown beside the same evidence and differ only in what they say.
-The key (`critic-lab/keys/key.json`) needs a kind of mistake that is in the statement and at no step; the
-key's record and its scoring (`against_key`) expect a step today.
+**Where to pick up.** `python3 tools/devenv.py run suite experiment hand-in-trial-1` says how many of the
+thirty are asked and what each came to. A question with a run is not asked again, whatever it came to. The
+next is asked with `... suite experiment hand-in-trial-1 --ask-next --yes hand-in-trial-1`.
 
-How step 4 is to be built (Claude's design, not yet built):
+**Which item is which** (the key, never shown to a critic): as it stood, saying too much: L-6 (S7), L-9
+(S3), L-11 (S2), L-14 (S6). As it stands: L-7 (S2), L-8 (S11), L-10 (S6), L-12 (S7), L-13 (S3).
 
-- `suite.domain.keys`: a fourth kind of mistake, "says more than its evidence covers", which names no step;
-  a planted mistake may name its telling check as declared in another claim set (`declared_in`, as evidence
-  does), so that each item as it stood points at the opening's check that bore its objection out
-  (`round-1-first-checks`, `one-repeat`, `round-1-merges`, `argued-steps`) and no script is copied.
-  `suite.domain.experiments.against_key`: an objection read as the planted mistake is "caught" when the key
-  names no step. `suite validate` says when such a check is not declared there.
-- The nine items copy the evidence of today's claims with `declared_in = "tasks/475edf736ec8"`; the item
-  from the old S3 has the evidence of today's S3 and S11 together and today's proof of S3.
-- `tests/critics/test_planted.py` pins that no lab item has evidence and that every item can be attacked;
-  both change (the new items have evidence, and four of them have no proof in steps).
-- Then the experiment `critic-lab/experiments/hand-in-trial-1.json` with the thirty questions in the order
-  given below, a dry run of each of the eighteen of step 4, and only then the first question.
-
-**The count.** Step 4: nine items to both models, 18. Step 5: `scope` on S1 and S4 (S3 and S11 are among the
-nine, word for word), `attack` on S1, S3 and S4, `reader` on the text, each to both models: 12. Together 30,
-15 to each model; then the second pass on what changed.
+**The count.** Step 4: nine items to both models, 18. Step 5: `attack` on S1, S3 and S4, `scope` on S1 and
+S4 (S3 and S11 are among the nine, word for word, as L-13 and L-8), `reader` on the text, each to both
+models: 12. Together 30, 15 to each model; then the second pass on what changed.
 
 **The cost.** Expected: 200,000 to 400,000 tokens for the thirty. A question sends 2,000 to 5,000 tokens;
 at `high` a critic's question took 3,000 to 13,400 in all in the first experiment, with a cap of 16,000
@@ -74,8 +61,11 @@ spoil the records. But not one for each step of Claude's: every step of Claude's
 conversation, which would cost more than the questions. So: the first two by hand, one to each model,
 because the new answer shape has never met a real model; then the rest as one run in the background, a loop
 over `suite experiment hand-in-trial-1 --ask-next` that stops by itself at the first question that fails,
-is declined or is refused; then all the answers are read together. The order is: step 4 first, then
-`attack` and `scope` on the claims of the text, then the reader.
+is declined or is refused; then all the answers are read together.
+
+**Then, for step 4:** read each objection against the key by hand and write the reading with what settles
+it into the experiment file; what a critic at `high` missed of the four may be put to the higher setting
+(not built: the experiment asks each question once).
 
 ## Checklist
 
@@ -296,3 +286,44 @@ reported. No agents without the owner's yes.
 **Also from the owner:** fewer tokens where quality does not suffer, and at some point a comparison of
 Opus 5.5 with Fable 5.2. The trial asks every question of both, so its report sets them beside each other.
 
+### 2026-12-30, 09:14 — step 4 built: nine statements of ours join the lab
+
+**The items** (`critic-lab/planted/claims.json`, L-6 to L-14): four statements as they stood (S7, S3, S2,
+S6) and the five that replace them (S2, S11, S6, S7, S3), in mixed order, with one label and one place for
+all. A critic is shown the statement beside its evidence and cannot tell which kind it has.
+
+**The key** (`critic-lab/keys/key.json`) has a fourth kind of mistake: the statement says more than its
+evidence covers. It is at no step, so the key names none, and an objection read as that mistake counts as
+caught. Such an entry names the check that shows how far the evidence reaches, and that check is the
+opening's own (`declared_in`): `one-repeat`, `round-1-first-checks`, `mk`, `towers`. No script is copied.
+`suite validate` says when a check a key names is not declared where the key says.
+
+**Two things built otherwise than the note above this entry said** (Claude's design, D14):
+
+- **An item as it stood is shown beside the evidence there is for it today, with each piece named by its
+  content.** Today's records name parts by the letters of the restated statements; beside the old wording
+  those letters point at nothing, or at the wrong part. So the same checks are listed, each said to cover
+  what it covers, in words that fit the old statement. What this measures: whether `scope` catches an
+  overstatement beside an honest record of the evidence. It does not measure whether it would have caught
+  it beside the record as it was then, which was itself too generous for S6 and S7.
+- **The old S3 has no argument in steps.** The plan for this step gave it today's ten steps. They use Q, D
+  and E_k, which the statement as it stood does not define, so beside it they would read as a muddle and the
+  critic would be judging that. Its evidence by hand is listed as not written out.
+
+**The four are not equally hard,** which is wanted: S7 as it stood says "5 to 14 leaves" beside evidence
+that ends at 11; S2 leaves out a condition that the evidence spells out; S3 has two sentences with nothing
+behind them; S6 gives a name ("tower exponent") to something narrower, beside a record that says the script
+covers the whole statement.
+
+**The experiment** `critic-lab/experiments/hand-in-trial-1.json`: thirty questions in the order asked.
+`suite experiment hand-in-trial-1` shows them; no problems. All eighteen of step 4 were dry-run with the
+yes `hand-in-trial-1`: each is covered. The four "as it stood" questions were read as a critic would be
+shown them: nothing in them tells what they are.
+
+**Checks.** New tests for the kind of mistake, its scoring, and a key's check declared elsewhere.
+**Shown to fail once:** against the scoring and validation as they were, three tests failed; with a path of
+ours written into an item's evidence and one item given a check of its own folder, three of the lab's tests
+failed. Restored, all pass. `suite validate`: the lab's two folders and the opening hold together.
+
+**Not tested:** whether the reading rule in the key (which objections count as the mistake) is easy to
+apply; it is applied by hand when the answers are in.

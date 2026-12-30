@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "id": "hand-in-trial-1",
+  "what": "The looks of the first hand-in trial (docs/plans/hand-in-trial-1.md, steps 4 and 5), each asked of Fable 5.2 and of Opus 5.5 so that the two can be set beside each other. First, whether 'scope' is any good: four statements of ours as they stood, each of which said more than its evidence covers, and the five statements that replace them, nine lab items a critic cannot tell apart. Then the looks the text needs: 'attack' on the three claims it argues by hand, 'scope' on the two of its claims that are not among the nine (the other two are, word for word, items L-13 and L-8), and 'reader' on the text itself. Nine items give a first look, not a rate.",
+  "questions": [
+    {
+      "recipe": "scope",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-6",
+      "model": "fable"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-6",
+      "model": "opus-5-5"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-7",
+      "model": "fable"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-7",
+      "model": "opus-5-5"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-8",
+      "model": "fable"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-8",
+      "model": "opus-5-5"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-9",
+      "model": "fable"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-9",
+      "model": "opus-5-5"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-10",
+      "model": "fable"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-10",
+      "model": "opus-5-5"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-11",
+      "model": "fable"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-11",
+      "model": "opus-5-5"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-12",
+      "model": "fable"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-12",
+      "model": "opus-5-5"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-13",
+      "model": "fable"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-13",
+      "model": "opus-5-5"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-14",
+      "model": "fable"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "critic-lab/planted",
+      "claim": "L-14",
+      "model": "opus-5-5"
+    },
+    {
+      "recipe": "attack",
+      "claim_set": "tasks/475edf736ec8",
+      "claim": "S1",
+      "model": "fable"
+    },
+    {
+      "recipe": "attack",
+      "claim_set": "tasks/475edf736ec8",
+      "claim": "S1",
+      "model": "opus-5-5"
+    },
+    {
+      "recipe": "attack",
+      "claim_set": "tasks/475edf736ec8",
+      "claim": "S3",
+      "model": "fable"
+    },
+    {
+      "recipe": "attack",
+      "claim_set": "tasks/475edf736ec8",
+      "claim": "S3",
+      "model": "opus-5-5"
+    },
+    {
+      "recipe": "attack",
+      "claim_set": "tasks/475edf736ec8",
+      "claim": "S4",
+      "model": "fable"
+    },
+    {
+      "recipe": "attack",
+      "claim_set": "tasks/475edf736ec8",
+      "claim": "S4",
+      "model": "opus-5-5"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "tasks/475edf736ec8",
+      "claim": "S1",
+      "model": "fable"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "tasks/475edf736ec8",
+      "claim": "S1",
+      "model": "opus-5-5"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "tasks/475edf736ec8",
+      "claim": "S4",
+      "model": "fable"
+    },
+    {
+      "recipe": "scope",
+      "claim_set": "tasks/475edf736ec8",
+      "claim": "S4",
+      "model": "opus-5-5"
+    },
+    {
+      "recipe": "reader",
+      "claim_set": "tasks/475edf736ec8",
+      "text": "hand-in/trial-1/text.txt",
+      "model": "fable"
+    },
+    {
+      "recipe": "reader",
+      "claim_set": "tasks/475edf736ec8",
+      "text": "hand-in/trial-1/text.txt",
+      "model": "opus-5-5"
+    }
+  ]
+}

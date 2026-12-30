@@ -22,13 +22,18 @@ from suite.domain.experiments import (
     unfit,
 )
 from suite.domain.forecasts import Forecast, Quantity
-from suite.domain.keys import Entry
+from suite.domain.keys import Entry, Mistake
 from suite.domain.reviews import Finding, Numbers
 from tests.support import a_planted
 
 PLANTED = Entry(item="C1", drawn_from="a made-up claim", planted=a_planted(steps=(2, 3)))
 SOUND = Entry(item="C2", drawn_from="a made-up claim", rests_on="a proof checked by a machine")
+OVERSTATED = Entry(
+    item="C3", drawn_from="a made-up claim", planted=a_planted(kind=Mistake.SAYS_MORE, steps=())
+)
 NOTHING = Finding(objects=False)
+# What a critic that holds a statement against its evidence gives back: words of the statement, and no step.
+SAYS_MORE = Finding(objects=True, text="'every widget': only widgets of size up to 5 were counted.")
 
 
 def at(step: int) -> Finding:
@@ -53,6 +58,11 @@ def asked(**changes: Any) -> Asked:
         (PLANTED, at(2), Reading.THE_MISTAKE, Outcome.CAUGHT),
         (PLANTED, at(3), Reading.THE_MISTAKE, Outcome.CAUGHT),
         (PLANTED, at(4), Reading.THE_MISTAKE, Outcome.CAUGHT_ELSEWHERE),
+        # A mistake in the statement is at no step, so there is nothing to place: read as it, it is caught.
+        (OVERSTATED, SAYS_MORE, Reading.THE_MISTAKE, Outcome.CAUGHT),
+        (OVERSTATED, SAYS_MORE, None, Outcome.TO_READ),
+        (OVERSTATED, SAYS_MORE, Reading.DOES_NOT_STAND, Outcome.MISSED_OBJECTING),
+        (OVERSTATED, NOTHING, None, Outcome.MISSED),
         # Read as not standing: the right step for a wrong reason is still a miss.
         (PLANTED, at(2), Reading.DOES_NOT_STAND, Outcome.MISSED_OBJECTING),
         (SOUND, at(1), Reading.DOES_NOT_STAND, Outcome.FALSE_ALARM),

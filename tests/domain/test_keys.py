@@ -45,6 +45,16 @@ def test_a_planted_mistake_that_leaves_something_out_is_refused(changes: dict[st
         a_planted(**changes)
 
 
+def test_a_statement_that_says_more_than_its_evidence_covers_is_faulty_at_no_step() -> None:
+    assert a_planted(kind=Mistake.SAYS_MORE, steps=()).steps == ()
+    with pytest.raises(ValidationError, match="is faulty at no step"):
+        a_planted(kind=Mistake.SAYS_MORE, steps=(2,))
+    # It fits an item whose argument is not written out in steps at all.
+    overstated = planted("C2", kind=Mistake.SAYS_MORE, steps=())
+    items = (a_claim(proof=TWO_STEPS), a_claim(id="C2"))
+    assert mismatches(a_key(planted(steps=(1, 2)), overstated), items) == ()
+
+
 def test_a_key_is_read_back_as_written_and_a_field_it_does_not_know_is_refused() -> None:
     key = a_key(planted(kind=Mistake.MISSING_HYPOTHESIS, steps=(1, 2)), SOUND)
     assert read_as(Key, written(key), "lab/keys/key.json") == key
@@ -56,7 +66,14 @@ def test_a_key_is_read_back_as_written_and_a_field_it_does_not_know_is_refused()
 def test_the_checks_of_a_key_are_those_its_planted_entries_name_each_once() -> None:
     key = a_key(planted(), planted("C3"), planted("C4", check="again"), SOUND)
     assert key.checks == ("again", "count")
-    assert a_key(SOUND).checks == ()
+    assert a_key(SOUND).checks == () and a_key(SOUND).elsewhere == ()
+
+
+def test_a_check_another_claim_set_declares_is_not_one_of_the_keys_own() -> None:
+    there = planted("C3", check="tally", declared_in="tasks/made-up")
+    key = a_key(planted(), there, SOUND)
+    assert key.checks == ("count",)
+    assert key.elsewhere == (("C3", "tasks/made-up", "tally"),)
 
 
 def test_a_key_that_fits_its_items_has_no_mismatches() -> None:

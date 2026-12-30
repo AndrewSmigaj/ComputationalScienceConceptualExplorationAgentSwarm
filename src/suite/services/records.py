@@ -41,22 +41,24 @@ def validate(claim_sets: ClaimSets, ids: Sequence[str] = ()) -> list[Validation]
 
 
 def _checks_declared_elsewhere(claim_set: ClaimSet, claim_sets: ClaimSets) -> tuple[str, ...]:
-    """Where a claim's evidence names a check of another claim set that is not declared there."""
+    """Where a claim's evidence, or an answer key, names a check of another claim set that is not declared
+    there."""
     named = {
-        (claim.id, one.declared_in, one.check)
+        (f"claim {claim.id}", one.declared_in, one.check)
         for claim in claim_set.claims
         for one in claim.evidence
         if one.declared_in
     }
+    if claim_set.key is not None:
+        named |= {(f"the key, on {item}", other, check) for item, other, check in claim_set.key.elsewhere}
     found = []
-    for claim, other, check in sorted(named):
+    for who, other, check in sorted(named):
         try:
             claim_sets.load(other).check(check)
         except Broken as broken:
-            unread = f"its check '{check}' is of '{other}', which cannot be read: {broken}"
-            found.append(f"claim {claim}: {unread}")
+            found.append(f"{who}: its check '{check}' is of '{other}', which cannot be read: {broken}")
         except NotThere:
-            found.append(f"claim {claim}: it names the check '{check}' of {other}, which does not declare it")
+            found.append(f"{who}: it names the check '{check}' of {other}, which does not declare it")
     return tuple(found)
 
 

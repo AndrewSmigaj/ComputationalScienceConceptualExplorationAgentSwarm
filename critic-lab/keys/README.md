@@ -5,6 +5,9 @@
 - `key.json` says of each item in `critic-lab/planted/` whether it is sound. For an item with a planted
   mistake it names the faulty steps, says what is wrong with them and what the sound version says, and names
   the check that tells the item from its sound version.
+- A mistake can also be in the statement and at no step: the statement says more than its evidence covers.
+  The key then names no step, says which words say too much, and names the check that shows how far the
+  evidence reaches.
 - Nothing here is ever shown to a critic. This folder holds no claim, and the part of the suite that makes what
   a critic is shown may not import the key's record shape (`pyproject.toml`, `[tool.suite.unseen]`).
 - A critic's answer is scored against this key (step 10 of the plan). An objection to an item the key calls
@@ -22,6 +25,34 @@ One script for each planted mistake, declared in `checks.json`; each writes a sm
 
     python3 tools/devenv.py run suite checks critic-lab/keys          where each stands
     python3 tools/devenv.py run suite check critic-lab/keys --stale   run those that need it
+
+## The statements of ours as they stood (L-6 to L-14)
+
+Four statements of the opening `tasks/475edf736ec8` said more than their evidence covered. Colleagues found
+it (2026-12-29), checks bore it out, and the statements were restated. Here they are a measure for the look
+`scope`: would it have caught them? Each statement as it stood is an item, and so is each statement that
+replaces it. A critic cannot tell which is which.
+
+| As it stood | It said too much in | As it stands | The check that shows how far the evidence reaches |
+|---|---|---|---|
+| L-6 | "every size from 5 to 14 leaves", "the best repeating formula" | L-12 | `one-repeat` |
+| L-9 | two sentences with nothing behind them; the yardstick's values given bare | L-13 and L-8 | `round-1-first-checks` |
+| L-11 | "are reproduced", of a value that holds on a condition only | L-7 | `mk` |
+| L-14 | "tower exponent", with no meaning given and "as written" left out | L-10 | `towers` |
+
+- These checks are the opening's own. The key names them there (`declared_in`); they are run there and no
+  script is copied here. `suite validate` says when one is not declared there.
+- An item as it stands is today's claim word for word, with its evidence and its steps.
+- An item as it stood is the old statement beside the evidence there is for it **today**: the same checks,
+  each said to cover the part it covers, so that the two versions differ in what they say and not in what
+  they are shown to rest on. Where today's record names a part by a letter of the restated statement, the
+  item names it by its content or by the old statement's own letter. So this measures whether `scope`
+  catches an overstatement beside an honest record of the evidence. It does not measure whether it would
+  have caught it beside the record as it was then, which was itself too generous in two of the four.
+- L-9 has no argument in steps: the statement as it stood does not define what today's steps use. Its
+  restated version is two items, because the statement was split.
+- "Sound", for these items, says that the statement says no more than its evidence, taken at its word,
+  covers. Whether the evidence is right is for the checks and for the critic that reads a proof.
 
 ## What the key does not say
 

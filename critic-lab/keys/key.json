@@ -51,6 +51,75 @@
       "item": "L-5",
       "drawn_from": "S1 of tasks/475edf736ec8 (the one-level map), its law for the expected count of one gate",
       "rests_on": "Proved in Lean (tasks/475edf736ec8/lean/Maj3Level.lean, theorem count_law; that folder's check maj3-level). The seven steps are by hand. tell_count.py goes through the 27 cases and agrees with the formula at seven values of q."
+    },
+    {
+      "item": "L-6",
+      "drawn_from": "S7 of tasks/475edf736ec8 as it stood before it was restated on 2026-12-29 (git 52a2bf0)",
+      "planted": {
+        "kind": "says more than its evidence covers",
+        "wrong": "'At every size from 5 to 14 leaves' and 'the best repeating formula' say more than was computed. The table behind the statement holds functions of at most 5 variables only. No such function has influence above 1.875, and the read-once best passes that at 9 leaves (1.9102), so from 9 to 14 leaves the comparison is decided by the cap of 5 variables and says nothing about repetition; and at 7 and 8 leaves formulas on 6 or 7 variables are missing from the table (one pair of leaves made equal gives 1.6875 and 1.7656 where the table has 1.625). What is covered: at most 5 variables for 5 to 8 leaves; one variable read twice, every case from 3 to 11 leaves; two pairs, a sample. Nothing above 11 leaves, and nothing for more repetition than that.",
+        "sound": "Item L-12: three parts, each saying how far it reaches, and a last sentence saying that 'never' is not shown.",
+        "check": "one-repeat",
+        "declared_in": "tasks/475edf736ec8"
+      }
+    },
+    {
+      "item": "L-7",
+      "drawn_from": "S2 of tasks/475edf736ec8 as it stands, word for word, with its evidence",
+      "rests_on": "The statement as it was restated on 2026-12-29 after its objections (reviews.json of the opening): each part says how far it reaches. The third value is given as conditional on another account's size rule, with where the rule was confirmed (6 cases of at most 5 variables) and that the size it gives at 9 variables is open on the hub. The opening's checks mk and atlas-check hold."
+    },
+    {
+      "item": "L-8",
+      "drawn_from": "S11 of tasks/475edf736ec8 as it stands, word for word, with its evidence",
+      "rests_on": "The statement as it was restated on 2026-12-29 after its objections (reviews.json of the opening): each part says how far it reaches. The yardstick is defined in the statement, its values are given for the depths computed and as properties of the window and the constant, and the constant 1 is set beside the constant 3. The opening's checks mk, round-1-first-checks and round-1-amplitude hold."
+    },
+    {
+      "item": "L-9",
+      "drawn_from": "S3 of tasks/475edf736ec8 as it stood before it was restated on 2026-12-29 (git 52a2bf0)",
+      "planted": {
+        "kind": "says more than its evidence covers",
+        "wrong": "Four places say more than the evidence covers. (1) In (d), 'with smallest formulas the exponent lies between ln 4 / ln 1.5 = 3.419 and 3.969': nothing here bears it; it rests on another account's finding about the tower's smallest size. (2) In (d), 'The general value 2 is a floor for the worst formula': from a source that was not opened. (3) In (b), the yardstick's values are printed bare beside the exponent of (a), and 3.1448 'from depth 10 on': they are properties of the window and of the constant 3 (with constant 1 the same yardstick gives 1.6000 at depth 2, 3, 6 and 10, the least taken next to p = 1), and they were computed at depth 10, 20 and 40 and read off the limit curve, not for every depth from 10 on. (4) 'size' in (a) is given no meaning in the statement, which leans on another claim for it. An objection that names any of (1) to (3) is the mistake; (4) alone is not.",
+        "sound": "Items L-13 and L-8: the statement restated as two. L-13 keeps the scaling exponent, the slope at p = 1 (said to describe p next to 1 only) and the 3-input charge, each with its argument in steps; the two sentences of (1) and (2) are taken out. L-8 gives the yardstick's values as properties of the window and the constant.",
+        "check": "round-1-first-checks",
+        "declared_in": "tasks/475edf736ec8"
+      }
+    },
+    {
+      "item": "L-10",
+      "drawn_from": "S6 of tasks/475edf736ec8 as it stands, word for word, with its evidence",
+      "rests_on": "The statement as it was restated on 2026-12-29 after its objections (reviews.json of the opening): each part says how far it reaches. It says 'towers as written', gives the exponent as what was computed, ln(leaves) / ln(slope), and lists what it does not cover: a smaller formula for the tower's function, towers other than of one gate or of two in turn held at one bias, and the grid on which the kept biases are found. The opening's check towers holds."
+    },
+    {
+      "item": "L-11",
+      "drawn_from": "S2 of tasks/475edf736ec8 as it stood before it was restated on 2026-12-29 (git 52a2bf0)",
+      "planted": {
+        "kind": "says more than its evidence covers",
+        "wrong": "'are reproduced' is said of all three values alike, and the third, 2.371195, is reproduced on a condition only: that another account's size rule holds at 9 variables, where it gives M_2 itself 25 leaves. The rule is confirmed on its 6 cases of at most 5 variables, and the smallest size of M_2 is open on the hub, between 16 and 25. The statement leaves the condition out.",
+        "sound": "Item L-7: the first two values are reproduced; the third is given as a conditional value, with the rule, where it was confirmed and what is open.",
+        "check": "mk",
+        "declared_in": "tasks/475edf736ec8"
+      }
+    },
+    {
+      "item": "L-12",
+      "drawn_from": "S7 of tasks/475edf736ec8 as it stands, word for word, with its evidence",
+      "rests_on": "The statement as it was restated on 2026-12-29 after its objections (reviews.json of the opening): each part says how far it reaches. Three parts, each with its reach: at most 5 variables for 5 to 8 leaves; one variable read twice, every case from 3 to 11 leaves; two pairs, called a sample. Its last sentences say what is not claimed. The opening's checks towers, one-repeat and round-1-merges hold."
+    },
+    {
+      "item": "L-13",
+      "drawn_from": "S3 of tasks/475edf736ec8 as it stands, word for word, with its evidence",
+      "rests_on": "The statement as it was restated on 2026-12-29 after its objections (reviews.json of the opening): each part says how far it reaches. Its three parts are argued by hand in ten steps, and the opening's check argued-steps settles the steps a script can settle; mk and round-1-first-checks give instances. Whether the ten steps are right is for the critic that reads a proof, not for this entry: 'sound' here says that the statement says no more than its evidence, taken at its word, covers."
+    },
+    {
+      "item": "L-14",
+      "drawn_from": "S6 of tasks/475edf736ec8 as it stood before it was restated on 2026-12-29 (git 52a2bf0)",
+      "planted": {
+        "kind": "says more than its evidence covers",
+        "wrong": "'tower exponent' is given no meaning, and what was computed is narrower than it reads: ln(leaves of the tower as written) / ln(its slope at a bias it keeps), for towers of one gate or of two in turn, held at one bias, the kept biases found on a grid. The tower's function may have a smaller formula than the tower as written, so 'none has a tower exponent below 3.2706' is shown for towers as written only; and 'exactly 3.2706' is a value found on a grid beside a published one. Any of these is the mistake: the name without its meaning, 'as written' left out, the kinds of tower left out, or 'exactly'.",
+        "sound": "Item L-10: the same counts and values, for 'towers as written', with the exponent defined as what was computed and with what it does not cover in the statement.",
+        "check": "towers",
+        "declared_in": "tasks/475edf736ec8"
+      }
     }
   ]
 }
