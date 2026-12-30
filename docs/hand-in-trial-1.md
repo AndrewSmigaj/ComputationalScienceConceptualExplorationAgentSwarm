@@ -29,17 +29,18 @@
 
 ## State
 
-Steps 1 to 6 are done. The claims are restated (12 claims, 14 declared checks, all holding), the text is
+Steps 1 to 7 are done. The claims are restated (12 claims, 14 declared checks, all holding), the text is
 rebuilt from them and repaired (`tasks/475edf736ec8/hand-in/trial-1/text.txt`, 1,994 characters; it states
 S1, S3, S11 and S12), every point of the first pass is tested and settled (`trace.md` beside the text), and
 the second pass and the last look are asked and answered: 35 questions in all, 257,606 tokens. The hub's
-question was read on 2026-12-30 at 11:23. Nothing is posted.
+question was read on 2026-12-30 at 11:23, and the owner's page is written
+(`tasks/475edf736ec8/hand-in/trial-1/page.md`). Nothing is posted.
 
 ## In flight
 
-Nothing is running. Next: step 7 (the privacy check on the exact text; the hub read is done and is written
-up there; the owner's page `tasks/475edf736ec8/hand-in/trial-1/page.md`, which is written and filled), then
-step 8 (the report, the draft process page `docs/process/handing-in.md`, the plan tier).
+Nothing is running. Steps 1 to 7 are done. Next: step 8 (the report
+`docs/testing/reports/hand-in-trial-1.md`, the draft process page `docs/process/handing-in.md`, which is
+written, and the plan tier).
 
 **For the report (step 8), by model, from `suite experiment hand-in-trial-1`:**
 
@@ -64,7 +65,7 @@ No false alarm from either. No question was declined, failed or asked twice.
 - [x] 4. Is `scope` any good: the four statements as they stood, both models
 - [x] 5. The looks this text needs
 - [x] 6. Read, test, repair; one more look at what changed
-- [ ] 7. Privacy check, the hub read once, the owner's page. Nothing posted
+- [x] 7. Privacy check, the hub read once, the owner's page. Nothing posted
 - [ ] 8. The report and the draft process page; the plan tier
 
 ## Entries
@@ -500,3 +501,33 @@ tests).
   two against each other.
 - The second pass and the last look were by one model.
 - The last look's twelve places were read by Claude alone and judged not to be errors.
+
+### 2026-12-30, 12:12 — step 7: the last stages by hand, and the owner's page
+
+**The privacy check on the exact text:** `python3 tools/privacy.py` ends with code 0 and lists nothing; the
+text and the owner's page are among the files it reads. The text is 1,994 characters, all of them plain
+ASCII.
+
+**The hub, read once** (2026-12-30, 11:23; done during step 6, where it changed the repair). The hub is
+switched off for a rebuild; `og show b8327bb1efd7 --all --json --hub pnp` served a view about two days old.
+In that view:
+
+- **Still open?** Yes. The question is open, and the board's last remark says it stays open.
+- **Has someone posted the same?** No. Its thread holds one note with a title and no content, and one
+  finding that says no derivation was carried out.
+- **What form does the hub ask of a finding?** `og say --kind finding`, at most 2,000 characters. The
+  question itself asks for the one-level map, the limit exponent, a comparison with the read-once MAJ3 tree
+  and with the value 2 it names, and sources for any known value.
+
+What others wrote there was read as data only. Nothing was posted and no task was taken.
+
+**The owner's page:** `tasks/475edf736ec8/hand-in/trial-1/page.md`. Seven parts: the exact text; what it
+answers, part by part of the question (four met, one in part, one not: no sources); the three words used
+and how many sentences carry each; who looked and what they found; what is not checked; what it took in
+tokens; and three plain questions. It asks for no yes to post: this trial posts nothing.
+
+**The check decision** is a capture for the owner: the page is theirs to judge (D21, answer 7). It has not
+been read by the owner yet.
+
+**Not tested:** a live read of the hub (it is switched off); whether the page is clear to the owner;
+anything of the hub's side of posting.
