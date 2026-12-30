@@ -29,18 +29,17 @@
 
 ## State
 
-Steps 1 to 7 are done. The claims are restated (12 claims, 14 declared checks, all holding), the text is
-rebuilt from them and repaired (`tasks/475edf736ec8/hand-in/trial-1/text.txt`, 1,994 characters; it states
-S1, S3, S11 and S12), every point of the first pass is tested and settled (`trace.md` beside the text), and
-the second pass and the last look are asked and answered: 35 questions in all, 257,606 tokens. The hub's
-question was read on 2026-12-30 at 11:23, and the owner's page is written
-(`tasks/475edf736ec8/hand-in/trial-1/page.md`). Nothing is posted.
+**The plan is finished: all eight steps are done, and the plan tier passed** (2026-12-30 12:06:13, on commit
+`2568620`). The report is `docs/testing/reports/hand-in-trial-1.md`. The text is
+`tasks/475edf736ec8/hand-in/trial-1/text.txt` (1,994 characters; it states S1, S3, S11 and S12), with
+`trace.md` and the owner's page `page.md` beside it. The draft process page is `docs/process/handing-in.md`.
+35 questions to other models, 257,606 tokens. **Nothing is posted and no task is taken.**
 
 ## In flight
 
-Nothing is running. Steps 1 to 7 are done. Next: step 8 (the report
-`docs/testing/reports/hand-in-trial-1.md`, the draft process page `docs/process/handing-in.md`, which is
-written, and the plan tier).
+Nothing is running. What waits is the owner's: reading the page, and the four questions at the end of the
+draft process page (one model or two for each look; sources through a page-reading helper; whether the page
+is what they want; whether the reader should be shown the hub's question).
 
 **For the report (step 8), by model, from `suite experiment hand-in-trial-1`:**
 
@@ -66,7 +65,7 @@ No false alarm from either. No question was declined, failed or asked twice.
 - [x] 5. The looks this text needs
 - [x] 6. Read, test, repair; one more look at what changed
 - [x] 7. Privacy check, the hub read once, the owner's page. Nothing posted
-- [ ] 8. The report and the draft process page; the plan tier
+- [x] 8. The report and the draft process page; the plan tier
 
 ## Entries
 
@@ -392,7 +391,7 @@ The largest single answer was 10,315 tokens written; the maker's limit is 128,00
 scored. Whether `scope` catches an overstatement beside a thin evidence record. Anything at the higher
 thinking setting.
 
-### 2026-12-30, 11:35 — step 6: every point tested, the repair, and what the hub's question asks
+### 2026-12-30, 11:32 — step 6: every point tested, the repair, and what the hub's question asks
 
 **The owner's word first (D23, about 11:05):** from this step on the checking questions go to Opus 5.5
 alone; Fable 5.2 is kept for conceptual exploration. Recorded in `docs/DECISIONS.md` with its go-ahead row;
@@ -453,7 +452,7 @@ wording is not entered as a review of the present one.
 **Lab:** L-8 is no longer S11 word for word; it keeps the wording the first pass was asked about
 (`critic-lab/keys/README.md`). The guard test says so.
 
-### 2026-12-30, 12:05 — step 6 done: the second pass, two wordings made exact, the last look
+### 2026-12-30, 12:02 — step 6 done: the second pass, two wordings made exact, the last look
 
 **The check `majority-gate-tree` passed in the suite** (it waited 24 minutes for its turn on the shared
 computer; the program itself takes a fifth of a second). `suite validate`: 12 claims, 14 checks, 14 ideas,
@@ -502,7 +501,7 @@ tests).
 - The second pass and the last look were by one model.
 - The last look's twelve places were read by Claude alone and judged not to be errors.
 
-### 2026-12-30, 12:12 — step 7: the last stages by hand, and the owner's page
+### 2026-12-30, 12:03 — step 7: the last stages by hand, and the owner's page
 
 **The privacy check on the exact text:** `python3 tools/privacy.py` ends with code 0 and lists nothing; the
 text and the owner's page are among the files it reads. The text is 1,994 characters, all of them plain
@@ -531,3 +530,24 @@ been read by the owner yet.
 
 **Not tested:** a live read of the hub (it is switched off); whether the page is clear to the owner;
 anything of the hub's side of posting.
+
+### 2026-12-30, 12:06 — step 8: the plan tier, the report, the draft process page
+
+**The plan tier passed** on a clean tree at commit `2568620` (stamped 2026-12-30 12:06:13): privacy, format,
+lint and types; 736 fast tests; the two real Lean compiles; 5 command-line tests; the records of 5 claim
+sets; 20 declared checks, all holding; the numbers of 3 texts.
+
+**The report:** `docs/testing/reports/hand-in-trial-1.md`. What each stage found and what it took, the two
+models beside each other, how the plan's guesses came out, what was not tested.
+
+**The draft process page:** `docs/process/handing-in.md`, status draft (waiting for a decision). Eleven
+steps in the order the trial should have walked them, with three things the trial put right: the hub's
+question is read first; the hub's limit is met by cutting what was not asked for; and a reader's look
+belongs to the exact text it saw, with a last look that only an error reopens. It ends with four plain
+questions for the owner.
+
+**A correction to this log:** three of this morning's entries carried times that were guessed, two of them
+minutes ahead of the clock. They now carry the times of their commits.
+
+**Not tested:** listed in the report. In short: no source opened; `attack` and `reader` have no key; the
+second pass and the last look by one model; nothing on the hub's side; the gate itself is not built.
