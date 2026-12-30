@@ -91,7 +91,14 @@ class Asked(Record):
     """One colleague of a round."""
 
     model: str  # a key of config/models.toml
-    run: str = ""  # the run that answered it, by its id in runs/; empty until it is asked
+    run: str = ""  # the run that asked it last, by its id in runs/; empty until it is asked
+    # The runs that asked it before and brought no answer, oldest first. A colleague is asked again only on
+    # the owner's word, and what the earlier tries took is not forgotten.
+    earlier: tuple[str, ...] = ()
+
+    @property
+    def runs(self) -> tuple[str, ...]:
+        return (*self.earlier, self.run) if self.run else self.earlier
 
 
 class Round(Record):
@@ -109,8 +116,9 @@ class Round(Record):
         return next((one for one in self.questions if not one.run), None)
 
     def answered(self, question: Asked, run: str) -> Round:
-        """This round with `question` answered by the run `run`."""
-        after = question.model_copy(update={"run": run})
+        """This round with `question` asked by the run `run`. A run that asked it before goes among the
+        earlier ones."""
+        after = question.model_copy(update={"run": run, "earlier": question.runs})
         return self.model_copy(
             update={"questions": tuple(after if one == question else one for one in self.questions)}
         )
@@ -120,10 +128,14 @@ class Round(Record):
         for what, names in (
             ("asks each colleague", [one.model for one in self.questions]),
             ("answers each point", [one.point for one in self.responses]),
+            ("names each run", [run for one in self.questions for run in one.runs]),
         ):
             twice = sorted(name for name, times in Counter(names).items() if times > 1)
             if twice:
                 raise ValueError(f"a round {what} once; more than once here: {', '.join(twice)}")
+        unasked = [one.model for one in self.questions if one.earlier and not one.run]
+        if unasked:
+            raise ValueError(f"a colleague with earlier runs has a last one; none here: {', '.join(unasked)}")
         return self
 
 
@@ -136,16 +148,30 @@ class Came(StrEnum):
     NOT_ASKED = "not asked"
 
 
+class Try(Record):
+    """One run that put the round's question to a colleague, and what it came to."""
+
+    run: str
+    came: Came
+    notes: tuple[str, ...] = ()  # why there is no answer
+    read: int = 0  # tokens the model was shown
+    written: int = 0  # tokens it wrote, its thinking among them
+    estimated: bool = False  # the run was stopped and gave no count of its own: both are lower bounds
+    seconds: float = 0.0
+
+
 class Heard(Record):
-    """One colleague of a round and what asking it came to."""
+    """One colleague of a round and what asking it came to: its last run, and the tries before that."""
 
     question: Asked
     came: Came
     reading: str = ""  # how the colleague read the work as a whole
     notes: tuple[str, ...] = ()  # why there is no answer
-    read: int = 0  # tokens the model was shown
-    written: int = 0  # tokens it wrote, its thinking among them
+    read: int = 0
+    written: int = 0
+    estimated: bool = False
     seconds: float = 0.0
+    earlier: tuple[Try, ...] = ()
 
 
 class Entry(Record):

@@ -81,6 +81,35 @@ def test_a_round_asks_each_colleague_once_and_answers_each_point_once() -> None:
         a_round(responses=(a_response(), a_response(taken=Taken.NO)))
 
 
+def test_a_colleague_asked_again_keeps_the_runs_that_asked_it_before() -> None:
+    once = a_round().answered(Asked(model="small"), "run-1")
+    twice = once.answered(once.questions[0], "run-2")
+    thrice = twice.answered(twice.questions[0], "run-3")
+    assert twice.questions[0] == Asked(model="small", run="run-2", earlier=("run-1",))
+    assert thrice.questions[0] == Asked(model="small", run="run-3", earlier=("run-1", "run-2"))
+    assert thrice.next == Asked(model="large")
+
+
+@pytest.mark.parametrize(
+    ("questions", "said"),
+    [
+        (
+            (Asked(model="small", run="run-1"), Asked(model="large", run="run-2", earlier=("run-1",))),
+            "a round names each run once; more than once here: run-1",
+        ),
+        (
+            (Asked(model="small", earlier=("run-1",)),),
+            "a colleague with earlier runs has a last one; none here: small",
+        ),
+    ],
+)
+def test_a_round_that_names_a_run_twice_or_only_earlier_runs_is_refused(
+    questions: tuple[Asked, ...], said: str
+) -> None:
+    with pytest.raises(ValidationError, match=said):
+        a_round(questions=questions)
+
+
 def test_the_next_colleague_is_the_first_not_asked_and_an_answered_one_keeps_its_run() -> None:
     held = a_round()
     assert held.next == Asked(model="small")

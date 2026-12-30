@@ -7,8 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from suite.domain.asking import Answer, Status, Usage
+from suite.domain.asking import NO_RESULT, Answer, Status, Usage
 from suite.domain.private import MARK, hits
+from suite.models.standin import StandIn
 from suite.services.door import Refused, remove_private_strings
 from tests.support import MODEL, PRIVATE, a_door, a_question, a_start, an_answer, asked
 
@@ -151,3 +152,32 @@ def test_a_dry_run_for_a_model_that_is_not_listed_is_refused(tmp_path: Path) -> 
     with pytest.raises(Refused, match="'huge' is not a model in config/models.toml"):
         door.ask(a_question(model="huge"), dry_run=True)
     assert not (tmp_path / "runs").exists()
+
+
+def test_a_stored_run_is_read_again_from_what_the_program_printed_and_then_counts(tmp_path: Path) -> None:
+    why = "no answer after 900 seconds; stopped"
+    door = a_door(tmp_path, Answer(raw="what the program printed", error=why), questions_per_model=1)
+    first = door.ask(a_question(), "made-up-yes")
+    # As it was first read, the run took nothing, so the door would let the same question through again.
+    assert first.spent == 0 and door.uncovered(a_question(), "made-up-yes") is None
+    assert isinstance(door.runner, StandIn)
+    door.runner.readings["what the program printed"] = Answer(
+        raw="what the program printed",
+        text="Jordan Example was thinking.",
+        usage=Usage(input=5, output=7, estimated=True),
+        error=NO_RESULT,
+    )
+    again = door.read_again(first.id)
+    assert again.answer is not None and (again.spent, again.answer.error) == (12, why)
+    assert again.answer.text == f"{MARK} was thinking."
+    assert door.ledger.records() == [again]
+    assert "1 were asked" in (door.uncovered(a_question(), "made-up-yes") or "")
+
+
+def test_a_run_that_is_not_there_or_whose_output_was_not_kept_cannot_be_read_again(tmp_path: Path) -> None:
+    door = a_door(tmp_path, an_answer(raw=""))
+    with pytest.raises(Refused, match="there is no run 'no-such-run'"):
+        door.read_again("no-such-run")
+    kept_nothing = door.ask(a_question(), "made-up-yes")
+    with pytest.raises(Refused, match="what the program printed for it is not on this computer"):
+        door.read_again(kept_nothing.id)

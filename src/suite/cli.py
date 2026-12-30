@@ -44,7 +44,7 @@ from suite.domain.claims import Evidence
 from suite.domain.claimsets import NotThere
 from suite.domain.experiments import Line, Score
 from suite.domain.reviews import Finding, Numbers
-from suite.domain.rounds import Count, Entry, Heard
+from suite.domain.rounds import Count, Entry, Heard, Try
 from suite.domain.shapes import Broken
 from suite.domain.trust import Trust
 from suite.services import door, probe, records
@@ -266,6 +266,7 @@ def asked_report(record: RunRecord, findings: Sequence[str], not_covered: str | 
         "error": answer.error,
         "tokens_read": answer.usage.read,
         "tokens_written": answer.usage.output,
+        "tokens_are_lower_bounds": answer.usage.estimated,
         "answer": answer.structured if answer.structured is not None else answer.text,
     }
 
@@ -358,11 +359,21 @@ def heard_lines(one: Heard) -> list[str]:
     """One colleague of a round: what asking it came to, what it took, and how it read the work."""
     lines = [f"  {one.question.model}: {one.came.value}"]
     if one.question.run:
-        took = f"{one.read:,} tokens read, {one.written:,} written, {one.seconds:.1f} s"
-        lines[0] += f"; {took}; {one.question.run}"
+        lines[0] += f"; {took_in_words(one)}; {one.question.run}"
     if one.reading:
         lines.append(f"     its reading: {one.reading}")
-    return lines + [f"     - {note}" for note in one.notes]
+    lines += [f"     - {note}" for note in one.notes]
+    for before in one.earlier:
+        lines.append(f"     asked before: {before.came.value}; {took_in_words(before)}; {before.run}")
+        lines += [f"       - {note}" for note in before.notes]
+    return lines
+
+
+def took_in_words(one: Heard | Try) -> str:
+    """What a run took. A run that was stopped gave no count of its own: it took at least what the program
+    had printed of its reading and of its thinking until then."""
+    at_least = "at least " if one.estimated else ""
+    return f"{at_least}{one.read:,} tokens read, {one.written:,} written, {one.seconds:.1f} s"
 
 
 def entry_lines(entry: Entry) -> list[str]:
@@ -404,8 +415,15 @@ def sheet_report(sheet: Sheet) -> dict[str, Any]:
 
 
 def colleague_round(suite: Suite, args: argparse.Namespace) -> int:
+    if args.ask_next and args.ask_again:
+        raise door.Refused("one question at a time: --ask-next or --ask-again, not both")
     if args.ask_next:
         record = suite.rounds.ask_next(args.claim_set, args.round, args.yes, dry_run=args.dry_run)
+        return put_asked(suite, record, args.yes, args.json)
+    if args.ask_again:
+        record = suite.rounds.ask_again(
+            args.claim_set, args.round, args.ask_again, args.yes, dry_run=args.dry_run
+        )
         return put_asked(suite, record, args.yes, args.json)
     sheet = suite.rounds.sheet(args.claim_set, args.round)
     if args.json:
@@ -468,6 +486,12 @@ def clean_start(suite: Suite, args: argparse.Namespace) -> int:
 def clean_runs(suite: Suite, args: argparse.Namespace) -> int:
     rewritten = door.remove_private_strings(suite.door.ledger, suite.door.private)
     put({"rewritten": rewritten}, args.json)
+    return OK
+
+
+def read_again(suite: Suite, args: argparse.Namespace) -> int:
+    record = suite.door.read_again(args.run_id)
+    put(asked_report(record, suite.door.findings(record), None), args.json)
     return OK
 
 
@@ -545,9 +569,15 @@ def parser() -> argparse.ArgumentParser:
     together.add_argument(
         "--ask-next", action="store_true", help="put the round's question to its next colleague"
     )
+    together.add_argument(
+        "--ask-again",
+        default="",
+        metavar="MODEL",
+        help="put the question once more to a colleague whose run brought no answer (the owner's word only)",
+    )
     together.add_argument("--yes", default="", help="the id of the owner's yes that covers the question")
     together.add_argument(
-        "--dry-run", action="store_true", help="with --ask-next: write the question out and send nothing"
+        "--dry-run", action="store_true", help="with a question: write it out and send nothing"
     )
     together.set_defaults(run=colleague_round)
 
@@ -563,7 +593,13 @@ def parser() -> argparse.ArgumentParser:
     runs = commands.add_parser("clean-runs", help="rewrite stored answers that hold a private string")
     runs.set_defaults(run=clean_runs)
 
-    for command in (whole, trusted, claim, stand, one, traced, critic, lab, together, start, runs):
+    again = commands.add_parser(
+        "read-again", help="read a stored run anew from what the program printed for it; nothing is sent"
+    )
+    again.add_argument("run_id", metavar="run", help="a run's id in runs/")
+    again.set_defaults(run=read_again)
+
+    for command in (whole, trusted, claim, stand, one, traced, critic, lab, together, start, runs, again):
         command.add_argument("--json", action="store_true", help="answer in JSON")
     return top
 

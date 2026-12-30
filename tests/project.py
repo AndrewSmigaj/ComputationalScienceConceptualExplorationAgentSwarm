@@ -122,7 +122,9 @@ IDEAS = Ideas(
     ideas=(_idea("I-1", "Count the gears", "checked"), _idea("I-2", "Bound the gears", "checked")),
 )
 
-MODELS = '[models.small]\nname = "maker-small-1"\ntitle = "Small 1"\nknowledge = "2026-01"\n'
+MODELS = (
+    '[models.small]\nname = "maker-small-1"\ntitle = "Small 1"\nknowledge = "2026-01"\nmost_written = 9000\n'
+)
 YES = """\
 [[yes]]
 id = "made-up-yes"
@@ -203,6 +205,13 @@ result = {
     "modelUsage": {model: {}},
 }
 print(json.dumps(start))
+if reply.get("cut_off"):
+    # As the real program does when a reply is cut off at the limit of what the model may write: it tells
+    # the model so, and would then start it again. What it prints after that must never be read.
+    told = {"role": "user", "content": [{"type": "text", "text": "Output token limit hit. Resume directly."}]}
+    print(json.dumps({"type": "system", "subtype": "thinking_tokens", "estimated_tokens_delta": 700}))
+    print(json.dumps({"type": "assistant", "message": {"id": "one", "usage": {"input_tokens": 900}}}))
+    print(json.dumps({"type": "user", "isSynthetic": True, "message": told}), flush=True)
 print(json.dumps(result))
 """
 
@@ -230,9 +239,10 @@ class Project:
     def forget(self) -> None:
         (self.root / "bin" / "handed.json").unlink(missing_ok=True)
 
-    def reply(self, structured: dict[str, Any] | None, text: str = "") -> None:
-        """Decide what the program in the model's place gives back from now on."""
-        reply = json.dumps({"structured": structured, "text": text})
+    def reply(self, structured: dict[str, Any] | None, text: str = "", *, cut_off: bool = False) -> None:
+        """Decide what the program in the model's place gives back from now on. With `cut_off` the reply
+        is cut off at the model's limit first, as the real program reports it."""
+        reply = json.dumps({"structured": structured, "text": text, "cut_off": cut_off})
         (self.root / "bin" / "reply.json").write_text(reply, encoding="utf-8")
 
     def review(self, *reviews: Review) -> None:
@@ -260,10 +270,10 @@ class Project:
         self.store.write_round(SET, held)
         return self.folder / "colleagues" / f"{ROUND}.json"
 
-    def allow_a_colleague(self) -> None:
-        """Add the yes that covers one question to the small model as a colleague."""
+    def allow_a_colleague(self, yes_id: str = "made-up-colleague-yes") -> None:
+        """Add a yes that covers one question to the small model as a colleague."""
         with (self.root / "config" / "yes.toml").open("a", encoding="utf-8") as yeses:
-            yeses.write(COLLEAGUE_YES)
+            yeses.write(COLLEAGUE_YES.replace("made-up-colleague-yes", yes_id))
 
     def key(self, key: Key) -> None:
         """Write an answer key where the critic lab keeps its own."""

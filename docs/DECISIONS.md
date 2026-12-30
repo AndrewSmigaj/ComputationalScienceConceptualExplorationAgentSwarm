@@ -193,6 +193,35 @@ This log was started on 2026-12-29. D1 to D8 were made on 2026-12-28 and were ke
 - **Why it was written down.** Without it a later session would send the plan's questions to the two models
   that decline them, each time for a few thousand tokens and no answer.
 
+### D18 — A colleague works as Claude itself does: the highest thinking setting, no limit of Claude's making (2026-12-29)
+- **The decision.** A colleague that is another model is to work as the Claude the owner talks to does: at
+  the thinking setting Claude itself runs at (Claude Code calls it `xhigh`), and with no limit added by
+  Claude on what it may write. This holds for Fable 5.2 and for Opus 5.5.
+- **Where it comes from.** The first colleague question (2026-12-29, 19:31) brought no answer: Claude had
+  capped what the model may write at 24,000 tokens, its thinking included; the model thought up to that cap
+  four times over, and the question took about 145,000 tokens. The owner then asked (21:03) which limits
+  were meant: they had asked for none, and the colleague is the same model through the same program as
+  Claude. Claude's answer: the writing cap, the token ceiling for the step and the 900 seconds were its own
+  working-out, stretched from the owner's rule of 13 December, which is about agents; only the week's
+  allowance is the maker's. The owner's answer, 2026-12-29, 21:09: both colleagues are asked, at the same
+  highest thinking setting as Claude, and not limited.
+- **Claude's readings, open to correction.** (a) "Not limited" means the model may write up to its own
+  maximum (its maker's, 128,000 tokens for both models), and the yes for these questions names no token
+  ceiling: the suite says before sending what a question can take at most, and afterwards what it took.
+  (b) Three safeguards stay, because none of them limits the model's work: a run that is cut off even at
+  the model's own maximum is stopped and not started again (started again it thinks from nothing each
+  time, which is how the first question came to cost four times over); a run that hangs is stopped after
+  an hour; and when the subscription's usage limit is met the work stops and is reported. (c) The decision
+  is about colleagues. The critics' questions were asked before it, at their recipes' settings (the
+  thinking setting `high`, at most 16,000 tokens written), and stay as they were asked; whether later
+  critic questions are to be without limits of Claude's is on the waiting list. (d) The owner's rule on
+  agents is untouched: these are single questions with no tools, sent one at a time through the door.
+- **What it binds.** `src/suite/colleagues/first.py` (the thinking setting; no cap of ours);
+  `config/models.toml` (each model's own maximum, the only cap); `config/yes.toml` and the door's rule in
+  `src/suite/domain/asking.py` (a yes may name no token ceiling); the go-ahead of 21:09 in the table below.
+- **Why it was written down.** Without it a later session would again cap a colleague, or refuse a
+  question at a ceiling, in the owner's name, when the owner never asked for either (W-4).
+
 ## One-time go-aheads
 
 A yes for one action. It does not carry over to the next one.
@@ -207,22 +236,15 @@ A yes for one action. It does not carry over to the next one.
 | 2026-12-29, 12:01 | The plan `docs/plans/research-suite-1.md`: git for this folder (no remote) and the development template with its hooks; and its questions to other models: step 3 (one each to Fable 5.2, Opus 5.6 and Sonnet 5.6, at most about 100,000 tokens), the first three questions of step 10, and step 11 (Opus 5.6 and Sonnet 5.6, at most about 150,000 tokens). | The other 18 questions of step 10 (a further yes at the measured cost); helper agents; a remote or a push; posting; taking a task. | Open: the run log is `docs/research-suite-1.md`. Step 3's three questions and the first three of step 10 are asked, so those two are used up. The models for the rest of step 10 changed on 2026-12-29, 17:59, and those of step 11 on 2026-12-29, 19:14 (those rows). |
 | 2026-12-29, 12:39 | Linking this repository to the owner's repository on GitHub (its address is in the git settings, not written here) and pushing it. This changes "no remote, nothing pushed" in the row above. | Posting on the hub, taking a task, helper agents; overwriting anything on GitHub by force; any other repository. | Linked and pushed on 2026-12-29 (branch `main`). The repository there is public, so before the first push Claude checked what would go out: no secret and no e-mail address in any tracked file; the commits carry the same author address as the owner's commits already public there. Two things Claude changed because it is public: what the carrying program prints word for word for a question to a model stays on this computer (`runs/raw/`, not tracked), and one path that named the computer's login was taken out of the plan and out of the earlier commits. Claude reads this go-ahead as covering later pushes of this work to the same repository (Claude's reading; say if each push should be asked). |
 | 2026-12-29, 17:59 | The rest of the first critic experiment (step 10 of the plan) is answered by Fable 5.2 and Opus 5.5: Fable 5.2 its six remaining questions, and Opus 5.5 seven in the place of Opus 5.6 (the six planned for Opus 5.6, and the one Opus 5.6 was declined, asked afresh). The door holds each to the sum of its questions' worst cases: 111,300 tokens for Fable 5.2 and 130,700 for Opus 5.5. This changes the models the plan names for step 10; the twelve other questions planned for Opus 5.6 and Sonnet 5.6 are not asked. | Any further question to Opus 5.6 or Sonnet 5.6; Sonnet 5.5; asking again a question that was declined or that failed; rewording a question to get past a safeguard; helper agents; posting; taking a task. The colleague round (step 11): by Claude's reading (c) under D17 the same two models are its colleagues, and no colleague question is sent until the owner has seen that reading (the waiting list below). | Used up: all thirteen questions were asked on 2026-12-29, 18:05 to 18:11, each answered by the model asked: 24,979 tokens by Fable 5.2 and 38,295 by Opus 5.5 (the entries `step-10-rest-fable` and `step-10-rest-opus-5-5` of `config/yes.toml`; run log `docs/research-suite-1.md`, the entry of 18:14). No question is covered now. |
-| 2026-12-29, 19:14 | The colleagues of step 11 of the plan are Fable 5.2 and Opus 5.5, both: one question each about the opening `475edf736ec8`, and at most one follow-up each, within the limit the plan gave that step (at most about 150,000 tokens for all of it; the door holds the round to 150,000). This changes the models the plan names for step 11. | Any question to Opus 5.6 or Sonnet 5.6; Sonnet 5.5; a third question to either colleague; asking again a question that was declined or that failed; rewording a question to get past a safeguard; helper agents; posting; taking a task. | Used up in real terms, with no answer. One question was sent (Fable 5.2, 2026-12-29, 19:31): the model thought to its limit of written tokens four times over without answering, the suite stopped it after 900 seconds, and by the program's own output it took about 145,000 tokens. The suite's record of it says 0 tokens, which is a fault of the suite's (run log `docs/research-suite-1.md`, the entry of 19:50). Opus 5.5 is not asked. No further question is sent without the owner's word (the waiting list below). |
+| 2026-12-29, 19:14 | The colleagues of step 11 of the plan are Fable 5.2 and Opus 5.5, both: one question each about the opening `475edf736ec8`, and at most one follow-up each, within the limit the plan gave that step (at most about 150,000 tokens for all of it; the door holds the round to 150,000). This changes the models the plan names for step 11. | Any question to Opus 5.6 or Sonnet 5.6; Sonnet 5.5; a third question to either colleague; asking again a question that was declined or that failed; rewording a question to get past a safeguard; helper agents; posting; taking a task. | Used up in real terms, with no answer. One question was sent (Fable 5.2, 2026-12-29, 19:31): the model thought to its limit of written tokens four times over without answering, the suite stopped it after 900 seconds, and by the program's own output it took about 145,000 tokens. The suite's record of it says 0 tokens, which is a fault of the suite's (run log `docs/research-suite-1.md`, the entry of 19:50). Opus 5.5 is not asked. No further question was sent until the owner's word of 21:09 (the next row). |
+| 2026-12-29, 21:09 | The colleague question of step 11 about the opening `475edf736ec8`, once to Opus 5.5 and once more to Fable 5.2 (whose first try brought no answer), each at the highest thinking setting and with no limit of Claude's on what it may write (D18), after the three faults the first try showed are mended. | A follow-up question to either; asking again if one of the two fails or is declined; any question to Opus 5.6 or Sonnet 5.6; Sonnet 5.5; rewording a question to get past a safeguard; a colleague with tools (that is an agent); helper agents; posting; taking a task. | Open: the faults are being mended; nothing sent yet. |
 
 ## Waiting for the owner
 
-- Step 11 after its first question failed (2026-12-29, 19:50). About 145,000 of the 150,000 tokens the plan
-  allowed the colleague round went on one question to Fable 5.2 that brought no answer. Claude first mends
-  the two faults that let this happen (a question cut off at its limit is started again by Claude Code, up
-  to four times; a run stopped by the time limit is written down as costing nothing). Then it is the
-  owner's choice: (a) one question to Opus 5.5 only, with room to write about twice as much and stopped
-  at once if it is still cut off, at most about 65,000 tokens more (Claude's recommendation); (b) that,
-  and the same question to Fable 5.2 once more, at most about 130,000 more; (c) no colleague question now:
-  step 11 is reported as built and not carried out, and the plan goes on to its last checks and its report.
-  No follow-up questions in any of the three.
 - For the next plan: the screens (sketches first); the shape of `tasks/<id>/ideas.json` (a draft, read unchanged
-  for now); how a question to another model gets its yes later (each one by the owner, or a daily allowance); the
-  suite's name.
+  for now); how a question to another model gets its yes later (each one by the owner, or a daily allowance),
+  and whether a critic's question is to be without limits of Claude's as a colleague's now is (D18);
+  the suite's name.
 - The two hub texts, on hold (D13): the approved note for `184b0b566a05`, and the draft finding for
   `b8327bb1efd7` in `tasks/475edf736ec8/draft-hub-finding.txt`, which was never approved.
 - Which tasks to try next, and how many at a time, once the pause ends.

@@ -3,6 +3,11 @@
 "Clean" means the second Claude is shown our system text and our prompt and nothing else. Each thing Claude
 Code would otherwise load has its own switch below; none is trusted alone, and the door checks every run by
 the tokens it read and by what it reports it started with.
+
+What the program prints is read as it comes, because one thing it does must be stopped at once: when a
+model's reply is cut off at the limit of what it may write, Claude Code tells the model so and starts it
+again, up to three times, and each time the model thinks from nothing. On 2026-12-29 one question took four
+times its worst case that way and brought no answer. So the first such message ends the run.
 """
 
 from __future__ import annotations
@@ -10,12 +15,14 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import tempfile
+import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from suite.domain.asking import Answer, Carrier, Launch, Question, StartUp, Usage
+from suite.domain.asking import NO_RESULT, Answer, Carrier, Launch, Question, StartUp, Usage
 from suite.domain.private import MARK
 
 # Environment switches: nothing of the owner's instruction files or of Claude's notes is loaded, no connector
@@ -66,14 +73,48 @@ CARRIER = Carrier(
 )
 
 
+CUT_OFF = "its reply was cut off at the limit of what it may write; stopped before it was started again"
+# How the program begins what it tells a model whose reply was cut off (read in the program itself, version
+# 2.1.358: three sentences begin the first way, and the second is for a reply cut off inside a tool call).
+_CUT_OFF_WORDS = (
+    "Output token limit hit",
+    "Your response was cut off because it exceeded the output token limit",
+)
+
+
+def started_again(line: str) -> bool:
+    """Whether this line of the program's output is it telling the model that its reply was cut off, which
+    it does just before it starts the model again."""
+    try:
+        message = json.loads(line)
+    except json.JSONDecodeError:
+        return False
+    if not isinstance(message, dict) or message.get("type") != "user":
+        return False
+    content = (message.get("message") or {}).get("content")
+    parts = content if isinstance(content, list) else [{"text": content}]
+    said = "".join(str(part.get("text") or "") for part in parts if isinstance(part, dict))
+    return said.lstrip().startswith(_CUT_OFF_WORDS)
+
+
+@dataclass(frozen=True)
+class _Ran:
+    printed: str  # everything read from the program, up to where the reading ended
+    complaints: str  # what it wrote to its error output
+    code: int
+    stopped: str  # why we stopped it; empty when it ended by itself
+
+
 @dataclass(frozen=True)
 class ClaudeCode:
-    """`home` is where the sign-in is found; nothing else of the caller's environment is passed on."""
+    """`home` is where the sign-in is found; nothing else of the caller's environment is passed on. The
+    time limit is for a run that hangs, not a limit on thinking: a model writing its maker's maximum at a
+    slow pace is done well within the hour."""
 
     program: str
     home: str
     clean_room: Path
-    timeout_seconds: int = 900
+    timeout_seconds: int = 3600
     path: str = "/usr/local/bin:/usr/bin:/bin"
     carrier: Carrier = CARRIER
 
@@ -102,33 +143,72 @@ class ClaudeCode:
             )
         started = time.monotonic()
         try:
-            done = subprocess.run(
-                launch.argv,
-                input=launch.stdin,
-                env=launch.env,
-                cwd=launch.cwd,
-                capture_output=True,
-                text=True,
-                timeout=self.timeout_seconds,
-            )
-        except subprocess.TimeoutExpired as late:
-            printed = (
-                late.stdout.decode(errors="replace")
-                if isinstance(late.stdout, bytes)
-                else (late.stdout or "")
-            )
-            return Answer(
-                raw=printed, launch=launch, error=f"no answer after {self.timeout_seconds} seconds; stopped"
-            )
+            ran = self._run(launch)
         except OSError as failure:
             return Answer(raw="", launch=launch, error=f"the program could not be started: {failure}")
         seconds = round(time.monotonic() - started, 1)
-        answer = read_output(done.stdout).model_copy(update={"launch": launch, "seconds": seconds})
-        if done.returncode != 0 and not answer.error:
-            answer = answer.model_copy(update={"error": f"the program ended with code {done.returncode}"})
-        if answer.error and done.stderr.strip():
-            answer = answer.model_copy(update={"error": f"{answer.error}: {done.stderr.strip()[-2000:]}"})
+        answer = self.read(ran.printed).model_copy(update={"launch": launch, "seconds": seconds})
+        if ran.stopped:
+            # A result that was already printed when the time ran out stands.
+            return answer.model_copy(update={"error": ran.stopped}) if answer.error == NO_RESULT else answer
+        if ran.code != 0 and not answer.error:
+            answer = answer.model_copy(update={"error": f"the program ended with code {ran.code}"})
+        if answer.error and ran.complaints.strip():
+            answer = answer.model_copy(update={"error": f"{answer.error}: {ran.complaints.strip()[-2000:]}"})
         return answer
+
+    def read(self, printed: str) -> Answer:
+        return read_output(printed)
+
+    def _run(self, launch: Launch) -> _Ran:
+        """Start the program and read what it prints line by line, until it ends, the time runs out, or it
+        is about to start the model again."""
+        with (
+            tempfile.TemporaryFile("w+", encoding="utf-8") as given,
+            tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace") as complaints,
+        ):
+            given.write(launch.stdin)
+            given.seek(0)
+            process = subprocess.Popen(
+                launch.argv,
+                stdin=given,
+                stdout=subprocess.PIPE,
+                stderr=complaints,
+                env=launch.env,
+                cwd=launch.cwd,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+            assert process.stdout is not None
+            late = threading.Event()
+
+            def out_of_time() -> None:
+                late.set()
+                process.kill()
+
+            clock = threading.Timer(self.timeout_seconds, out_of_time)
+            clock.start()
+            lines, stopped = [], ""
+            try:
+                for line in process.stdout:
+                    lines.append(line)
+                    if started_again(line):
+                        stopped = CUT_OFF
+                        process.kill()
+                        break
+                code = process.wait()
+            except BaseException:
+                process.kill()
+                process.wait()
+                raise
+            finally:
+                clock.cancel()
+                process.stdout.close()
+            if late.is_set() and not stopped:
+                stopped = f"no answer after {self.timeout_seconds} seconds; stopped"
+            complaints.seek(0)
+            return _Ran("".join(lines), complaints.read(), code, stopped)
 
 
 def read_output(printed: str) -> Answer:
@@ -157,7 +237,7 @@ def read_output(printed: str) -> Answer:
     )
     answer = Answer(raw=printed, start=_start_up(start) if start else None)
     if result is None:
-        return answer.model_copy(update={"error": "the run ended without a result"})
+        return answer.model_copy(update={"usage": _taken_so_far(messages), "error": NO_RESULT})
     structured = result.get("structured_output")
     declined = _declined(refusal) if refusal else ""
     if not declined and result.get("stop_reason") == "refusal":
@@ -226,6 +306,29 @@ def _usage(result: dict[str, Any]) -> Usage:
             output=int(own.get("output_tokens") or 0),
         )
     )
+
+
+def _taken_so_far(messages: list[dict[str, Any]]) -> Usage:
+    """What a run without a result took, put together from what it printed on the way. What each reply of
+    the model read is counted once, however many parts the reply was printed in. What was written is the
+    program's running count of the model's thinking over every reply. Both are lower bounds, and marked as
+    an estimate: the program prints what a reply read only once its first part is whole, and no count of
+    the answer's own words until the run ends."""
+    read: dict[str, dict[str, Any]] = {}
+    thought = 0
+    for message in messages:
+        kind, inner = message.get("type"), message.get("message")
+        if kind == "assistant" and isinstance(inner, dict):
+            read[str(inner.get("id") or f"part {len(read)}")] = inner.get("usage") or {}
+        elif kind == "system" and message.get("subtype") == "thinking_tokens":
+            thought += int(message.get("estimated_tokens_delta") or 0)
+    taken = Usage(
+        input=sum(int(one.get("input_tokens") or 0) for one in read.values()),
+        cache_write=sum(int(one.get("cache_creation_input_tokens") or 0) for one in read.values()),
+        cache_read=sum(int(one.get("cache_read_input_tokens") or 0) for one in read.values()),
+        output=thought,
+    )
+    return taken.model_copy(update={"estimated": True}) if taken.total else taken
 
 
 def _names(entries: Any) -> tuple[str, ...]:

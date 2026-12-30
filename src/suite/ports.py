@@ -23,6 +23,11 @@ class ModelRunner(Protocol):
 
     def ask(self, question: Question, model_name: str) -> Answer: ...
 
+    def read(self, printed: str) -> Answer:
+        """What was printed for one question, read as an answer by the rules as they stand now. It knows
+        nothing of how the run was started or why it ended, beyond what was printed."""
+        ...
+
 
 class Ledger(Protocol):
     """The one log of questions to models."""

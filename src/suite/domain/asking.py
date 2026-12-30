@@ -42,6 +42,9 @@ class Model(Record):
     name: str
     title: str
     knowledge: str
+    # The most its maker lets it write in one reply, its thinking included. A question that sets no smaller
+    # limit of its own runs up to this one.
+    most_written: int
 
 
 class Question(Record):
@@ -59,6 +62,9 @@ class Question(Record):
         return self.system + self.prompt
 
 
+NO_CEILING: Literal["no ceiling"] = "no ceiling"
+
+
 class Yes(Record):
     """One go-ahead of the owner's for questions to other models, with its limits."""
 
@@ -69,7 +75,10 @@ class Yes(Record):
     roles: frozenset[Role]
     models: frozenset[str]
     questions_per_model: int
-    tokens: int
+    # The most its questions may take together, or in so many words that the owner named no ceiling: then
+    # nothing is refused for what it may take, and what each question took is reported (D18). It is never
+    # left out, so that a forgotten line cannot stand for "no ceiling".
+    tokens: int | Literal["no ceiling"]
 
 
 class Usage(Record):
@@ -77,6 +86,9 @@ class Usage(Record):
     cache_write: int = 0
     cache_read: int = 0
     output: int = 0
+    # True when the run gave no count of its own, having been stopped, and this one is put together from
+    # what the carrier printed on the way. Both figures are then lower bounds.
+    estimated: bool = False
 
     @property
     def read(self) -> int:
@@ -124,6 +136,10 @@ class Carrier(Record):
     # the mark that replaces it. An answer that repeats one is not a finding: the owner accepted that the
     # carrier does this (D16). A private string anywhere else in an answer still is.
     tells: tuple[str, ...] = ()
+
+
+# What an answer's `error` says when what the carrier printed holds no result: the run was stopped, or broke.
+NO_RESULT = "the run ended without a result"
 
 
 class Answer(Record):
@@ -207,6 +223,17 @@ class RunRecord(Record):
         return self.answer.usage.total if self.answer else 0
 
 
+def read_again(record: RunRecord, reading: Answer) -> RunRecord:
+    """A record with its answer read anew from what the carrier printed, for a record made when the reading
+    was poorer. What only the first reading could know is kept: how the carrier was started, how long it
+    ran, and, where the output holds no result, why the run ended (the output of a run that was stopped
+    does not say that it was)."""
+    first = record.answer or Answer()
+    error = first.error if reading.error == NO_RESULT and first.error else reading.error
+    answer = reading.model_copy(update={"launch": first.launch, "seconds": first.seconds, "error": error})
+    return record.model_copy(update={"status": Status.FAILED if error else Status.ANSWERED, "answer": answer})
+
+
 def others_used(record: RunRecord) -> tuple[str, ...]:
     """The models used for a question other than the one that was asked. What such a run gives back is not
     the answer of the model asked."""
@@ -241,7 +268,8 @@ def tokens_sent_at_most(question: Question, carrier: Carrier) -> int:
 
 
 def estimate(question: Question, carrier: Carrier) -> int:
-    """The most tokens this question can cost: what is sent, and the most the model may write."""
+    """The most tokens this question can cost: what is sent, and the most the model may write. It holds
+    only of a carrier that ends a run whose reply is cut off at that limit and does not start it again."""
     return tokens_sent_at_most(question, carrier) + question.max_output_tokens
 
 
@@ -276,7 +304,7 @@ def uncovered(
         allowed = f"{yes.questions_per_model} question(s) to '{question.model}'"
         return f"the yes '{yes.id}' covers {allowed}, and {asked} were asked"
     spent, needed = sum(r.spent for r in under_this_yes), estimate(question, carrier)
-    if spent + needed > yes.tokens:
+    if yes.tokens != NO_CEILING and spent + needed > yes.tokens:
         return (
             f"the yes '{yes.id}' covers {yes.tokens} tokens; {spent} are spent and this one may take {needed}"
         )

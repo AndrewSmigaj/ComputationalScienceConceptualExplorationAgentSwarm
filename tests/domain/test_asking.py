@@ -7,7 +7,9 @@ import json
 import pytest
 
 from suite.domain.asking import (
+    NO_RESULT,
     Answer,
+    Launch,
     Question,
     Role,
     RunRecord,
@@ -17,6 +19,7 @@ from suite.domain.asking import (
     answer_shape,
     estimate,
     not_an_answer,
+    read_again,
     refusal,
     start_findings,
     tokens_sent_at_most,
@@ -83,6 +86,36 @@ def test_the_questions_a_yes_allows_run_out() -> None:
     assert refusal(a_question(), MODEL, a_yes(), asked[:1], PRIVATE, CARRIER) is None
     reason = refusal(a_question(), MODEL, a_yes(), asked, PRIVATE, CARRIER)
     assert reason == "the yes 'made-up-yes' covers 2 question(s) to 'small', and 2 were asked"
+
+
+def test_a_yes_that_names_no_token_ceiling_covers_whatever_was_spent_and_still_counts_questions() -> None:
+    yes = a_yes(tokens="no ceiling")
+    spent = a_record(id="one", answer=an_answer(usage=Usage(input=600_000, output=400_000)))
+    much = a_question(max_output_tokens=128_000)
+    assert refusal(much, MODEL, yes, [spent], PRIVATE, CARRIER) is None
+    reason = refusal(much, MODEL, yes, [spent, a_record(id="two")], PRIVATE, CARRIER)
+    assert reason == "the yes 'made-up-yes' covers 2 question(s) to 'small', and 2 were asked"
+
+
+def test_a_record_read_again_keeps_what_only_the_first_reading_knew() -> None:
+    launch = Launch(argv=("claude",), env={}, cwd="/room", stdin="Is step 2 justified?")
+    why = "no answer after 900 seconds; stopped"
+    stopped = a_record(
+        status=Status.FAILED, answer=Answer(raw="printed", launch=launch, seconds=900.0, error=why)
+    )
+    assert stopped.spent == 0
+    reading = Answer(
+        raw="printed", start=a_start(), usage=Usage(input=5, output=7, estimated=True), error=NO_RESULT
+    )
+    again = read_again(stopped, reading)
+    # The raw output of a run that was stopped holds no result and no reason: why it was stopped, how it
+    # was started and how long it ran are what the first reading wrote down.
+    assert again.answer == reading.model_copy(update={"launch": launch, "seconds": 900.0, "error": why})
+    assert (again.status, again.spent) == (Status.FAILED, 12)
+    # A reading with a result says by itself how the run ended.
+    answered = read_again(stopped, an_answer())
+    assert answered.status is Status.ANSWERED and answered.answer is not None and answered.answer.error == ""
+    assert answered.answer.launch == launch
 
 
 def test_what_does_not_count_against_a_yes() -> None:

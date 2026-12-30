@@ -9,10 +9,10 @@ import pytest
 
 from suite.colleagues import first
 from suite.colleagues.views import ideas_in_words, index_of
-from suite.domain.asking import Role, Status
+from suite.domain.asking import Answer, Role, Status, Usage
 from suite.domain.claimsets import NotThere
 from suite.domain.reviews import Objection, Review, ReviewsFile
-from suite.domain.rounds import Asked, Came, Novelty, Response, Round, Taken
+from suite.domain.rounds import Asked, Came, Novelty, Response, Round, Taken, Try
 from suite.domain.shapes import written
 from suite.models.standin import StandIn
 from suite.services.door import Refused
@@ -117,6 +117,82 @@ def test_each_call_asks_the_next_colleague_and_writes_down_the_run_that_answered
     with pytest.raises(Refused, match=f"every colleague of the round '{ROUND}' of {SET} has been asked"):
         service.ask_next(SET, ROUND, "made-up-yes")
     assert len(sent(service)) == 2
+
+
+STOPPED = Answer(
+    raw="{}",
+    start=a_start(),
+    usage=Usage(input=40, output=900, estimated=True),
+    seconds=900.0,
+    error="no answer after 900 seconds; stopped",
+)
+
+
+def test_a_colleague_whose_run_brought_no_answer_is_asked_again_only_when_told_to(tmp_path: Path) -> None:
+    service = rounds(tmp_path, STOPPED, A_REPLY)
+    failed = service.ask_next(SET, ROUND, "made-up-yes")
+    # By itself the round goes on to the next colleague; the one that failed is asked again by name.
+    assert held(service).next == Asked(model=OTHER_MODEL.key)
+    again = service.ask_again(SET, ROUND, MODEL.key, "made-up-yes")
+    assert held(service).questions[0] == Asked(model=MODEL.key, run=again.id, earlier=(failed.id,))
+    assert sent(service)[0] == sent(service)[1]  # the same question, word for word
+    sheet = service.sheet(SET, ROUND)
+    small = sheet.heard[0]
+    assert (small.came, small.estimated, sheet.problems) == (Came.ANSWERED, False, ())
+    assert small.earlier == (
+        Try(
+            run=failed.id,
+            came=Came.NO_ANSWER,
+            notes=("no answer after 900 seconds; stopped",),
+            read=40,
+            written=900,
+            estimated=True,
+            seconds=900.0,
+        ),
+    )
+    assert len(sheet.entries) == 3
+
+
+def test_asking_again_is_refused_for_one_who_answered_was_not_asked_or_is_not_of_the_round(
+    tmp_path: Path,
+) -> None:
+    service = rounds(tmp_path, A_REPLY)
+    with pytest.raises(Refused, match="'large' has not been asked in the round 'round-1' yet"):
+        service.ask_again(SET, ROUND, OTHER_MODEL.key, "made-up-yes")
+    with pytest.raises(Refused, match="'huge' is not a colleague of the round 'round-1' of tasks/made-up"):
+        service.ask_again(SET, ROUND, "huge", "made-up-yes")
+    answered = service.ask_next(SET, ROUND, "made-up-yes")
+    with pytest.raises(Refused, match=f"'small' answered the round's question .the run '{answered.id}'."):
+        service.ask_again(SET, ROUND, MODEL.key, "made-up-yes")
+    assert len(sent(service)) == 1 and held(service).questions[0].earlier == ()
+
+
+def test_an_earlier_run_that_is_not_there_or_not_the_rounds_question_is_said(tmp_path: Path) -> None:
+    either = frozenset({Role.COLLEAGUE, Role.CRITIC})
+    service = rounds(tmp_path, A_REPLY, an_answer(), roles=either)
+    record = service.ask_next(SET, ROUND, "made-up-yes")
+    other = service.door.ask(a_question(), "made-up-yes")
+    before = (other.id, "20260102-110000-colleague-small")
+    service.claim_sets.write_round(
+        SET,
+        held(service).model_copy(
+            update={
+                "questions": (
+                    Asked(model=MODEL.key, run=record.id, earlier=before),
+                    Asked(model=OTHER_MODEL.key),
+                )
+            }
+        ),
+    )
+    sheet = service.sheet(SET, ROUND)
+    assert sheet.problems == (
+        f"the run '{other.id}' is not this round's question to 'small'",
+        "the run '20260102-110000-colleague-small' of 'small' is not in runs/",
+    )
+    assert [(one.run, one.came, one.read) for one in sheet.heard[0].earlier] == [
+        (other.id, Came.NO_ANSWER, 0),
+        ("20260102-110000-colleague-small", Came.NO_ANSWER, 0),
+    ]
 
 
 def test_without_a_yes_for_a_colleague_nothing_is_sent_and_nothing_written_down(tmp_path: Path) -> None:

@@ -13,6 +13,7 @@ from suite.domain.asking import (
     Status,
     Yes,
     estimate,
+    read_again,
     start_findings,
     uncovered,
     unsendable,
@@ -70,6 +71,23 @@ class Door:
             )
         self.ledger.write(record)
         return record
+
+    def read_again(self, run_id: str) -> RunRecord:
+        """Read a stored run anew from what the program printed for it, by the rules as they stand, and
+        write the record down in the place of the old one. Nothing is sent. Only where that output was
+        kept, which is on the computer the question was asked from."""
+        record = next((one for one in self.ledger.records() if one.id == run_id), None)
+        if record is None:
+            raise Refused(f"there is no run '{run_id}' in the log of questions")
+        if record.answer is None or not record.answer.raw:
+            raise Refused(
+                f"the run '{run_id}' cannot be read again:"
+                " what the program printed for it is not on this computer"
+            )
+        reading = redacted(self.runner.read(record.answer.raw), self.private)
+        again = read_again(record, reading)
+        self.ledger.write(again)
+        return again
 
     def uncovered(self, question: Question, yes_id: str) -> str | None:
         """Why this question would not be sent as things stand, or None when the yes named covers it."""

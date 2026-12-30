@@ -1,20 +1,25 @@
 # The models the suite may ask. This is the only place their full names are written; everywhere else a model
 # is named by its key here. `knowledge` is the end of training knowledge its maker states (read 2026-12-29).
+# `most_written` is the most its maker lets it write in one reply, its thinking included (the table "Max
+# output tokens" of the maker's page on thinking configuration, read 2026-12-29: 128K for all four).
 
 [models.fable]
 name = "claude-fable-5-2"
 title = "Claude Fable 5.2"
 knowledge = "2026-06"
+most_written = 128000
 
 [models.opus]
 name = "claude-opus-5-6"
 title = "Claude Opus 5.6"
 knowledge = "2026-10"
+most_written = 128000
 
 [models.sonnet]
 name = "claude-sonnet-5-6"
 title = "Claude Sonnet 5.6"
 knowledge = "2026-10"
+most_written = 128000
 
 # Asked in the place of Opus 5.6 since 2026-12-29, 17:59, on the owner's decision: Opus 5.6 and Sonnet 5.6 were
 # each declined a critic's question by their maker's safeguards (docs/DECISIONS.md, the table of go-aheads).
@@ -22,3 +27,4 @@ knowledge = "2026-10"
 name = "claude-opus-5-5"
 title = "Claude Opus 5.5"
 knowledge = "2026-06"
+most_written = 128000

@@ -7,13 +7,14 @@ import os
 import stat
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from suite.domain import cleanstart
-from suite.domain.asking import Effort, Status, Usage, start_findings
+from suite.domain.asking import NO_RESULT, Effort, Status, Usage, start_findings
 from suite.domain.private import redacted
-from suite.models.claude_code import CARRIER, ClaudeCode, read_output
+from suite.models.claude_code import CARRIER, CUT_OFF, ClaudeCode, read_output, started_again
 from tests.support import a_question, a_record
 
 RECORDED = Path(__file__).resolve().parents[1] / "fixtures" / "claude_code"
@@ -157,6 +158,110 @@ def test_a_program_that_fails_gives_an_answer_that_says_so_and_keeps_what_it_pri
 def test_a_program_that_never_answers_is_stopped(tmp_path: Path) -> None:
     carrier = a_carrier(tmp_path, a_fake_program(tmp_path, "import time\ntime.sleep(30)"), timeout_seconds=1)
     assert carrier.ask(a_question(), "maker-small-1").error == "no answer after 1 seconds; stopped"
+
+
+def prints(*messages: dict[str, Any]) -> str:
+    """Python that prints each message as the program does: one JSON message a line, each at once."""
+    return "\n".join(f"print({json.dumps(json.dumps(message))}, flush=True)" for message in messages)
+
+
+def thinking(so_far: int, more: int) -> dict[str, Any]:
+    """The program's running count of what the model has thought in the reply it is writing."""
+    return {
+        "type": "system",
+        "subtype": "thinking_tokens",
+        "estimated_tokens": so_far,
+        "estimated_tokens_delta": more,
+    }
+
+
+def a_part(reply: str, fresh: int, stored: int, reread: int) -> dict[str, Any]:
+    """One part of one reply of the model, as the program prints it, with what that reply read."""
+    usage = {
+        "input_tokens": fresh,
+        "cache_creation_input_tokens": stored,
+        "cache_read_input_tokens": reread,
+        "output_tokens": 8,  # not what was written: the program prints this before the reply is whole
+    }
+    return {
+        "type": "assistant",
+        "message": {"id": reply, "content": [{"type": "thinking", "thinking": ""}], "usage": usage},
+    }
+
+
+def told(text: str) -> dict[str, Any]:
+    """Something the program itself tells the model in the middle of a run."""
+    return {
+        "type": "user",
+        "isSynthetic": True,
+        "message": {"role": "user", "content": [{"type": "text", "text": text}]},
+    }
+
+
+# What the program tells a model whose reply was cut off at the limit of what it may write, before it starts
+# the model again. Seen three times in one question on 2026-12-29: each time the model thought from nothing.
+STARTED_AGAIN = told("Output token limit hit. Resume directly — no apology, no recap of what you were doing.")
+
+
+def test_a_run_without_a_result_still_says_what_it_started_with_and_what_it_took() -> None:
+    first = [thinking(100, 100), thinking(150, 50), a_part("one", 2, 300, 10), a_part("one", 2, 300, 10)]
+    second = [thinking(70, 70), a_part("two", 2, 250, 60)]
+    printed = "\n".join(json.dumps(message) for message in (STARTED, *first, STARTED_AGAIN, *second))
+    answer = read_output(printed)
+    assert answer.error == NO_RESULT
+    assert answer.start is not None and answer.start.model == "maker-small-1"
+    # What a reply read is counted once, however many parts the reply came in. What was written is the
+    # program's running count of the thinking, over every reply: an estimate, and marked as one.
+    assert answer.usage == Usage(input=4, cache_write=550, cache_read=70, output=220, estimated=True)
+
+
+def test_a_run_that_printed_nothing_of_use_took_nothing_and_that_is_no_estimate() -> None:
+    assert read_output("half a line\n").usage == Usage()
+
+
+def test_a_program_that_never_answers_is_stopped_and_what_it_took_until_then_is_kept(tmp_path: Path) -> None:
+    body = prints(STARTED, thinking(100, 100), a_part("one", 2, 300, 10)) + "\nimport time\ntime.sleep(30)"
+    carrier = a_carrier(tmp_path, a_fake_program(tmp_path, body), timeout_seconds=2)
+    answer = carrier.ask(a_question(), "maker-small-1")
+    assert answer.error == "no answer after 2 seconds; stopped"
+    assert answer.start is not None and answer.launch is not None and answer.seconds >= 2
+    assert answer.usage == Usage(input=2, cache_write=300, cache_read=10, output=100, estimated=True)
+
+
+@pytest.mark.parametrize("pause", ["import time\ntime.sleep(5)\n", ""], ids=["after a while", "at once"])
+def test_a_reply_cut_off_at_its_limit_ends_the_run_before_the_model_is_started_again(
+    tmp_path: Path, pause: str
+) -> None:
+    cut_off = prints(STARTED, thinking(100, 100), a_part("one", 2, 300, 10), STARTED_AGAIN)
+    again = prints(thinking(90, 90), a_part("two", 2, 250, 60), RESULT)
+    carrier = a_carrier(tmp_path, a_fake_program(tmp_path, f"{cut_off}\n{pause}{again}"))
+    answer = carrier.ask(a_question(), "maker-small-1")
+    assert (answer.error, answer.text) == (CUT_OFF, "")
+    assert answer.seconds < 4
+    assert answer.raw.splitlines()[-1] == json.dumps(STARTED_AGAIN)
+    assert answer.usage == Usage(input=2, cache_write=300, cache_read=10, output=100, estimated=True)
+
+
+@pytest.mark.parametrize(
+    ("message", "is_one"),
+    [
+        (STARTED_AGAIN, True),
+        (
+            told("Output token limit hit while you were still reasoning, before this response produced any"),
+            True,
+        ),
+        (told("Output token limit hit. Your caller does not receive an answer in pieces."), True),
+        (told("Your response was cut off because it exceeded the output token limit. The cut fell"), True),
+        (told("The log says: Output token limit hit."), False),
+        (RESULT | {"result": "Output token limit hit."}, False),
+        (STARTED, False),
+    ],
+)
+def test_only_the_programs_own_words_for_a_cut_off_reply_count_as_one(
+    message: dict[str, Any], is_one: bool
+) -> None:
+    assert started_again(json.dumps(message)) is is_one
+    assert started_again("not a message at all") is False
 
 
 def test_a_program_that_is_not_there_gives_an_answer_that_says_so(tmp_path: Path) -> None:

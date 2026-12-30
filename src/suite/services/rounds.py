@@ -1,4 +1,5 @@
-"""A colleague round at work: asking its next colleague, and showing what each said beside Claude's answer.
+"""A colleague round at work: asking its next colleague, asking one again when the owner says so, and
+showing what each said beside Claude's answer.
 
 Nothing a round came to is stored. Each time the points are read out of the runs that answered, set beside
 the answers the round's file holds, and counted."""
@@ -11,7 +12,7 @@ from suite.colleagues import first, views
 from suite.colleagues.views import Shown
 from suite.domain.asking import Role, RunRecord, not_an_answer, read_as_shape
 from suite.domain.claimsets import ClaimSet, NotThere
-from suite.domain.rounds import Asked, Came, Entry, Heard, Point, Round, entries, strays
+from suite.domain.rounds import Asked, Came, Entry, Heard, Point, Round, Try, entries, strays
 from suite.ports import Library, RoundClaimSets
 from suite.services.door import Door, Refused
 
@@ -45,16 +46,42 @@ class Rounds:
         asked = held.next
         if asked is None:
             raise Refused(f"every colleague of the round '{round_id}' of {claim_set_id} has been asked")
+        return self._ask(claim_set, held, asked, yes_id, dry_run)
+
+    def ask_again(
+        self, claim_set_id: str, round_id: str, model_key: str, yes_id: str = "", *, dry_run: bool = False
+    ) -> RunRecord:
+        """Put the round's question once more to a colleague whose last run brought no answer of its own.
+        A question that failed or was declined is never asked again by the suite's own choice: this is
+        for when the owner has said so, and the yes named must cover it like any question."""
+        claim_set = self.claim_sets.load(claim_set_id)
+        held = _round(claim_set, round_id)
+        asked = next((one for one in held.questions if one.model == model_key), None)
+        if asked is None:
+            raise Refused(f"'{model_key}' is not a colleague of the round '{round_id}' of {claim_set_id}")
+        if not asked.run:
+            raise Refused(f"'{model_key}' has not been asked in the round '{round_id}' yet")
+        last = next((one for one in self.door.ledger.records() if one.id == asked.run), None)
+        if last is None:
+            raise Refused(f"the run '{asked.run}' is not in runs/, so what it came to cannot be told")
+        if not not_an_answer(last):
+            raise Refused(f"'{model_key}' answered the round's question (the run '{asked.run}')")
+        return self._ask(claim_set, held, asked, yes_id, dry_run)
+
+    def _ask(self, claim_set: ClaimSet, held: Round, asked: Asked, yes_id: str, dry_run: bool) -> RunRecord:
+        model = self.door.models.get(asked.model)
+        if model is None:
+            raise Refused(f"'{asked.model}' is not a model in config/models.toml")
         view = self._shown_of(claim_set)
         lacking = first.lacks(view)
         if lacking:
-            raise Refused(f"a colleague cannot be asked about {claim_set_id}: {lacking}")
-        why = f"{_opening(claim_set_id, round_id)}({first.WHAT}). {held.what}"
-        record = self.door.ask(first.question(view, asked.model, why), yes_id, dry_run=dry_run)
+            raise Refused(f"a colleague cannot be asked about {claim_set.id}: {lacking}")
+        why = f"{_opening(claim_set.id, held.id)}({first.WHAT}). {held.what}"
+        record = self.door.ask(first.question(view, model, why), yes_id, dry_run=dry_run)
         if not dry_run:
             # A run that failed is written down too: it was asked and it was paid for, and whether it is
             # asked again is not for the round to decide.
-            self.claim_sets.write_round(claim_set_id, held.answered(asked, record.id))
+            self.claim_sets.write_round(claim_set.id, held.answered(asked, record.id))
         return record
 
     def sheet(self, claim_set_id: str, round_id: str) -> Sheet:
@@ -66,13 +93,16 @@ class Rounds:
         for asked in held.questions:
             if asked.model not in self.door.models:
                 problems.append(f"'{asked.model}' is not a model in config/models.toml")
-            record = runs.get(asked.run)
-            if asked.run and record is None:
-                problems.append(f"the run '{asked.run}' of '{asked.model}' is not in runs/")
-            elif record is not None and not _is_the_question(record, claim_set_id, round_id, asked):
-                problems.append(f"the run '{asked.run}' is not this round's question to '{asked.model}'")
-                record = None  # what another question's answer says is no point of this round
-            one, made = _heard(asked, record)
+            mine: dict[str, RunRecord | None] = {}
+            for run in asked.runs:
+                record = runs.get(run)
+                if record is None:
+                    problems.append(f"the run '{run}' of '{asked.model}' is not in runs/")
+                elif not _is_the_question(record, claim_set_id, round_id, asked):
+                    problems.append(f"the run '{run}' is not this round's question to '{asked.model}'")
+                    record = None  # what another question's answer says is no point of this round
+                mine[run] = record
+            one, made = _heard(asked, mine)
             heard.append(one)
             points += made
         problems += [
@@ -115,28 +145,35 @@ def _is_the_question(record: RunRecord, claim_set_id: str, round_id: str, asked:
     )
 
 
-def _heard(asked: Asked, record: RunRecord | None) -> tuple[Heard, tuple[Point, ...]]:
-    """What asking one colleague came to, and the points its answer makes."""
-    if not asked.run:
-        return Heard(question=asked, came=Came.NOT_ASKED), ()
+def _tried(run: str, record: RunRecord | None) -> Try:
+    """What one run that asked a colleague came to, as far as its record says."""
     if record is None or record.answer is None:
-        return Heard(question=asked, came=Came.NO_ANSWER), ()
+        return Try(run=run, came=Came.NO_ANSWER)
     answer = record.answer
-    heard = Heard(
-        question=asked,
-        came=Came.NO_ANSWER,
+    unusable = not_an_answer(record)
+    return Try(
+        run=run,
+        came=Came.ANSWERED if not unusable else Came.DECLINED if answer.declined else Came.NO_ANSWER,
+        notes=unusable,
         read=answer.usage.read,
         written=answer.usage.output,
+        estimated=answer.usage.estimated,
         seconds=answer.seconds,
     )
-    unusable = not_an_answer(record)
-    if unusable:
-        came = Came.DECLINED if answer.declined else Came.NO_ANSWER
-        return heard.model_copy(update={"came": came, "notes": unusable}), ()
-    reply = read_as_shape(first.Reply, answer)
+
+
+def _heard(asked: Asked, records: dict[str, RunRecord | None]) -> tuple[Heard, tuple[Point, ...]]:
+    """What asking one colleague came to, and the points its answer makes. `records` holds the record of
+    each of its runs that is this round's question, and None for a run that is not."""
+    if not asked.run:
+        return Heard(question=asked, came=Came.NOT_ASKED), ()
+    *before, last = (_tried(run, records[run]) for run in asked.runs)
+    heard = Heard(question=asked, earlier=tuple(before), **last.model_dump(exclude={"run"}))
+    record = records[asked.run]
+    if heard.came is not Came.ANSWERED or record is None or record.answer is None:
+        return heard, ()
+    reply = read_as_shape(first.Reply, record.answer)
     if reply is None:
-        return heard.model_copy(update={"notes": ("its answer is not in the shape that was asked for",)}), ()
-    return (
-        heard.model_copy(update={"came": Came.ANSWERED, "reading": reply.reading}),
-        reply.points(asked.model),
-    )
+        notes = ("its answer is not in the shape that was asked for",)
+        return heard.model_copy(update={"came": Came.NO_ANSWER, "notes": notes}), ()
+    return heard.model_copy(update={"reading": reply.reading}), reply.points(asked.model)

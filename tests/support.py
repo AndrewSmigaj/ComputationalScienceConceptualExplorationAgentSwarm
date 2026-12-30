@@ -27,8 +27,10 @@ from suite.models.standin import StandIn
 from suite.services.door import Door
 from suite.store.ledger import FileLedger
 
-MODEL = Model(key="small", name="maker-small-1", title="Small 1", knowledge="2026-01")
-OTHER_MODEL = Model(key="large", name="maker-large-1", title="Large 1", knowledge="2026-01")
+MODEL = Model(key="small", name="maker-small-1", title="Small 1", knowledge="2026-01", most_written=9000)
+OTHER_MODEL = Model(
+    key="large", name="maker-large-1", title="Large 1", knowledge="2026-01", most_written=20_000
+)
 MODELS = {MODEL.key: MODEL, OTHER_MODEL.key: OTHER_MODEL}
 # Nobody's: the tests never hold a real private string.
 PRIVATE = ("Jordan Example", "jexample@example.org", "/home/jexample")

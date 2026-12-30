@@ -19,38 +19,29 @@
 
 ## State
 
-Steps 0 to 10 done. Step 11 (the first colleague round) is built (`f350b2b`) and **stopped for the owner
-after its first question failed**: Fable 5.2 gave no answer in 900 seconds and the question took about
-145,000 tokens, which is nearly all the plan allowed for the step (150,000). Opus 5.5 has not been asked.
-The entry of 19:50 below says what happened; the waiting list of `docs/DECISIONS.md` holds the question to
-the owner.
+Steps 0 to 10 done. Step 11 (the first colleague round) is built (`f350b2b`); its first question, to Fable
+5.2, brought no answer (the entry of 19:50). The owner then decided how a colleague is to work (D18,
+2026-12-29, 21:09): as Claude itself does, at the thinking setting `xhigh` and with no limit of Claude's on
+what it may write; and that both colleagues are asked, Opus 5.5 once and Fable 5.2 once more. The three
+faults the first try showed are mended (the entry of 21:28 below).
 
 ## In flight
 
-Nothing is running. **No question to another model may be sent as things stand**, whatever the door says:
-its record of the failed question says 0 tokens, so it would let another one through, and that record is
-wrong (two faults, below). The plan's limit for step 11 is used up in real terms.
+Being asked, one at a time, under the yes `step-11-as-claude-works` (`config/yes.toml`; one question to
+each of the two, no token ceiling, no follow-up): first Opus 5.5
+(`suite round tasks/475edf736ec8 round-1 --ask-next --yes step-11-as-claude-works`), then Fable 5.2 once
+more (`... --ask-again fable --yes step-11-as-claude-works`). Each can take at most about 141,000 tokens
+(about 13,000 read and the model's own maximum of 128,000 written); a reply cut off even there ends the
+run and is not started again. If either fails or is declined it is not asked again without the owner's
+word. Then: Claude answers every point in `tasks/475edf736ec8/colleagues/round-1.json`, writes a weak place
+that stands into `reviews.json`, and the round is measured.
 
-To do first, before any question and whatever the owner decides (each with a test that fails without its
-fix, written first):
-1. `src/suite/models/claude_code.py`: when its time limit stops a run, what the program had printed is
-   not read, so the record has no start-up report and no tokens. Read it: the start-up message, what each
-   attempt read (the `usage` of each `assistant` message) and wrote (the last `estimated_tokens` of each
-   stretch of `thinking_tokens` messages; an estimate, and said to be one).
-2. The same module: Claude Code starts a model again by itself when its answer is cut off at the limit of
-   what it may write (it sends "Output token limit hit. Resume directly ..." as a `user` message, up to
-   three times). A question can therefore cost four times its estimate. Stop the run at the first such
-   message (which needs the output read as it comes, not at the end), or find the switch that turns it
-   off, and say "cut off at its limit" as the error. Then `estimate` in `src/suite/domain/asking.py`
-   holds again.
-3. Then read the stored record `runs/20261229-193143-colleague-fable.json` again from its raw output
-   (`runs/raw/`, on this computer only), so that it says what the question took and the door counts it.
+`suite round tasks/475edf736ec8 round-1` says where the round stands. Opus 5.6 and Sonnet 5.6 are not
+asked (D17).
 
-The round's file names the failed run as Fable 5.2's, so `--ask-next` would go on to Opus 5.5. A question
-that failed is not asked again without the owner's word, and Opus 5.6 and Sonnet 5.6 are not asked.
-
-The subscription's usage, as Claude Code reported it during that question (19:35 to 19:43): 77% and then
-78% of the week's allowance, with its warning mark passed at 75%; the week ends on 2027-01-02, 03:00.
+The subscription's usage, as Claude Code reported it during the first question (19:35 to 19:43): 77% and
+then 78% of the week's allowance, with its warning mark passed at 75%; the week ends on 2027-01-02, 03:00.
+If a usage limit is met, the work stops and is reported.
 
 Where the checks stand (step 5): `python3 tools/devenv.py run suite checks` lists all ten real checks as passing
 and fresh. After a change to a script, a Lean file or a declaration: `suite check <claim set> --stale`.
@@ -822,3 +813,47 @@ about one point.
 **Not done.** Opus 5.5 is not asked. No point of a colleague's exists, so nothing is answered and nothing
 is measured: step 11's check decision (how many suggestions are new, how many survive a first check) has
 no result yet.
+
+### 2026-12-29, 21:28 — step 11, the three faults mended; the owner's decision on how a colleague works (D18)
+
+**The owner's decision** (21:09, `docs/DECISIONS.md` D18 and the go-ahead row of 21:09): a colleague works
+as Claude itself does, at the highest thinking setting and without a limit of Claude's on what it may
+write; both colleagues are asked. The writing cap of 24,000 tokens, the token ceiling for the step and the
+900 seconds had been Claude's working-out, not the owner's request.
+
+**Mended, each with a test written first and shown to fail with the fix taken out:**
+1. *A stopped run is read.* `src/suite/models/claude_code.py` now reads the program's output as it comes.
+   A run without a result is written down with what it started with and what it had taken: what each
+   reply read (counted once however many parts it was printed in) and the program's running count of the
+   thinking. Both are lower bounds and marked so (`Usage.estimated`).
+2. *A cut-off reply ends the run.* The first message in which Claude Code tells the model that its reply
+   was cut off (its own words, read in the program: "Output token limit hit ...", and one more for a cut
+   inside a tool call) stops the program before it starts the model again. No switch for this was found
+   in the program. So a question costs at most what is sent plus the most the model may write, once.
+3. *The stored record is read again.* `suite read-again <run>` reads a run anew from its kept output and
+   keeps what only the first reading knew (how it was started, why it was stopped). The failed run
+   `20261229-193143-colleague-fable` now says: at least 43,038 tokens read and 87,350 written, in place of
+   0 and 0. The fourth start had not yet printed what it read when it was stopped, so the true figure is
+   about 14,400 higher (about 145,000 in all, as estimated at 19:50). Its yes, `plan-1-step-11`, now
+   counts it.
+
+**Changed for D18:** the colleague question is asked at `xhigh` and may write up to the model's own
+maximum (`most_written` in `config/models.toml`: 128,000 for all four models, from the maker's table of
+maximum output, read today); its wording is unchanged, word for word (compared by program with the first
+try's record). A yes must say its token ceiling or say `tokens = "no ceiling"` in so many words, so that a
+forgotten line cannot mean "no ceiling"; the new yes `step-11-as-claude-works` says the latter. The
+runner's time limit is an hour, for a run that hangs. A round keeps a colleague's earlier runs
+(`Asked.earlier`) and shows them with what they took; `suite round ... --ask-again <model>` asks once more,
+only by name and only under a yes, and refuses for a colleague who answered.
+
+**Checks.** The step tier passes (21:28). Seventeen new tests; eleven of them were seen to fail with
+their rule broken on purpose (the cut-off stop, the reading of a stopped run, the yes without a ceiling,
+reading again, the earlier runs, the refusal to ask an answered colleague again, the thinking setting) and
+to pass with the files restored. The other six guard wording and refusals and were not broken on purpose.
+Dry runs of both questions: 140,873 tokens at most each, covered by the new yes, same system text, prompt
+and answer shape as the first try.
+
+**Not tested:** the real program's behaviour when a reply is cut off at 128,000 tokens (the stop is tested
+against a made-up program that prints the real program's messages); whether Claude Code accepts 128,000
+as the most a model may write or lowers it by itself (its own text says it may lower a limit the service
+rejects); a cut inside the answer's own words, of which the program prints no running count.

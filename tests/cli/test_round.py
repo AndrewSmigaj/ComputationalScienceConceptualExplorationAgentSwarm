@@ -7,6 +7,7 @@ from typing import Any
 
 from suite.colleagues import first
 from suite.domain.rounds import Asked, FirstCheck, Novelty, Response, Round, Taken
+from suite.models.claude_code import CUT_OFF
 from tests.project import A_VIEW, ROUND, SET, Project
 
 Run = Callable[..., Any]
@@ -128,6 +129,55 @@ def test_a_colleague_is_asked_once_and_its_points_are_shown_with_claudes_answers
     assert (again.code, again.err) == (
         2,
         f"refused: every colleague of the round '{ROUND}' of {SET} has been asked\n",
+    )
+
+
+def test_a_colleague_cut_off_at_its_limit_is_written_down_with_what_it_took_and_asked_again_by_name(
+    project: Project, run: Run
+) -> None:
+    project.round(SMALL)
+    project.allow_a_colleague()
+    project.reply(A_VIEW, cut_off=True)
+    failed = run("round", SET, ROUND, "--ask-next", "--yes", YES, "--json")
+    # The answer the program in the model's place printed after it was cut off is never read.
+    assert (failed.code, failed.json["status"], failed.json["error"]) == (1, "failed", CUT_OFF)
+    assert (failed.json["tokens_read"], failed.json["tokens_written"]) == (900, 700)
+    assert failed.json["tokens_are_lower_bounds"] is True
+    # The try that failed was paid for, so it used up the yes for one question.
+    refused = run("round", SET, ROUND, "--ask-again", "small", "--yes", YES)
+    assert refused.err == f"refused: the yes '{YES}' covers 1 question(s) to 'small', and 1 were asked\n"
+
+    project.allow_a_colleague("asked-again-on-the-owners-word")
+    project.reply(A_VIEW)
+    again = run(
+        "round", SET, ROUND, "--ask-again", "small", "--yes", "asked-again-on-the-owners-word", "--json"
+    )
+    assert (again.code, again.json["tokens_are_lower_bounds"]) == (0, False)
+    assert stored(project).questions == (
+        Asked(model="small", run=again.json["run"], earlier=(failed.json["run"],)),
+    )
+    said = run("round", SET, ROUND)
+    assert said.code == 0 and "  small: answered; 900 tokens read, 120 written, " in said.out
+    assert "     asked before: no answer; at least 900 tokens read, 700 written, " in said.out
+    assert f" s; {failed.json['run']}\n       - {CUT_OFF}\n" in said.out
+    assert "  small: 3 points (1 try, 1 weak, 1 known)." in said.out
+
+
+def test_one_question_a_call_and_a_stored_run_can_be_read_again(project: Project, run: Run) -> None:
+    project.round(SMALL)
+    project.allow_a_colleague()
+    both = run("round", SET, ROUND, "--ask-next", "--ask-again", "small", "--yes", YES)
+    assert both.err == "refused: one question at a time: --ask-next or --ask-again, not both\n"
+    assert project.handed() is None
+    project.reply(A_VIEW, cut_off=True)
+    failed = run("round", SET, ROUND, "--ask-next", "--yes", YES, "--json")
+    project.forget()
+    again = run("read-again", failed.json["run"], "--json")
+    assert (again.code, project.handed()) == (0, None)  # nothing is sent
+    assert again.json == failed.json
+    assert (
+        run("read-again", "no-such-run").err
+        == "refused: there is no run 'no-such-run' in the log of questions\n"
     )
 
 

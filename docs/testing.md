@@ -158,10 +158,25 @@ hold, and with 2 when it refuses (the reason on the error stream).
 
     python3 tools/devenv.py run suite round <claim set> <round>                        what each colleague said, Claude's answer to each point, the tally
     python3 tools/devenv.py run suite round <claim set> <round> --ask-next --dry-run   read the next colleague's question
+    python3 tools/devenv.py run suite round <claim set> <round> --ask-again <model>    once more to a colleague whose run brought no answer
+    python3 tools/devenv.py run suite read-again <run>                                 read a stored run anew from its kept output; nothing is sent
 
 - **A round** (`tasks/<opening>/colleagues/<id>.json`) names the colleagues of an opening, each with the run
   that answered it, and holds Claude's answer to each point. `--ask-next --yes <id>` puts the round's
   question to one colleague a call through the door and writes the run down, a failed one too.
+- **A colleague works as Claude itself does** (the owner's decision D18): at the thinking setting `xhigh`,
+  and with no limit of ours on what it may write; the one limit is its maker's (`most_written` in
+  `config/models.toml`). A yes may say `tokens = "no ceiling"`; the door then refuses nothing for what a
+  question may take, still counts the questions, and reports what each took.
+- **A reply cut off at the limit ends the run.** Claude Code tells a model whose reply was cut off to
+  resume and starts it again, up to three times, and each time the model thinks from nothing. The runner
+  reads the program's output as it comes and stops it at the first such message, so a question costs at
+  most what was sent and the most the model may write, once. A run stopped for this, or for hanging past
+  the hour, is written down with what it started with and what it had taken until then, marked as lower
+  bounds.
+- **Asking again** is never the suite's own choice. `--ask-again <model> --yes <id>` puts the same question
+  once more to a colleague whose last run brought no answer, for when the owner has said so; the earlier
+  runs stay in the round's file and are shown with what they took.
 - **What a colleague is shown** is the opening's log (every file its claims are written down in), its ideas
   put in words, and the technique library's page from its index on (`src/suite/colleagues/views.py`), and
   nothing else: no claim's record, no review, no check's result, no key. The part that makes it is under

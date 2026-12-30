@@ -12,14 +12,17 @@ from suite.colleagues.views import Shown
 from suite.domain.asking import Effort, Role
 from suite.domain.rounds import Kind
 from tests.project import A_VIEW
+from tests.support import MODEL
 
 SHOWN = Shown(log="THE-LOG", ideas="THE-IDEAS", techniques="THE-INDEX")
 
 
 def test_the_question_is_a_colleagues_and_holds_what_is_shown_then_the_task_and_nothing_else() -> None:
-    asked = first.question(SHOWN, "small", "The first question of a made-up round.")
-    assert (asked.role, asked.model, asked.effort) == (Role.COLLEAGUE, "small", Effort.HIGH)
-    assert asked.system == first.SYSTEM and asked.max_output_tokens == first.MAX_OUTPUT_TOKENS
+    asked = first.question(SHOWN, MODEL, "The first question of a made-up round.")
+    assert (asked.role, asked.model) == (Role.COLLEAGUE, "small")
+    # As Claude itself works: its own thinking setting, and no limit on what it writes but its maker's.
+    assert (asked.effort, asked.max_output_tokens) == (Effort.XHIGH, MODEL.most_written)
+    assert asked.system == first.SYSTEM
     assert asked.prompt == (
         "THE LOG OF THE RUN\nTHE-LOG\n\n"
         "THE IDEAS OF THE RUN\nTHE-IDEAS\n\n"
@@ -31,7 +34,7 @@ def test_the_question_is_a_colleagues_and_holds_what_is_shown_then_the_task_and_
 
 
 def test_the_answer_shape_names_every_field_the_task_asks_for_and_points_nowhere() -> None:
-    shape = first.question(SHOWN, "small", "why").answer_schema
+    shape = first.question(SHOWN, MODEL, "why").answer_schema
     assert shape is not None and "$ref" not in json.dumps(shape) and "$defs" not in shape
     assert shape["required"] == ["reading", "to_try", "weakest", "resembles"]
     fields = {name: list(shape["properties"][name]["items"]["properties"]) for name in shape["required"][1:]}

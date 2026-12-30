@@ -32,7 +32,7 @@ def test_the_projects_own_settings_load() -> None:
     assert len({model.name for model in models.values()}) == len(models)
     for yes in settings.yeses(CONFIG / "yes.toml").values():
         assert yes.models <= models.keys()
-        assert yes.tokens > 0 and yes.questions_per_model > 0
+        assert (yes.tokens == "no ceiling" or yes.tokens > 0) and yes.questions_per_model > 0
     assert "claude" in settings.programs(CONFIG / "programs.toml")
 
 
@@ -42,6 +42,14 @@ def test_a_yes_is_read_with_its_limits(tmp_path: Path) -> None:
     yes = settings.yeses(path)["one"]
     assert (yes.roles, yes.models) == (frozenset({Role.CRITIC}), frozenset({"small"}))
     assert (yes.questions_per_model, yes.tokens) == (1, 1000)
+
+
+def test_a_yes_may_say_in_so_many_words_that_it_names_no_token_ceiling(tmp_path: Path) -> None:
+    path = tmp_path / "yes.toml"
+    path.write_text(
+        A_YES.format(id="one").replace("tokens = 1000", 'tokens = "no ceiling"'), encoding="utf-8"
+    )
+    assert settings.yeses(path)["one"].tokens == "no ceiling"
 
 
 def test_a_file_with_no_yes_in_it_gives_none(tmp_path: Path) -> None:
