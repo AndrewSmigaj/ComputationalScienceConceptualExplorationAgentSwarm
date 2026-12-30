@@ -238,6 +238,21 @@ This log was started on 2026-12-29. D1 to D8 were made on 2026-12-28 and were ke
 - **Why it was written down.** It is the standard the rule for handing in has to meet, said before the rule
   exists.
 
+### D20 — Later: a web app to follow the development, with pages for decisions, design and architecture (2026-12-29)
+- **The decision.** In time the owner wants a web app for following the development of this project, with a
+  page for the decisions and the like, so that the design and the architecture are documented in a form
+  people can work with directly and not only read as files.
+- **Where it comes from.** The owner, 2026-12-29, 23:02, said while asking for the nine questions of the working paper
+  on handing in to be put to them in the conversation.
+- **Claude's readings, open to correction.** (a) "In time" means not now: no plan covers it and nothing is
+  built. (b) It is about how people follow and steer the work (decisions, open questions, design,
+  architecture). That is wider than the suite's own screens for openings, claims and checks (D12); whether
+  the two are one app is the owner's to decide. (c) Questions put to the owner, like those nine, would be
+  answered on such a page. (d) Claude's proposal, not decided: the pages are built from the project's
+  records, as the Decisions list already is, so that nothing is kept in two places.
+- **What it binds.** The screens plan (sketches first), which has to say where these pages belong.
+- **Why it was written down.** It is a direction for the system given before its details exist, as D12 was.
+
 ## One-time go-aheads
 
 A yes for one action. It does not carry over to the next one.
@@ -257,7 +272,8 @@ A yes for one action. It does not carry over to the next one.
 
 ## Waiting for the owner
 
-- For the next plan: the screens (sketches first); the shape of `tasks/<id>/ideas.json` (a draft, read unchanged
+- For the next plan: the screens (sketches first), and where the pages for following the development
+  (D20) belong; the shape of `tasks/<id>/ideas.json` (a draft, read unchanged
   for now); how a question to another model gets its yes later (each one by the owner, or a daily allowance),
   and whether a critic's question is to be without limits of Claude's as a colleague's now is (D18);
   the suite's name.
