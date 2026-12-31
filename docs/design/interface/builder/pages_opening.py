@@ -34,6 +34,7 @@ from parts import (
     card,
     chip,
     claim_ref,
+    counted,
     domain,
     done,
     e,
@@ -45,7 +46,7 @@ from parts import (
     idea_ref,
     kpi,
     looker,
-    note_act,
+    note,
     raised_table,
     same,
     stage,
@@ -53,6 +54,7 @@ from parts import (
     table,
     trust,
     trust_bar,
+    untried,
     waits,
     when,
     who,
@@ -152,7 +154,7 @@ def summary(records: Records) -> str:
         )
         + card(
             "Texts",
-            f'<p>{waits("waits for the hub")} <a href="text.html">The answer, second trial</a></p>'
+            f'<p>{waits("text approved · waits for the hub")} <a href="text.html">The answer, second trial</a></p>'
             '<p class="small dim">You said yes to the exact text on 30 Dec, 22:28. Two earlier texts are kept and not posted.</p>',
         )
         + "</div>"
@@ -173,10 +175,9 @@ def summary(records: Records) -> str:
 
 
 def idea_mark(records: Records, idea: Row) -> str:
-    """An idea inside a grid: its name and how far it got; bold when it reached a text."""
+    """An idea inside a grid: its name and how far it got."""
     word = records.stage_of(idea)
-    far = "far" if word in STAGES[5:] else ""
-    return f'<span class="imark {far}" title="{e(idea["title"])}">{idea_ref(idea["id"])}{e(word)}</span>'
+    return f'<span class="imark" title="{e(idea["title"])}">{idea_ref(idea["id"])}{e(word)}</span>'
 
 
 UNTRIED = '<span class="faint">·</span>'
@@ -270,9 +271,9 @@ def domain_matrix(records: Records) -> str:
                 continue
             marks = "".join(idea_mark(records, idea) for idea in together(records, left, right))
             if column == row:
-                cells += f'<td class="cell alone"><span class="sub">alone</span>{marks or waits("not used alone yet")}</td>'
+                cells += f'<td class="cell alone"><span class="sub">alone</span>{marks or untried("not used alone yet")}</td>'
             else:
-                cells += f'<td class="cell">{marks or waits("not met yet")}</td>'
+                cells += f'<td class="cell">{marks or untried("not met yet")}</td>'
         rows += f'<tr><th class="l">{domain(left)}</th>{cells}</tr>'
     headings = "<th></th>" + "".join(f'<th class="l">{domain(key)}</th>' for key in DOMAINS)
     return f'<table class="grid matrix"><thead><tr>{headings}</tr></thead><tbody>{rows}</tbody></table>'
@@ -344,6 +345,7 @@ def exploration(records: Records) -> str:
             "Exploration",
             "How far the search on this opening has gone: the domains gone through, the pairs of domains that met, "
             "the exploration techniques used, and what is untried.",
+            counted(),
         )
         + '<div class="tools"><span class="field sel" style="min-width:210px">Run 1 · 29 Dec</span>'
         f'<span class="dim small">{len(records.run_steps)} steps · {len(records.ideas)} ideas · no other model took part</span>'
@@ -354,7 +356,7 @@ def exploration(records: Records) -> str:
             "Domain by domain",
             "alone, and set against each other",
             domain_matrix(records),
-            more='An idea in bold reached a text. A domain lends a picture to an exploration technique. Your library: <a href="domains.html">Domains</a> · '
+            more='A domain lends a picture to an exploration technique. Your library: <a href="domains.html">Domains</a> · '
             '<a href="exploration-techniques.html">Exploration techniques</a>',
         )
         + ask_card(next_step(records), {}, folded=False, mark="yours to choose, any time")
@@ -561,7 +563,11 @@ def feedback(records: Records) -> str:
         ),
     )
     return (
-        head("Feedback", "Everything anyone said about this opening's work: looks at statements, looks at the text, what colleagues suggested, the hub, and you.")
+        head(
+            "Feedback",
+            "Everything anyone said about this opening's work: looks at statements, looks at the text, what colleagues suggested, the hub, and you.",
+            counted() + note("The opening “" + OPENING_TITLE + "”", "Leave a note on this opening"),
+        )
         + '<div class="row c5 stretch">'
         f'<div class="card kpi"><b>{len(reviews)}</b><span>looks at statements</span><small>{critics} by a critic, who sees only the statement; {colleagues} by a colleague, who saw the log too</small></div>'
         f'<div class="card kpi"><b>{len(raised)}</b><span>points those looks raised</span><small>{records.open_objections()} still open</small></div>'
@@ -570,7 +576,7 @@ def feedback(records: Records) -> str:
         '<div class="card kpi"><b>0</b><span>replies from the hub</span><small>nothing is posted yet</small></div></div>'
         '<div class="tools"><span class="seg"><span class="on">All</span><span>On statements</span><span>On the text</span><span>Colleagues</span><span>The hub</span><span>Yours</span></span>'
         '<span class="field sel">Statement: any</span><span class="grow"></span>'
-        '<span class="small dim">The point is Claude\'s record of what the model said; the model\'s own answer is kept with the run and opens from the row</span></div>'
+        '<span class="small dim">Each row is one line; “in full” opens the rest. The point is Claude\'s record of what the model said</span></div>'
         + flat("Points raised on statements", f"{len(raised)} points; every one was tested before anything changed", points_raised)
         + '<div class="gap"></div>'
         + flat("Points raised on the text", f"{len(records.points)} points; {stood(records.points)}", points_table(records.points[:4]),
@@ -579,7 +585,6 @@ def feedback(records: Records) -> str:
         + flat_fold("Looks that found nothing", f"{sum(len(found) for found in quiet.values())} looks. Open to see which statements they were.", nothing)
         + '<div class="stack">'
         + card("From the hub", '<p class="dim">Nothing yet: the text is not posted. <a href="hub-reply.html">How a reply would look</a></p>')
-        + can("Leave a note", acts(note_act("The opening “" + OPENING_TITLE + "”", "About anything on this opening. It goes to Claude with your answers and is answered here.")))
         + "</div></div>"
         + flat_fold("Colleague round 1: what they suggested", f"{len(records.colleagues['responses'])} suggestions by Fable 5.2 and Opus 5.5, who were shown the log and the ideas. Open to read them.", suggestions,
                f'<span class="off">{len(responses) - 6} more suggestions</span>')

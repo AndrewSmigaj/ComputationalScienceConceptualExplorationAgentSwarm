@@ -8,6 +8,7 @@ from parts import (
     act,
     acts,
     banner,
+    brief,
     can,
     card,
     claim_ref,
@@ -68,11 +69,11 @@ def points_table(points: list[Row]) -> str:
 
     def point(row: Row) -> str:
         verdict = "" if row["stood"] == "Stood" else f'<span class="sub"><b>When tested:</b> {e(row["stood"])}</span>'
-        return e(row["point"]) + verdict
+        return brief(row["point"]) + verdict
 
     return table(
         ("The point a look raised", "Which look", "How it was tested", "What changed in the text"),
-        ((point(row), f'<b>{e(row["look"])}</b><span class="sub">{e(LOOKS.get(row["look"], ""))}</span>', e(row["tested"]), e(row["changed"])) for row in points),
+        ((point(row), f'<b>{e(row["look"])}</b><span class="sub">{e(LOOKS.get(row["look"], ""))}</span>', brief(row["tested"]), brief(row["changed"])) for row in points),
     )
 
 
@@ -103,7 +104,7 @@ def text(records: Records) -> str:
     return (
         head("The answer to the hub's question, second trial", "The text that goes to the hub, each sentence with how we know it, and your word on it.")
         + '<div class="row c12"><div class="stack">'
-        + card("Texts of this opening", listing(waits("your yes · waits for the hub")))
+        + card("Texts of this opening", listing(waits("text approved · waits for the hub")))
         + card("Ready when", ready(records, ["done"] * 8 + ["hold", "done"]), "9 of 10")
         + card("What it answers", hub_box(records.question))
         + "</div><div class=\"stack\">"

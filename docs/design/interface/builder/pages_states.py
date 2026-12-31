@@ -27,12 +27,14 @@ from parts import (
     head,
     hub_box,
     idea_ref,
+    marks_key,
     note_act,
     requests_card,
     stage,
     stepper,
     table,
     trust,
+    untried,
     waits,
     when,
     who,
@@ -136,7 +138,7 @@ def run_partway(records: Records) -> str:
         (
             (
                 f"{domain(left)} × {domain(right)}",
-                " ".join(idea_ref(idea["id"]) for idea in made if {left, right} <= set(domain_keys(idea))) or waits("not yet"),
+                " ".join(idea_ref(idea["id"]) for idea in made if {left, right} <= set(domain_keys(idea))) or untried("not yet"),
             )
             for left, right in combinations(DOMAINS, 2)
         ),
@@ -289,7 +291,10 @@ def trouble(records: Records) -> str:
         '<p class="small dim">They fall back to “by hand” until the check passes again.</p></li></ul>'
     )
     return (
-        head("When something is wrong", "How trouble looks, and where it shows. Three cases are drawn as examples on real rows; the last two are real.")
+        head("Marks and states", "What every mark on these pages means, and how trouble looks and where it shows.")
+        + marks_key()
+        + '<div class="head" style="margin-top:28px"><h1 style="font-size:22px">When something is wrong</h1>'
+        '<p class="lead">Three cases are drawn as examples on real rows; the last two are real.</p></div>'
         + '<p class="note" style="margin-bottom:16px"><b>The rule.</b> Red is used only where something is wrong. Trouble shows in three places at once: on the row itself, '
         "on the opening's summary, and at the top of Today, above everything else. Waiting is not trouble: something that waits is dashed, never red.</p>"
         '<div class="row c2">'

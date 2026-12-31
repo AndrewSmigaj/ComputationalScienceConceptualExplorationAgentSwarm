@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import prose
 from data import (
     DOMAINS,
+    ROOT,
     SOURCES,
     STAGES,
     TRUST_WORDS,
@@ -18,18 +20,21 @@ from pages_opening import by_level, idea_mark, made_by, pair_words, reframing_wo
 from parts import (
     LOOKS,
     OPENING_TITLE,
+    SKETCHED_IDEA,
     can,
     card,
+    chip,
+    counted,
     domain,
     e,
     first_sentence,
     flat,
     head,
+    idea_ref,
     kpi,
     note,
     table,
     trust,
-    waits,
     who,
 )
 
@@ -69,7 +74,7 @@ STAGE_STEPS = (
     ("Read", "run, steps 2 and 3"),
     ("Explored", "run, steps 4 and 5"),
     ("Ideas ranked", "run, steps 6 and 7"),
-    ("Checked", "run, steps 8 to 10"),
+    ("Checks run", "run, steps 8 to 10"),
     ("Looked at", "handing in, steps 5 to 7"),
     ("Text", "handing in, steps 1 to 4 and 8 to 10"),
     ("On the hub", "handing in, step 11"),
@@ -121,7 +126,7 @@ def process(records: Records) -> str:
         + card("Handing a text in to the hub", step_list(records.hand_in_titles, HAND_GLOSS, HAND_SHOWS, {10}, {5}, {last: "hold"}),
                'one text is at the last step: <a href="text.html">it waits for the hub</a>')
         + "</div>"
-        '<p class="small dim" style="margin:-6px 0 16px">A shaded step is yours. The dashed step is where work waits. “Where it shows” opens the page that holds a step\'s result for the monotone-formula opening.</p>'
+        '<p class="small dim" style="margin:-6px 0 16px">A shaded step is yours. The dashed step is where work waits: the text is at step 11, posting. Its own page shows the same wait in its list of ten conditions, at the ninth (the hub is read again just before). “Where it shows” opens the page that holds a step\'s result for the monotone-formula opening.</p>'
         + flat("One scale of trust", "proposed: how the word on a statement and the word in a text fit together", key, anchor="trust")
         + '<p class="small dim" style="margin:8px 0 16px">A name that begins with R- is an idea; one that begins with S- is a statement worked out from an idea. '
         "An idea carries none of these words: it has a stage (five boxes), and only its statements are trusted or not. "
@@ -167,11 +172,12 @@ def exploration_techniques(records: Records) -> str:
             "Exploration techniques",
             "The operators of your field manual: the moves that make ideas. Which have been used, with which domains, and what each gave. "
             "The techniques of level 3 change the frame, and a domain is what they borrow from.",
+            counted(),
         )
         + f'<div class="row c4 stretch">{"".join(tiles)}</div>'
         + flat(
             "The techniques, by level of your manual",
-            "the black tags are the domains a technique was used with; an idea in bold reached a text",
+            "the black tags are the domains a technique was used with",
             grid,
             more='They are described in <a href="doc-conceptual-exploration-field-manual.html">your field manual</a>. '
             'Where each was used on the opening: <a href="exploration.html">Exploration</a>.',
@@ -227,6 +233,7 @@ def domains(records: Records) -> str:
             "Domains",
             "Your library of domains: the fields a picture is borrowed from. A domain is no technique of its own; "
             "an exploration technique uses it, alone in a reframe or set against another in a frame collision.",
+            counted(),
         )
         + f'<div class="row c4 stretch">{"".join(tiles)}</div>'
         + f'<div class="row c3 stretch">{"".join(domain_card(records, key) for key in DOMAINS)}</div>'
@@ -247,7 +254,7 @@ def technique_mark(words: str) -> str:
     """The library says how far an entry is trusted in its own words; the first words are put on the one scale."""
     low = words.lower()
     if low.startswith("cited from memory"):
-        return waits("from memory: not for a text")
+        return chip("from memory: not for a text")
     if low.startswith("cited"):
         return trust("cited")
     if low.startswith("by hand"):
@@ -257,11 +264,44 @@ def technique_mark(words: str) -> str:
     return trust("checked" if low == "checked by script" else "partly checked")
 
 
+SKETCHED_TECHNIQUE = "similarity-variable"
+
+
+def technique_ref(entry: str) -> str:
+    """A library entry's name. One entry is sketched and opens; the others would open the same way."""
+    if entry == SKETCHED_TECHNIQUE:
+        return f'<a class="mono" href="technique.html"><b>{e(entry)}</b></a>'
+    return f'<b class="mono off" title="its page is not sketched">{e(entry)}</b>'
+
+
+def technique(records: Records) -> str:
+    row = next(one for one in records.techniques if one["entry"] == SKETCHED_TECHNIQUE)
+    text = prose.read((ROOT / "docs" / "techniques" / f"{SKETCHED_TECHNIQUE}.md").read_text(encoding="utf-8"), "At a glance")
+    parts = "".join(
+        card(e(section.title), f'<div class="doc">{section.body}</div><div style="margin-top:10px">{note("Known technique " + SKETCHED_TECHNIQUE + " › " + section.title, "Note on this part")}</div>')
+        for section in text.sections
+    )
+    used = (
+        f'<ul class="list small"><li>The idea it came with: {idea_ref(SKETCHED_IDEA)}</li>'
+        f'<li>The opening: <a href="exploration.html">{e(OPENING_TITLE)}</a></li>'
+        '<li>The text that rests on it: <a href="text.html">The answer, second trial</a></li></ul>'
+    )
+    return (
+        '<div class="head"><p class="back"><a href="techniques.html">Known techniques</a> › one entry</p>'
+        f'<h1>{e(text.title)}</h1><div class="meta"><span class="ref">{e(row["entry"])}</span>{technique_mark(row["trust"])}</div></div>'
+        f'<div class="row c21"><div class="stack">{parts}</div><div class="stack">'
+        + card("Where it comes from", f'<p class="small">{e(row["origin"])}</p>')
+        + card("How far it is trusted", f'<p class="small">{e(row["trust"])}</p>')
+        + card("Where we used it", used)
+        + "</div></div>"
+    )
+
+
 def techniques(records: Records) -> str:
     ours = sum(1 for row in records.techniques if "ours" in row["origin"] or "our instance" in row["origin"])
     rows = (
         (
-            f'<b class="mono">{e(row["entry"])}</b>',
+            technique_ref(row["entry"]),
             e(row["origin"]),
             f'{technique_mark(row["trust"])}<span class="sub">{e(row["trust"])}</span>',
             e(first_sentence(records.used[row["entry"]])) if row["entry"] in records.used else '<span class="faint">not written down</span>',
@@ -281,7 +321,7 @@ def techniques(records: Records) -> str:
         '<span class="seg"><span class="on">All</span><span>Known</span><span>Ours</span></span><span class="field sel">How far trusted: any</span></div>'
         + flat(
             "The entries",
-            "the mark is read from the first words of the entry's own line, which is shown under it",
+            "one entry is drawn and opens; a dotted underline marks the others",
             table(("Entry", "Where it comes from", "How far it is trusted", "Where we used it", "Reach for it when"), rows),
         )
         + '<div class="gap"></div>'

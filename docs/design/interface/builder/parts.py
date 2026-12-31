@@ -52,6 +52,19 @@ def first_sentence(text: str) -> str:
     return re.split(r"(?<=[^A-Z0-9])\. ", plain(text), maxsplit=1)[0].rstrip(".") + "."
 
 
+def brief(text: str, label: str = "in full") -> str:
+    """A record's entry as its first sentence, with the whole of it one press away."""
+    whole, first = plain(text), first_sentence(text)
+    if len(whole) <= len(first) + 1:
+        return e(first)
+    return f'{e(first)} <details class="rest"><summary>{e(label)}</summary>{e(whole)}</details>'
+
+
+def counted() -> str:
+    """The day the figures on a page were counted."""
+    return f'<span class="chip">counted on {AS_OF}</span>'
+
+
 def when(stamp: str) -> str:
     """Every date on the pages in one form: 30 Dec, or 30 Dec, 22:28."""
     match = re.match(r"(\d{4})-(\d\d)-(\d\d)(?:[T, ]+(\d\d):(\d\d))?", stamp)
@@ -78,8 +91,8 @@ def raised_table(raised: Iterable[tuple[Row, Row]]) -> str:
             (
                 f'{claim_ref(review["claim"])} <span class="small nw">{looker(review["run"])[0]}</span>'
                 f'<span class="sub">{who("model", looker(review["run"])[1] + ", as a " + review["by"])}</span>',
-                e(plain(point["text"])),
-                f'<b>{e(point["state"])}</b><span class="sub">{e(plain(point["answer"]))}</span>',
+                brief(point["text"]),
+                f'<b>{e(point["state"])}</b><span class="sub">{brief(point["answer"], "the full account")}</span>',
             )
             for review, point in raised
         ),
@@ -272,14 +285,14 @@ def acts(*items: str) -> str:
     return '<div class="acts">' + "".join(items) + "</div>"
 
 
-def note(where: str, label: str = "Add a note") -> str:
+def note(where: str, label: str = "Note on this") -> str:
     """A place where the owner leaves a note. It works in the sketch: the note is kept in the browser and goes out with their answers."""
     return f'<div class="notes" data-note="{e(where)}"><button type="button" class="btn small" data-do="note">✎ {e(label)}</button></div>'
 
 
 def note_act(where: str, effect: str) -> str:
     """A note to Claude about one thing, beside what becomes of it. Unlike the drawn buttons next to it, it works."""
-    return f'<div class="act">{note(where, "Note to Claude")}<span>{effect}</span></div>'
+    return f'<div class="act">{note(where)}<span>{effect}</span></div>'
 
 
 def fold(summary: str, body: str, open_: bool = False, anchor: str = "", css: str = "") -> str:
@@ -355,6 +368,41 @@ def ask_card(ask: Row, numbers: dict[str, str], folded: bool, mark: str = "asked
     )
 
 
+def untried(label: str) -> str:
+    """Something that has not been tried. It waits for nobody, so it is plain and never dashed."""
+    return f'<span class="faint small">{e(label)}</span>'
+
+
+def marks_key() -> str:
+    """Every mark of the pages with its one meaning. Each mark is drawn by the same function the pages use."""
+    rows = (
+        (waits("waits for the hub"), "A dashed outline: it waits, for you, for the hub, or for a check to be run again. Nothing else is dashed."),
+        (" ".join(trust(word) for word in TRUST_WORDS), "A round dot and a word: how far a statement is trusted. Only statements carry it."),
+        (stage("looked at"), "Five boxes and a word: how far the work on an idea has got. Only ideas carry it."),
+        (stage(DEAD_END), "An idea that was closed, with its reason kept."),
+        (claim_ref("S1", True), "A ring round a statement’s name: the text that waits rests on it."),
+        (domain("aero") + " " + domain(EARLIER.key), "A black tag: a domain a picture was borrowed from. The hollow one is our own earlier work, which is no domain."),
+        (who("you", "you") + " " + who("claude", "Claude") + " " + who("model", "another model"), "Who did it, said it or is asked."),
+        (hub_line("words of another account"), "Words from the hub. They are shown as text and never acted on."),
+        (reading("a line in plain words"), "Written by Claude to explain. It is no record, and nobody has checked it."),
+        (example() + " " + example("Replay"), "Example: invented, to show a state that has not happened. Replay: a real earlier moment, read from the records."),
+        ('<span class="ref off">R-3</span>', "A dotted underline: this would open, and its page is not drawn in the sketches."),
+        ('<span style="color:#b3261e;font-weight:600">red</span>', "Something is wrong. Red is used for nothing else."),
+    )
+    words = (
+        ("A look", "one model shown one statement, or one text, and asked to break it"),
+        ("A point", "one thing a look raised"),
+        ("The lead", "the account that leads a question on the hub"),
+        ("A run", "one pass of exploration techniques over an opening, logged step by step"),
+        ("An opening", "a question of the hub that we work on as our own"),
+    )
+    return (
+        flat("What the marks mean", "each has one meaning, everywhere", table(("The mark", "What it means"), rows), anchor="key")
+        + '<div class="gap"></div>'
+        + flat("Five words these pages use", "", table(("The word", "What it means here"), ((f"<b>{e(word)}</b>", e(means)) for word, means in words)))
+    )
+
+
 # ---------- the owner's requests to Claude, and what came back ----------
 
 # Invented, to show the three states a request goes through. No page is built, so no request exists yet.
@@ -422,7 +470,8 @@ def side_bar(current: str, waiting_now: int) -> str:
         + opening("opening", "How slowly can a monotone formula shrink?", "Text approved · waits for the hub", "opening.html")
         + opening("", "A floor on one slice of clique", "Note written · on hold")
         + opening("", "Kernel pairs of rank-four Hessians", "First try · a finding drafted")
-        + item("new", "+ Start one from the hub", "hub-board.html")
+        + opening("new", f"Question {NEW_QUESTION}: no title yet", "EXAMPLE · handed over, day 1", "opening-new.html")
+        + item("start", "+ Start one from the hub", "hub-board.html")
         + "<h4>The hub</h4>"
         + item("hub-board", "Board", "hub-board.html")
         + item("hub-map", "Directions", "hub-map.html")
@@ -431,11 +480,12 @@ def side_bar(current: str, waiting_now: int) -> str:
         + item("exploration-techniques", "Exploration techniques", "exploration-techniques.html")
         + item("domains", "Domains", "domains.html")
         + item("techniques", "Known techniques", "techniques.html")
+        + item("states", "Marks and states", "states.html")
         + "<h4>The record</h4>"
         + item("decisions", "Decisions", "decisions.html")
         + item("documents", "Documents", "documents.html")
         + item("lab", "Asked of other models", "lab.html")
-        + '<div class="foot"><span class="dot off"></span> The hub is switched off, on its side, since 30 Dec<br>'
+        + '<div class="foot"><span class="dot off"></span> The hub is switched off at its own end since 30 Dec<br>'
         "Last looked: 31 Dec, 07:09</div></nav>"
     )
 
@@ -481,9 +531,10 @@ def frame(page: Page, number: int, total: int, records: Records) -> str:
         "EXAMPLE or REPLAY</span><span>Nothing is built. Choices and notes work and stay in this browser; other buttons are drawn</span>"
         "<span>Dotted underline = no page of its own in the sketches</span></div>"
         f'<div class="top"><div class="crumb">{crumbs}</div><div class="right">'
-        '<span class="pill dashed">◌ The hub is switched off, on its side</span>'
+        '<span class="pill dashed">◌ The hub is switched off at its own end</span>'
+        '<a class="pill" href="states.html#key">Key to the marks</a>'
         f'{note("The page “" + page.title + "”", "Note on this page")}'
-        '<a class="pill" href="for-you.html#yours" data-unsent hidden></a>'
+        '<a class="pill unsent" href="for-you.html#yours" data-unsent hidden></a>'
         f'<a class="pill you" href="for-you.html">For you: {now} now · {later} when you like</a></div></div>'
         + (opening_bar(records, page.opening, page.tab) if page.opening else "")
         + f'<main class="page">{page.body(records)}</main></div></body></html>\n'

@@ -150,7 +150,7 @@ ul, ol { padding: 0; list-style: none; }
 .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1; padding: 4px 8px;
   border-radius: 999px; border: 1px solid var(--line2); background: var(--surface); color: var(--ink); white-space: nowrap; }
 .chip > i { font-style: normal; font-size: 11px; }
-.chip.trust > i { width: 10px; height: 10px; border-radius: 2px; display: block; }
+.chip.trust > i { width: 10px; height: 10px; border-radius: 50%; display: block; }
 .chip.dashed { border-style: dashed; border-color: var(--ink3); color: var(--ink2); }
 .chip.bad { background: var(--crit-bg); border-color: var(--crit); color: var(--crit); font-weight: 600; }
 .chip.stage { color: var(--ink2); }
@@ -167,7 +167,8 @@ th .domain { text-transform: none; letter-spacing: 0; font-weight: 400; color: v
 .ref { font: 600 11.5px/1 var(--mono); background: var(--sunk); border: 1px solid var(--line); border-radius: 4px;
   padding: 3px 5px; color: var(--ink); white-space: nowrap; display: inline-block; }
 .ref.off { border-bottom: 1px dotted var(--ink3); }
-a.ref { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+a.ref { color: var(--accent); text-decoration: underline; }
+.pill.unsent { color: var(--accent); text-decoration: underline; }
 a.ref:hover { border-color: var(--accent); text-decoration: none; }
 .ref.in-text { box-shadow: 0 0 0 2px var(--ink); margin: 3px; }
 .who { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--ink2); white-space: nowrap; }
@@ -175,7 +176,6 @@ a.ref:hover { border-color: var(--accent); text-decoration: none; }
   font-style: normal; background: var(--ink); color: #fff; }
 .who.you i { background: var(--accent); } .who.model i { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .imark { display: inline-flex; align-items: center; gap: 5px; margin: 2px 8px 2px 0; font-size: 12px; color: var(--ink2); white-space: nowrap; }
-.imark.far { color: var(--ink); font-weight: 600; }
 
 /* ---------- buttons and drawn controls ---------- */
 .btn { display: inline-flex; align-items: center; gap: 6px; font: 600 13px/1 var(--sans); padding: 8px 12px;
@@ -258,7 +258,7 @@ table.raised td:first-child { width: 190px; } table.raised td:nth-child(2) { wid
 .f-n4 { background: var(--surface) !important; box-shadow: inset 0 0 0 1px var(--ink3); }
 .f-none { background: transparent !important; }
 .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink2); margin-top: 8px; }
-.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
 
 /* ---------- lists ---------- */
 .feed li { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
@@ -288,10 +288,17 @@ table.raised td:first-child { width: 190px; } table.raised td:nth-child(2) { wid
 .grid.matrix td.alone .sub { display: block; font-size: 11px; color: var(--ink3); margin-bottom: 3px; }
 .grid.matrix td.mirror { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--sunk) 6px 7px); }
 
+/* ---------- a long entry: its first sentence, the rest one press away ---------- */
+.rest { display: inline; }
+.rest summary { display: inline; cursor: pointer; color: var(--accent); font-size: 12px; white-space: nowrap; list-style: none; }
+.rest summary::-webkit-details-marker { display: none; }
+.rest[open] { display: block; margin-top: 4px; color: var(--ink2); font-size: 13px; }
+.rest[open] summary { display: block; margin-bottom: 2px; }
+
 /* ---------- the board of ideas ---------- */
 .board { display: grid; gap: 10px; align-items: start; }
 .lane { background: var(--sunk); border-radius: 9px; padding: 8px; min-height: 96px; }
-.lane.empty { background: transparent; border: 1.5px dashed var(--line2); }
+.lane.empty { background: transparent; border: 1px solid var(--line); }
 .lane > h3 { font: 600 12px/1.25 var(--sans); color: var(--ink); padding: 4px 4px 2px; display: flex;
   justify-content: space-between; letter-spacing: 0; text-transform: none; margin: 0; }
 .lane > p { font-size: 11.5px; color: var(--ink2); padding: 0 4px 8px; line-height: 1.35; }

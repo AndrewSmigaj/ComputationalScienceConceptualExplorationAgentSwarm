@@ -85,7 +85,7 @@ def for_you(records: Records) -> str:
         f'<li><div class="spread"><b>{e(ask["what"])}</b>{waits(ask["when"])}</div><span class="sub">{e(ask["so_far"])}</span></li>' for ask in parked
     )
     approved_rows = "".join(
-        f'<li><div class="spread"><a href="{e(ask["href"])}"><b>{e(ask["what"])}</b></a>{waits("waits for the hub")}</div>'
+        f'<li><div class="spread"><a href="{e(ask["href"])}"><b>{e(ask["what"])}</b></a>{waits("text approved · waits for the hub")}</div>'
         f'<span class="sub">{e(ask["when"])} {e(ask["held_by"])}</span></li>'
         for ask in approved
     )

@@ -23,7 +23,7 @@ Row = dict[str, Any]
 # How far a statement is trusted, strongest first. An idea carries no such word: it has a stage.
 TRUST_WORDS = ("checked", "partly checked", "by hand", "cited", "idea only")
 # How far an idea has got. The board of ideas has one column for each stage from the second on.
-STAGES = ("not worked on", "no statement yet", "worked out by hand", "checked by machine", "looked at", "in a text", "on the hub")
+STAGES = ("not worked on", "no statement yet", "written as a statement", "a check passes", "looked at", "in a text", "on the hub")
 DEAD_END = "dead end"
 FILE_ASIDE = re.compile(r"\s*\([^()]*(?:/|\.md\b|\.json\b|\.txt\b|\.toml\b)[^()]*\)")
 

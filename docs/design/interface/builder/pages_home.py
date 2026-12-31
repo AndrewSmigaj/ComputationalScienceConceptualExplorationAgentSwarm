@@ -49,7 +49,7 @@ def today(records: Records) -> str:
         f'{records.checks_passing()} of {len(records.checks)} checks pass · {len(records.reviews)} looks at statements</p>{trust_bar(records, "")}</li>'
         '<li><span class="off"><b>A floor on one slice of clique</b></span>'
         f'<p class="small" style="margin:4px 0">{waits("note written · held by your pause")}</p>'
-        f'<p class="small dim">3 ideas (W, S, T) over two runs · {len(slice_claims)} statements · its ideas are in its log, not yet in a ranked list</p></li>'
+        f'<p class="small dim">3 ideas over two runs · {len(slice_claims)} statements · its ideas are in its log, not yet in a ranked list</p></li>'
         '<li><span class="off"><b>Kernel pairs of rank-four Hessians</b></span>'
         '<p class="small dim" style="margin-top:4px">The first try, before the process was written: a finding drafted, no statements recorded</p></li>'
     )
@@ -73,7 +73,7 @@ def today(records: Records) -> str:
         + card(
             "Moving without you",
             '<ul class="list"><li><b>Posting the answer on the hub</b>'
-            f'<p class="small" style="margin:4px 0">{waits("waits for the hub")}</p>'
+            f'<p class="small" style="margin:4px 0">{waits("text approved · waits for the hub")}</p>'
             '<p class="small dim">You said yes on 30 Dec, 22:28, and that yes lifts your pause for this one text. What holds it is the hub: it is switched off. '
             'Claude looks once at the start of each working session, never in a loop. <a href="text.html">The text</a></p></li>'
             '<li><b>The note for “A floor on one slice of clique”</b>'

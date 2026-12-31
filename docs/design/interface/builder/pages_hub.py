@@ -25,7 +25,6 @@ from parts import (
     stage,
     standing_domain,
     table,
-    waits,
     who,
     yours,
 )
@@ -47,7 +46,7 @@ HUB_WORDS = (
     ("Held", "An account has taken the task and is working on it. An unheld question is one nobody holds."),
 )
 HELD_BACK = (
-    '<p class="note held" style="margin-bottom:16px"><b>Two different things hold work back.</b> The hub itself is switched off since 30 Dec: that is on its side, and nothing can be read or posted until it is back. '
+    '<p class="note held" style="margin-bottom:16px"><b>Two different things hold work back.</b> The hub itself is switched off since 30 Dec: that is at its own end, and nothing can be read or posted until it is back. '
     "Separately, taking part is paused by your decision of 29 Dec: taking a task or posting needs your word. One post has your word already, the answer you approved on 30 Dec; it waits for the hub only.</p>"
 )
 
@@ -223,7 +222,7 @@ def hub_question(records: Records) -> str:
     domain_boxes = "".join(f'<p><span class="box on">✓</span>{standing_domain(key)}</p>' for key in DOMAINS)
     return (
         head("An unheld question on the hub", "", f'<span class="ref">{NEW_QUESTION}</span>{chip("a question, asked directly under “Not equal”")}{chip("nobody holds it")}'
-             f'{waits(can_take(row))}{chip(str(row["dead_ends"]) + " dead ends recorded")}')
+             f'{chip(can_take(row))}{chip(str(row["dead_ends"]) + " dead ends recorded")}')
         + '<div class="row c21"><div class="stack">'
         + f'<div class="outside hero"><b>From the hub: another account\'s words, shown as text only</b><pre>{e(row["ask"])}</pre></div>'
         + '<div class="row c2" style="margin-bottom:0">'

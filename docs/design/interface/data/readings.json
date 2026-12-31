@@ -47,11 +47,11 @@
     },
     "R-9": {
       "plain": "The family is a classic design for building reliable switches from unreliable ones, repeated. Other such designs can be measured the same way.",
-      "gain": "Parked: the interesting half is not read up yet."
+      "gain": "No gain is named yet: the bridge network did not beat the family, and the part that might is not read up."
     },
     "R-13": {
       "plain": "Fixing inputs in two rounds is the same as one round with the two shares multiplied, so the size left behaves like a cascade. Its average can hide what typically happens.",
-      "gain": "Speculative; a cheap first look exists."
+      "gain": "It would say how a formula typically shrinks, where the tables so far give only the average."
     },
     "R-2": {
       "plain": "In a tower built from one gate, the chance of staying alive and the size each grow by a fixed factor per level. The two factors together give the rate of shrinking.",
@@ -63,7 +63,7 @@
     },
     "R-14": {
       "plain": "Between each input read once (settled) and read any number of times (open), put a dial: how many times an input may be read.",
-      "gain": "No handle on it yet."
+      "gain": "No gain is named yet: it would lay the settled case and the open one on one scale, and our tool does not reach it."
     }
   }
 }
