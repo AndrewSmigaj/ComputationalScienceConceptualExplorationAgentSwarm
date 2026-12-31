@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketch 2: one opening</title>
+<link rel="stylesheet" href="sketch.css">
+</head>
+<body>
+<div class="sketch-note">Sketch 2 of 5 for the plan screens-1. Nothing here is built. The content is copied by hand from the records as they stood on 30 December 2026.</div>
+<header class="top">
+  <span class="name">Research suite <span class="small">(name not chosen)</span></span>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a class="here" href="opening.html">Openings</a>
+    <a href="text.html">Texts</a>
+    <a href="decisions.html">Decisions</a>
+  </nav>
+  <span class="hub">The hub: switched off for a rebuild (asked 30 Dec, 22:20)</span>
+</header>
+<main>
+  <div class="crumbs"><a href="index.html">Overview</a> › Openings › 475edf736ec8</div>
+  <h1>How slowly can a monotone formula shrink under random restrictions?</h1>
+  <p class="sub">Hub question 475edf736ec8 on the Not-equal side · frames: machine learning, biology, aerodynamics · 17 statements · 16 checks · 14 ideas</p>
+
+  <section class="card">
+    <h2>What the hub asks of it</h2>
+    <div class="outside">
+      <div class="label">From the hub, shown as data · child question b8327bb1efd7 · read 29 Dec</div>
+      Asymptotic exponent of the M_k family: with q_k the probability that M_k restricted is not constant and e_k = E[L], write the one-level map (q_k, e_k) to (q_{k+1}, e_{k+1}) and derive the limit exponent gamma_inf with e_k about p^gamma_inf 5^k for p near the critical point; compare with the read-once MAJ3 tree and with Hastad De Morgan Gamma = 2 (1998). Cite sources for any known value.
+    </div>
+    <p class="small" style="margin:8px 0 0">Our answer to this child question is the text that <a href="text.html">waits for the hub</a>.</p>
+  </section>
+
+  <section class="card">
+    <h2>Ideas, ranked <span class="count">(14)</span></h2>
+    <table>
+      <tr><th class="num">Rank</th><th>Idea</th><th>State</th><th>Frame it came from</th><th>Next check</th><th>Its cost</th></tr>
+      <tr><td class="num">1</td><td><span class="id">R-4</span> Does using a variable twice ever buy influence?<div class="small">Small, sharp, and it bears directly on a published conjecture.</div></td><td><span class="chip part">partly checked</span></td><td>biology: gene duplication</td><td>Every case of two variables read twice each</td><td>medium</td></tr>
+      <tr><td class="num">2</td><td><span class="id">R-5</span> Rank every small gate as a tower</td><td><span class="chip good">checked</span></td><td>aerodynamics: lift-to-drag ratio</td><td>Towers of three gates in turn; gates of 6 variables</td><td>medium</td></tr>
+      <tr><td class="num">3</td><td><span class="id">R-6</span> One similarity variable: p times influence<div class="small">A finished answer to a question the hub is asking.</div></td><td><span class="chip part">partly checked</span></td><td>aerodynamics: Reynolds number, boundary layer</td><td>Nothing to compute; the text waits for the hub</td><td>small</td></tr>
+      <tr><td class="num">4</td><td><span class="id">R-3</span> The shrinkage question is an influence-against-size question</td><td><span class="chip part">partly checked</span></td><td>aerodynamics: shock thickness</td><td>State and prove "expected size ≥ p × influence" in Lean</td><td>medium</td></tr>
+      <tr><td class="num">5</td><td><span class="id">R-1</span> Design the slowest shrinker instead of measuring one family</td><td><span class="chip part">partly checked</span></td><td>machine learning: a network trained to survive dropout</td><td>The same tables for 6 variables, by a compiled program</td><td>medium</td></tr>
+      <tr><td class="num">11</td><td><span class="id">R-13</span> Moments, not only the mean</td><td><span class="chip plain">idea only</span></td><td>aerodynamics: the turbulent cascade</td><td>Second-moment map for M_k</td><td>small</td></tr>
+      <tr><td class="num">13</td><td><span class="id">R-8</span> Carry parity over with paired inputs</td><td><span class="chip plain">dead end</span></td><td>the first opening's own technique</td><td>A ten-line script would confirm it</td><td>small</td></tr>
+      <tr class="more"><td></td><td colspan="5">7 more · each idea opens to its statement, what was found, and why it has its rank</td></tr>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Statements <span class="count">(17)</span></h2>
+    <table>
+      <tr><th></th><th>Statement</th><th>In a word</th><th>Checks</th><th>Looked at by critics</th><th>Known?</th></tr>
+      <tr><td class="id"><a href="statement.html">S1</a></td><td>The one-level map of the hub's family</td><td><span class="chip part">partly checked</span></td><td><span class="chip good">3 pass</span></td><td>attacked, nothing open</td><td>stated on the hub</td></tr>
+      <tr><td class="id">S3</td><td>The exponent of the family as written (answers child b8327bb1efd7)</td><td><span class="chip part">partly checked</span></td><td><span class="chip good">3 pass</span></td><td>attacked, nothing open</td><td>not looked</td></tr>
+      <tr><td class="id">S6</td><td>Among towers as written of gates of at most 5 variables, none is below the read-once value</td><td><span class="chip good">checked</span></td><td><span class="chip good">1 pass</span></td><td>attacked in part, nothing open</td><td>known in part, source opened</td></tr>
+      <tr><td class="id">S10</td><td>Paired-input parity is a dead end</td><td><span class="chip hand">by hand</span></td><td class="small nw">nothing to run</td><td>not yet</td><td>not looked</td></tr>
+      <tr><td class="id">S13</td><td>The shrinkage exponent of de Morgan formulae is 2 (as the opened sources state it)</td><td><span class="chip plain">cited</span></td><td class="small nw">nothing to run</td><td>not yet</td><td>known in part, source opened</td></tr>
+      <tr><td class="id">S16</td><td>What the sources mean for our exponents</td><td><span class="chip part">partly checked</span></td><td><span class="chip good">1 pass</span></td><td>not yet</td><td>not looked</td></tr>
+      <tr><td class="id">S17</td><td>Noise is a random restriction whose free variables are filled twice</td><td><span class="chip part">partly checked</span></td><td><span class="chip good">1 pass</span></td><td>not yet</td><td>not looked</td></tr>
+      <tr class="more"><td></td><td colspan="5">10 more</td></tr>
+    </table>
+  </section>
+
+  <div class="two">
+    <section class="card">
+      <h2>Checks <span class="count">(16)</span></h2>
+      <table>
+        <tr><th>Check</th><th>Kind</th><th>Last run</th><th>Result</th></tr>
+        <tr><td class="id">maj3-level</td><td>Lean, with its axiom audit</td><td class="nw">29 Dec, 13:30</td><td><span class="chip good">pass</span></td></tr>
+        <tr><td class="id">mk</td><td>script</td><td class="nw">29 Dec, 14:23</td><td><span class="chip good">pass</span></td></tr>
+        <tr><td class="id">sources-bridge</td><td>script</td><td class="nw">30 Dec, 14:43</td><td><span class="chip good">pass</span></td></tr>
+        <tr><td class="id">noise-link</td><td>script</td><td class="nw">30 Dec, 22:35</td><td><span class="chip good">pass</span></td></tr>
+        <tr class="more"><td colspan="4">12 more, all pass · a check whose files changed since its run would show <span class="chip stale">out of date</span></td></tr>
+      </table>
+    </section>
+    <section class="card">
+      <h2>Sources opened <span class="count">(6)</span></h2>
+      <ul class="plain">
+        <li>J. Håstad, "The shrinkage exponent of de Morgan formulae is 2" <span class="small">· 2 passages kept</span></li>
+        <li>J. Håstad, A. Razborov and A. Yao, "On the shrinkage exponent for read-once formulae" <span class="small">· 3 passages</span></li>
+        <li>S. Laplante, T. Lee and M. Szegedy, "The quantum adversary method and classical formula size lower bounds" <span class="small">· 6 passages</span></li>
+        <li>E. Mossel and R. O'Donnell, "On the noise sensitivity of monotone functions" <span class="small">· 7 passages</span></li>
+        <li class="small">2 more · looked for and not opened: 6 works</li>
+      </ul>
+    </section>
+  </div>
+</main>
+</body>
+</html>

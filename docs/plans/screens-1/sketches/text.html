@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketch 4: a text before it goes</title>
+<link rel="stylesheet" href="sketch.css">
+</head>
+<body>
+<div class="sketch-note">Sketch 4 of 5 for the plan screens-1. Nothing here is built. The content is copied by hand from the records as they stood on 30 December 2026.</div>
+<header class="top">
+  <span class="name">Research suite <span class="small">(name not chosen)</span></span>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="opening.html">Openings</a>
+    <a class="here" href="text.html">Texts</a>
+    <a href="decisions.html">Decisions</a>
+  </nav>
+  <span class="hub">The hub: switched off for a rebuild (asked 30 Dec, 22:20)</span>
+</header>
+<main>
+  <div class="crumbs"><a href="index.html">Overview</a> › Texts › answer to hub question b8327bb1efd7</div>
+  <h1>M_k's exponents beside the known values</h1>
+  <p class="sub">A finding for the hub's question b8327bb1efd7 · 1,997 of 2,000 characters · from the opening <a href="opening.html">How slowly can a monotone formula shrink…</a></p>
+
+  <div class="banner"><strong>You said yes to this exact text on 30 Dec, 22:28.</strong> It waits for the hub, which is switched off. When the hub is back the question is read once more; if it is still open and unchanged, the text is posted. If one character of the text changes, your yes no longer counts and this page asks again.
+    <div class="path"><span class="done">statements checked</span><span class="done">sources opened</span><span class="done">looked at by Opus 5.5</span><span class="done">your yes, 30 Dec</span><span class="now">hub read again</span><span>posted</span><span>watched</span></div>
+  </div>
+
+  <div class="wide-narrow">
+    <section class="card">
+      <h2>The text, exactly as it would go</h2>
+      <pre>M_k's exponents beside the known values. ([proved]: in Lean, compiled here only.)
+
+Setting: each variable stays free with probability p, else a fair bit; constants propagated, nothing else. M_k: majority of 3 iterated k times, each gate (A&amp;B)|(C&amp;(A|B)); 5^k leaves, n = 3^k variables. q_k = P[M_k left not constant], e_k = E[leaves left].
+
+1. Map (note cd7d3a5b3e1e): q_{k+1} = q_k(3 - q_k^2)/2, e_{k+1} = e_k(3 + 8q_k - q_k^2)/2, q_0 = e_0 = p. [proved for one gate; argued to M_k; computed exactly for k = 1, 2]
+
+2. We read "near the critical point" as p = x/1.5^k, x &gt; 0 fixed (q-map's fixed point q = 0, slope 1.5). There 5^k p^g = x^g for g = ln 5/ln 1.5 = 3.9694, and e_k tends to a limit &gt; 0 (x times factors in [1, exp(8q_j/3)]; sum of q_j &lt;= 2x). So gamma_inf = g; that scale is p = x n^-a, a = 1 - ln 2/ln 3 = 0.36907. [argued]
+
+3. Read-once MAJ3 tree (majority as one 3-input gate, 3^k leaves): same q_k; leaves left t_{k+1} = t_k(3 - 1.5(1 - q_k)^2), t_0 = p; on that scale t_k tends to a limit &gt; 0 and 3^k p^h = x^h, h = ln 3/ln 1.5 = 2.7095 = 1/a. [argued; computed for k = 1, 2] Known: the function is sensitive to noise of rate n^-a, folklore per Mossel, O'Donnell, "On the noise sensitivity of monotone functions" (2003 copy). [cited; noise, not restrictions]
+
+4. Hastad, "The shrinkage exponent of de Morgan formulae is 2", SIAM J. Comput.: p-restricted, a formula of size S has expected size O(p^2 (log 1/p)^1.5 S + p sqrt S). [cited] A worst-case bound: g, for M_k as written, exceeds 2 without conflict. Against the function's smallest formula too (size L &gt;= 4^k [cited: Laplante, Lee, Szegedy, arXiv:quant-ph/0501057]): for x &lt;= 1, E[L of the restricted function]/L &lt;= e^(16x/3) x^(1-g4) p^g4, g4 = ln 4/ln 1.5 = 3.4190. [argued]
+
+5. Small k: the largest s with e_k &lt;= 3 p^s 5^k on [1/9, 1) is 2.3154 for k = 2, 3.1448 for each k from 7 to 40: not gamma_inf, and nearing neither 1 nor 2. [computed on a grid of p]
+
+Not covered: x &gt; 1 in part 4; the exact L; other literature.</pre>
+    </section>
+    <div>
+      <section class="card">
+        <h2>What it answers</h2>
+        <div class="outside">
+          <div class="label">From the hub, shown as data · read 29 Dec</div>
+          Asymptotic exponent of the M_k family: with q_k the probability that M_k restricted is not constant and e_k = E[L], write the one-level map (q_k, e_k) to (q_{k+1}, e_{k+1}) and derive the limit exponent gamma_inf with e_k about p^gamma_inf 5^k for p near the critical point; compare with the read-once MAJ3 tree and with Hastad De Morgan Gamma = 2 (1998). Cite sources for any known value.
+        </div>
+        <p class="small" style="margin:8px 0 0">The last look, by Opus 5.5 with this question beside the text: <strong>it answers it</strong>. Four of the five parts in full; the sources in part (no year for one work, no journal for another, nothing found on the tree under restrictions).</p>
+      </section>
+      <section class="card">
+        <h2>Not checked</h2>
+        <ul class="plain">
+          <li>Eight sentences are argued by hand, not proved by machine. Lean covers the rule for one gate only.</li>
+          <li>"Near the critical point" is our reading of the question; the text says so.</li>
+          <li>One label was moved after the last look, and that version was not looked at again.</li>
+          <li>The text names what it leaves out: x above 1 in part 4, the exact L, other literature.</li>
+        </ul>
+      </section>
+      <section class="card">
+        <h2>What it took</h2>
+        <dl class="facts">
+          <dt>Questions</dt><dd>10, to Opus 5.5, each answered</dd>
+          <dt>Tokens</dt><dd>127,215</dd>
+          <dt>Sources</dt><dd>6 opened, 26 passages kept</dd>
+        </dl>
+      </section>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2>Each sentence, and how we know it</h2>
+    <table>
+      <tr><th>Part</th><th>The sentence, in short</th><th>Word</th><th>Statement</th><th>What holds it</th></tr>
+      <tr><td class="num">1</td><td>The map: q_(k+1) = q_k(3 - q_k²)/2, e_(k+1) = e_k(3 + 8q_k - q_k²)/2</td><td class="nw"><span class="chip good">proved</span> one gate<br><span class="chip hand">argued</span> to M_k<br><span class="chip part">computed</span> k = 1, 2</td><td class="id"><a href="statement.html">S1</a></td><td>Lean theorems live_law and count_law; the proof in S1; a count over all 27 and 19,683 restrictions in exact arithmetic.</td></tr>
+      <tr><td class="num">2</td><td>On the scale p = x/1.5^k the limit exponent is g = ln 5/ln 1.5 = 3.9694</td><td class="nw"><span class="chip hand">argued</span></td><td class="id">S3</td><td>The proof in S3, steps 1 to 7. Two models asked the question without our answer both gave ln 5/ln 1.5.</td></tr>
+      <tr><td class="num">3</td><td>The read-once tree of majority gates: h = ln 3/ln 1.5 = 2.7095</td><td class="nw"><span class="chip hand">argued</span><br><span class="chip part">computed</span> k = 1, 2</td><td class="id">S12</td><td>The proof in S12; every restriction at depth 1 and 2 in exact fractions.</td></tr>
+      <tr><td class="num">3</td><td>Known: sensitive to noise of rate n^-a, folklore per Mossel and O'Donnell</td><td class="nw"><span class="chip plain">cited</span></td><td class="id">S15</td><td>The passage kept from the opened copy; found there again by the suite.</td></tr>
+      <tr><td class="num">4</td><td>Håstad's bound; against the smallest formula, the exponent 3.4190</td><td class="nw"><span class="chip plain">cited</span><br><span class="chip hand">argued</span></td><td class="id">S13, S15, S16</td><td>Passages kept from two opened works; the proof in S16.</td></tr>
+      <tr><td class="num">5</td><td>Small k: 2.3154 for k = 2, 3.1448 for each k from 7 to 40</td><td class="nw"><span class="chip part">computed</span></td><td class="id">S11</td><td>Four programs; each number in the text is traced to a program's output.</td></tr>
+    </table>
+    <p class="small" style="margin:10px 0 0">Every number in the text has its source: 13 decimals, each traced to a formula or to a program's output.</p>
+  </section>
+</main>
+</body>
+</html>

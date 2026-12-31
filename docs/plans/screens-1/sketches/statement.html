@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketch 3: one statement</title>
+<link rel="stylesheet" href="sketch.css">
+</head>
+<body>
+<div class="sketch-note">Sketch 3 of 5 for the plan screens-1. Nothing here is built. The content is copied by hand from the records as they stood on 30 December 2026.</div>
+<header class="top">
+  <span class="name">Research suite <span class="small">(name not chosen)</span></span>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a class="here" href="opening.html">Openings</a>
+    <a href="text.html">Texts</a>
+    <a href="decisions.html">Decisions</a>
+  </nav>
+  <span class="hub">The hub: switched off for a rebuild (asked 30 Dec, 22:20)</span>
+</header>
+<main>
+  <div class="crumbs"><a href="index.html">Overview</a> › <a href="opening.html">How slowly can a monotone formula shrink…</a> › S1</div>
+  <h1>S1 · The one-level map of the hub's family</h1>
+  <div class="status-line">
+    <span class="chip part">partly checked</span>
+    <span class="chip good">checks up to date</span>
+    <span class="chip good">attacked, nothing open</span>
+    <span class="chip plain">stated on the hub</span>
+  </div>
+
+  <div class="wide-narrow">
+    <div>
+      <section class="card">
+        <h2>The statement</h2>
+        <p style="margin:0">M_0 is one variable, and <span class="math">M_(k+1) = (A and B) or (C and (A or B))</span>, where A, B and C are three copies of M_k on separate variables; so M_k has 5^k leaves over 3^k variables. A random restriction with parameter p, 0 &lt; p ≤ 1, leaves each variable free with probability p and otherwise fixes it to 0 or to 1 by a fair coin, independently. The restricted formula is simplified by constant propagation and by nothing else. Let q_k be the probability that what is left of M_k is not a constant, and e_k the expected number of leaves left. Then q_0 = e_0 = p, and for every k:</p>
+        <pre style="margin-top:10px">q_(k+1) = Q(q_k),        Q(q) = q(3 - q^2)/2
+e_(k+1) = e_k * D(q_k),  D(q) = (3 + 8q - q^2)/2</pre>
+      </section>
+
+      <section class="card">
+        <h2>What holds it</h2>
+        <table>
+          <tr><th>How</th><th>Covers</th><th>What exactly</th><th>Check</th></tr>
+          <tr><td><strong>Lean</strong></td><td>a part</td><td>Steps 5 and 6: the two laws for one gate whose three children are independent. Not steps 1 to 3 and 7, which carry the laws to the family.</td><td><span class="id">maj3-level</span><br><span class="chip good">pass</span></td></tr>
+          <tr><td><strong>By hand</strong></td><td>the whole statement</td><td>The proof in 7 numbered steps, below.</td><td class="small nw">nothing to run</td></tr>
+          <tr><td><strong>Script</strong></td><td>instances only</td><td>q_1, e_1, q_2 and e_2 exactly equal to a count over all 27 and all 19,683 restrictions, at four values of p.</td><td><span class="id">mk</span><br><span class="chip good">pass</span></td></tr>
+          <tr><td><strong>Script</strong></td><td>a part</td><td>Steps 4 to 6 a second way: the 27 states gone through by a program, exact at five values of q.</td><td><span class="id">argued-steps</span><br><span class="chip good">pass</span></td></tr>
+          <tr><td><strong>The hub</strong></td><td>the whole statement</td><td>Note cd7d3a5b3e1e, by another account.</td><td class="small nw">read 29 Dec</td></tr>
+        </table>
+        <p class="small" style="margin:10px 0 0"><strong>The label typed by hand</strong> says: "Proved in Lean for one gate; from one gate to the family by hand; checked by script on instances; the map is already on the hub". It agrees with what is worked out above. A difference would be shown here in red.</p>
+      </section>
+
+      <section class="card">
+        <h2>The proof <span class="count">(7 steps)</span></h2>
+        <ol class="steps">
+          <li>Level 0. A variable is left free with probability p, and then one leaf is left; otherwise it is the constant …</li>
+          <li>What is to be shown for every k, by induction: what is left of M_k is the constant 0 with probability (1 - q_k)/2 …</li>
+          <li>In M_(k+1) the copies A, B and C are on separate variables, so what is left of each is independent of the others …</li>
+        </ol>
+        <p class="small" style="margin:6px 0 0 22px">4 more steps · a critic’s objection points at a step by its number</p>
+      </section>
+    </div>
+
+    <div>
+      <section class="card">
+        <h2>The Lean file</h2>
+        <dl class="facts">
+          <dt>File</dt><dd><span class="id">lean/Maj3Level.lean</span> · 86 lines</dd>
+          <dt>Compiled</dt><dd>29 Dec, 13:30, on this computer <span class="chip good">pass</span></dd>
+          <dt>Axiom audit</dt><dd><span class="chip good">pass</span> for both theorems</dd>
+          <dt>The hub</dt><dd>has not judged it</dd>
+        </dl>
+        <pre style="margin-top:10px">theorem live_law (q : ℚ) :
+  expect q isLive = q * (3 - q ^ 2) / 2
+
+theorem count_law (q : ℚ) :
+  expect q count = q * (3 + 8 * q - q ^ 2) / 2</pre>
+        <p class="small" style="margin:8px 0 0">The whole file opens from here, with the compiler's own answer.</p>
+      </section>
+
+      <section class="card">
+        <h2>Looked at by critics <span class="count">(4)</span></h2>
+        <table>
+          <tr><th>When</th><th>Who, and the look</th><th class="num">Tokens</th></tr>
+          <tr><td class="nw">30 Dec, 09:46</td><td>Fable 5.2 · attack<div class="small">Redid the gate's table state by state.</div></td><td class="num">8,674</td></tr>
+          <tr><td class="nw">30 Dec, 09:47</td><td>Opus 5.5 · attack<div class="small">Redid the gate's table state by state.</div></td><td class="num">6,643</td></tr>
+          <tr><td class="nw">30 Dec, 09:50</td><td>Fable 5.2 · scope<div class="small">Each assertion held against its evidence; the proof was not shown.</div></td><td class="num">8,914</td></tr>
+          <tr><td class="nw">30 Dec, 09:50</td><td>Opus 5.5 · scope<div class="small">Each assertion held against its evidence; the proof was not shown.</div></td><td class="num">7,059</td></tr>
+        </table>
+        <p class="small" style="margin:10px 0 0">Nothing open. Each look opens to the question as it was sent and the answer as it came. A critic saw only the statement and its proof, never our notes.</p>
+      </section>
+
+      <section class="card">
+        <h2>Where it is used</h2>
+        <ul class="plain">
+          <li>Idea <span class="id">R-6</span> One similarity variable: p times influence</li>
+          <li>Text <a href="text.html">M_k's exponents beside the known values</a>, sentence 2</li>
+          <li>Statements S3, S16 and S17 take it as given</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>
