@@ -1,6 +1,8 @@
 # Plan: the first screens
 
-**State: a draft, waiting for the owner's approval. Nothing in it is built.** Written on 2026-12-30 under the
+**State: set aside on 2026-12-31 (D26). Not approved; nothing in it is built.** The owner asked for the whole
+interface to be sketched and looked at by UI/UX critics first; that work is in `docs/design/interface.md`.
+What follows is the draft as it stood. Written on 2026-12-30 under the
 owner's go-ahead of that day, 22:28 (check the idea alone, then draft this plan with sketches). On approval the
 run log is `docs/screens-1.md`.
 

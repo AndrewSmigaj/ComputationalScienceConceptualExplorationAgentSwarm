@@ -1,0 +1,482 @@
+{
+  "claim_sets": {
+    "critic-lab/keys": [],
+    "critic-lab/planted": [
+      {
+        "claim": "L-1",
+        "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+        "support": "idea only",
+        "in_a_word": "idea only",
+        "freshness": "nothing to run",
+        "checks": {},
+        "attack": "untested",
+        "objections": [],
+        "known": "not looked",
+        "differs": []
+      },
+      {
+        "claim": "L-2",
+        "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+        "support": "idea only",
+        "in_a_word": "idea only",
+        "freshness": "nothing to run",
+        "checks": {},
+        "attack": "untested",
+        "objections": [],
+        "known": "not looked",
+        "differs": []
+      },
+      {
+        "claim": "L-3",
+        "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+        "support": "idea only",
+        "in_a_word": "idea only",
+        "freshness": "nothing to run",
+        "checks": {},
+        "attack": "untested",
+        "objections": [],
+        "known": "not looked",
+        "differs": []
+      },
+      {
+        "claim": "L-4",
+        "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+        "support": "idea only",
+        "in_a_word": "idea only",
+        "freshness": "nothing to run",
+        "checks": {},
+        "attack": "untested",
+        "objections": [],
+        "known": "not looked",
+        "differs": []
+      },
+      {
+        "claim": "L-5",
+        "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+        "support": "idea only",
+        "in_a_word": "idea only",
+        "freshness": "nothing to run",
+        "checks": {},
+        "attack": "untested",
+        "objections": [],
+        "known": "not looked",
+        "differs": []
+      },
+      {
+        "claim": "L-6",
+        "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+        "support": "script for a part; script on instances",
+        "in_a_word": "partly checked",
+        "freshness": "nothing to run",
+        "checks": {},
+        "attack": "untested",
+        "objections": [],
+        "known": "not looked",
+        "differs": []
+      },
+      {
+        "claim": "L-7",
+        "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+        "support": "script for a part; script on instances",
+        "in_a_word": "partly checked",
+        "freshness": "nothing to run",
+        "checks": {},
+        "attack": "untested",
+        "objections": [],
+        "known": "stated on the hub (a part only)",
+        "differs": []
+      },
+      {
+        "claim": "L-8",
+        "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+        "support": "script for a part",
+        "in_a_word": "partly checked",
+        "freshness": "nothing to run",
+        "checks": {},
+        "attack": "untested",
+        "objections": [],
+        "known": "not looked",
+        "differs": []
+      },
+      {
+        "claim": "L-9",
+        "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+        "support": "script for a part; by hand for a part; script on instances",
+        "in_a_word": "partly checked",
+        "freshness": "nothing to run",
+        "checks": {},
+        "attack": "untested",
+        "objections": [],
+        "known": "not looked",
+        "differs": []
+      },
+      {
+        "claim": "L-10",
+        "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+        "support": "script for the whole statement",
+        "in_a_word": "checked",
+        "freshness": "nothing to run",
+        "checks": {},
+        "attack": "untested",
+        "objections": [],
+        "known": "known, with the source opened (a part only)",
+        "differs": []
+      },
+      {
+        "claim": "L-11",
+        "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+        "support": "script for a part; script on instances",
+        "in_a_word": "partly checked",
+        "freshness": "nothing to run",
+        "checks": {},
+        "attack": "untested",
+        "objections": [],
+        "known": "stated on the hub (a part only)",
+        "differs": []
+      },
+      {
+        "claim": "L-12",
+        "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+        "support": "script for a part; script on instances",
+        "in_a_word": "partly checked",
+        "freshness": "nothing to run",
+        "checks": {},
+        "attack": "untested",
+        "objections": [],
+        "known": "not looked",
+        "differs": []
+      },
+      {
+        "claim": "L-13",
+        "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+        "support": "by hand for the whole statement; script for a part; script on instances",
+        "in_a_word": "partly checked",
+        "freshness": "nothing to run",
+        "checks": {},
+        "attack": "untested",
+        "objections": [],
+        "known": "not looked",
+        "differs": []
+      },
+      {
+        "claim": "L-14",
+        "label": "A lab item, tried on critics as it stands. Whether it is sound is in the answer key, not here.",
+        "support": "script for the whole statement",
+        "in_a_word": "checked",
+        "freshness": "nothing to run",
+        "checks": {},
+        "attack": "untested",
+        "objections": [],
+        "known": "known, with the source opened (a part only)",
+        "differs": []
+      }
+    ],
+    "tasks/184b0b566a05": [
+      {
+        "claim": "W-1",
+        "label": "By hand; checked on small cases; the identity proved in Lean at the level of functions. The log's first wording left the slice term out of the cost; corrected before posting.",
+        "support": "by hand for the whole statement; Lean for a part; script on instances",
+        "in_a_word": "partly checked",
+        "freshness": "fresh",
+        "checks": {
+          "window-glue": "pass",
+          "window-glue-lean": "pass"
+        },
+        "attack": "untested",
+        "objections": [],
+        "known": "known, with the source opened (a part only)",
+        "differs": []
+      },
+      {
+        "claim": "W-2",
+        "label": "By hand; one instance checked",
+        "support": "by hand for the whole statement; script on instances",
+        "in_a_word": "partly checked",
+        "freshness": "fresh",
+        "checks": {
+          "window-glue": "pass"
+        },
+        "attack": "untested",
+        "objections": [],
+        "known": "not found in the sources opened",
+        "differs": []
+      },
+      {
+        "claim": "W-3",
+        "label": "By hand; one step repaired on 2026-12-29 (the log's section 'W-3: a step repaired')",
+        "support": "by hand for the whole statement",
+        "in_a_word": "by hand",
+        "freshness": "nothing to run",
+        "checks": {},
+        "attack": "untested",
+        "objections": [],
+        "known": "not found in the sources opened",
+        "differs": []
+      },
+      {
+        "claim": "W-4",
+        "label": "Checked; the identity and the window as a separator proved in Lean at the level of functions",
+        "support": "Lean for a part; script on instances",
+        "in_a_word": "partly checked",
+        "freshness": "fresh",
+        "checks": {
+          "window-glue": "pass",
+          "window-join-lean": "pass"
+        },
+        "attack": "untested",
+        "objections": [],
+        "known": "not found in the sources opened",
+        "differs": []
+      }
+    ],
+    "tasks/475edf736ec8": [
+      {
+        "claim": "S1",
+        "label": "Proved in Lean for one gate; from one gate to the family by hand; checked by script on instances; the map is already on the hub",
+        "support": "by hand for the whole statement; Lean for a part; script for a part; script on instances",
+        "in_a_word": "partly checked",
+        "freshness": "fresh",
+        "checks": {
+          "argued-steps": "pass",
+          "maj3-level": "pass",
+          "mk": "pass"
+        },
+        "attack": "attacked, nothing open",
+        "objections": [],
+        "known": "stated on the hub",
+        "differs": []
+      },
+      {
+        "claim": "S2",
+        "label": "Checked by script; the third value is conditional on another account's size rule, which is open at 9 variables",
+        "support": "script for a part; script on instances",
+        "in_a_word": "partly checked",
+        "freshness": "fresh",
+        "checks": {
+          "atlas-check": "pass",
+          "mk": "pass"
+        },
+        "attack": "attacked in part, nothing open",
+        "objections": [],
+        "known": "stated on the hub (a part only)",
+        "differs": []
+      },
+      {
+        "claim": "S3",
+        "label": "By hand, with its proof in numbered steps; checked by script where a script can",
+        "support": "by hand for the whole statement; script for a part; script on instances",
+        "in_a_word": "partly checked",
+        "freshness": "fresh",
+        "checks": {
+          "argued-steps": "pass",
+          "mk": "pass",
+          "round-1-first-checks": "pass"
+        },
+        "attack": "attacked, nothing open",
+        "objections": [],
+        "known": "not looked",
+        "differs": []
+      },
+      {
+        "claim": "S4",
+        "label": "By hand, with its proof in numbered steps; checked by script on two towers",
+        "support": "by hand for the whole statement; script on instances",
+        "in_a_word": "partly checked",
+        "freshness": "fresh",
+        "checks": {
+          "argued-steps": "pass",
+          "towers": "pass"
+        },
+        "attack": "attacked, nothing open",
+        "objections": [],
+        "known": "known, with the source opened (a part only)",
+        "differs": []
+      },
+      {
+        "claim": "S5",
+        "label": "By hand; its first-order form checked by script",
+        "support": "by hand for the whole statement; script on instances",
+        "in_a_word": "partly checked",
+        "freshness": "fresh",
+        "checks": {
+          "profiles": "pass"
+        },
+        "attack": "attacked, nothing open",
+        "objections": [],
+        "known": "not looked",
+        "differs": []
+      },
+      {
+        "claim": "S6",
+        "label": "Checked by script, for towers as written",
+        "support": "script for the whole statement",
+        "in_a_word": "checked",
+        "freshness": "fresh",
+        "checks": {
+          "towers": "pass"
+        },
+        "attack": "attacked in part, nothing open",
+        "objections": [],
+        "known": "known, with the source opened (a part only)",
+        "differs": []
+      },
+      {
+        "claim": "S7",
+        "label": "Checked by script: (a) on at most 5 variables, (b) every case to 11 leaves, (c) a sample",
+        "support": "script for a part; script on instances",
+        "in_a_word": "partly checked",
+        "freshness": "fresh",
+        "checks": {
+          "one-repeat": "pass",
+          "round-1-merges": "pass",
+          "towers": "pass"
+        },
+        "attack": "attacked in part, nothing open",
+        "objections": [],
+        "known": "not found in the sources opened",
+        "differs": []
+      },
+      {
+        "claim": "S8",
+        "label": "Checked by script",
+        "support": "script for a part; script on instances",
+        "in_a_word": "partly checked",
+        "freshness": "fresh",
+        "checks": {
+          "atlas-check": "pass",
+          "atlas-dm4": "pass",
+          "atlas-mono5": "pass",
+          "profiles": "pass"
+        },
+        "attack": "untested",
+        "objections": [],
+        "known": "not found in the sources opened",
+        "differs": []
+      },
+      {
+        "claim": "S9",
+        "label": "Checked by script; the place depends on how a majority gate is charged",
+        "support": "script for a part",
+        "in_a_word": "partly checked",
+        "freshness": "fresh",
+        "checks": {
+          "mk": "pass",
+          "round-1-first-checks": "pass"
+        },
+        "attack": "untested",
+        "objections": [],
+        "known": "not found in the sources opened",
+        "differs": []
+      },
+      {
+        "claim": "S10",
+        "label": "By hand",
+        "support": "by hand for the whole statement",
+        "in_a_word": "by hand",
+        "freshness": "nothing to run",
+        "checks": {},
+        "attack": "untested",
+        "objections": [],
+        "known": "not looked",
+        "differs": []
+      },
+      {
+        "claim": "S11",
+        "label": "Checked by script: at every depth from 2 to 40 by one program, at depth 2, 3, 4, 6, 10, 20 and 40 by a second, at depth 2, 3, 4, 6 and 10 by a third, and the limit curve by another",
+        "support": "script for a part",
+        "in_a_word": "partly checked",
+        "freshness": "fresh",
+        "checks": {
+          "mk": "pass",
+          "round-1-amplitude": "pass",
+          "round-1-first-checks": "pass",
+          "yardstick-by-depth": "pass"
+        },
+        "attack": "attacked in part, nothing open",
+        "objections": [],
+        "known": "not looked",
+        "differs": []
+      },
+      {
+        "claim": "S12",
+        "label": "By hand, with its proof in numbered steps; checked by script on instances",
+        "support": "by hand for the whole statement; script for a part; script on instances",
+        "in_a_word": "partly checked",
+        "freshness": "fresh",
+        "checks": {
+          "argued-steps": "pass",
+          "majority-gate-tree": "pass"
+        },
+        "attack": "attacked, nothing open",
+        "objections": [],
+        "known": "not looked",
+        "differs": []
+      },
+      {
+        "claim": "S13",
+        "label": "Cited: each part from a passage kept from an opened source",
+        "support": "idea only",
+        "in_a_word": "idea only",
+        "freshness": "nothing to run",
+        "checks": {},
+        "attack": "untested",
+        "objections": [],
+        "known": "known, with the source opened (a part only)",
+        "differs": []
+      },
+      {
+        "claim": "S14",
+        "label": "Cited: each part from a passage kept from an opened source",
+        "support": "idea only",
+        "in_a_word": "idea only",
+        "freshness": "nothing to run",
+        "checks": {},
+        "attack": "untested",
+        "objections": [],
+        "known": "known, with the source opened (a part only)",
+        "differs": []
+      },
+      {
+        "claim": "S15",
+        "label": "Cited: each part from a passage kept from an opened source",
+        "support": "idea only",
+        "in_a_word": "idea only",
+        "freshness": "nothing to run",
+        "checks": {},
+        "attack": "untested",
+        "objections": [],
+        "known": "known, with the source opened (a part only)",
+        "differs": []
+      },
+      {
+        "claim": "S16",
+        "label": "By hand, with its proof in numbered steps; checked by script where a script can",
+        "support": "by hand for the whole statement; script for a part",
+        "in_a_word": "partly checked",
+        "freshness": "fresh",
+        "checks": {
+          "sources-bridge": "pass"
+        },
+        "attack": "untested",
+        "objections": [],
+        "known": "not looked",
+        "differs": []
+      },
+      {
+        "claim": "S17",
+        "label": "By hand, with its proof in numbered steps; checked by script where a script can",
+        "support": "by hand for the whole statement; script for a part",
+        "in_a_word": "partly checked",
+        "freshness": "fresh",
+        "checks": {
+          "noise-link": "pass"
+        },
+        "attack": "untested",
+        "objections": [],
+        "known": "not looked",
+        "differs": []
+      }
+    ],
+    "tasks/ac06f268fe5f": []
+  }
+}

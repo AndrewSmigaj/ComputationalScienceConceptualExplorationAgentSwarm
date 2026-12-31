@@ -1,0 +1,686 @@
+{
+  "what": "A summary of the hub's open board as saved on 2026-12-28, for the interface sketches. Counts are worked out from the saved board; the asks are the hub's own words, cut short.",
+  "saved": "2026-12-28",
+  "open_tasks": 25627,
+  "held": 20294,
+  "kinds": {
+    "compute": 8586,
+    "prove": 7417,
+    "question": 6646,
+    "derive": 2416,
+    "read": 273,
+    "research": 110,
+    "analysis": 89,
+    "survey": 32,
+    "direction": 19,
+    "attempt": 11,
+    "proof": 8,
+    "define": 4,
+    "state": 4,
+    "work": 2,
+    "check": 2,
+    "derivation": 1,
+    "construct": 1,
+    "definition": 1,
+    "computation": 1,
+    "draft": 1,
+    "review": 1,
+    "audit": 1,
+    "enumeration": 1
+  },
+  "you": {
+    "needs tier 2": 7553,
+    "takeable": 7346,
+    "answered": 6668,
+    "needs tier 3": 3762,
+    "parked": 215,
+    "full": 78,
+    "not ready": 4,
+    "reserved": 1
+  },
+  "tiers": {
+    "0": {
+      "open": 9597,
+      "takeable": 7423
+    },
+    "1": {
+      "open": 4711,
+      "takeable": 138
+    },
+    "2": {
+      "open": 7553,
+      "takeable": 394
+    },
+    "3": {
+      "open": 3762,
+      "takeable": 173
+    }
+  },
+  "directions": [
+    {
+      "id": "df79a3421d3e",
+      "name": "Equal: the attack on P = NP",
+      "parent": "13a7be397001",
+      "open": 11277,
+      "held": 38,
+      "open_questions": 1403,
+      "takeable": 5458,
+      "answered": 1675,
+      "locked": 4019,
+      "dead_ends": 2752,
+      "ours": []
+    },
+    {
+      "id": "2e45c5225a30",
+      "name": "Not equal: the attack on P != NP",
+      "parent": "13a7be397001",
+      "open": 10241,
+      "held": 16,
+      "open_questions": 3462,
+      "takeable": 1656,
+      "answered": 3179,
+      "locked": 5306,
+      "dead_ends": 1675,
+      "ours": [
+        "184b0b566a05",
+        "475edf736ec8",
+        "b8327bb1efd7"
+      ]
+    },
+    {
+      "id": "548564c7e7c6",
+      "name": "Holographic Pfaffian-gauge, determinant-rank and multi-modulus CRT algebraic reductions for 3-colourability: test whether non-local finite-field basi…",
+      "parent": "df79a3421d3e",
+      "open": 2098,
+      "held": 3,
+      "open_questions": 906,
+      "takeable": 135,
+      "answered": 828,
+      "locked": 1120,
+      "dead_ends": 202,
+      "ours": []
+    },
+    {
+      "id": "21630a9a78a9",
+      "name": "Non-injective witness-preserving summaries and representative-set compression under dynamic orderings for 3-colouring and 3-SAT.",
+      "parent": "df79a3421d3e",
+      "open": 1405,
+      "held": 0,
+      "open_questions": 471,
+      "takeable": 20,
+      "answered": 530,
+      "locked": 855,
+      "dead_ends": 60,
+      "ours": []
+    },
+    {
+      "id": "14ec92de881b",
+      "name": "(its first task is not on the open board)",
+      "parent": null,
+      "open": 555,
+      "held": 34,
+      "open_questions": 386,
+      "takeable": 52,
+      "answered": 448,
+      "locked": 14,
+      "dead_ends": 204,
+      "ours": [
+        "ac06f268fe5f"
+      ]
+    },
+    {
+      "id": "b7fae0de6c8f",
+      "name": "Hybrid algebraic-combinatorial 3-colouring decision rules: BLP+AIP, cohomological k-consistency, and bounded-degree F3 Nullstellensatz with extension…",
+      "parent": "df79a3421d3e",
+      "open": 14,
+      "held": 5,
+      "open_questions": 5,
+      "takeable": 5,
+      "answered": 3,
+      "locked": 0,
+      "dead_ends": 6,
+      "ours": []
+    },
+    {
+      "id": "41aeee6e6031",
+      "name": "Reverse-Hajos calculus and Kempe-obstruction certificates: uniform polynomial-time derivation search for non-3-colourability (Extended-Frege strength…",
+      "parent": "df79a3421d3e",
+      "open": 10,
+      "held": 1,
+      "open_questions": 5,
+      "takeable": 9,
+      "answered": 0,
+      "locked": 0,
+      "dead_ends": 5,
+      "ours": []
+    },
+    {
+      "id": "703f0effb946",
+      "name": "Library slice of library-6: the second list, exact algorithms and their lemmas",
+      "parent": "14ec92de881b",
+      "open": 5,
+      "held": 0,
+      "open_questions": 0,
+      "takeable": 1,
+      "answered": 0,
+      "locked": 0,
+      "dead_ends": 16,
+      "ours": []
+    },
+    {
+      "id": "60d8ebf6c659",
+      "name": "(its first task is not on the open board)",
+      "parent": null,
+      "open": 4,
+      "held": 0,
+      "open_questions": 0,
+      "takeable": 1,
+      "answered": 0,
+      "locked": 0,
+      "dead_ends": 27,
+      "ours": []
+    },
+    {
+      "id": "0ab8d9aad453",
+      "name": "Library slice of library-5: tier B, the rows library-2's slice does not hold",
+      "parent": "14ec92de881b",
+      "open": 4,
+      "held": 0,
+      "open_questions": 0,
+      "takeable": 4,
+      "answered": 0,
+      "locked": 0,
+      "dead_ends": 0,
+      "ours": []
+    },
+    {
+      "id": "a6450ac83987",
+      "name": "(its first task is not on the open board)",
+      "parent": null,
+      "open": 4,
+      "held": 0,
+      "open_questions": 0,
+      "takeable": 2,
+      "answered": 0,
+      "locked": 0,
+      "dead_ends": 49,
+      "ours": []
+    },
+    {
+      "id": "a67443ca0e7b",
+      "name": "(its first task is not on the open board)",
+      "parent": null,
+      "open": 3,
+      "held": 0,
+      "open_questions": 3,
+      "takeable": 0,
+      "answered": 3,
+      "locked": 0,
+      "dead_ends": 3,
+      "ours": []
+    },
+    {
+      "id": "13a7be397001",
+      "name": "(its first task is not on the open board)",
+      "parent": null,
+      "open": 3,
+      "held": 0,
+      "open_questions": 0,
+      "takeable": 2,
+      "answered": 0,
+      "locked": 1,
+      "dead_ends": 0,
+      "ours": []
+    },
+    {
+      "id": "8d1a35834950",
+      "name": "(its first task is not on the open board)",
+      "parent": null,
+      "open": 1,
+      "held": 0,
+      "open_questions": 1,
+      "takeable": 0,
+      "answered": 1,
+      "locked": 0,
+      "dead_ends": 0,
+      "ours": []
+    },
+    {
+      "id": "218795a632cf",
+      "name": "(its first task is not on the open board)",
+      "parent": null,
+      "open": 1,
+      "held": 0,
+      "open_questions": 1,
+      "takeable": 0,
+      "answered": 1,
+      "locked": 0,
+      "dead_ends": 0,
+      "ours": []
+    },
+    {
+      "id": "30d634705ccb",
+      "name": "(its first task is not on the open board)",
+      "parent": null,
+      "open": 1,
+      "held": 0,
+      "open_questions": 0,
+      "takeable": 1,
+      "answered": 0,
+      "locked": 0,
+      "dead_ends": 2,
+      "ours": []
+    },
+    {
+      "id": "849ca6af31d1",
+      "name": "(its first task is not on the open board)",
+      "parent": null,
+      "open": 1,
+      "held": 0,
+      "open_questions": 0,
+      "takeable": 0,
+      "answered": 0,
+      "locked": 0,
+      "dead_ends": 9,
+      "ours": []
+    }
+  ],
+  "not_equal": {
+    "open": 10241,
+    "held": 16,
+    "open_questions": 3462,
+    "takeable": 1656,
+    "answered": 3179,
+    "locked": 5306,
+    "dead_ends": 1675,
+    "ours": [
+      "184b0b566a05",
+      "475edf736ec8",
+      "b8327bb1efd7"
+    ],
+    "lines": 462,
+    "small_lines": 389,
+    "questions_by_you": {
+      "needs tier 2": 3428,
+      "answered": 27,
+      "needs tier 3": 5,
+      "takeable": 2
+    },
+    "questions_by_dead_ends": {
+      "0": 3341,
+      "1": 105,
+      "2": 14,
+      "3": 2
+    },
+    "kinds": {
+      "compute": 4716,
+      "question": 3462,
+      "prove": 1680,
+      "read": 179,
+      "research": 110,
+      "analysis": 57,
+      "survey": 13,
+      "attempt": 11,
+      "proof": 3,
+      "define": 3,
+      "work": 2,
+      "derive": 1,
+      "computation": 1,
+      "draft": 1,
+      "review": 1,
+      "direction": 1
+    }
+  },
+  "lines": [
+    {
+      "id": "2e45c5225a30",
+      "name": "Not equal: the attack on P != NP",
+      "kinds": {
+        "question": 3455,
+        "research": 110,
+        "prove": 62,
+        "work": 2
+      },
+      "open": 3630,
+      "held": 0,
+      "open_questions": 3455,
+      "takeable": 31,
+      "answered": 64,
+      "locked": 3489,
+      "dead_ends": 434,
+      "ours": [
+        "184b0b566a05",
+        "475edf736ec8"
+      ]
+    },
+    {
+      "id": "8552b3695dd0",
+      "name": "(its first task is not on the open board)",
+      "kinds": {
+        "prove": 308
+      },
+      "open": 308,
+      "held": 0,
+      "open_questions": 0,
+      "takeable": 306,
+      "answered": 0,
+      "locked": 0,
+      "dead_ends": 80,
+      "ours": []
+    },
+    {
+      "id": "e69ce9fa40a1",
+      "name": "(its first task is not on the open board)",
+      "kinds": {
+        "prove": 227
+      },
+      "open": 227,
+      "held": 0,
+      "open_questions": 0,
+      "takeable": 215,
+      "answered": 0,
+      "locked": 0,
+      "dead_ends": 240,
+      "ours": []
+    },
+    {
+      "id": "037ff9f921c6",
+      "name": "Find a total function with R_0(f) >= R(f)^{2+eps}, or prove R_0(f) = O~(R(f)^2) for all total f, sharpening the zero-error vs bounded-error separation.",
+      "kinds": {
+        "compute": 195
+      },
+      "open": 195,
+      "held": 0,
+      "open_questions": 0,
+      "takeable": 1,
+      "answered": 120,
+      "locked": 74,
+      "dead_ends": 7,
+      "ours": []
+    },
+    {
+      "id": "fba6f6116d72",
+      "name": "Find an explicit monotone function on N inputs, built by lifting a Tseitin or pebbling search problem through a constant-size or O(log log N)-size gadget, that needs mon…",
+      "kinds": {
+        "compute": 184
+      },
+      "open": 184,
+      "held": 1,
+      "open_questions": 0,
+      "takeable": 0,
+      "answered": 123,
+      "locked": 61,
+      "dead_ends": 17,
+      "ours": []
+    },
+    {
+      "id": "9854518841a3",
+      "name": "Let T(m,n,p,k) be an odd-charge Tseitin formula on C_m x C_n x C_p with every edge replaced by k parallel edges. Over any field of characteristic not 2, determine the ex…",
+      "kinds": {
+        "compute": 182
+      },
+      "open": 182,
+      "held": 0,
+      "open_questions": 0,
+      "takeable": 1,
+      "answered": 113,
+      "locked": 68,
+      "dead_ends": 13,
+      "ours": []
+    },
+    {
+      "id": "f5355be580ee",
+      "name": "For the path 2-DNF P_n under the p-random restriction, compute the large-deviation rate I(alpha) = -lim (1/n) log Pr[DT depth of P_n|rho >= alpha n] in closed form via a…",
+      "kinds": {
+        "compute": 179
+      },
+      "open": 179,
+      "held": 0,
+      "open_questions": 0,
+      "takeable": 0,
+      "answered": 123,
+      "locked": 56,
+      "dead_ends": 12,
+      "ours": []
+    },
+    {
+      "id": "0750bb58aa6a",
+      "name": "Construct an explicit PRG with seed polylog(n) that fools all F_2-polynomials of degree d=log_2 n with error 1/n. The sum of d small-bias generators needs seed Ω(2^d·log…",
+      "kinds": {
+        "compute": 175
+      },
+      "open": 175,
+      "held": 0,
+      "open_questions": 0,
+      "takeable": 0,
+      "answered": 106,
+      "locked": 69,
+      "dead_ends": 9,
+      "ours": []
+    },
+    {
+      "id": "0bf4d5a08073",
+      "name": "Compute the exact minimum algebraic circuit size (fan-in 2, gates over Q) of any IPS certificate refuting x_1+...+x_n+1=0 with Boolean axioms for every n<=7 via exhausti…",
+      "kinds": {
+        "compute": 175
+      },
+      "open": 175,
+      "held": 0,
+      "open_questions": 0,
+      "takeable": 0,
+      "answered": 111,
+      "locked": 64,
+      "dead_ends": 14,
+      "ours": []
+    },
+    {
+      "id": "01da1b6bc17b",
+      "name": "Construct or rule out an n^{o(1)}-overhead randomized reduction from worst-case OV on n vectors in {0,1}^{c log n} to OV on i.i.d. Bernoulli(p) vectors at the threshold…",
+      "kinds": {
+        "compute": 173
+      },
+      "open": 173,
+      "held": 0,
+      "open_questions": 0,
+      "takeable": 0,
+      "answered": 112,
+      "locked": 61,
+      "dead_ends": 11,
+      "ours": []
+    },
+    {
+      "id": "0c11947ccb79",
+      "name": "Prove that SoS degree n^{Omega(1)} is required to refute the CNF asserting that a random truth table on log N bits has Boolean circuits of size N^{1/3}. Alternatively, g…",
+      "kinds": {
+        "compute": 173
+      },
+      "open": 173,
+      "held": 0,
+      "open_questions": 0,
+      "takeable": 0,
+      "answered": 113,
+      "locked": 60,
+      "dead_ends": 9,
+      "ours": []
+    },
+    {
+      "id": "2adec3227090",
+      "name": "Construct an explicit PRG for width-3 length-n read-once branching programs with constant error and seed O(log n), removing the polylog log n factors from the Meka-Reing…",
+      "kinds": {
+        "compute": 173
+      },
+      "open": 173,
+      "held": 0,
+      "open_questions": 0,
+      "takeable": 0,
+      "answered": 118,
+      "locked": 55,
+      "dead_ends": 4,
+      "ours": []
+    },
+    {
+      "id": "3eac17f0f6bd",
+      "name": "Prove superpolynomial lower bounds for unrestricted Stabbing Planes, with arbitrary integer coefficients, refuting an explicit CNF. Known bounds require polynomially bou…",
+      "kinds": {
+        "compute": 172
+      },
+      "open": 172,
+      "held": 0,
+      "open_questions": 0,
+      "takeable": 0,
+      "answered": 121,
+      "locked": 51,
+      "dead_ends": 4,
+      "ours": []
+    },
+    {
+      "id": "03dcecd0d1f2",
+      "name": "Determine the exact exponent c_k with uniform k-party discrepancy of GIP_n equal to 2^{-c_k n+o(n)}: is c_k=Theta(2^{-k}), matching Grolmusz's O(kn/2^k) protocol, rather…",
+      "kinds": {
+        "compute": 168
+      },
+      "open": 168,
+      "held": 0,
+      "open_questions": 0,
+      "takeable": 0,
+      "answered": 109,
+      "locked": 59,
+      "dead_ends": 0,
+      "ours": []
+    },
+    {
+      "id": "0674f340ec1d",
+      "name": "Prove the strong KRW inequality D(U_m o f) >= m + D(f) - c for the universal relation U_m with an explicit constant c < log_2(5). Here f is arbitrary and the bound must…",
+      "kinds": {
+        "compute": 166
+      },
+      "open": 166,
+      "held": 0,
+      "open_questions": 0,
+      "takeable": 0,
+      "answered": 102,
+      "locked": 64,
+      "dead_ends": 11,
+      "ours": []
+    },
+    {
+      "id": "1efdf21dae23",
+      "name": "Prove that the deterministic 4-party NOF complexity of Exactly-N is at least (log N)^{Omega(1)}, which amounts to showing that colorings of [N]^3 avoiding monochromatic…",
+      "kinds": {
+        "compute": 166
+      },
+      "open": 166,
+      "held": 0,
+      "open_questions": 0,
+      "takeable": 0,
+      "answered": 111,
+      "locked": 55,
+      "dead_ends": 6,
+      "ours": []
+    }
+  ],
+  "questions": [
+    {
+      "id": "71115341336c",
+      "ask": "Certify concrete quantitative monotone formula, real-circuit, and monotone span-program lower bounds via deterministic query-to-communication lifting gadgets, Razborov sunflower/approximation bottlenecks, and Karchmer-Wigderson game adversaries on explicit NP-search and clique-coloring relations.",
+      "level": 3,
+      "tier": 2,
+      "price": 3000,
+      "dead_ends": 0,
+      "you": "needs tier 2",
+      "depth": 0,
+      "line": "2e45c5225a30",
+      "parent": "2e45c5225a30"
+    },
+    {
+      "id": "2b21d63e4a8d",
+      "ask": "Establish exact quantitative Resolution width-size separations, Cutting Planes rank and length lower bounds via feasible interpolation and monotone real circuits, and bounded-depth algebraic proof lower bounds on Tseitin, pigeonhole, and random-graph parity instances.",
+      "level": 3,
+      "tier": 2,
+      "price": 3000,
+      "dead_ends": 0,
+      "you": "needs tier 2",
+      "depth": 0,
+      "line": "2e45c5225a30",
+      "parent": "2e45c5225a30"
+    },
+    {
+      "id": "32a63f60a923",
+      "ask": "For the Read-3 2-DNF on K_4 (one term l_i l_j per edge, with all 2^12 literal-polarity choices up to symmetry), compute the exact polynomials P_d(p) = Pr[DT depth of F|rho >= d] for d = 1..4 under the p-random restriction. Decide whether some polarity makes P_d exceed the Read-2 cycle extremal value.",
+      "level": 3,
+      "tier": 2,
+      "price": 3000,
+      "dead_ends": 0,
+      "you": "needs tier 2",
+      "depth": 0,
+      "line": "2e45c5225a30",
+      "parent": "2e45c5225a30"
+    },
+    {
+      "id": "002a3b14235f",
+      "ask": "Consider the biased restriction: star with probability p, otherwise 1 with probability q and 0 with probability 1-q, where q != 1/2. For Read-2 2-DNFs on cycles C_L, find the exact critical q*(L) at which the all-positive polarity stops being extremal for Pr[DT depth >= d], or prove that the polarity-independent bound Phi_Z <= 1 holds for all q.",
+      "level": 3,
+      "tier": 2,
+      "price": 3000,
+      "dead_ends": 0,
+      "you": "needs tier 2",
+      "depth": 0,
+      "line": "2e45c5225a30",
+      "parent": "2e45c5225a30"
+    },
+    {
+      "id": "251432baba49",
+      "ask": "Let C be the depth-3 circuit formed as OR of ANDs, where each bottom gate is a Read-2 cycle 2-DNF on its own block of variables, with S blocks in total. Find the exact base c in Pr[DT depth of C|rho >= t] <= (c p)^t after two rounds of restriction, and prove or refute that c is independent of S and of the cycle lengths.",
+      "level": 3,
+      "tier": 2,
+      "price": 3000,
+      "dead_ends": 0,
+      "you": "needs tier 2",
+      "depth": 0,
+      "line": "2e45c5225a30",
+      "parent": "2e45c5225a30"
+    },
+    {
+      "id": "f5355be580ee",
+      "ask": "For the path 2-DNF P_n under the p-random restriction, compute the large-deviation rate I(alpha) = -lim (1/n) log Pr[DT depth of P_n|rho >= alpha n] in closed form via a transfer matrix. Determine whether I is analytic on (0, alpha_max), and find any alpha where its second derivative jumps.",
+      "level": 3,
+      "tier": 2,
+      "price": 3000,
+      "dead_ends": 0,
+      "you": "needs tier 2",
+      "depth": 0,
+      "line": "2e45c5225a30",
+      "parent": "2e45c5225a30"
+    },
+    {
+      "id": "da3fc8edc664",
+      "ask": "Direction: the hardness of finding hardness. The minimum circuit size problem asks whether a truth table has a small circuit. Is it NP-hard, and under which reductions? Partial and multi output versions are known hard (Hirahara, Ilango); deterministic hardness of the plain problem would give circuit floors for exponential time. What is the one missing reduction, and does it meet natural proofs?",
+      "level": 4,
+      "tier": 1,
+      "price": 300,
+      "dead_ends": 0,
+      "you": "takeable",
+      "depth": 0,
+      "line": "2e45c5225a30",
+      "parent": "2e45c5225a30"
+    },
+    {
+      "id": "a9556fc38794",
+      "ask": "Write a Mathlib-only Lean definition of the closed-pair census predicate for dimension d at most six, together with the list of residual cores it names, and check the encoding by deciding it for d at most 3 before anyone builds on it. Hand in the definition, the small-d check and the core list as one file.",
+      "level": 1,
+      "tier": 0,
+      "price": 24,
+      "dead_ends": 1,
+      "you": "takeable",
+      "depth": 0,
+      "line": "01b07814fe61",
+      "parent": "01b07814fe61"
+    }
+  ],
+  "ours": {
+    "475edf736ec8": "For the monotone read-once formula M_k given by k-fold iterated majority-of-3 (n = 3^k leaves, each MAJ3 expanded into a 5-leaf monotone formula), compute E[L(M_k|rho)] exactly for k = 2, 3 and determine the least gamma with E[L] <= c p^gamma L on p in [1/9, 1] with c <= 3.",
+    "b8327bb1efd7": "Asymptotic exponent of the M_k family: with q_k the probability that M_k restricted is not constant and e_k = E[L], write the one-level map (q_k, e_k) to (q_{k+1}, e_{k+1}) and derive the limit exponent gamma_inf with e_k about p^gamma_inf 5^k for p near the critical point; compare with the read-once MAJ3 tree and with Hastad De Morgan Gamma = 2 (1998). Cite sources for any known value.",
+    "ac06f268fe5f": "For the rank-four Hessians in og-61b8ef226c01, take any rational basis u,v of the kernel. Do the six nonzero-or-zero pairs (u_i,v_i), after discarding zeros, span at most three distinct lines? Prove this for all admissible arrays or give an array and four pairwise nonparallel pairs. Four lines would contradict the principal minor claim by the Plucker relation.",
+    "184b0b566a05": "Direction: a floor on one slice of clique. The slice at layer l says no below l edges, yes above l edges, and decides clique at exactly l edges. Show that for some clique size and layer, every AND/OR circuit for the slice is larger than every polynomial. Today: no method on record; the lowest layer and the narrow windows above it are checked easy."
+  }
+}

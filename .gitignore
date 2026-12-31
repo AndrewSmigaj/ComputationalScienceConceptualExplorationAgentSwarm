@@ -17,3 +17,4 @@ data/hub-snapshots/
 
 # downloaded papers and the text taken out of them: other people work, never tracked
 data/sources/
+docs/design/interface/captures/*.part*.png
