@@ -418,3 +418,44 @@ back in some form, most of them smaller: 1 (requests, now point 17), 5 (names, 1
 - The reading pages for the other 18 documents were built after the round; no critic saw them, and Claude
   looked at one. The page of the owner's own exploration manual names the file and does not copy its text: the
   privacy check refused the first build, which did.
+
+## A look at one opening (2026-12-31): one critic, part by part
+
+This is not a round of the gate above: it is one critic on one part of the sketches, with a way of looking
+the owner named. Its scores are not set beside the rounds' means.
+
+### The setup (written at 11:15, before the critic started; not changed after)
+
+**Where it comes from.** The owner looked at the fourth version, said it is better, and asked for one more
+critic: on the opening's page, looking at the user experience while trying to understand and to use each
+part (their message of 2026-12-31, 11:05; the go-aheads table in `docs/DECISIONS.md`).
+
+**The piece.** The fourth version, the pages of one opening: the summary and what its seven tabs lead to (15
+pages with the example of a first day and the example after posting), as 31 pictures of which 13 show a page
+in use, and Today looked at once for the way in. That "the opening's page" means the summary together with its tabs is Claude's reading.
+
+**How a critic uses a part without pressing it.** A critic sees still pictures. So that "use" can be judged at
+all, three things are given: the list of where every link leads (`sketches/walk.txt`), with leave to open the
+picture of the page a link leads to; a second picture of eight pages *in use*, which the page's own script
+fills in (every fold open, the first choice of each question taken, one note kept and one being written; new
+for this look, `#used` in `sketches/app.js`); and the key to the marks, opened when a mark cannot be read.
+Where none of these says what pressing a thing would do, the critic reports that as a finding.
+
+**What the critic does.** Every part of every page (heading, card, table, column, drawing, mark, tab, link,
+control) gets three judgments: understood (at once, with effort, not understood), use (as expected, works but
+surprised me, cannot tell what it would do, cannot be used, nothing to use) and worth (needed, useful, in the
+way, something is missing here). Along the way it tries six things an owner would come to do; those six are
+Claude's additions. Three scores from 1 to 10: understanding, use, worth.
+
+**What it is given.** One brief, `docs/testing/critics/interface-sketches/opening-look-brief.md`, which holds
+all of the above, and the pictures. It is told to read nothing else and to run nothing.
+
+**The critic.** One fresh agent as Opus 5.5 (a review of a design wants a strong model by the owner's standing
+rule; the same model as the two rounds). Its report: `interface-sketches/opening-look-ux.md`.
+
+**Cost, estimated before starting.** 250,000 to 400,000 tokens: Claude's estimate from the two rounds (about
+300,000 to 375,000 a critic), with fewer pictures and more to write. An estimate, and no limit of the
+owner's (D22).
+
+**What it cannot judge.** How a control feels, what a pointer over a drawing shows, and anything the in-use
+pictures do not show. One critic is one reading: a point it makes is a lead, not a measurement.

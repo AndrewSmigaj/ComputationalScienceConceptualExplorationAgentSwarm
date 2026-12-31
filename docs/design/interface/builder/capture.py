@@ -21,8 +21,20 @@ WIDTH, TALL, LEAST = 1440, 9000, 900
 PART = 2400  # a picture taller than this is also cut into parts, so that its words stay readable when it is shown small
 SIDE_BAR = 260
 PAPER = (245, 243, 238)
-# Pages pictured a second time with an EXAMPLE state filled in by the page's own script (see ../sketches/app.js).
-FILLED = {"for-you.html": "for-you-answered", "document.html": "document-noted"}
+# Pages pictured a second time in a state the page's own script fills in (see ../sketches/app.js): an EXAMPLE of
+# answers and notes (#demo), or the page in use, with its folds open and a note being written (#used).
+STATES = {
+    "for-you.html": ("for-you-answered", "#demo"),
+    "document.html": ("document-noted", "#demo"),
+    "opening.html": ("opening-in-use", "#used"),
+    "exploration.html": ("exploration-in-use", "#used"),
+    "run.html": ("run-in-use", "#used"),
+    "ideas.html": ("ideas-in-use", "#used"),
+    "idea.html": ("idea-in-use", "#used"),
+    "statement.html": ("statement-in-use", "#used"),
+    "feedback.html": ("feedback-in-use", "#used"),
+    "text.html": ("text-in-use", "#used"),
+}
 
 
 def windows(path: Path, flag: str) -> str:
@@ -75,7 +87,7 @@ def parts(out: Path) -> int:
 def main(names: list[str]) -> int:
     CAPTURES.mkdir(exist_ok=True)
     pages = [SKETCHES / name for name in names] if names else sorted(page for page in SKETCHES.glob("*.html") if not page.name.startswith("doc-"))
-    takes = [(page, page.stem, "") for page in pages] + [(page, FILLED[page.name], "#demo") for page in pages if page.name in FILLED]
+    takes = [(page, page.stem, "") for page in pages] + [(page, *STATES[page.name]) for page in pages if page.name in STATES]
     for page, name, state in takes:
         out = CAPTURES / (name + ".png")
         picture(page, out, TALL, state)

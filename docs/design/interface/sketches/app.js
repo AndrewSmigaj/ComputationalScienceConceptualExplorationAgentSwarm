@@ -3,20 +3,24 @@
    Everything the owner chooses or notes is kept in this browser (localStorage) and nowhere else: nothing is sent.
    "Copy for Claude" writes it out as a short text for pasting into the conversation.
    A page opened with #demo at the end of its address shows an EXAMPLE state, which is not kept.
+   A page opened with #used shows itself in use, for a picture: its folds open, a choice taken, a note being
+   written. That is an EXAMPLE state too, and is not kept.
    A page opened with #selftest presses its own controls (app.selftest.js) and keeps nothing. */
 (function () {
   "use strict";
 
   var KEY = "research-suite-sketch.desk.v1";
   var demo = location.hash === "#demo";
+  var used = location.hash === "#used";
   var selftest = location.hash === "#selftest";
+  var keeps = !demo && !used && !selftest; /* only a page opened plainly keeps what is chosen */
   var state = load();
 
   function load() {
     if (demo) {
       var example = document.getElementById("example-state");
       try { if (example) return JSON.parse(example.textContent); } catch (err) { /* an empty example then */ }
-    } else if (!selftest) {
+    } else if (keeps) {
       try {
         var kept = JSON.parse(localStorage.getItem(KEY));
         if (kept && kept.answers && kept.notes) return kept;
@@ -26,7 +30,7 @@
   }
 
   function save() {
-    if (demo || selftest) return;
+    if (!keeps) return;
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (err) { /* see load */ }
   }
 
@@ -263,8 +267,28 @@
       var fold = form.closest("details");
       if (fold && state.answers[form.dataset.ask]) fold.open = true;
     });
+    say("EXAMPLE state: the answers and notes on this picture were filled in by the sketch");
+  }
+
+  /* The page as it looks in use: every fold open, the first choice of each question taken, one note kept and
+     one being written. */
+  function inUse() {
+    all("details").forEach(function (fold) { fold.open = true; });
+    all("form[data-ask]").forEach(function (form) {
+      var first = form.querySelector("input[type=radio]");
+      if (first) first.checked = true;
+      keepAsk(form);
+    });
+    var boxes = all("[data-note]");
+    if (boxes.length > 2) state.notes.push({ where: boxes[2].dataset.note, text: "EXAMPLE note: say this in plainer words.", at: stamp() });
+    show();
+    if (boxes.length) openNote(boxes[Math.min(1, boxes.length - 1)]);
+    say("EXAMPLE state: the sketch opened every fold, took the first choice, kept one note and began another");
+  }
+
+  function say(words) {
     var strip = document.querySelector(".sketch");
-    if (strip) strip.appendChild(make("b", "", "EXAMPLE state: the answers and notes on this picture were filled in by the sketch"));
+    if (strip) strip.appendChild(make("b", "", words));
   }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -289,6 +313,7 @@
     });
     show();
     if (demo) example();
+    if (used) inUse();
     if (selftest) {
       var probe = make("script");
       probe.src = "app.selftest.js";
