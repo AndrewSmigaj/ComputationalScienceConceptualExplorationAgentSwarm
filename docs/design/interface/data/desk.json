@@ -1,0 +1,248 @@
+{
+  "what_this_is": "Written by Claude on 2026-12-31 for the sketches of the pages For you, Decisions and Documents (D27). The questions, the choices and the one-line descriptions are Claude's wording of entries in docs/DECISIONS.md and of the documents under docs/; nobody has checked them, and they are not part of the project's records. Each entry names the entry of the waiting list it comes from ('from' is how that entry begins), and the builder refuses to build when an entry of the waiting list has none.",
+  "asks": [
+    {
+      "id": "interface-next",
+      "kind": "word",
+      "now": true,
+      "topic": "The interface",
+      "from": "The design of the interface",
+      "question": "What happens next with the interface?",
+      "about": "All of it is sketched and nothing is built. Critics looked at the first version (6.1 of 10, where 8 was the bar). This third version adds this page, Documents and the notes.",
+      "options": [
+        {"label": "Mend what the critics find, then show me", "effect": "Claude draws the next version from their points and brings it to you. No further critics without your yes.", "pick": true},
+        {"label": "I want changes first", "effect": "Say which in the note. Claude draws them before anything else."},
+        {"label": "Plan the build of the first pages", "effect": "Claude writes a plan with its steps and checks. Nothing is built until you approve that plan."}
+      ],
+      "why": "The bar set before the first look was missed, and a page that is built is costlier to change than a sketch.",
+      "more": [["D26", ""], ["D27", ""], ["The documents on it", "documents.html"]]
+    },
+    {
+      "id": "s17-look",
+      "kind": "word",
+      "topic": "Other models",
+      "from": "Whether another model looks at the statement S17",
+      "question": "Should another model look at statement S17 now?",
+      "about": "S17 says that noise is a random restriction filled in twice. Claude checked it alone, by hand and by script. It is in no text.",
+      "options": [
+        {"label": "Not now: only before it goes into a text", "effect": "Nothing is asked. It stays marked as checked by Claude alone.", "pick": true},
+        {"label": "Yes, one look by Opus 5.5 now", "effect": "One question, about {opus_average} tokens: what a question to Opus 5.5 has cost on average over {opus_questions} so far."}
+      ],
+      "why": "A look is for what goes out, and S17 is in no text.",
+      "more": [["D24", ""], ["The statements", "statements.html"]]
+    },
+    {
+      "id": "yes-each-time",
+      "kind": "word",
+      "topic": "Other models",
+      "from": "How ideas are stored, how a later question gets its yes",
+      "question": "Does a question to another model keep needing your yes each time?",
+      "about": "Today each yes names the models and the purpose, and covers a whole plan, not one question: {questions} questions so far under {yeses} of them.",
+      "options": [
+        {"label": "Each time, as now", "effect": "Nothing changes.", "pick": true},
+        {"label": "A standing yes for one checking look at a time", "effect": "Claude may put a single look to Opus 5.5, about {opus_average} tokens, without asking. Anything larger still needs your yes."}
+      ],
+      "why": "It is asked once for a whole plan, and it is the one check on what gets spent.",
+      "more": [["D21", ""], ["D22", ""], ["Asked of other models", "lab.html"]]
+    },
+    {
+      "id": "other-maker",
+      "kind": "word",
+      "topic": "Other models",
+      "from": "A model of another maker for the last look",
+      "question": "Should a model from another maker take the last look at a text?",
+      "about": "Every look so far is by a Claude model. A model from another maker may miss different things; it would need an account of its own.",
+      "options": [
+        {"label": "Not now", "effect": "It stays on this list.", "pick": true},
+        {"label": "Yes: plan one trial", "effect": "Claude writes a short plan. You would have to supply the account for that model."}
+      ],
+      "why": "No text has been posted yet. Once one has come back from the hub we know what the looks we have let through.",
+      "more": [["D19", ""], ["D21", ""], ["Process", "process.html"]]
+    },
+    {
+      "id": "word-cited",
+      "kind": "word",
+      "topic": "Names and words",
+      "from": "The word \"cited\"",
+      "question": "Is “cited” the right word for a statement that only reports what an opened source says?",
+      "about": "The suite's own wording for it is long: “idea only; known, with the source opened”. These pages already say “cited”.",
+      "options": [
+        {"label": "Use “cited”", "effect": "The suite's wording changes to match these pages.", "pick": true},
+        {"label": "Another word", "effect": "Put it in the note."}
+      ],
+      "why": "It is the word a reader on the hub would use.",
+      "more": [["The statements", "statements.html"]]
+    },
+    {
+      "id": "suite-name",
+      "kind": "word",
+      "topic": "Names and words",
+      "from": "How ideas are stored, how a later question gets its yes",
+      "question": "What is the suite called?",
+      "about": "It has no name. These pages say “Research suite”.",
+      "options": [
+        {"label": "Keep “Research suite” for now", "effect": "Nothing changes.", "pick": true},
+        {"label": "I have a name", "effect": "Put it in the note."}
+      ],
+      "why": "A name is yours to give, and nothing waits on it.",
+      "more": []
+    },
+    {
+      "id": "unopened-sources",
+      "kind": "word",
+      "topic": "Other models",
+      "from": "The sources round 1 named that Claude could not open",
+      "question": "Should a helper read the six sources Claude could not open?",
+      "about": "Six works that the colleagues named have no open copy Claude can download. None is used in the text that waits.",
+      "options": [
+        {"label": "Leave them", "effect": "They stay listed as not opened.", "pick": true},
+        {"label": "Yes, a page-reading helper", "effect": "One source at a time, on the cheapest model. Claude measures the first and tells you before the rest."}
+      ],
+      "why": "Nothing we plan to post rests on them.",
+      "more": [["Evidence", "checks.html"]]
+    },
+    {
+      "id": "note-on-hold",
+      "kind": "word",
+      "topic": "The hub",
+      "from": "The two hub texts on hold",
+      "question": "What becomes of the note for “A floor on one slice of clique”?",
+      "about": "You approved posting it on 29 Dec, and your pause has held it since. It has not been through the checks the newer text went through.",
+      "options": [
+        {"label": "Keep it on hold", "effect": "Nothing changes."},
+        {"label": "Put it through the same checks first", "effect": "Claude comes back with a short plan and what it would cost. Nothing is posted without your yes to the exact text.", "pick": true},
+        {"label": "Drop it", "effect": "It stays in the records and is never posted."}
+      ],
+      "why": "The checks found real overstatements in the newer text; this note has had none of them.",
+      "more": [["D13", ""], ["Process", "process.html"]]
+    },
+    {
+      "id": "hub-tool",
+      "kind": "word",
+      "topic": "The hub",
+      "from": "og's settings",
+      "question": "Leave the hub tool's three settings as they are?",
+      "about": "It does not update itself between tasks. Your GitHub login shows beside your hub name. Its news hook is not installed.",
+      "options": [
+        {"label": "Yes, leave all three", "effect": "Nothing changes.", "pick": true},
+        {"label": "Change something", "effect": "Say which in the note."}
+      ],
+      "why": "An update or a hook changes what runs on your computer, and nothing needs either while taking part is paused.",
+      "more": [["D1", ""]]
+    },
+    {
+      "id": "sat-solver",
+      "kind": "word",
+      "topic": "Your computer",
+      "from": "Installing a SAT solver",
+      "question": "Install a SAT solver on this computer?",
+      "about": "It would give exact circuit sizes beyond what the present search reaches.",
+      "options": [
+        {"label": "Not now", "effect": "It stays on this list.", "pick": true},
+        {"label": "Yes, install one", "effect": "Claude names the program and the command first."}
+      ],
+      "why": "Nothing planned needs it yet.",
+      "more": []
+    },
+    {
+      "id": "ideas-shape",
+      "kind": "decided",
+      "topic": "The software",
+      "from": "How ideas are stored, how a later question gets its yes",
+      "what": "The record of ideas keeps its present shape until a page that needs more is built.",
+      "why": "It is a file layout, and changing it now would be a guess."
+    },
+    {
+      "id": "taken-suggestions",
+      "kind": "decided",
+      "topic": "The software",
+      "from": "What becomes of a colleague's suggestion that is taken",
+      "what": "A colleague's suggestion that is taken becomes an idea, with the colleague named as where it came from.",
+      "why": "So that it is ranked and followed like any other idea. Done when the record of ideas next changes."
+    },
+    {
+      "id": "older-texts",
+      "kind": "decided",
+      "topic": "The hub",
+      "from": "The two hub texts on hold",
+      "what": "Two older texts for the monotone-formula question are not posted: the early draft finding and the first trial's text.",
+      "why": "The second trial's text, which you approved, replaces both."
+    },
+    {
+      "id": "which-model-explores",
+      "kind": "later",
+      "topic": "Other models",
+      "from": "Which model explores",
+      "what": "Which model explores ideas",
+      "when": "when the next exploration is planned",
+      "so_far": "You said Fable 5.2, probably (D23)."
+    },
+    {
+      "id": "next-tasks",
+      "kind": "later",
+      "topic": "The hub",
+      "from": "Which tasks to try next",
+      "what": "Which tasks to try next, and how many at a time",
+      "when": "when your pause on taking part ends",
+      "so_far": "Nothing is taken while the pause holds (D13)."
+    },
+    {
+      "id": "post-the-answer",
+      "kind": "approved",
+      "topic": "The hub",
+      "from": "The two hub texts on hold",
+      "what": "Posting the answer to the monotone-formula question on the hub",
+      "when": "You said yes on 30 Dec, 22:28.",
+      "held_by": "The hub is switched off, on its side. Claude looks once at the start of each working session.",
+      "href": "text.html"
+    }
+  ],
+  "topics": {
+    "The hub": ["D1", "D3", "D13"],
+    "The method": ["D4", "D5", "D6", "D7", "D8", "D10", "D11"],
+    "The software": ["D2", "D9", "D12", "D20", "D26", "D27"],
+    "Other models": ["D14", "D15", "D16", "D17", "D18", "D22", "D23", "D24"],
+    "Handing in": ["D19", "D21"],
+    "Working together": ["D25"]
+  },
+  "documents": [
+    {"group": "How we work", "path": "docs/conceptual_exploration_field_manual.md", "name": "The exploration manual", "line": "Your manual of operators and frames. Every exploration run follows it.", "state": "yours"},
+    {"group": "How we work", "path": "docs/process/exploration-run.md", "name": "The process for an exploration run", "line": "The steps of one run on an open question, and what each step leaves behind.", "state": "approved, 29 Dec"},
+    {"group": "How we work", "path": "docs/process/handing-in.md", "name": "The process for handing a text in", "line": "The steps a text goes through before it is posted on the hub, and when it counts as ready.", "state": "draft, in use"},
+    {"group": "How we work", "path": "docs/testing.md", "name": "The map of the software's checks", "line": "Which checks the software has, where each lives and how to run it.", "state": "kept current"},
+    {"group": "Design", "path": "docs/design/interface.md", "name": "The design of these pages", "line": "What each page shows, what changed between the versions, and why.", "state": "waits for you"},
+    {"group": "Design", "path": "docs/design/hand-in-and-review.md", "name": "Handing in without errors", "line": "When a text is ready and how much review it gets, with your nine answers.", "state": "decided, 29 Dec"},
+    {"group": "Plans", "path": "docs/plans/research-suite.md", "name": "The whole suite, in outline", "line": "The shape of the whole suite. Each later part gets a plan of its own.", "state": "outline"},
+    {"group": "Plans", "path": "docs/plans/research-suite-1.md", "name": "The suite, part 1", "line": "Records, checks, the one door to other models, the first critics and colleagues.", "state": "finished"},
+    {"group": "Plans", "path": "docs/plans/hand-in-trial-1.md", "name": "The first hand-in trial", "line": "One text walked through the whole path by hand. Nothing posted.", "state": "finished"},
+    {"group": "Plans", "path": "docs/plans/hand-in-trial-2.md", "name": "The second hand-in trial", "line": "The same text with its sources opened, and a reader who is shown the hub's question.", "state": "finished"},
+    {"group": "Plans", "path": "docs/plans/screens-1.md", "name": "The first plan for the screens", "line": "Five sketches and a plan to build them. You asked for the whole interface to be sketched first.", "state": "set aside"},
+    {"group": "Plans", "path": "docs/plans/strategy-viewer.md", "name": "The strategy viewer", "line": "The very first plan: a viewer for the hub's strategies. The suite's outline took its place.", "state": "replaced"},
+    {"group": "Reports", "path": "docs/testing/reports/research-suite-1.md", "name": "Report: the suite, part 1", "line": "What part 1 built, what ran, and what was not tested.", "state": "passed"},
+    {"group": "Reports", "path": "docs/testing/reports/hand-in-trial-1.md", "name": "Report: the first hand-in trial", "line": "What the looks caught and missed over 35 questions, and what was not tested.", "state": "passed"},
+    {"group": "Reports", "path": "docs/testing/reports/hand-in-trial-2.md", "name": "Report: the second hand-in trial", "line": "Six sources opened, ten questions, and the text that now waits for the hub.", "state": "passed"},
+    {"group": "Logs of the work", "path": "docs/research-suite-1.md", "name": "Log: the suite, part 1", "line": "What was done at each step, with the time. Long; a report is the short form.", "state": "closed"},
+    {"group": "Logs of the work", "path": "docs/hand-in-trial-1.md", "name": "Log: the first hand-in trial", "line": "What was done at each step, with the time.", "state": "closed"},
+    {"group": "Logs of the work", "path": "docs/hand-in-trial-2.md", "name": "Log: the second hand-in trial", "line": "What was done at each step, with the time.", "state": "closed"},
+    {"group": "Logs of the work", "path": "docs/testing/critics/interface-sketches.md", "name": "The critics' looks at these pages", "line": "What the critics were asked, their scores, each point they made and Claude's answer to it.", "state": "open"},
+    {"group": "The records behind other pages", "path": "docs/DECISIONS.md", "name": "The decision log", "line": "The pages For you and Decisions are read from it.", "state": "kept current", "page": "decisions.html"},
+    {"group": "The records behind other pages", "path": "docs/techniques/README.md", "name": "The index of the technique library", "line": "The page Techniques is read from it.", "state": "kept current", "page": "techniques.html"}
+  ],
+  "groups": {
+    "How we work": "What Claude follows when it works",
+    "Design": "What something is meant to be, before it is built",
+    "Plans": "What was to be done, step by step",
+    "Reports": "What a finished plan did, and what it left untested",
+    "Logs of the work": "The long form, kept so that nothing has to be remembered",
+    "The records behind other pages": "Read on their own pages, not here"
+  },
+  "sketched_document": {
+    "path": "docs/process/handing-in.md",
+    "in_short": [
+      ["What it is", "The eleven steps a text goes through before it is posted on the hub, and the ten things that must hold before it counts as ready."],
+      ["Where it stands", "A draft that Claude already works by. You have not declared it in force. Your four answers of 30 Dec are written into it."],
+      ["What it asks of you", "Nothing now. It never gives leave to post: each text needs your yes to its exact wording."]
+    ],
+    "open": "The steps"
+  }
+}

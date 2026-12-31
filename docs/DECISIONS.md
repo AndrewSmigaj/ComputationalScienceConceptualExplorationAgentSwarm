@@ -447,6 +447,32 @@ What follows from it (Claude's working-out, which carries no authority of the ow
 - What comes after the round (another round, changes to the design, a plan to build) is the owner's to
   say.
 
+### D27 — Documents and decisions are read and answered on a page made for a person: things to select, notes to leave, no walls of text (2026-12-31)
+
+The owner said yes to a second round of critics, and asked for one change to the sketches (their message of
+2026-12-31, 09:12):
+
+- they want a better organised, easier to reach way of looking at the documentation and of making decisions;
+- right there on the page they can leave notes and select things;
+- it is to be designed for a person: much of what Claude gives them is a wall of text.
+
+What follows from it (Claude's working-out, which carries no authority of the owner's):
+
+- The sketches get three pages for it: one where each thing that waits is a short question with choices to
+  select and a place for a note; one that lists the project's documents by what they are for; and one that
+  shows a single document with its sections folded and a note beside each. Long prose anywhere is shown as
+  its first line, with the rest behind it.
+- In the sketches the choices and the notes work in the browser: they are kept in that browser, and one
+  button copies them so that they can be pasted into the conversation. How they reach Claude in the built
+  suite belongs to the plan to build, which is not written.
+- The change is drawn before the critics look, so that they judge it. Their list of tasks gets a ninth task
+  from this message and their checklist a thirteenth question; the rubric and the threshold stay as they
+  were set.
+- D20 put a web app for following the development off until later. This message brings its pages for
+  decisions and documents into the sketches now. Building them is still not approved.
+- The same holds for what Claude writes to the owner outside the interface: short, what is asked of them
+  first, the detail behind a link.
+
 ## One-time go-aheads
 
 A yes for one action. It does not carry over to the next one.
@@ -468,8 +494,9 @@ A yes for one action. It does not carry over to the next one.
 | 2026-12-30, about 11:05 | The second pass of the first hand-in trial (step 6: one more look at what changed) is asked of Opus 5.5 alone, as a critic, under the same go-ahead (D23). | Posting anything on the hub; taking a task; helper agents of any kind; a colleague round; any question to Opus 5.6 or Sonnet 5.6; Sonnet 5.5; asking again a question that was declined or that failed; rewording a question to get past a safeguard. A question to Fable 5.2 in what is left of this trial: only on the owner's word. | Used: five questions to Opus 5.5 on 2026-12-30, all answered and clean, none declined (four of the second pass, 28,303 tokens; one last reader's look at the final text, 8,902 tokens). No question to Fable 5.2 since D23. The trial's 35 questions took 257,606 tokens. |
 | 2026-12-30, 14:13 | The second hand-in trial, as Claude described it to the owner just before: open the sources the hub's question asks for, try the reader's look with the question shown, and bring the text up to date; with its questions to Opus 5.5 as a critic, at Claude's own thinking setting (D24). Claude's estimate was 5 to 8 questions and 100,000 to 250,000 tokens, said as an estimate and not as a limit; the owner named no count and no ceiling. The plan written from it is `docs/plans/hand-in-trial-2.md`. | Posting anything on the hub; taking a task; helper agents of any kind, so no page-reading helper; a colleague round; any question to Fable 5.2, Opus 5.6 or Sonnet 5.6; Sonnet 5.5; asking again a question that was declined or that failed; rewording a question to get past a safeguard. | Used (2026-12-30): ten questions to Opus 5.5, 127,215 tokens, each answered, none declined, failed or asked twice; nothing posted, no agent. The run log is `docs/hand-in-trial-2.md`, the report `docs/testing/reports/hand-in-trial-2.md` (the entry `hand-in-trial-2` of `config/yes.toml`). |
 | 2026-12-30, 22:28 | What is done next, as Claude recommended (D25): Claude checks the idea from the repair alone, by hand and by script, and then drafts the plan for the screens with sketches for the owner to look at. | Building any screen (the plan waits for the owner's approval, sketches first); any question to another model; helper agents; taking a task; any post but the one in the next row. | Used: both parts are done. The idea is checked (2026-12-30): it holds, and is now the statement S17 of `tasks/475edf736ec8/claims.json` with its check `noise-link`; no other model has looked at it and it is in no text. The plan for the screens is drafted with five sketches (2026-12-30): `docs/plans/screens-1.md`, which the owner did not approve (D26, 2026-12-31); nothing of it is built. |
-| 2026-12-30, 22:28 | Posting the second trial's text (`tasks/475edf736ec8/hand-in/trial-2/text.txt`) on the hub as the answer to its question `b8327bb1efd7`, in the way Claude recommended just before: once the hub is back, after one fresh look at the question as it then stands. The hub is looked at once at the start of a working session, never in a loop. This lifts the pause of D13 for this one text. | A text that had to change (then one more look by Opus 5.5, which needs the owner's word, and the owner's yes to the final wording); posting if the question is by then closed, answered or changed (then Claude reports and does not post); the note for `184b0b566a05`, the first trial's text and the draft finding, which stay on hold; a correction after posting (the owner's yes each time, D21); taking a task; helper agents. | Open: the hub was switched off for a rebuild when asked on 2026-12-30, about 22:20, and named no time of reopening. Looked at once more on 2026-12-31, 07:09: still switched off. Not posted. |
+| 2026-12-30, 22:28 | Posting the second trial's text (`tasks/475edf736ec8/hand-in/trial-2/text.txt`) as the answer to question `b8327bb1efd7` on the hub. It goes in the way Claude recommended just before: once the hub is back, after one fresh look at the question as it then stands. The hub is looked at once at the start of a working session, never in a loop. This lifts the pause of D13 for this one text. | A text that had to change (then one more look by Opus 5.5, which needs the owner's word, and the owner's yes to the final wording); posting if the question is by then closed, answered or changed (then Claude reports and does not post); the note for `184b0b566a05`, the first trial's text and the draft finding, which stay on hold; a correction after posting (the owner's yes each time, D21); taking a task; helper agents. | Open: the hub was switched off for a rebuild when asked on 2026-12-30, about 22:20, and named no time of reopening. Looked at once more on 2026-12-31, 07:09: still switched off. Not posted. |
 | 2026-12-31, 07:13 | Four UI/UX critic agents look at the sketches of the interface (D26): looks and organisation, and function, trying the tasks the owner listed. The owner named the number and the kinds of look. The model is Claude's choice: Opus 5.5 for each, because a look is a check (D23, D24) and a review of a design wants a strong model by the owner's standing rule. Claude's estimate before starting: 300,000 to 500,000 tokens for each agent, most of it the agent reading its own pictures again at each step. The first is measured before the other three start. | A second round of critics; any other agent; a question to another model through the suite's door; building any screen. | Used: the four ran on 2026-12-31 between 07:57 and 08:07, each as Opus 5.5, 1,499,149 tokens together (about 375,000 each; the first was measured before the other three were started together). The round is in docs/testing/critics/interface-sketches.md. |
+| 2026-12-31, 09:12 | Four fresh UI/UX critic agents look at the sketches again. As Claude asked just before: each as Opus 5.5 (a review of a design wants a strong model by the owner's standing rule, and the same model as round 0 so that the scores compare), about 1.5 million tokens together by Claude's estimate from round 0. In the same message the owner asked for a change to the sketches (D27); Claude draws that change first, so the critics look at the sketches with it (Claude's reading of the order; the agents, their model and their number are as asked). | A third round; any other agent; a question to another model through the suite's door; building any screen. | Open: the change of D27 is being drawn; no critic started yet. |
 
 ## Waiting for the owner
 

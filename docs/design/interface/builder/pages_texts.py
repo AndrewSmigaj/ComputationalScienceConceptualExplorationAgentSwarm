@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from data import Records, Row
 from parts import (
-    LOOKS,
     act,
     acts,
     banner,
@@ -15,8 +14,11 @@ from parts import (
     done,
     e,
     flat,
+    flat_fold,
     head,
     hub_box,
+    LOOKS,
+    note_act,
     table,
     waits,
     with_claims,
@@ -114,14 +116,14 @@ def text(records: Records) -> str:
             "Your word on this text",
             acts(
                 act("Take my yes back", "The post is not made. The text goes back to waiting for your yes, and that shows in your list. Nothing else changes."),
-                act("Note to Claude", "A question about the text. It is answered here and listed under your requests; the text does not change without a new yes."),
+                note_act("The text that waits for the hub", "A question about the text. It goes to Claude with your answers; the text does not change without a new yes."),
             )
             + f'<p class="small dim" style="margin-top:10px">{done("Yes, post it: given 30 Dec, 22:28")}</p>',
         )
         + "</div></div>"
         + flat("Each sentence, and how we know it", f"{len(records.sentences)} sentences; a statement's name opens the statement", sentences_table(records))
         + '<div class="gap"></div>'
-        + flat("What the looks at this text found", f"{len(records.points)} points, all by Opus 5.5; {stood(records.points)}", points_table(records.points), anchor="points")
+        + flat_fold("What the looks at this text found", f"{len(records.points)} points, all by Opus 5.5; {stood(records.points)}. Open to read each point and what became of it.", points_table(records.points), anchor="points")
         + '<p class="small dim gap">Not drawn: each row lighting up its sentence in the text above. The trace records each sentence in short, not its exact words; the built page needs the exact words.</p>'
     )
 
@@ -163,6 +165,6 @@ def text_before(records: Records) -> str:
         + card("The first trial, as you read it", f'<pre class="exact old">{e(records.first_text)}</pre>', "not posted")
         + card("The second trial, exactly as it would go", f'<pre class="exact">{e(records.text)}</pre>', f"{count(len(records.text))} of 2,000 characters")
         + "</div>"
-        + flat("Each sentence, and how we know it", f"{len(records.sentences)} sentences", sentences_table(records))
+        + flat_fold("Each sentence, and how we know it", f"{len(records.sentences)} sentences, each with its word and its statement. Open to read them.", sentences_table(records))
         + f'<p class="small dim gap">The {len(records.points)} points the looks raised are on <a href="text.html#points">the text\'s own page</a>.</p>'
     )

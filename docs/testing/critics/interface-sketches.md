@@ -209,3 +209,43 @@ browser; the builder checks that every link leads to a page and a place that exi
 - Nothing in the round says the approach (pages filled from the records, an opening as the unit) cannot
   reach the threshold. The faults are many and most are plain to mend.
 - A second round needs new agents and so the owner's yes.
+
+## Round 1 (2026-12-31): the third version
+
+### What was added to the setup before this round, and why
+
+The owner said yes to a second round and in the same message asked for a change (D27, 2026-12-31, 09:12):
+documents and decisions are to be read and answered on a page made for a person, with things to select and
+notes to leave, and without walls of text. Claude drew that change first (the third version), so that the
+round judges it. The setup above stands as written. Added, from the owner's message:
+
+- **Task 9 (the owner's).** Find something in the project's documents and leave a note on a part of it; then
+  answer two of the things that wait for the owner by choosing, add a note to one of them, and send them.
+- **Checklist question 13.** Is there a page that is a wall of text: more than a screenful of prose or of
+  table rows before anything can be chosen, or a folded part whose first line does not say what is behind it?
+- The threshold's "every task" now counts nine tasks.
+
+**The piece.** The 29 sketches of the third version, as 37 pictures: every page once, a page taller than 2,400
+points in two parts. Two pages (For you, One document) are shown with an example state that the page's own
+script fills in (two answers and a note); their plain pictures are left out, since the filled ones show the
+same page.
+
+**Side by side.** The setup asks for a later round to be set beside the best so far. That is the first
+version, the only one measured. To keep the round near the cost the owner allowed, each critic is given six
+pages of the first version as small pictures (Today, the ranked ideas, the drawing of the ideas, the lenses,
+the hub's directions, the text) and says for each which serves the audience better, or that it cannot tell.
+Two critics are told to look at the earlier pictures first, two last.
+
+**What a critic is given.** One brief, the same for all four, which each reads from the repository:
+`docs/testing/critics/interface-sketches/round-1-brief.md`. It holds the audience, the nine tasks, the rubric,
+the thirteen questions, the six earlier pictures and the list of the 37 pictures. A critic is told its name
+and to read nothing else.
+
+**What a critic cannot judge.** As before, it sees still pictures. The choices, the notes, the search fields
+and the folds work in a browser, and a critic is told so, but it cannot press them: whether they feel right
+is the owner's to judge.
+
+**Cost, estimated before starting.** The pictures of this version add up to about the same area as round 0's
+(about 93 million points, against a measured 125,000 tokens for one reading of round 0's pictures), so about
+375,000 tokens for each critic and 1.5 million together, which is what the owner was told. The first critic
+is measured before the other three start.

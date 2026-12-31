@@ -5,10 +5,8 @@ from __future__ import annotations
 from data import DEAD_END, LENSES, STAGES, Records, Row, frame_detail, lens_key, operator_names, plain
 from drawings import descent
 from parts import (
-    SKETCHED_IDEA,
-    TRUST_CSS,
-    acts,
     act,
+    acts,
     can,
     card,
     claim_ref,
@@ -20,12 +18,15 @@ from parts import (
     legend,
     lens,
     lenses_of,
+    note_act,
     raised_table,
     reading,
+    SKETCHED_IDEA,
     stage,
     stepper,
     table,
     trust,
+    TRUST_CSS,
 )
 
 VIEWS = (("ranked", "Ranked", "ideas.html"), ("descent", "Where they came from", "idea-map.html"), ("board", "How far each got", "idea-board.html"))
@@ -250,7 +251,7 @@ def idea(records: Records) -> str:
         + can(
             "Steer this idea",
             acts(
-                act("Note to Claude", "A question or a steer. It is answered on this page and listed under your requests."),
+                note_act("Idea " + SKETCHED_IDEA, "A question or a steer about this idea. It goes to Claude with your answers and is answered on this page."),
                 act("Move it in the ranking", "Up or down. The order becomes yours and Claude works from the top."),
                 act("Stop it", "It moves to “Filed or closed” with your reason. Its statements stay, and a text that rests on it is flagged for you. Nothing is deleted."),
             ),

@@ -1,19 +1,15 @@
-"""Today, and the record: the decisions, one decision, and what was asked of other models."""
+"""Today, and what was asked of other models."""
 
 from __future__ import annotations
 
-from data import Records, Row, plain
+from data import Records
+from pages_desk import desk_card
 from parts import (
     LOOKS,
-    SKETCHED_DECISION,
-    act,
-    acts,
-    can,
     card,
     claim_ref,
     count,
     decision_ref,
-    done,
     e,
     first_sentence,
     flat,
@@ -24,7 +20,6 @@ from parts import (
     waits,
     when,
     who,
-    yours,
 )
 
 MODELS = {"claude-fable-5-2": "Fable 5.2", "claude-opus-5-5": "Opus 5.5", "claude-opus-5-6": "Opus 5.6", "claude-sonnet-5-6": "Sonnet 5.6"}
@@ -42,31 +37,6 @@ YES_WORDS = {
 
 
 # ---------- today ----------
-
-
-def queue_card(records: Records, whole: bool) -> str:
-    """The one list of what waits for the owner. The same items and the same count wherever it is shown."""
-    queue = records.queue()
-    now = [item for item in queue if item["now"]]
-    later = [item for item in queue if not item["now"]]
-
-    def line(item: Row) -> str:
-        detail = item["detail"] if whole else first_sentence(item["detail"]) if item["detail"] else ""
-        return f'<li><b>{e(item["lead"])}</b>' + (f'<span class="sub">{e(detail)}</span>' if detail else "") + "</li>"
-
-    buttons = acts(
-        act("Look at the sketches", "Opens the pages of the second version, each beside its first.", "go"),
-        act("Note to Claude", "Say what to change, or what to do next. It shows under your requests."),
-    )
-    asked = "".join(f'<li><b>{e(item["lead"])}</b><span class="sub">{e(item["detail"])}</span><div style="margin-top:10px">{buttons}</div></li>' for item in now)
-    return yours(
-        f"Waiting for you · {len(queue)}",
-        "",
-        f'<h3>Now · {len(now)}</h3><ul class="list">{asked}</ul>'
-        f'<h3>When you like · {len(later)}</h3><ul class="list small">{"".join(line(item) for item in later)}</ul>'
-        '<p class="small dim" style="margin-top:8px">Read from the decision log. The count is the same here, in the bar at the top and on Decisions.</p>',
-        anchor="waiting",
-    )
 
 
 def today(records: Records) -> str:
@@ -97,7 +67,7 @@ def today(records: Records) -> str:
     return (
         head("Today", "Thursday 31 December 2026. What waits for you, what you asked for, what is moving without you, and where each opening stands.")
         + '<div class="row c32"><div class="stack">'
-        + queue_card(records, whole=False)
+        + desk_card(records)
         + requests_card()
         + "</div><div class=\"stack\">"
         + card(
@@ -114,71 +84,6 @@ def today(records: Records) -> str:
         + card("Lately", f'<ul class="feed">{feed}</ul>'
                f'<p class="small dim" style="margin-top:8px">Written by hand for the sketch; the built page reads it from the records. '
                f'{questions} questions have been put to other models so far: <a href="lab.html">the whole list</a>.</p>')
-        + "</div></div>"
-    )
-
-
-# ---------- the decisions ----------
-
-
-def decisions(records: Records) -> str:
-    def standing_row(number: str, title: str, day: str) -> tuple[str, str, str]:
-        note = records.decision_notes.get(number, {})
-        said = note.get("the decision") or next(iter(note.values()), "")
-        return (
-            decision_ref(number),
-            f"<b>{e(title)}</b>" + (f'<span class="sub">{e(first_sentence(said))}</span>' if said else ""),
-            f'<span class="nw small dim">{when(day)}</span>',
-        )
-
-    def allowed_row(row: Row) -> tuple[str, str, str, str]:
-        used = not row["state"].lower().startswith("open")
-        return (
-            f'<span class="nw small">{e(when(row["when"]))}</span>',
-            e(first_sentence(row["what"])),
-            f'<span class="dim">{e(first_sentence(row["not"]))}</span>',
-            (done("used") if used else waits("open")) + f'<span class="sub">{e(first_sentence(row["state"].split(": ", 1)[-1]))}</span>',
-        )
-
-    standing = table(("", "The decision, and its first sentence", "Day"), (standing_row(*row) for row in reversed(records.decisions)))
-    allowed = table(("When", "What you allowed, once", "What it did not cover", "Where it stands"), (allowed_row(row) for row in reversed(records.go_aheads)))
-    return (
-        head("Decisions", "What waits for you, what you decided, and what you allowed once. This page is read from the decision log; nothing on it is typed twice.")
-        + '<div class="tools"><span class="field grow">Search the decisions…</span>'
-        f'<span class="small dim">On this page:</span> <a href="#waiting">Waiting for you · {len(records.waiting)}</a> · '
-        f'<a href="#standing">Standing decisions · {len(records.decisions)}</a> · <a href="#allowed">Allowed once · {len(records.go_aheads)}</a></div>'
-        '<div class="row c32"><div class="stack">'
-        + queue_card(records, whole=True)
-        + "</div><div class=\"stack\">"
-        + card("How to read this", '<p class="small">A standing decision holds until you change it. A yes given once covers one thing and is then used up. '
-               "Claude never writes a rule in your name without a message of yours behind it. Your own words are not kept here: a decision is recorded in plain words.</p>")
-        + flat("Standing decisions", "latest first; a number opens the decision", standing, anchor="standing")
-        + "</div></div>"
-        + flat("Allowed once", "latest first", allowed, anchor="allowed")
-    )
-
-
-def decision(records: Records) -> str:
-    number = SKETCHED_DECISION
-    title, day = next((title, day) for other, title, day in records.decisions if other == number)
-    note = records.decision_notes[number]
-    named_by = [(other, title_) for other, title_, _ in records.decisions if other != number and number in " ".join(map(str, records.decision_notes.get(other, {}).values()))]
-    allowed = [row for row in records.go_aheads if number in row["what"] + row["state"]]
-    waiting = [plain(text) for text in records.waiting if number in text]
-    fields = "".join(f"<h3>{e(label.capitalize())}</h3><p>{e(plain(words))}</p>" for label, words in note.items())
-    links = "".join(f"<li>{decision_ref(other)} {e(text)}</li>" for other, text in named_by)
-    links += "".join(f'<li><b>Allowed once, {e(when(row["when"]))}</b><span class="sub">{e(first_sentence(row["what"]))}</span></li>' for row in allowed)
-    links += "".join(f'<li><b>Waiting for you</b><span class="sub">{e(first_sentence(text))}</span></li>' for text in waiting)
-    return (
-        '<div class="head"><p class="back"><a href="decisions.html">Decisions</a> › one decision</p>'
-        f'<h1>{e(title)}</h1><div class="meta"><span class="ref">{e(number)}</span><span class="chip">standing since {when(day)}</span></div></div>'
-        '<div class="row c21"><div class="stack">'
-        + card("", fields)
-        + "</div><div class=\"stack\">"
-        + card("Named by", f'<ul class="list small">{links}</ul>' if links else '<p class="small dim">Nothing else names it.</p>', "other entries of the log that point at it")
-        + card("Where it shows on these pages", '<ul class="list small"><li><a href="lab.html">Asked of other models</a><span class="sub">who answers what</span></li>'
-               '<li><a href="process.html">Process</a><span class="sub">handing in, step 5: the looks</span></li></ul>')
-        + can("Change this decision", acts(act("Note to Claude", "Say what should change. A decision changes only by a message of yours; the change gets its own entry, and this one stays in the log.")))
         + "</div></div>"
     )
 

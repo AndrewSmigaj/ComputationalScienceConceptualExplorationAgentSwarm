@@ -17,7 +17,7 @@ from data import DEAD_END, LENSES, STAGES, TRUST_WORDS, Records, Row, lens_keys,
 SKETCHED_IDEA = "R-6"
 SKETCHED_CLAIM = "S1"
 SKETCHED_DECISION = "D24"
-VERSION = 2
+VERSION = 3
 AS_OF = "31 Dec 2026"
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 TRUST_CSS = {"checked": "checked", "partly checked": "partly", "by hand": "hand", "cited": "cited", "idea only": "idea"}
@@ -269,6 +269,28 @@ def acts(*items: str) -> str:
     return '<div class="acts">' + "".join(items) + "</div>"
 
 
+def note(where: str, label: str = "Add a note") -> str:
+    """A place where the owner leaves a note. It works in the sketch: the note is kept in the browser and goes out with their answers."""
+    return f'<div class="notes" data-note="{e(where)}"><button type="button" class="btn small" data-do="note">✎ {e(label)}</button></div>'
+
+
+def note_act(where: str, effect: str) -> str:
+    """A note to Claude about one thing, beside what becomes of it. Unlike the drawn buttons next to it, it works."""
+    return f'<div class="act">{note(where, "Note to Claude")}<span>{effect}</span></div>'
+
+
+def fold(summary: str, body: str, open_: bool = False, anchor: str = "", css: str = "") -> str:
+    """A first line with the rest behind it. The summary is HTML and must say what is inside."""
+    mark = f' id="{anchor}"' if anchor else ""
+    return f'<details class="fold {css}"{mark}{" open" if open_ else ""}><summary>{summary}</summary>{body}</details>'
+
+
+def flat_fold(title: str, aside: str, body: str, more: str = "", anchor: str = "") -> str:
+    """A table or a list that is detail: its title and what is inside show, the rest opens."""
+    foot = f'<div class="more">{more}</div>' if more else ""
+    return fold(f'<b class="h">{title}</b><span class="sub">{aside}</span>', body + foot, anchor=anchor, css="card flat")
+
+
 def head(title: str, lead: str = "", meta: str = "") -> str:
     return (
         f'<div class="head"><h1>{title}</h1>'
@@ -339,7 +361,8 @@ def side_bar(current: str, waiting_now: int) -> str:
     return (
         '<nav class="side">'
         '<div class="brand"><i></i><div><b>Research suite</b><span>P ≠ NP · the hub “pnp”</span></div></div>'
-        + item("today", "Today", "index.html", f'<span class="count" title="waiting for you now">{waiting_now}</span>')
+        + item("today", "Today", "index.html")
+        + item("for-you", "For you", "for-you.html", f'<span class="count" title="needs your word now">{waiting_now}</span>')
         + "<h4>Openings</h4>"
         + opening("opening", "How slowly can a monotone formula shrink?", "Text approved · waits for the hub", "opening.html")
         + opening("", "A floor on one slice of clique", "Note written · on hold")
@@ -354,6 +377,7 @@ def side_bar(current: str, waiting_now: int) -> str:
         + item("techniques", "Techniques", "techniques.html")
         + "<h4>The record</h4>"
         + item("decisions", "Decisions", "decisions.html")
+        + item("documents", "Documents", "documents.html")
         + item("lab", "Asked of other models", "lab.html")
         + '<div class="foot"><span class="dot off"></span> The hub is switched off, on its side, since 30 Dec<br>'
         "Last looked: 31 Dec, 07:09</div></nav>"
@@ -382,8 +406,7 @@ def opening_bar(records: Records, which: str, tab: str) -> str:
 
 
 def frame(page: Page, number: int, total: int, records: Records) -> str:
-    queue = records.queue()
-    now = sum(1 for item in queue if item["now"])
+    now, later = records.waiting_counts()
     crumbs = " <span class=faint>›</span> ".join(
         f'<a href="{href}">{e(label)}</a>' if href else f"<b>{e(label)}</b>" for label, href in page.crumb
     )
@@ -391,15 +414,17 @@ def frame(page: Page, number: int, total: int, records: Records) -> str:
         "<!doctype html>\n<html lang=en><head><meta charset=utf-8>"
         f"<title>{e(page.title)} · sketch</title>"
         '<meta name=viewport content="width=device-width, initial-scale=1">'
-        '<link rel=stylesheet href="app.css"></head><body>'
+        '<link rel=stylesheet href="app.css"><script src="app.js" defer></script></head><body>'
         + side_bar(page.nav, now)
         + '<div class="main">'
         f'<div class="sketch sketchy"><b>Sketch {number} of {total}, version {VERSION}</b><span>Real records as of {AS_OF}, unless tagged '
-        "EXAMPLE or REPLAY</span><span>Nothing is built; buttons are drawn and do nothing</span>"
+        "EXAMPLE or REPLAY</span><span>Nothing is built. Choices and notes work and stay in this browser; other buttons are drawn</span>"
         "<span>Dotted underline = no page of its own in the sketches</span></div>"
         f'<div class="top"><div class="crumb">{crumbs}</div><div class="right">'
         '<span class="pill dashed">◌ The hub is switched off, on its side</span>'
-        f'<a class="pill you" href="index.html#waiting">Waiting for you: {now} now · {len(queue) - now} when you like</a></div></div>'
+        f'{note("The page “" + page.title + "”", "Note on this page")}'
+        '<a class="pill" href="for-you.html#yours" data-unsent hidden></a>'
+        f'<a class="pill you" href="for-you.html">For you: {now} now · {later} when you like</a></div></div>'
         + (opening_bar(records, page.opening, page.tab) if page.opening else "")
         + f'<main class="page">{page.body(records)}</main></div></body></html>\n'
     )

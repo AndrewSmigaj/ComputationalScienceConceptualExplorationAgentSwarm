@@ -21,13 +21,15 @@ WIDTH, TALL, LEAST = 1440, 9000, 900
 PART = 2400  # a picture taller than this is also cut into parts, so that its words stay readable when it is shown small
 SIDE_BAR = 260
 PAPER = (245, 243, 238)
+# Pages pictured a second time with an EXAMPLE state filled in by the page's own script (see ../sketches/app.js).
+FILLED = {"for-you.html": "for-you-answered", "document.html": "document-noted"}
 
 
 def windows(path: Path, flag: str) -> str:
     return subprocess.run(["wslpath", flag, str(path)], check=True, capture_output=True, text=True).stdout.strip()
 
 
-def picture(page: Path, out: Path, height: int) -> None:
+def picture(page: Path, out: Path, height: int, state: str = "") -> None:
     out.unlink(missing_ok=True)
     subprocess.run(
         [
@@ -38,7 +40,7 @@ def picture(page: Path, out: Path, height: int) -> None:
             "--force-device-scale-factor=1",
             f"--window-size={WIDTH},{height}",
             f"--screenshot={windows(out.parent, '-w')}\\{out.name}",
-            "file:///" + windows(page, "-m"),
+            "file:///" + windows(page, "-m") + state,
         ],
         check=False,
         capture_output=True,
@@ -73,11 +75,12 @@ def parts(out: Path) -> int:
 def main(names: list[str]) -> int:
     CAPTURES.mkdir(exist_ok=True)
     pages = [SKETCHES / name for name in names] if names else sorted(SKETCHES.glob("*.html"))
-    for page in pages:
-        out = CAPTURES / (page.stem + ".png")
-        picture(page, out, TALL)
+    takes = [(page, page.stem, "") for page in pages] + [(page, FILLED[page.name], "#demo") for page in pages if page.name in FILLED]
+    for page, name, state in takes:
+        out = CAPTURES / (name + ".png")
+        picture(page, out, TALL, state)
         height = min(max(content_ends(out) + 36, LEAST), TALL)
-        picture(page, out, height)
+        picture(page, out, height, state)
         cut = parts(out)
         print(f"{out.name}: {WIDTH} x {height}" + (f", also in {cut} parts" if cut > 1 else ""))
     return 0

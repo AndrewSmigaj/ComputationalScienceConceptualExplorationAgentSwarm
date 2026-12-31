@@ -1,0 +1,300 @@
+/* Makes the choices and the notes of the sketches work. Hand-written, like app.css.
+
+   Everything the owner chooses or notes is kept in this browser (localStorage) and nowhere else: nothing is sent.
+   "Copy for Claude" writes it out as a short text for pasting into the conversation.
+   A page opened with #demo at the end of its address fills in an EXAMPLE state, which is not kept. */
+(function () {
+  "use strict";
+
+  var KEY = "research-suite-sketch.desk.v1";
+  var demo = location.hash === "#demo";
+  var state = load();
+
+  function load() {
+    if (!demo) {
+      try {
+        var kept = JSON.parse(localStorage.getItem(KEY));
+        if (kept && kept.answers && kept.notes) return kept;
+      } catch (err) { /* a browser that keeps nothing: the page still works until it is closed */ }
+    }
+    return { answers: {}, notes: [] };
+  }
+
+  function save() {
+    if (demo) return;
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (err) { /* see load */ }
+  }
+
+  function all(selector, root) {
+    return Array.prototype.slice.call((root || document).querySelectorAll(selector));
+  }
+
+  function make(tag, css, text) {
+    var element = document.createElement(tag);
+    if (css) element.className = css;
+    if (text) element.textContent = text;
+    return element;
+  }
+
+  function stamp() {
+    var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    var at = new Date();
+    var minutes = at.getMinutes();
+    return at.getDate() + " " + months[at.getMonth()] + ", " + at.getHours() + ":" + (minutes < 10 ? "0" : "") + minutes;
+  }
+
+  function counted(number, word) {
+    return number + " " + word + (number === 1 ? "" : "s");
+  }
+
+  function answers() {
+    return Object.keys(state.answers).map(function (id) {
+      var answer = state.answers[id];
+      return { id: id, q: answer.q, choice: answer.choice, note: answer.note };
+    });
+  }
+
+  /* ---------- a question with its choices ---------- */
+
+  function showAsk(form) {
+    var answer = state.answers[form.dataset.ask];
+    var chosen = !!answer && !!answer.choice;
+    all("input[type=radio]", form).forEach(function (input) {
+      input.checked = chosen && answer.choice === input.value;
+    });
+    var note = form.querySelector("textarea[name=note]");
+    if (document.activeElement !== note) note.value = answer && answer.note ? answer.note : "";
+    var card = form.closest(".ask");
+    card.classList.toggle("answered", chosen);
+    var label = card.querySelector("[data-state]");
+    if (label) label.textContent = chosen ? "answered · not sent" : answer ? "a note only · not sent" : "not answered";
+  }
+
+  function keepAsk(form) {
+    var chosen = form.querySelector("input[type=radio]:checked");
+    var note = form.querySelector("textarea[name=note]").value.trim();
+    if (!chosen && !note) delete state.answers[form.dataset.ask];
+    else state.answers[form.dataset.ask] = { q: form.dataset.q, choice: chosen ? chosen.value : "", note: note };
+    save();
+    show();
+  }
+
+  /* ---------- a note beside a thing ---------- */
+
+  function showNotes(box) {
+    var mine = state.notes.filter(function (note) { return note.where === box.dataset.note; });
+    var button = box.querySelector("[data-do=note]");
+    if (!button.dataset.label) button.dataset.label = button.textContent;
+    button.textContent = button.dataset.label + (mine.length ? " · " + mine.length : "");
+    box.classList.toggle("has", mine.length > 0);
+    all(".mynote", box).forEach(function (old) { old.remove(); });
+    mine.forEach(function (note) {
+      var kept = make("div", "mynote");
+      var words = make("span", "", note.text);
+      words.appendChild(make("small", "", "Your note, " + note.at + " · not sent"));
+      var drop = make("button", "", "×");
+      drop.type = "button";
+      drop.title = "Remove this note";
+      drop.addEventListener("click", function () {
+        state.notes = state.notes.filter(function (other) { return other !== note; });
+        save();
+        show();
+      });
+      kept.appendChild(words);
+      kept.appendChild(drop);
+      box.appendChild(kept);
+    });
+  }
+
+  function openNote(box) {
+    if (box.querySelector(".entry")) {
+      box.querySelector(".entry textarea").focus();
+      return;
+    }
+    var entry = make("div", "entry");
+    var area = make("textarea");
+    area.rows = 2;
+    area.placeholder = "Your note to Claude, in your own words";
+    var keep = make("button", "btn small go", "Keep the note");
+    var drop = make("button", "btn small quiet", "Cancel");
+    keep.type = drop.type = "button";
+    function close() {
+      entry.remove();
+      box.classList.remove("open");
+    }
+    keep.addEventListener("click", function () {
+      var text = area.value.trim();
+      if (text) state.notes.push({ where: box.dataset.note, text: text, at: stamp() });
+      close();
+      save();
+      show();
+    });
+    drop.addEventListener("click", close);
+    var buttons = make("div", "railacts");
+    buttons.appendChild(keep);
+    buttons.appendChild(drop);
+    entry.appendChild(area);
+    entry.appendChild(buttons);
+    box.insertBefore(entry, box.querySelector(".mynote"));
+    box.classList.add("open");
+    area.focus();
+  }
+
+  /* ---------- what is chosen so far, and sending it ---------- */
+
+  function showRail() {
+    var given = answers();
+    var total = given.length + state.notes.length;
+    var pill = document.querySelector("[data-unsent]");
+    if (pill) {
+      var parts = [];
+      if (given.length) parts.push(counted(given.length, "answer"));
+      if (state.notes.length) parts.push(counted(state.notes.length, "note"));
+      pill.className = "pill dashed";
+      pill.textContent = "◌ Not sent yet: " + parts.join(", ");
+      pill.hidden = total === 0;
+    }
+    var list = document.querySelector("[data-mine]");
+    if (!list) return;
+    list.textContent = "";
+    given.forEach(function (answer) {
+      var row = make("li");
+      row.appendChild(make("b", "", answer.q));
+      if (answer.choice) row.appendChild(make("span", "", "→ " + answer.choice));
+      if (answer.note) row.appendChild(make("em", "", "Note: " + answer.note));
+      list.appendChild(row);
+    });
+    state.notes.forEach(function (note) {
+      var row = make("li", "n");
+      row.appendChild(make("b", "", "Note on " + note.where));
+      row.appendChild(make("span", "", note.text));
+      list.appendChild(row);
+    });
+    document.querySelector("[data-empty]").hidden = total > 0;
+  }
+
+  function asText() {
+    var lines = ["My answers and notes from the sketches (" + stamp() + ")"];
+    var number = 0;
+    answers().forEach(function (answer) {
+      number += 1;
+      lines.push(number + ". [" + answer.id + "] " + answer.q);
+      if (answer.choice) lines.push("   My choice: " + answer.choice);
+      if (answer.note) lines.push("   My note: " + answer.note);
+    });
+    state.notes.forEach(function (note) {
+      number += 1;
+      lines.push(number + ". Note on " + note.where + ": " + note.text);
+    });
+    return number ? lines.join("\n") : "";
+  }
+
+  function copy() {
+    var out = document.querySelector("[data-out]");
+    var said = document.querySelector("[data-said]");
+    var text = asText();
+    said.hidden = false;
+    if (!text) {
+      said.textContent = "Nothing to copy yet: choose something, or leave a note.";
+      out.hidden = true;
+      return;
+    }
+    out.value = text;
+    out.hidden = false;
+    function copied() {
+      said.textContent = "Copied. Paste it into the conversation with Claude.";
+    }
+    function byHand() {
+      var done = false;
+      out.focus();
+      out.select();
+      try { done = document.execCommand("copy"); } catch (err) { /* told below */ }
+      if (done) copied();
+      else said.textContent = "Select the text below, copy it, and paste it into the conversation with Claude.";
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(copied, byHand);
+    else byHand();
+  }
+
+  function takePicks() {
+    all("form[data-ask]").forEach(function (form) {
+      var answer = state.answers[form.dataset.ask];
+      var pick = form.querySelector("input[data-pick]");
+      if (pick && !(answer && answer.choice)) {
+        state.answers[form.dataset.ask] = { q: form.dataset.q, choice: pick.value, note: answer ? answer.note : "" };
+      }
+    });
+    save();
+    show();
+  }
+
+  function clear() {
+    if (!window.confirm("Clear every choice and note kept in this browser?")) return;
+    state = { answers: {}, notes: [] };
+    save();
+    show();
+  }
+
+  /* ---------- search within a page ---------- */
+
+  function filter(input) {
+    var words = input.value.toLowerCase().trim();
+    all("[data-row], table.docs tbody tr").forEach(function (row) {
+      row.hidden = words !== "" && row.textContent.toLowerCase().indexOf(words) < 0;
+    });
+  }
+
+  /* ---------- wiring ---------- */
+
+  function show() {
+    all("form[data-ask]").forEach(showAsk);
+    all("[data-note]").forEach(showNotes);
+    showRail();
+  }
+
+  function example() {
+    var forms = all("form[data-ask]");
+    if (forms[0]) forms[0].querySelector("input[data-pick]").click();
+    if (forms[1]) {
+      var fold = forms[1].closest("details");
+      if (fold) fold.open = true;
+      var choices = all("input[type=radio]", forms[1]);
+      choices[choices.length - 1].click();
+      var note = forms[1].querySelector("textarea[name=note]");
+      note.value = "EXAMPLE note: yes, but tell me what it found in two lines.";
+      note.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    var box = document.querySelector(".sec[open] .notes, #decided .notes");
+    if (box) {
+      box.querySelector("[data-do=note]").click();
+      box.querySelector(".entry textarea").value = "EXAMPLE note: I do not follow this part. Say it in one plain line.";
+      box.querySelector(".entry .go").click();
+    }
+    var strip = document.querySelector(".sketch");
+    if (strip) strip.appendChild(make("b", "", "EXAMPLE state: the answers and notes on this picture were filled in by the sketch"));
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    all("form[data-ask]").forEach(function (form) {
+      form.addEventListener("submit", function (event) { event.preventDefault(); });
+      form.addEventListener("change", function () { keepAsk(form); });
+      form.addEventListener("input", function (event) {
+        if (event.target.name === "note") keepAsk(form);
+      });
+    });
+    all("[data-filter]").forEach(function (input) {
+      input.addEventListener("input", function () { filter(input); });
+    });
+    document.addEventListener("click", function (event) {
+      var button = event.target.closest("[data-do]");
+      if (!button) return;
+      var what = button.dataset.do;
+      if (what === "note") openNote(button.closest("[data-note]"));
+      else if (what === "copy") copy();
+      else if (what === "picks") takePicks();
+      else if (what === "clear") clear();
+    });
+    show();
+    if (demo) example();
+  });
+})();

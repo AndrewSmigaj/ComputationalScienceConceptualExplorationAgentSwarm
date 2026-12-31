@@ -1,5 +1,5 @@
-/* The look of the interface sketches, version 2. Hand-written; the pages beside it are built by ../builder/build.py.
-   No script, nothing loaded from outside.
+/* The look of the interface sketches, version 3. Hand-written; the pages beside it are built by ../builder/build.py.
+   Nothing is loaded from outside. The script beside it (app.js) makes the choices and the notes work.
 
    The rules of colour:
    - green, amber and blue squares mean how far a statement is trusted, and nothing else is green, amber or blue;
@@ -304,3 +304,106 @@ svg text { font-family: var(--sans); }
 .pin { display: inline-flex; align-items: center; gap: 5px; font: 600 11.5px/1 var(--sans); color: var(--accent);
   background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 999px; padding: 3px 8px; margin-left: 8px; white-space: nowrap; }
 .pin::before { content: "◆"; font-size: 9px; }
+
+/* ---------- the owner's desk: a question with its choices, and a place for a note ---------- */
+[hidden] { display: none !important; }
+.band { font: 600 11px/1.2 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--ink2);
+  margin: 24px 2px 10px; display: flex; gap: 12px; align-items: baseline; }
+.band:first-child { margin-top: 0; }
+.band span { font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink3); font-size: 12.5px; }
+.stack > .band + * { margin-top: 0; }
+.stack > .ask + .ask { margin-top: 8px; }
+.ask { border-left: 3px solid var(--accent); }
+.ask.answered { border-left-color: var(--ink); }
+.ask h2, .ask .q { font: 600 17px/1.3 var(--serif); display: block; margin: 0; }
+.askhead { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.askhead .tag { margin-bottom: 0; }
+.askstate { margin-left: auto; font-size: 12px; color: var(--ink3); white-space: nowrap; }
+.ask.answered .askstate { color: var(--ink); font-weight: 600; }
+.chip.nowchip { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); font-weight: 600; }
+.about { color: var(--ink2); margin: 6px 0 12px; max-width: 70ch; }
+.opts { display: grid; gap: 6px; }
+.opt { display: grid; grid-template-columns: 20px 1fr; gap: 8px; padding: 9px 12px; border: 1px solid var(--line2);
+  border-radius: 8px; cursor: pointer; background: var(--surface); }
+.opt:hover { border-color: var(--accent); }
+.opt input { accent-color: var(--accent); margin: 3px 0 0; width: 16px; height: 16px; }
+.opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.opt b { font-weight: 600; }
+.opt small { display: block; color: var(--ink2); font-size: 13px; margin-top: 2px; }
+.opt small.why { color: var(--ink); }
+.pick { margin-left: 10px; }
+.notefield { display: grid; grid-template-columns: max-content 1fr; gap: 10px; align-items: start; margin-top: 10px;
+  font-size: 13px; color: var(--ink2); }
+.notefield span { padding-top: 7px; }
+textarea { font: 13.5px/1.45 var(--sans); color: var(--ink); border: 1px solid var(--line2); border-radius: 7px;
+  padding: 7px 10px; width: 100%; resize: vertical; background: var(--surface); display: block; }
+textarea:focus, input.field:focus { outline: 2px solid var(--accent-line); border-color: var(--accent); }
+input.field { font: 13.5px var(--sans); color: var(--ink); }
+.askfoot { margin-top: 10px; }
+button.btn { cursor: pointer; font-family: var(--sans); }
+button.btn:hover { border-color: var(--accent); }
+.btn.quiet { border-color: transparent; background: transparent; color: var(--ink2); }
+
+/* a first line with the rest behind it */
+details.fold > summary { list-style: none; cursor: pointer; display: block; position: relative; padding-right: 28px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: "▸"; position: absolute; right: 2px; top: 0; color: var(--ink3); font-size: 15px; }
+details.fold[open] > summary::after { content: "▾"; }
+details.fold[open] > summary { margin-bottom: 12px; }
+details.card.flat > summary { padding: 14px 46px 14px 18px; }
+details.card.flat > summary::after { right: 18px; top: 14px; }
+details.card.flat[open] > summary { margin-bottom: 0; border-bottom: 1px solid var(--line); }
+.plainfold { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 12px; }
+.sec > summary b, summary b.h { font: 600 16.5px/1.25 var(--serif); }
+p.big { font: 16px/1.55 var(--serif); }
+
+/* a note the owner leaves */
+.notes { display: inline-block; }
+.notes.open, .notes.has { display: block; }
+.notes .entry { display: grid; gap: 6px; margin-top: 8px; }
+.mynote { background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 8px; padding: 8px 10px;
+  font-size: 13px; margin-top: 8px; display: grid; grid-template-columns: 1fr auto; gap: 8px; color: var(--ink); }
+.mynote small { display: block; color: var(--ink2); font-size: 11.5px; margin-top: 2px; }
+.mynote button { border: 0; background: none; color: var(--ink2); cursor: pointer; font-size: 15px; line-height: 1; }
+.act .notes.open, .act .notes.has { grid-column: 1 / -1; }
+.list .notes, .sec .notes { margin-top: 8px; }
+.top .notes, .top .notes.has { display: inline-block; position: relative; }
+.top .notes .btn { border-radius: 999px; padding: 4px 10px; font-weight: 400; font-size: 12px; color: var(--ink2); }
+.top .notes .mynote { display: none; }
+.top .notes .entry { position: absolute; right: 0; top: 30px; width: 340px; z-index: 5; background: var(--surface);
+  border: 1px solid var(--line2); border-radius: 10px; padding: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .12); }
+
+/* what the owner has chosen so far */
+.rail { position: sticky; top: 16px; }
+.mine { display: grid; gap: 8px; margin: 4px 0 12px; }
+.mine:empty { display: none; }
+.mine li { font-size: 13px; padding: 8px 10px; background: var(--sunk); border-radius: 8px; }
+.mine li b, .mine li span, .mine li em { display: block; }
+.mine li b { font-weight: 600; }
+.mine li em { color: var(--ink2); font-style: normal; margin-top: 2px; }
+.mine li.n { background: var(--accent-soft); }
+.railacts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.said { color: var(--ink); font-weight: 600; margin-bottom: 6px; }
+.out { min-height: 150px; font: 12px/1.45 var(--mono); margin-bottom: 10px; }
+.sketchnote { background: var(--hatch); border: 1px solid var(--line2); border-radius: 8px; padding: 8px 10px; }
+p.sketchnote.dim { color: var(--ink); }
+
+/* the decisions made, and the documents */
+.dlist li { display: grid; grid-template-columns: 44px 1fr max-content; gap: 10px; align-items: baseline; padding: 8px 0;
+  border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.dlist li:last-child { border-bottom: 0; }
+.dlist time { color: var(--ink3); font-size: 12.5px; white-space: nowrap; }
+table.docs td:nth-child(2) { width: 180px; } table.docs td:nth-child(3) { width: 90px; }
+table.docs td:nth-child(4) { width: 80px; color: var(--ink2); }
+.reader { grid-template-columns: 270px minmax(0, 1fr); }
+.side-notes { position: sticky; top: 16px; }
+.doc { font-size: 14.5px; line-height: 1.6; max-width: 76ch; }
+.doc p { margin: 0 0 10px; }
+.doc ol { list-style: decimal; padding-left: 24px; }
+.doc ul { list-style: disc; padding-left: 20px; }
+.doc li { margin: 7px 0; }
+.doc li ul { margin-top: 4px; }
+.doc code { font: 12.5px var(--mono); background: var(--sunk); padding: 1px 4px; border-radius: 3px; }
+.doc em { color: var(--ink2); }
+.doc table { margin: 4px 0 10px; }
+.doc td:first-child, .doc th:first-child { padding-left: 0; }

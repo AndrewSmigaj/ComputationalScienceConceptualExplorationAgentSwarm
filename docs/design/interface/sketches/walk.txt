@@ -1,40 +1,52 @@
 The sketched pages, in the order of a walk through them. Every page also has the side bar, which leads to:
-Today, the opening, the hub's board (also as 'Start one from the hub'), Directions, Process, Lenses and operators,
-Techniques, Decisions, Asked of other models. The pages of the opening share one row of seven tabs.
+Today, For you, the opening, the hub's board (also as 'Start one from the hub'), Directions, Process, Lenses and operators,
+Techniques, Decisions, Documents, Asked of other models. The pages of the opening share one row of seven tabs.
+The bar at the top of every page has 'Note on this page' and 'For you', which leads to for-you.html.
 
 1. index.html: Today
+    'The documents on it' leads to documents.html (Documents)
+    '9 more questions, when you like' leads to for-you.html (For you)
+    'For you' leads to for-you.html (For you)
     'The text' leads to text.html (Opening: the text that waits)
     'start one from the hub' leads to hub-board.html (The hub's board)
     'How slowly can a monotone formula shrink under random restrictions?' leads to opening.html (Opening: summary)
     'the whole list' leads to lab.html (Asked of other models)
-2. hub-board.html: The hub's board
+2. for-you.html: For you
+    'The documents on it' leads to documents.html (Documents)
+    'D24' leads to decision.html (One decision)
+    'The statements' leads to statements.html (Opening: statements)
+    'Asked of other models' leads to lab.html (Asked of other models)
+    'Process' leads to process.html (Process)
+    'Evidence' leads to checks.html (Opening: evidence)
+    'Posting the answer to the monotone-formula question on the hub' leads to text.html (Opening: the text that waits)
+3. hub-board.html: The hub's board
     'Open' leads to hub-question.html (An unheld question on the hub)
     'Open this question' leads to hub-question.html (An unheld question on the hub)
-3. hub-map.html: Directions on the hub
+4. hub-map.html: Directions on the hub
     'ours: How slowly can a monotone formula shrink?' leads to opening.html (Opening: summary)
     'its tasks on the board' leads to hub-board.html (The hub's board)
-4. hub-question.html: An unheld question on the hub
+5. hub-question.html: An unheld question on the hub
     'exact-small-case-search' leads to techniques.html (Techniques)
     'random-restriction-shrinkage' leads to techniques.html (Techniques)
     'How it looks on its first day' leads to opening-new.html (Example: an opening on its first day)
     'all 13 steps' leads to process.html (Process)
-5. opening-new.html: Example: an opening on its first day
+6. opening-new.html: Example: an opening on its first day
     'the steps behind each stage' leads to process.html (Process)
     'all 13 steps' leads to process.html (Process)
     'A run part-way' leads to run.html (Opening: a run part-way (replay))
-6. opening.html: Opening: summary
+7. opening.html: Opening: summary
     'the steps behind each stage' leads to process.html (Process)
-    'your list' leads to index.html (Today)
+    'For you' leads to for-you.html (For you)
     'The answer, second trial' leads to text.html (Opening: the text that waits)
     'all feedback' leads to feedback.html (Opening: feedback)
     'all 14 ideas' leads to ideas.html (Opening: ideas, ranked)
-7. lenses.html: Opening: lenses
+8. lenses.html: Opening: lenses
     'How a run looks while it is going' leads to run.html (Opening: a run part-way (replay))
     'R-6' leads to idea.html (Opening: one idea)
-8. run.html: Opening: a run part-way (replay)
+9. run.html: Opening: a run part-way (replay)
     'The run as it ended: 14 steps, 14 ideas' leads to lenses.html (Opening: lenses)
     'R-6' leads to idea.html (Opening: one idea)
-9. ideas.html: Opening: ideas, ranked
+10. ideas.html: Opening: ideas, ranked
     'Ranked' leads to ideas.html (Opening: ideas, ranked)
     'Where they came from' leads to idea-map.html (Opening: ideas, where they came from)
     'How far each got' leads to idea-board.html (Opening: ideas, how far each got)
@@ -42,49 +54,49 @@ Techniques, Decisions, Asked of other models. The pages of the opening share one
     'S1' leads to statement.html (Opening: one statement)
     'The answer, second trial' leads to text.html (Opening: the text that waits)
     'technique library' leads to techniques.html (Techniques)
-10. idea-map.html: Opening: ideas, where they came from
+11. idea-map.html: Opening: ideas, where they came from
     'Ranked' leads to ideas.html (Opening: ideas, ranked)
     'Where they came from' leads to idea-map.html (Opening: ideas, where they came from)
     'How far each got' leads to idea-board.html (Opening: ideas, how far each got)
-11. idea-board.html: Opening: ideas, how far each got
+12. idea-board.html: Opening: ideas, how far each got
     'Ranked' leads to ideas.html (Opening: ideas, ranked)
     'Where they came from' leads to idea-map.html (Opening: ideas, where they came from)
     'How far each got' leads to idea-board.html (Opening: ideas, how far each got)
     'R-6 Aero One similarity variable: p times influence S1 S3 S11 S12 S16 S17 rank 3 · 16 looks' leads to idea.html (Opening: one idea)
-12. idea.html: Opening: one idea
+13. idea.html: Opening: one idea
     'Ideas' leads to ideas.html (Opening: ideas, ranked)
     'S1' leads to statement.html (Opening: one statement)
     'All feedback on this opening' leads to feedback.html (Opening: feedback)
     'similarity-variable' leads to techniques.html (Techniques)
-13. statements.html: Opening: statements
+14. statements.html: Opening: statements
     'What each word means' leads to process.html (Process)
     'S1' leads to statement.html (Opening: one statement)
     'how a statement looks when something is wrong' leads to states.html (Opening: when something is wrong)
     'R-6' leads to idea.html (Opening: one idea)
-14. statement.html: Opening: one statement
+15. statement.html: Opening: one statement
     'Statements' leads to statements.html (Opening: statements)
     'R-6' leads to idea.html (Opening: one idea)
     'all checks' leads to checks.html (Opening: evidence)
-15. checks.html: Opening: evidence
+16. checks.html: Opening: evidence
     'how a failing or out-of-date check looks' leads to states.html (Opening: when something is wrong)
     'S1' leads to statement.html (Opening: one statement)
-16. feedback.html: Opening: feedback
+17. feedback.html: Opening: feedback
     'the text's page' leads to text.html (Opening: the text that waits)
     'S1' leads to statement.html (Opening: one statement)
     'How a reply would look' leads to hub-reply.html (Opening: after posting (example))
-17. text-before.html: Opening: a text before your yes (replay)
+18. text-before.html: Opening: a text before your yes (replay)
     'S1' leads to statement.html (Opening: one statement)
     'the text's own page' leads to text.html (Opening: the text that waits)
-18. text.html: Opening: the text that waits
+19. text.html: Opening: the text that waits
     'This page as it stood before your yes' leads to text-before.html (Opening: a text before your yes (replay))
     'S1' leads to statement.html (Opening: one statement)
-19. hub-reply.html: Opening: after posting (example)
+20. hub-reply.html: Opening: after posting (example)
     'Feedback' leads to feedback.html (Opening: feedback)
     'Today' leads to index.html (Today)
     'Statements' leads to statements.html (Opening: statements)
-20. states.html: Opening: when something is wrong
+21. states.html: Opening: when something is wrong
     no links of its own
-21. process.html: Process
+22. process.html: Process
     'where it shows' leads to lenses.html (Opening: lenses)
     'where it shows' leads to ideas.html (Opening: ideas, ranked)
     'where it shows' leads to checks.html (Opening: evidence)
@@ -96,16 +108,23 @@ Techniques, Decisions, Asked of other models. The pages of the opening share one
     'where it shows' leads to feedback.html (Opening: feedback)
     'where it shows' leads to text-before.html (Opening: a text before your yes (replay))
     'where it shows' leads to hub-reply.html (Opening: after posting (example))
-22. lenses-operators.html: Lenses and operators
+23. lenses-operators.html: Lenses and operators
     'R-6' leads to idea.html (Opening: one idea)
-23. techniques.html: Techniques
+24. techniques.html: Techniques
     no links of its own
-24. decisions.html: Decisions
+25. decisions.html: Decisions
+    'Still needs your word: 10' leads to for-you.html (For you)
     'D24' leads to decision.html (One decision)
-25. decision.html: One decision
+26. decision.html: One decision
     'Decisions' leads to decisions.html (Decisions)
     'Asked of other models' leads to lab.html (Asked of other models)
     'Process' leads to process.html (Process)
-26. lab.html: Asked of other models
+27. documents.html: Documents
+    'The process for handing a text in' leads to document.html (One document)
+    'The decision log' leads to decisions.html (Decisions)
+    'The index of the technique library' leads to techniques.html (Techniques)
+28. document.html: One document
+    'Documents' leads to documents.html (Documents)
+29. lab.html: Asked of other models
     'D24' leads to decision.html (One decision)
     'the yes' leads to decisions.html (Decisions)

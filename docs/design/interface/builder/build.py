@@ -10,6 +10,7 @@ import re
 import sys
 from pathlib import Path
 
+import pages_desk as desk
 import pages_home as home
 import pages_hub as hub
 import pages_ideas as ideas
@@ -34,6 +35,7 @@ def ours(file: str, title: str, crumb: tuple[tuple[str, str], ...], body, tab: s
 
 PAGES = (
     Page("index.html", "Today", "today", (("Today", ""),), home.today),
+    Page("for-you.html", "For you", "for-you", (("For you", ""),), desk.for_you),
     Page("hub-board.html", "The hub's board", "hub-board", (HUB, ("Board", "")), hub.hub_board),
     Page("hub-map.html", "Directions on the hub", "hub-map", (HUB, ("Directions", "")), hub.hub_map),
     Page("hub-question.html", "An unheld question on the hub", "hub-board", (HUB, ("Board", "hub-board.html"), ("Question " + NEW_QUESTION, "")), hub.hub_question),
@@ -56,8 +58,10 @@ PAGES = (
     Page("process.html", "Process", "process", (METHOD, ("Process", "")), method.process),
     Page("lenses-operators.html", "Lenses and operators", "lenses-operators", (METHOD, ("Lenses and operators", "")), method.lenses_operators),
     Page("techniques.html", "Techniques", "techniques", (METHOD, ("Techniques", "")), method.techniques),
-    Page("decisions.html", "Decisions", "decisions", (RECORD, ("Decisions", "")), home.decisions),
-    Page("decision.html", "One decision", "decisions", (RECORD, ("Decisions", "decisions.html"), (SKETCHED_DECISION, "")), home.decision),
+    Page("decisions.html", "Decisions", "decisions", (RECORD, ("Decisions", "")), desk.decisions),
+    Page("decision.html", "One decision", "decisions", (RECORD, ("Decisions", "decisions.html"), (SKETCHED_DECISION, "")), desk.decision),
+    Page("documents.html", "Documents", "documents", (RECORD, ("Documents", "")), desk.documents),
+    Page("document.html", "One document", "documents", (RECORD, ("Documents", "documents.html"), ("The process for handing a text in", "")), desk.document),
     Page("lab.html", "Asked of other models", "lab", (RECORD, ("Asked of other models", "")), home.lab),
 )
 
@@ -82,8 +86,9 @@ def walk(pages: dict[str, str]) -> str:
     titles = {page.file: page.title for page in PAGES}
     lines = [
         "The sketched pages, in the order of a walk through them. Every page also has the side bar, which leads to:",
-        "Today, the opening, the hub's board (also as 'Start one from the hub'), Directions, Process, Lenses and operators,",
-        "Techniques, Decisions, Asked of other models. The pages of the opening share one row of seven tabs.",
+        "Today, For you, the opening, the hub's board (also as 'Start one from the hub'), Directions, Process, Lenses and operators,",
+        "Techniques, Decisions, Documents, Asked of other models. The pages of the opening share one row of seven tabs.",
+        "The bar at the top of every page has 'Note on this page' and 'For you', which leads to for-you.html.",
         "",
     ]
     for number, page in enumerate(PAGES, start=1):

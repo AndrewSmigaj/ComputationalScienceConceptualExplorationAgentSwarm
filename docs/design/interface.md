@@ -1,7 +1,8 @@
-# The interface: all of it, sketched (second version)
+# The interface: all of it, sketched (third version)
 
-**State: sketched, in its second version. Nothing of the interface is built.** Every page below is a hand-made
-sketch filled from the project's own records; the buttons are drawn and do nothing. It waits for the owner:
+**State: sketched, in its third version. Nothing of the interface is built.** Every page below is a hand-made
+sketch filled from the project's own records. The choices and the notes work in a browser; every other button
+is drawn and does nothing. It waits for the owner:
 what to change, whether critics look again, or a yes to a plan to build it (D26). Everything in it is Claude's
 proposal, so every part has the status **changed (waiting for a decision)**; nothing here is approved.
 
@@ -16,6 +17,53 @@ proposal, so every part has the status **changed (waiting for a decision)**; not
 Four UI/UX critics looked at the first version on 2026-12-31 and scored it 6.1 of 10 on average, where 8 was
 the bar set beforehand. The second version is drawn on every point taken. **No critic has seen the second
 version**, and a further round needs the owner's yes.
+
+## The third version: a desk for decisions and documents (D27, 2026-12-31)
+
+The owner asked for a better organised, easier way of looking at the documentation and of making decisions:
+things to select and notes to leave right on the page, made for a person, without walls of text. The third
+version is the second with that change. The rest of this page describes the second version and still holds
+for the pages the change did not touch.
+
+| Page | What it is now | Status |
+|---|---|---|
+| For you (new) | Everything that needs the owner's word, as one short question each, with choices to select and a place for a note. Each shows what Claude would pick and why. Below: what Claude decided itself, what comes up later, what is approved and waits. One button takes Claude's pick for every question left unopened; one copies the answers and notes. | changed (waiting for a decision) |
+| Documents (new) | The project's 21 documents by what they are for: one line each, where each stands, when it changed, how long it takes to read. | changed (waiting for a decision) |
+| One document (new) | One real document, the process for handing a text in: three lines of summary, its sections folded, a note beside each. | changed (waiting for a decision) |
+| Decisions | The 27 decisions by subject, one line each; what was allowed once, the used ones folded. A third of its earlier length. | changed (waiting for a decision) |
+| One decision | The decision in full; where it comes from and what it binds folded; a place for a note. | changed (waiting for a decision) |
+| Today | The question asked for now can be answered there. | changed (waiting for a decision) |
+| Every page | "Note on this page" in the bar at the top. The four drawn "Note to Claude" buttons now work. The long detail tables on the text and feedback pages are folded. | changed (waiting for a decision) |
+
+| Second version | Third version |
+|---|---|
+| ![Today, second version](interface/v2/index.png) | ![Today, third version](interface/captures/index.png) |
+| ![Decisions, second version](interface/v2/decisions.png) | ![Decisions, third version](interface/captures/decisions.png) |
+| ![One decision, second version](interface/v2/decision.png) | ![One decision, third version](interface/captures/decision.png) |
+
+The new pages, the first and the third with an example state filled in:
+
+| For you | Documents | One document |
+|---|---|---|
+| ![For you](interface/captures/for-you-answered.png) | ![Documents](interface/captures/documents.png) | ![One document](interface/captures/document-noted.png) |
+
+**What works, and how an answer reaches Claude.** The choices, the notes, the search fields and the folds work
+in a browser (`sketches/app.js`, hand-written). What the owner chooses or notes is kept in that browser and
+nowhere else. "Copy for Claude" writes it out as a short text; the owner pastes it into the conversation and
+Claude records each answer in the decision log. That is a sketch's way round a backend that does not exist. In
+the built suite an answer would be written where the suite reads it at the start of Claude's next turn, and
+shown as sent, picked up and answered (the requests list on Today). That part is not designed further; it
+belongs to the plan to build.
+
+**Where the questions come from.** `data/desk.json` holds Claude's wording of the waiting list as questions
+with choices, Claude's pick and its reason; a subject for each decision; and one line for each document. The
+builder refuses to build when an entry of the waiting list has no question, a decision has no subject, or a
+document under `docs/` is not listed. Nobody has checked the wording. By D25, three entries of the waiting
+list are shown as decided by Claude (the owner can disagree in a note) and two as coming up later.
+
+**Not tested.** Nobody has pressed the controls by hand. The two pictures with an example state are made by
+the page's own script pressing a choice, typing a note and keeping it, which shows that those paths run in
+Edge. Copying to the clipboard, clearing, taking Claude's picks and the search fields were not run.
 
 ## Who it is for, and what for
 

@@ -9,7 +9,6 @@ from pages_hub import can_take, question_of
 from pages_home import MODELS, YES_WORDS
 from pages_method import RUN_GLOSS
 from parts import (
-    NEW_QUESTION,
     act,
     acts,
     banner,
@@ -27,6 +26,8 @@ from parts import (
     idea_ref,
     lens,
     lenses_of,
+    NEW_QUESTION,
+    note_act,
     requests_card,
     stage,
     stepper,
@@ -157,7 +158,7 @@ def run_partway(records: Records) -> str:
         + can(
             "While a run is going",
             acts(
-                act("Note to Claude", "Read before the next step starts. A steer changes the steps still to come, never one that is written."),
+                note_act("Run 1 of the opening, part-way", "Read before the next step starts. A steer changes the steps still to come, never one that is written."),
                 act("Pause after this step", "The run stops when the step in hand ends, and waits for you. Nothing is lost."),
                 act("Stop the run", "The log is closed at the step in hand. The ideas made so far are kept and ranked."),
             )

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -112,6 +113,8 @@ class Records:
     asked: list[Row]
     experiments: list[Row]
     readings: Row
+    desk: Row
+    documents: list[Row]
 
     def idea(self, idea_id: str) -> Row:
         return next(one for one in self.ideas if one["id"] == idea_id)
@@ -162,13 +165,18 @@ class Records:
                 work.append(idea)
         return work, in_text, closed
 
-    def queue(self) -> list[Row]:
-        """Everything that waits for the owner, as one list. Only the first entry of the log's list is asked for now."""
-        items = []
-        for index, text in enumerate(self.waiting):
-            lead, _, rest = plain(text).partition(": ")
-            items.append({"lead": re.sub(r"\s*\([^()]*\)", "", lead), "detail": rest[:1].upper() + rest[1:], "now": index == 0})
-        return items
+    def asks(self, kind: str) -> list[Row]:
+        """The entries of the owner's desk of one kind: word (needs their word), decided, later or approved."""
+        return [ask for ask in self.desk["asks"] if ask["kind"] == kind]
+
+    def waiting_counts(self) -> tuple[int, int]:
+        """How many things need the owner's word now, and how many when they like."""
+        word = self.asks("word")
+        now = sum(1 for ask in word if ask.get("now"))
+        return now, len(word) - now
+
+    def topic_of(self, number: str) -> str:
+        return next(topic for topic, numbers in self.desk["topics"].items() if number in numbers)
 
     def checks_passing(self) -> int:
         return sum(1 for check in self.checks if self.results[check["id"]]["verdict"]["outcome"] == "pass")
@@ -213,6 +221,41 @@ def bullets(text: str) -> list[str]:
         elif line.startswith("  ") and items:
             items[-1] += " " + line.strip()
     return items
+
+
+def project_documents() -> list[str]:
+    """The documents under docs/ that a person might open: not a library entry, a critic's own report or a sketch."""
+    paths = sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / "docs").rglob("*.md"))
+    aside = re.compile(r"docs/(techniques/(?!README)|testing/critics/[^/]+/|design/interface/)")
+    return [path for path in paths if not aside.match(path)]
+
+
+def check_desk(desk: Row, waiting: list[str], decisions: list[tuple[str, str, str]]) -> None:
+    """The desk is Claude's wording of the records. Refuses to go on when the two have drifted apart."""
+    entries = [plain(text) for text in waiting]
+    starts = {plain(ask["from"]) for ask in desk["asks"]}
+    filed = [number for numbers in desk["topics"].values() for number in numbers]
+    listed = [doc["path"] for doc in desk["documents"]]
+    problems = [f"desk.json has no entry for the waiting list's: {text[:70]}" for text in entries if not any(text.startswith(start) for start in starts)]
+    problems += [f"desk.json names an entry the waiting list does not have: {start}" for start in sorted(starts) if not any(text.startswith(start) for text in entries)]
+    problems += [f"desk.json files {number} under {filed.count(number)} topics; it must be one" for number, _, _ in decisions if filed.count(number) != 1]
+    problems += [f"desk.json does not list the document {path}" for path in project_documents() if path not in listed]
+    problems += [f"desk.json lists a document that is not there: {path}" for path in listed if not (ROOT / path).is_file()]
+    if problems:
+        raise ValueError("\n".join(problems))
+
+
+def documents_of(desk: Row) -> list[Row]:
+    """Each listed document with its length and the day it last changed, read from the files and from git."""
+    log = subprocess.run(["git", "-C", str(ROOT), "log", "--format=@%cs", "--name-only", "--", "docs"], check=True, capture_output=True, text=True).stdout
+    changed: dict[str, str] = {}
+    day = ""
+    for line in log.splitlines():
+        if line.startswith("@"):
+            day = line[1:]
+        elif line:
+            changed.setdefault(line, day)
+    return [{**doc, "words": len((ROOT / doc["path"]).read_text(encoding="utf-8").split()), "changed": changed.get(doc["path"], "")} for doc in desk["documents"]]
 
 
 def decisions_of(text: str) -> list[tuple[str, str, str]]:
@@ -316,6 +359,8 @@ def load() -> Records:
     operators = sorted(
         {(code, name) for name, code in re.findall(r"\d\.\d\.\d ([^\n(]+?) \((CEO-L\d-\d\d)\)", manual)}
     )
+    desk = read_json(FROZEN / "desk.json")
+    check_desk(desk, bullets(section(decisions_text, "Waiting for the owner")), decisions_of(decisions_text))
     first_claims = sorted({found for row in first_sentences if len(row) > 2 for found in re.findall(r"S\d+", row[2])}, key=lambda name: int(name[1:]))
     return Records(
         ideas_meta={key: value for key, value in ideas_file.items() if key != "ideas"},
@@ -358,4 +403,6 @@ def load() -> Records:
         asked=asked_of(ROOT / "runs"),
         experiments=[read_json(path) for path in sorted((ROOT / "critic-lab/experiments").glob("*.json"))],
         readings=read_json(FROZEN / "readings.json"),
+        desk=desk,
+        documents=documents_of(desk),
     )

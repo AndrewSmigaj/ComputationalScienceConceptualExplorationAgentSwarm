@@ -8,7 +8,6 @@ from data import DEAD_END, LENSES, OWNERS_LENSES, STAGES, Records, Row, lens_key
 from pages_ideas import the_idea
 from pages_texts import points_table, stood
 from parts import (
-    SKETCHED_CLAIM,
     act,
     acts,
     can,
@@ -18,14 +17,18 @@ from parts import (
     done,
     e,
     flat,
+    flat_fold,
     head,
     hub_box,
     hub_line,
     idea_ref,
     lens,
     looker,
+    note_act,
+    OPENING_TITLE,
     raised_table,
     same,
+    SKETCHED_CLAIM,
     stage,
     stepper,
     table,
@@ -125,7 +128,7 @@ def summary(records: Records) -> str:
             f"<p><b>1. Post the answer</b> to the hub's question {claim_ref('b8327bb1efd7')} when the hub is back. You said yes on 30 Dec. "
             "Nothing is needed from you: Claude looks once at the start of each working session.</p>"
             "<p><b>2. After that, what to work on is yours to say.</b> Nobody is asking now: the work is on the suite itself, by your decision of 29 Dec. "
-            f'It is in <a href="index.html#waiting">your list</a> as “Which tasks to try next”. When you take it up, Claude would start with {idea_ref(first["id"])} '
+            f'It is on <a href="for-you.html#parked">For you</a> as “Which tasks to try next”, to come up when your pause ends. When you take it up, Claude would start with {idea_ref(first["id"])} '
             f'{e(first["title"])} <span class="dim">Next check: {e(first["next_check"])}</span></p>',
         )
         + card(
@@ -456,11 +459,11 @@ def feedback(records: Records) -> str:
         + flat("Points raised on the text", f"{len(records.points)} points; {stood(records.points)}", points_table(records.points[:4]),
                f'{len(records.points) - 4} more, each in full, on <a href="text.html#points">the text\'s page</a>')
         + '<div class="row c2 gap">'
-        + flat("Looks that found nothing", f"{sum(len(found) for found in quiet.values())} looks", nothing)
+        + flat_fold("Looks that found nothing", f"{sum(len(found) for found in quiet.values())} looks. Open to see which statements they were.", nothing)
         + '<div class="stack">'
         + card("From the hub", '<p class="dim">Nothing yet: the text is not posted. <a href="hub-reply.html">How a reply would look</a></p>')
-        + can("Leave a note", acts(act("Note to Claude", "About anything on this opening. It is answered here and listed under your requests.")))
+        + can("Leave a note", acts(note_act("The opening “" + OPENING_TITLE + "”", "About anything on this opening. It goes to Claude with your answers and is answered here.")))
         + "</div></div>"
-        + flat("Colleague round 1: what they suggested", "Fable 5.2 and Opus 5.5, shown the log and the ideas", suggestions,
+        + flat_fold("Colleague round 1: what they suggested", f"{len(records.colleagues['responses'])} suggestions by Fable 5.2 and Opus 5.5, who were shown the log and the ideas. Open to read them.", suggestions,
                f'<span class="off">{len(responses) - 6} more suggestions</span>')
     )
