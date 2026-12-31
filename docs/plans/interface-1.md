@@ -1,7 +1,8 @@
 # Plan: the interface, part 1 — the opening's pages, built, with your word reaching Claude
 
-Status: **a draft, waiting for the owner's approval.** Nothing in it is built. Written 2026-12-31 under the
-go-ahead of 13:10 (a sixth version, then this plan). On approval the run log is `docs/interface-1.md`.
+Status: **approved by the owner as written on 2026-12-31, 15:05 (D30).** The run log is
+`docs/interface-1.md`. Written 2026-12-31 under the go-ahead of 13:10 (a sixth version, then this plan).
+Below this line the text is as the owner approved it.
 
 **Changed 2026-12-31, 14:36 (D29, go-ahead of 14:11):** the owner said that the Exploration page's table of
 every technique against every domain does not fit how the search goes. Exploration and Ideas are drawn again

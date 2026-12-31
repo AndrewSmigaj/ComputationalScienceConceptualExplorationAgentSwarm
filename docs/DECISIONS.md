@@ -555,6 +555,46 @@ What follows from it (Claude's working-out, which carries no authority of the ow
   changed to match once the pages were drawn. Its steps 0 to 6 do not use the table.
 - D8 stands: the domains are the owner's. Claude adds none.
 
+### D30 — The plan to build the opening's pages is approved as written, with its five choices (2026-12-31)
+
+- **The decision.** The owner approved the plan `docs/plans/interface-1.md` as written. By the plan's own
+  words that decides its five choices:
+  1. The sketches are what is built for these pages: Exploration and Ideas as the seventh version draws
+     them, the opening's other pages as the sixth. Status: changed (approved, 2026-12-31).
+  2. The opening's pages, For you and the key come first. Decisions, Documents and Today are the next
+     plan; the hub's pages and the method's pages come after that.
+  3. What a press on a page counts for. A press that stops something counts from the press. Everything
+     else waits on For you until Send is pressed. A yes to a post, to an agent or to a question to another
+     model counts only when the owner next writes to Claude in the conversation, and never while Claude is
+     running alone.
+  4. The owner's notes and answers are kept on this computer, outside the repository. Claude writes each
+     decision into this log in plain words, as before.
+  5. One fresh critic agent, as Opus 5.5, goes through the built pages at the end (step 10), pressing the
+     controls, with the six tasks of the two looks. Its bar was set in the plan: all six tasks done with no
+     stall, and understanding, use and worth each at 7 of 10 or more. Claude's estimate for it is 300,000
+     to 600,000 tokens, an estimate and no limit of the owner's (D22).
+
+  Approved with it: the eight rows of the plan's table "What changes against the sketches" (changed
+  (approved, 2026-12-31)), and the word "cited" in the suite's rules for how a statement stands (step 1),
+  which is one of the six words of D21.
+- **Where it comes from.** The owner's message of 2026-12-31, 15:05, answering Claude's question whether
+  they approve the plan as it then stood. The question named the eleven steps, Exploration and Ideas as
+  drawn again, and the one agent as Opus 5.5 at the end with Claude's estimate.
+- **Claude's readings, open to correction.** (a) Claude recommended a look at the Exploration picture
+  first and does not know whether the owner opened it. The built pages are shown to them beside the
+  sketches (steps 5 and 9); what they ask to be changed then is a change to the design like any other.
+  (b) The approval covers the one critic of step 10, because the plan names it with its model, as the
+  owner's standing rule on agents asks. It covers no other agent and no second round. Claude says when it
+  starts it and reports what it took. (c) It covers no question to another model through the suite's
+  door; the plan has none. (d) The post of the second trial's text stays under its own go-ahead
+  (2026-12-30, 22:28). (e) How the filter from hundreds of ideas to a handful works is not decided by
+  this approval: the plan says its reasons are a proposal. It is on the waiting list.
+- **What it binds.** The run log `docs/interface-1.md` and every step of the plan; `.claude/testing.json`,
+  which names the run log. The sketches are kept as they stood at the approval, as the record of the
+  design (`docs/design/interface.md`).
+- **Why it was written down.** It turns the sketches into what is built, and it is the first approval of
+  a plan that names an agent.
+
 ## One-time go-aheads
 
 A yes for one action. It does not carry over to the next one.
@@ -584,38 +624,22 @@ A yes for one action. It does not carry over to the next one.
 | 2026-12-31, 12:31 | One fresh critic agent looks at the fifth version of the opening's pages, with the same tasks as the first look, so that the two can be set side by side. The owner said yes to Claude's question. Claude's working-out: as Opus 5.5 (a review of a design wants a strong model by the owner's standing rule); the brief is the first look's with four changes the changed pages made necessary (`docs/testing/critics/interface-sketches.md`, "A second look at the opening"); Claude's estimate before starting is about 220,000 to 280,000 tokens, an estimate and no limit of the owner's (D22). | A second agent or a further look; a question to another model through the suite's door; drawing a further version from its points; building any screen; a plan to build. | Used: one critic as Opus 5.5, 12:35 to 12:47, 266,545 tokens (Claude's estimate was 220,000 to 280,000). Understanding 6, use 7, worth 7 of 10 over 222 parts, where the first look had 5, 6 and 7; all six things were done. Claude answered each point; none is drawn. |
 | 2026-12-31, 13:10 | Claude draws a sixth version of the opening's pages from the second look's points, and then writes the plan to build the first pages, for the owner's approval. The owner said yes to Claude's question, which recommended exactly this with no further critic on still pictures. Claude's working-out: the points Claude answered "taken" are drawn, and the choices within them are Claude's as with the fifth version; every change is still "changed (waiting for a decision)" and is shown before and after; the plan is a draft until the owner approves it. | Any agent or critic (a further look included); a question to another model through the suite's door; building any screen before the plan is approved. | Done 2026-12-31, 13:48: the sixth version is drawn (13:41, commit ff2bd22) and the draft plan is `docs/plans/interface-1.md`. No agent, no question to another model, nothing built. The plan waits for the owner's approval. |
 | 2026-12-31, 14:11 | Claude draws the Exploration and Ideas pages again by D29 (a step as a starting point, a chain of techniques and, for a frame collision, its domains; the search as a tree; the count from ideas found down to candidates; what is untried as domains against domains and as lists; the Ideas page made for hundreds, with the filter as a stage that is seen), and then changes the draft plan's two steps for those pages to match. The owner said yes to Claude's question, which described exactly this. Claude's working-out: the choices within it are Claude's as with the fifth and sixth versions; every change is "changed (waiting for a decision)" and is shown before and after; the plan stays a draft until the owner approves it. | Any agent or critic; a question to another model through the suite's door; building any screen; approving the plan; a new domain (D8). | Done 2026-12-31, 14:36: the two pages are drawn as the seventh version, with two example pages at the size of hundreds, and the plan's steps 7 and 8 are changed to match. No agent, no question to another model, nothing built. The plan waits for the owner's approval. |
+| 2026-12-31, 15:05 | The plan `docs/plans/interface-1.md`, as written (D30): Claude builds the opening's pages, For you and the key in eleven steps, and at the end starts one critic agent as Opus 5.5 that presses through the built pages (Claude's estimate 300,000 to 600,000 tokens, an estimate and no limit of the owner's). The run log is `docs/interface-1.md`. | A second critic or a further round; any other agent; a question to another model through the suite's door; any post but the one of 2026-12-30, 22:28; taking a task; pages that are not in this plan; a new domain (D8). | Open: begun 2026-12-31, 15:07. |
 
 ## Waiting for the owner
 
-- **The design of the interface** (D26, D27): all of it is sketched, and four UI/UX critics have looked
-  twice. Round 0 gave the first version 6.1 of 10 on average; round 1 gave the third version 7.2, where 8 was
-  the bar set beforehand. The pages the owner asked for in D27 (For you, Documents) were judged the best of
-  the sketches. Claude answered each of round 1's 34 points and mended eight at once; 26 are open, and none
-  asks for a different approach. On what happens next the owner named a change first (D28, 2026-12-31,
-  10:10: domains are not lenses); Claude drew it as the fourth version and then went through the open
-  points: 20 mended, 4 in part, 1 left as answered. The owner said the fourth version is better and asked
-  for one more critic, on the opening's page, trying to understand and to use each part (2026-12-31, 11:05).
-  That critic judged 204 parts on 15 pages: understanding 5, use 6, worth 7 of 10; choosing one technique
-  with one domain and finding why an idea ranks where it does both stalled. Claude answered each point. The
-  owner said yes to a fifth version of the opening's pages and left its choices to Claude (2026-12-31,
-  11:38); it is drawn (12:19). The owner said yes to one fresh critic for it (12:31): understanding 6, use 7,
-  worth 7 of 10 over 222 parts, and both things that had stalled were done. Claude answered each point; none
-  was drawn then. The owner said yes to a sixth version from these points and then a plan to build
-  (2026-12-31, 13:10): the sixth version is drawn (13:41; no critic and not the owner has seen it) and the
-  draft plan is `docs/plans/interface-1.md`. Before answering on the plan the owner raised the Exploration
-  page (D29, 2026-12-31, 14:04) and asked for Claude's view; Claude's view is that its table of techniques
-  against domains goes. The owner said yes to drawing Exploration and Ideas again (14:11); they are drawn
-  as the seventh version (14:36; no critic and not the owner has seen it), and the plan's steps 7 and 8 are
-  changed to match. What the owner is still to say: whether they approve the plan, with its five choices (the
-  sketches as what is built; the opening's pages and For you first; what a press on a page counts for; their
-  own words kept outside the repository; one fresh critic on the built pages). Nothing is built. The sketches
-  to open are in
-  `docs/design/interface/sketches/` (start at `for-you.html`); the design is written down
-  (`docs/design/interface.md`), and so are both rounds (`docs/testing/critics/interface-sketches.md`).
+- **How hundreds of ideas are filtered down to a handful** (D29, D30): Claude's proposal is drawn on the
+  example page of Ideas (`docs/design/interface/captures/ideas-many.png`): an idea is set aside with one
+  of five reasons, the candidates stand above a line the owner can move, and the rest is grouped by its
+  reason. Two guesses of Claude's go with it: an idea that was set aside can still be the start of a step
+  (run 1 has one: the idea of step 2), and Claude filters first while other models look only at the
+  candidates. No run has made hundreds of ideas, so none of it is tried. The plan builds the record and
+  the page so that the reasons can change.
 - How ideas are stored, how a later question gets its yes, and the suite's name: three things left open from
   the first plan, none of them needed for the screens. The shape of the ideas record is a draft and is read
   unchanged for now (`tasks/<id>/ideas.json`). A question to another model gets its yes from the owner each
-  time, unless they give a standing one. The suite has no name yet.
+  time, unless they give a standing one. The suite has no name yet. The record of ideas gets its first
+  numbered version in step 7 of the plan `docs/plans/interface-1.md` (D30).
 - Whether another model looks at the statement S17 (noise and restrictions, checked by Claude alone on
   2026-12-30): Claude's view is that it needs a look only before it goes into a text for the hub, and it is
   in none.
@@ -627,9 +651,6 @@ A yes for one action. It does not carry over to the next one.
   the sources the hub's question asks for and tried a look that is shown that question. The three questions
   of its page are no longer put to the owner; Claude's own answers are in D25. What is done next is answered
   (the go-aheads of 2026-12-30, 22:28).
-- The word "cited" for a statement that only reports what an opened source says: a suggestion of Claude's,
-  waiting for a decision. The suite now words such a claim "idea only; known, with the source opened (a part
-  only)", which is true to its rules and reads badly. Not built; the sketches of the interface use the word.
 - What becomes of a colleague's suggestion that is taken: round 1's are recorded with Claude's answers
   (`tasks/475edf736ec8/colleagues/round-1.json`) and are in no list of ideas; how ideas are stored waits,
   above.

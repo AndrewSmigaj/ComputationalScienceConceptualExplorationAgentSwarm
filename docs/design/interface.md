@@ -1,5 +1,13 @@
 # The interface: all of it, sketched (seventh version)
 
+**Kept as it stood on 2026-12-31, 15:05,** when the owner approved the plan to build the opening's pages
+(D30, `docs/plans/interface-1.md`). From here on this page and the sketches are the record of the design
+that is being built; where they say that something waits for the owner or that nothing is approved, that
+was so at that time. The sketch builder reads the project's live records and refuses to build once its
+list of what waits for the owner (`data/desk.json`) no longer matches the decision log, so it is not run
+again unless a sketch has to change; then that list is brought up to date first. Pictures of the built
+pages go to `docs/screens/`.
+
 **State: sketched; Exploration and Ideas are in their seventh version, the opening's other pages in their sixth, the others in their fourth. Nothing of the interface is built.** Every page below is a hand-made
 sketch filled from the project's own records. The choices and the notes work in a browser; every other button
 is drawn and does nothing. It waits for the owner:
