@@ -31,28 +31,26 @@
 
 ## State
 
-Steps 0 to 3 are done and step 4 is built, in one commit; **no question has been asked**.
-The step tier passed at 14:58 (stamped 14:58:23).
-Six works are opened with 26 passages kept, all held by `suite sources`; four claims came from them (S13 to
-S16); the look `asker` is built with its tests. The D24 change of before the plan is committed as `6c8b07a`
-(not pushed yet).
+Steps 0 to 5 are done. Steps 0 to 4 are committed as `972e034` and pushed; step 5 is committed with this
+entry. **Ten questions were asked of Opus 5.5, all answered** (127,215 tokens); no other question is planned.
+The text is `tasks/475edf736ec8/hand-in/trial-2/text.txt` (1,997 characters) with `trace.md` and the owner's
+page `page.md` beside it. Nothing is posted, no task is taken, no agent was used.
 
 ## In flight
 
-1. When the step tier passes: commit steps 0 to 4 by name in one commit (each commit waits in the queue for
-   its own type check, so the steps are not committed one by one), push, tick 0 to 3.
-2. Then the first batch of questions, the experiment `hand-in-trial-2` (six questions to Opus 5.5: `asker` on
-   the lab's text T-1, `scope` on S13, S14, S15, `attack` and `scope` on S16), as one background run that
-   stops at the first failure, each through `mlock heavy`:
-   `for i in 1 2 3 4 5 6; do mlock heavy --why "pnp: question to Opus 5.5" -- python3 tools/devenv.py run
-   suite experiment hand-in-trial-2 --ask-next --yes hand-in-trial-2 || break; done`.
-   The first is measured (tokens, time) and written here. All answers are read together.
-3. Then step 5: every point tested, the claims repaired, the text written in
-   `tasks/475edf736ec8/hand-in/trial-2/text.txt` (a draft of its outline is in the entry of 14:55 below), its
-   numbers declared, and a second experiment `hand-in-trial-2-text` with `reader` and `asker` on it
-   (`asker` with `--answers hand-in/question.txt`).
-4. One-off scripts of this trial are in the session's scratchpad and are not kept; `write_refs.py` there
-   has the authors' full names and must not be run again as it is (see the entry of 14:55).
+1. Step 6: the page for the owner is written (`tasks/475edf736ec8/hand-in/trial-2/page.md`). What is left:
+   the plan tier (`MLOCK_LIGHT=1 python3 tools/verify.py --tier plan`, in the background; it waits for this
+   computer's turn), then the report `docs/testing/reports/hand-in-trial-2.md` with what ran and what was
+   not tested, the go-ahead's row and the waiting list in `docs/DECISIONS.md`, the last tick, a commit and a
+   push.
+2. To say in the report: `tools/papertext.py` has no test; what a page shows where a copy's text lost it is
+   read by eye and held by no machine; `suite sources` is tested in-process; one lab text is a first look
+   and no rate; the look `asker` is not shown what the task says its answer is for; the status the suite
+   works out for a claim that only reports a source reads "idea only; known, with the source opened (a
+   part only)" (a suggestion for the owner: a word "cited" there); the plan's wording had `asker` also give
+   what the reader gives, and it was built as a look of its own; steps 0 to 4 and steps 5 and 6 were each
+   one commit; the session met the subscription's usage limit once, after the last question, and went on
+   when the owner said so.
 
 ## Checklist
 
@@ -60,8 +58,8 @@ S16); the look `asker` is built with its tests. The D24 change of before the pla
 - [x] 1. Source records: `references.json`, the link from evidence, `suite sources`, passages in `scope`'s view
 - [x] 2. Find and open the sources
 - [x] 3. Claims from the sources
-- [ ] 4. The look `asker`, and its two questions
-- [ ] 5. The text brought up to date, and its looks
+- [x] 4. The look `asker`, and its two questions
+- [x] 5. The text brought up to date, and its looks
 - [ ] 6. The owner's page, the report, the plan tier
 
 ## Entries
@@ -153,4 +151,152 @@ fast tests: 761 of them, 64 s). Before the commit Claude held S13, S15 and S16 o
 passages and made them exact in four places (a word the passage does not have; a theorem given in its own
 notation; how the noise is defined, with two more passages kept, 26 in all; the cases of step 3 of S16
 spelt out). Steps 0 to 4 are one commit, because each commit waits in this computer's queue for its own
+type check.
+
+### 2026-12-30 15:12 — the first batch: six questions to Opus 5.5, all answered; the text written
+
+**The questions.** The experiment `hand-in-trial-2`, asked one after another from 15:00:23 to 15:05:49, each
+through `mlock heavy`. None failed, none was declined, none was cut off: 0 errors in 6 (D24 asks for the
+figures on errors; these are they).
+
+| # | Look | On | Tokens read | written | Seconds | It says |
+|---|---|---|---|---|---|---|
+| 1 | `asker` | the lab text T-1 | 3,314 | 6,019 | 57.5 | answers part of the question; four of five things asked for not given in full |
+| 2 | `scope` | S13 | 4,245 | 2,930 | 27.0 | covered, nothing beyond the passages |
+| 3 | `scope` | S14 | 3,265 | 1,359 | 15.2 | covered |
+| 4 | `scope` | S15 | 5,827 | 6,592 | 67.4 | covered |
+| 5 | `attack` | S16 | 4,253 | 8,912 | 74.8 | sound; every step worked again; weakest step 3, no objection |
+| 6 | `scope` | S16 | 5,052 | 8,660 | 78.3 | covered |
+
+**The measurement D24 asks for** (the first question at the new setting, Opus 5.5 at the thinking setting
+Claude runs at): 9,333 tokens and 57.5 s. The six together: 60,428 tokens (25,956 read, 34,472 written),
+320 s of answering, 5 min 26 s by the clock. That is about 10,100 tokens a question.
+
+**T-1 against what was written down beforehand** (`critic-lab/keys/README.md`, 14:51), read by hand:
+
+| Asked for | Written beforehand | The look says | |
+|---|---|---|---|
+| 1. the map | yes | yes | as written |
+| 2. the limit exponent | yes, or partly | partly: the critical point is never named, the derivation is a sketch | as written |
+| 3. the read-once MAJ3 tree | no, or partly | partly: the tree is never named, nothing is worked out for it | as written |
+| 4. Hastad's Gamma = 2 | no | **partly** | not as written |
+| 5. sources | no | no | as written |
+
+By the rule written beforehand the look **has not caught it in full**: the rule wanted "no" for the fourth
+and the look says "partly". What it writes there is what the key says is missing: the author is never
+named, the 2 is held against the small-k values and not against the limit exponent, and nothing says how an
+exponent above 2 fits the known bound. It lists the same again under what answers another question. So the
+grade is milder than the key and the content is the key's. The lab text's part 3 is listed as beside the
+question, as expected. Claude's reading, for the report: what this look is good for is the list of things
+not given in full, and on that list it has four of the key's four; its words "partly" and "no" are not
+firm enough to count on by themselves. It also puts remarks on how well a thing is supported under
+"lacking" where it says "yes" (the map: argued by hand, not proved). One item is a first look and no rate.
+
+**The claims from the sources.** No objection to S13, S14, S15 or S16. Three remarks, none of which says a
+claim goes beyond its evidence, and none changes a claim:
+
+| Remark | On | Taken? |
+|---|---|---|
+| The definition of L leaves out the source's "fan-in at most 2" | S13 | No: the count of leaves is the same, as the look says itself |
+| The two o(1) of Proposition 8 are written without the subscripts the source has | S15 | No: the look says this strengthens nothing, the kept passage beside the claim has the exact form, and the text does not use the proposition |
+| Step 9 states lambda > 1 and part (d) states no condition on lambda | S16 | No: the identity holds for every lambda > 0 and the given bound forces lambda >= 4, as the look says itself |
+
+Since no claim changed after its look, no claim is looked at again.
+
+**The text.** `tasks/475edf736ec8/hand-in/trial-2/text.txt`, 1,999 characters, five parts in the order of the
+question: the map; the limit exponent, with how "near the critical point" is read; the read-once MAJ3 tree
+with the known value; Hastad's 2 with the sources and the bounds for the function itself; the small-k
+values. Its numbers are declared in `findings/hand-in-trial-2.sources.json` and `suite numbers` passes (13
+decimals, every one with its source). What the lab text taught was used: the text names the critical point,
+names the tree, holds the 2 against the limit exponent and cites.
+
+**What the second batch is expected to say, written before it is asked.** The experiment
+`hand-in-trial-2-text`: `reader` on the text alone, and `asker` on the text with the question of the hub.
+- `asker`: the map yes; the limit exponent **partly** (the text gives the value and says "argued", and the
+  derivation is not in it: there is no room in 2,000 characters); the read-once tree yes or partly; the
+  comparison with Hastad yes or partly; sources yes, or partly because the text gives no year for Hastad
+  and cites the known value for noise and none for restrictions of that tree. Part 5 of the text is
+  expected under what was not asked for, because the look is not shown what the task says its answer is
+  for.
+- `reader`: places that read two ways are expected at "sensitive to noise" (not defined in the text), at A
+  and B, at "tight", and at "s"; the text is denser than the first trial's, so more of them than the 13 to
+  16 a reader listed then would be no surprise.
+
+### 2026-12-30 15:22 — the second batch read; the text repaired; the last look written down before it is asked
+
+**The second batch** (`hand-in-trial-2-text`, 15:12:37 to 15:16:29): both answered, none declined.
+
+| Look | Tokens read | written | Seconds | It says |
+|---|---|---|---|---|
+| `reader`, the text alone | 3,087 | 18,607 | 157.1 | 25 claims taken from the text; 18 places that read two ways; 17 things unexplained |
+| `asker`, the text and the hub's question | 3,398 | 7,792 | 73.4 | the map, the read-once tree and the comparison with Hastad: given. The limit exponent: partly (stated, not derived). The sources: partly (two without a title; none for a known value under restrictions for that tree; two works named and not opened) |
+
+Against what was written beforehand (the entry of 15:12): the `asker` came out as written in all five, and
+listed part 5 under what was not asked for, as expected. The `reader` listed 18 places where 13 to 16 were
+listed in the first trial, as expected of a denser text; of the four places named beforehand it listed
+three ("tight", A and B, and the noise sentence, for which function it speaks of) and not the fourth (the
+letter s).
+
+**The best point** was the reader's: on the scale the text uses, 5^k p^g is exactly x^g, so "the ratio tends
+to a limit" says only that e_k tends to a positive number. That is true and it is the whole argument; the
+text now gives it in that order.
+
+**The repair.** Twenty points, each held against the claims first: `tasks/475edf736ec8/hand-in/trial-2/trace.md`,
+second table. Sixteen changed the text, four did not (three for room or because the text already says it,
+one because no source says more). None showed an error of fact. The text is 1,997 characters.
+
+**It does not all fit.** With a line of derivation and the titles of the sources there was no room left for
+everything the claims hold. Cut from the text and kept in the claims: the lower half of the bound for the
+function itself; the later, sharper statements of the exponent 2; the known value for read-once de Morgan
+formulas; the names of the works not opened (which answer 3 of D21 keeps out of a text anyway). Claude's
+choice of what stays, by what the hub's question asks for: the five things asked, then the one known value
+that matches a number of ours (the noise exponent), then the bound against the smallest formula in its
+upper half. A suggestion for the owner, in the report: what was cut is enough for a second short text.
+
+**Found while repairing, and not claimed anywhere:** noise of rate d on a uniform input is a random
+restriction with p = 2d whose free variables are filled twice independently, so the chance that the function
+differs at the two inputs is at most q_k at p = 2d. If that holds up it turns "noise, not restrictions"
+into a link between the two. It is an idea for a later run, not a claim, and not in the text.
+
+**The last look, written down before it is asked** (`hand-in-trial-2-last`: `reader` and `asker` on the
+repaired text). Expected of `asker`: the map, the tree and Hastad given; the limit exponent "partly" again,
+or "yes" (the lab text had a line of reason and was graded "partly" for it); the sources "partly" again
+(nothing under restrictions for the tree), or "yes". Expected of `reader`: fewer places than 18, and among
+them still the two of point 16 that were left for room. A point that shows an error of fact stops the text;
+a point of wording is judged by Claude, and the page for the owner says which were left.
+
+### 2026-12-30 16:36 — the last look read; step 5 done
+
+**The last look** (`hand-in-trial-2-last`, 15:22:43 to 15:26:51, on the repaired text): both answered.
+
+| Look | Tokens read | written | Seconds | It says |
+|---|---|---|---|---|
+| `reader`, the text alone | 3,075 | 16,159 | 137.6 | 24 claims, all ours; 19 places that read two ways; 14 things unexplained |
+| `asker`, the text and the hub's question | 3,386 | 11,283 | 106.5 | "answers it": the map, the limit exponent, the tree and the comparison with Hastad given; the sources in part |
+
+Against what was written beforehand (the entry of 15:22): the `asker` as written (the limit exponent went
+from "partly" to "yes", the sources stayed "partly": no year for one paper, no venue for another, and nothing
+found for that tree under restrictions). The `reader` **not** as written: 19 places where fewer than 18 were
+expected. The two left for room are among them. None of the 19 is an error of fact; most are the price of
+2,000 characters (what a symbol of the question means, where the Lean file is, what a paper proves).
+
+**One thing changed after it.** The reader took "that scale is p = x n^-a" for a bare assertion: its word,
+"[argued]", stood before the sentence and not behind it. The word was moved; the text is the same length and
+says the same. Nothing else changed, and the text was not looked at again.
+
+**What the trial took in questions:** ten, all to Opus 5.5 at the thinking setting Claude runs at: 127,215
+tokens (38,902 read, 88,313 written), 795 s of answering. None failed, was declined, was cut off or was
+asked twice; each run is clean by its own record (it read what the question holds and no more). Claude's estimate before: 6 to 9 questions and 100,000 to 250,000
+tokens. By stage: the claims from the sources 51,095 (five questions); the look `asker` on the lab's text
+9,333; the first cut of the text 32,884 (two); the last look 33,903 (two).
+
+**The usage limit.** After the last question was answered, and while the records were being written, the
+session met the subscription's usage limit and stopped (about 15:30). The owner said to go on, and it went
+on at 16:34. No question to another model was waiting, and none was asked again.
+
+**Step 5's guards.** The test that traces every number of the real texts now holds the new text too (13
+decimals; its numbers rest on the checks `mk`, `sources-bridge` and `yardstick-by-depth`). A new guard,
+`tests/critics/test_hand_in_trial_2.py`, holds the three experiments against the plan's order and the
+records, and that the hub's question is in what `asker` is shown and not in what `reader` is. Steps 5 and 6
+are verified together by the plan tier, because each commit waits in this computer's queue for its own
 type check.

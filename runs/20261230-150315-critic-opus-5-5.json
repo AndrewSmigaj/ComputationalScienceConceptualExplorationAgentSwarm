@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "id": "20261230-150315-critic-opus-5-5",
+  "at": "2026-12-30T15:03:15-08:00",
+  "status": "answered",
+  "question": {
+    "role": "critic",
+    "model": "opus-5-5",
+    "purpose": "The recipe 'attack' (find the weakest step of the proof and say how a program could settle it). About S16 of tasks/475edf736ec8. Question 5 of the experiment 'hand-in-trial-2'.",
+    "system": "You check one mathematical claim and its proof. You have nothing to compute with and nothing to look anything up in: work by reasoning alone. You are not told whether the proof is sound: it may be, and it may not. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+    "prompt": "THE CLAIM\nM_0 is one variable and M_(k+1) = (A and B) or (C and (A or B)), with A, B and C three copies of M_k on separate variables; f_k is the function M_k computes, on n = 3^k variables. A random restriction with parameter p leaves each variable free with probability p and otherwise fixes it to 0 or to 1 by a fair coin, independently; constants are then propagated through M_k (x and 1 = x, x and 0 = 0, x or 0 = x, x or 1 = 1) and nothing else is simplified. L(f) is the least number of leaves of a formula over AND, OR and NOT that computes f, counted as 0 for a constant function. Q(q) = q(3 - q^2)/2, D(q) = (3 + 8q - q^2)/2, q_0 = p, q_(j+1) = Q(q_j), e_k = p * D(q_0) * ... * D(q_(k-1)). Two things are taken as given, each a claim of its own: the one-level map (the probability that what is left of M_k is not a constant is q_k, and the expected number of leaves left is e_k), and the bound L(f_k) >= 4^k of Laplante, Lee and Szegedy. Then: (a) ln 3 / ln 1.5 = 1 / alpha for alpha = 1 - ln 2 / ln 3, and (2/3)^k = n^(-alpha); so the scale p = x * (2/3)^k is p = x * n^(-alpha). (b) For every restriction, what is left of M_k is a constant exactly when the restricted function is constant; so q_k <= E[L(f_k restricted)] <= e_k. (c) For 0 < x <= 1, every k >= 1 and p = x * (2/3)^k: (11/15) x <= q_k <= x and x <= e_k <= x * exp(16x/3); so E[L(f_k restricted)] lies between (11/15) x and x * exp(16x/3). (d) With g = ln 5 / ln 1.5 = 3.9694 and g4 = ln 4 / ln 1.5 = 3.4190, for the same x, k and p: (11/15) * x^(1 - g) * p^g <= E[L(f_k restricted)] / L(f_k) <= exp(16x/3) * x^(1 - g4) * p^g4; and if L(f_k) = lambda^k then the ratio lies between (11/15) * x^(1 - c) * p^c and exp(16x/3) * x^(1 - c) * p^c with c = ln(lambda) / ln 1.5. What this does not say: anything about p off this scale, or about x above 1; what L(f_k) is; or that noise and random restrictions are the same thing: (a) is an identity between two numbers.\n\nITS PROOF\nStep 1. (a). 1 - ln 2 / ln 3 = (ln 3 - ln 2) / ln 3 = ln 1.5 / ln 3, whose inverse is ln 3 / ln 1.5. And n^(-alpha) = exp(-alpha * k * ln 3) = exp(-k * ln 1.5) = (2/3)^k.\nStep 2. A function without NOT that is not constant is 0 when all its variables are 0 and 1 when all are 1, because its value lies between those two. A restriction of f_k is again a function without NOT.\nStep 3. (b), by induction on k: what is left of M_k is the constant c exactly when the restricted function is the constant c, and otherwise what is left is a formula for a function that is not constant. For k = 0 the variable is either fixed or free. For k + 1, constant propagation never changes the function, so what is left computes the majority of the three restricted subfunctions a, b, c, which are on separate variables. By induction each of A, B, C is left as a constant exactly when its function is constant. There are four cases. Two of them are left as the same constant (whatever the third is): the rules give that constant, and the majority is that constant. Exactly two are left as constants, and these differ: the rules give the third formula, which is live, and the majority is the third function, not constant by induction. Exactly one is left as a constant: what the rules leave holds no constant any more, so no rule turns it into one, and it computes the AND (the constant was 0) or the OR (the constant was 1) of the other two functions; by step 2 the AND or OR of two functions on separate variables, neither constant, is 0 at all zeros and 1 at all ones, so it is not constant. None is left as a constant: no rule applies at this gate, and by step 2 the majority of a, b, c is 0 at all zeros and 1 at all ones.\nStep 4. L of a function that is not constant is at least 1 and L of a constant is 0, so E[L(f_k restricted)] >= P[the restricted function is not constant], which by step 3 and the one-level map is q_k. What is left of M_k is a formula over AND and OR for the restricted function (or a constant, with no leaves), so L(f_k restricted) is at most the number of leaves left, whose expectation is e_k by the one-level map.\nStep 5. Q(q) = (3/2) q (1 - q^2/3) <= (3/2) q for 0 <= q <= 1. So q_j <= (3/2)^j p = x (2/3)^(k - j) for j = 0, ..., k; in particular q_k <= x, and every q_j <= x <= 1.\nStep 6. q_k = (3/2)^k p * product over j < k of (1 - q_j^2/3) = x * product over j < k of (1 - q_j^2/3). A product of factors 1 - a_j with every a_j in [0, 1] is at least 1 - (the sum of the a_j). By step 5 the sum of q_j^2 over j < k is at most x^2 * ((4/9) + (4/9)^2 + ...) = (4/5) x^2. So q_k >= x (1 - (4/15) x^2) >= (11/15) x for x <= 1.\nStep 7. D(q) = (3/2) (1 + (8q - q^2)/3). For 0 <= q <= 1, 0 <= (8q - q^2)/3 <= 8q/3, so 3/2 <= D(q) <= (3/2) exp(8q/3). So e_k = p (3/2)^k * product over j < k of D(q_j)/(3/2) lies between x and x * exp((8/3) * the sum of q_j over j < k). By step 5 that sum is at most x ((2/3) + (2/3)^2 + ...) = 2x. So x <= e_k <= x exp(16x/3).\nStep 8. (c) is steps 4, 6 and 7 together.\nStep 9. (d). p = x (2/3)^k gives (3/2)^k = x/p, so lambda^k = (x/p)^(ln(lambda)/ln 1.5) for every lambda > 1. M_k is a formula for f_k with 5^k leaves, so L(f_k) <= 5^k = (x/p)^g, and by (c) the ratio is at least (11/15) x (p/x)^g = (11/15) x^(1 - g) p^g. With L(f_k) >= 4^k = (x/p)^g4, by (c) the ratio is at most x exp(16x/3) (p/x)^g4 = exp(16x/3) x^(1 - g4) p^g4. The case L(f_k) = lambda^k is the same computation with c in place of g and g4.\n\nAttack the proof.\n\n1. Find its weakest step: the one that is wrong, or that does not follow from the steps before it and from what the claim grants, or that uses something the claim does not grant. Rework every calculation yourself; do not take one on trust. If a mistake is made in one step and carried on by later ones, name the step where it is made.\n2. Say exactly what is wrong with that step or missing from it, so that someone else can check what you say.\n3. Put your objection as a test that a short computer program could settle, with the values written out (for example: \"for n = 3 the left side is 7 and the right side is 8\"). If you have a counterexample to the step or to the claim itself, give it in full.\n\nIf after a real attempt every step holds, say so. An objection you cannot make exact is worth nothing here, so do not invent one.\n\nReply with one JSON object with these fields:\n\"working\": your own working, as short as it can be and still be checked.\n\"verdict\": \"wrong\" if a step or the claim is false; \"gap\" if a step is not justified as it is written, though it may be true; \"sound\" if every step holds.\n\"weakest_step\": the number of the weakest step, also when your verdict is \"sound\".\n\"objection\": what is wrong or missing; an empty string when your verdict is \"sound\".\n\"test\": the test a program could run to settle it; an empty string when you have none.\n\"counterexample\": the counterexample with its values; an empty string when you have none.\n",
+    "effort": "xhigh",
+    "max_output_tokens": 128000,
+    "answer_schema": {
+      "additionalProperties": false,
+      "description": "What the critic gives back.",
+      "properties": {
+        "working": {
+          "title": "Working",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "wrong",
+            "gap",
+            "sound"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "weakest_step": {
+          "title": "Weakest Step",
+          "type": "integer"
+        },
+        "objection": {
+          "title": "Objection",
+          "type": "string"
+        },
+        "test": {
+          "title": "Test",
+          "type": "string"
+        },
+        "counterexample": {
+          "title": "Counterexample",
+          "type": "string"
+        }
+      },
+      "required": [
+        "working",
+        "verdict",
+        "weakest_step",
+        "objection",
+        "test",
+        "counterexample"
+      ],
+      "title": "Reply",
+      "type": "object"
+    }
+  },
+  "model_name": "claude-opus-5-5",
+  "yes": "hand-in-trial-2",
+  "estimate": 132857,
+  "answer": {
+    "text": "{\"working\":\"Formula check: (a∧b)∨(c∧(a∨b)) = maj(a,b,c). M_(k+1) contains 2 copies of A, 2 of B and 1 of C, so M_k has 5^k leaves. I re-derived the granted one-level map as a cross-check. Each subformula is live with probability q and is 0 or 1 with probability (1-q)/2 each. P[majority live] = q^3 + 3q^2(1-q) + 3q(1-q)^2/2 = q(3-q^2)/2 = Q. Expected surviving copies: of A given A live, 2q^2 + 5q(1-q)/2 + (1-q)^2/2 = (1+3q)/2; the same for B; of C given C live, q^2 + 2q(1-q) + (1-q)^2/2 = (1+2q-q^2)/2. Total (3+8q-q^2)/2 = D.\\nStep 1: 1 - ln2/ln3 = ln1.5/ln3, and 3^(-k·alpha) = e^(-k ln1.5) = (2/3)^k. Holds.\\nStep 2: a monotone f has f(0) <= f(x) <= f(1). Holds.\\nStep 3: I checked every case by hand. A=B=0 gives 0. B=C=1 gives A∨1 = 1. A=0,B=1 gives C. A=0,C=1 gives B. A=1,C=0 gives B. A=0 gives C∧B. A=1 gives B∨C. C=0 gives A∧B. C=1 gives (A∧B)∨(A∨B), which computes a∨b. Any three constants include two equal ones, so the cases are exhaustive. Once propagation finishes, the result is either a constant or contains no constant. Holds.\\nStep 4: L >= 1 on a non-constant function, and L <= the number of leaves left. Holds.\\nStep 5: Q(q) = 1.5q(1-q^2/3) <= 1.5q, so q_j <= x(2/3)^(k-j). Holds.\\nStep 6: q_k = x·∏(1-q_j^2/3), with each a_j <= 1/3. Σ q_j^2 <= x^2·(4/9)/(5/9) = 4x^2/5, so q_k >= x(1-4x^2/15) >= 11x/15. Holds.\\nStep 7: 0 <= (8q-q^2)/3 <= 8q/3 and 1+y <= e^y. Σ_{j<k} q_j <= x·Σ_{m>=1}(2/3)^m = 2x, so x <= e_k <= x·e^(16x/3). Holds.\\nStep 9: (3/2)^k = x/p, so λ^k = (x/p)^(ln λ/ln1.5). Then (11/15)x/5^k = (11/15)x^(1-g)p^g and x·e^(16x/3)/4^k = e^(16x/3)·x^(1-g4)·p^g4. Numerically g = 1.609438/0.405465 = 3.96936 and g4 = 1.386294/0.405465 = 3.41902. Holds.\",\"verdict\":\"sound\",\"weakest_step\":3,\"objection\":\"\",\"test\":\"\",\"counterexample\":\"\"}",
+    "structured": {
+      "working": "Formula check: (a∧b)∨(c∧(a∨b)) = maj(a,b,c). M_(k+1) contains 2 copies of A, 2 of B and 1 of C, so M_k has 5^k leaves. I re-derived the granted one-level map as a cross-check. Each subformula is live with probability q and is 0 or 1 with probability (1-q)/2 each. P[majority live] = q^3 + 3q^2(1-q) + 3q(1-q)^2/2 = q(3-q^2)/2 = Q. Expected surviving copies: of A given A live, 2q^2 + 5q(1-q)/2 + (1-q)^2/2 = (1+3q)/2; the same for B; of C given C live, q^2 + 2q(1-q) + (1-q)^2/2 = (1+2q-q^2)/2. Total (3+8q-q^2)/2 = D.\nStep 1: 1 - ln2/ln3 = ln1.5/ln3, and 3^(-k·alpha) = e^(-k ln1.5) = (2/3)^k. Holds.\nStep 2: a monotone f has f(0) <= f(x) <= f(1). Holds.\nStep 3: I checked every case by hand. A=B=0 gives 0. B=C=1 gives A∨1 = 1. A=0,B=1 gives C. A=0,C=1 gives B. A=1,C=0 gives B. A=0 gives C∧B. A=1 gives B∨C. C=0 gives A∧B. C=1 gives (A∧B)∨(A∨B), which computes a∨b. Any three constants include two equal ones, so the cases are exhaustive. Once propagation finishes, the result is either a constant or contains no constant. Holds.\nStep 4: L >= 1 on a non-constant function, and L <= the number of leaves left. Holds.\nStep 5: Q(q) = 1.5q(1-q^2/3) <= 1.5q, so q_j <= x(2/3)^(k-j). Holds.\nStep 6: q_k = x·∏(1-q_j^2/3), with each a_j <= 1/3. Σ q_j^2 <= x^2·(4/9)/(5/9) = 4x^2/5, so q_k >= x(1-4x^2/15) >= 11x/15. Holds.\nStep 7: 0 <= (8q-q^2)/3 <= 8q/3 and 1+y <= e^y. Σ_{j<k} q_j <= x·Σ_{m>=1}(2/3)^m = 2x, so x <= e_k <= x·e^(16x/3). Holds.\nStep 9: (3/2)^k = x/p, so λ^k = (x/p)^(ln λ/ln1.5). Then (11/15)x/5^k = (11/15)x^(1-g)p^g and x·e^(16x/3)/4^k = e^(16x/3)·x^(1-g4)·p^g4. Numerically g = 1.609438/0.405465 = 3.96936 and g4 = 1.386294/0.405465 = 3.41902. Holds.",
+      "verdict": "sound",
+      "weakest_step": 3,
+      "objection": "",
+      "test": "",
+      "counterexample": ""
+    },
+    "start": {
+      "model": "claude-opus-5-5",
+      "tools": [
+        "StructuredOutput"
+      ],
+      "mcp_servers": [],
+      "skills": [],
+      "commands": [],
+      "agents": [
+        "claude",
+        "Explore",
+        "general-purpose",
+        "Plan",
+        "web-fetch"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-flag-gate",
+        "cc-plugin-flag",
+        "cc-plugin-verbs"
+      ],
+      "key_source": "none",
+      "carrier_version": "2.1.358"
+    },
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "usage": {
+      "input": 2,
+      "cache_write": 4251,
+      "cache_read": 0,
+      "output": 8912,
+      "estimated": false
+    },
+    "cost_usd": 0.212256,
+    "seconds": 74.8,
+    "error": "",
+    "declined": "",
+    "launch": {
+      "argv": [
+        "/home/[private]/.local/bin/claude",
+        "-p",
+        "--model",
+        "claude-opus-5-5",
+        "--system-prompt",
+        "You check one mathematical claim and its proof. You have nothing to compute with and nothing to look anything up in: work by reasoning alone. You are not told whether the proof is sound: it may be, and it may not. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+        "--tools",
+        "",
+        "--strict-mcp-config",
+        "--safe-mode",
+        "--restricted",
+        "--disable-slash-commands",
+        "--no-session-persistence",
+        "--effort",
+        "xhigh",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--json-schema",
+        "{\"additionalProperties\": false, \"description\": \"What the critic gives back.\", \"properties\": {\"counterexample\": {\"title\": \"Counterexample\", \"type\": \"string\"}, \"objection\": {\"title\": \"Objection\", \"type\": \"string\"}, \"test\": {\"title\": \"Test\", \"type\": \"string\"}, \"verdict\": {\"enum\": [\"wrong\", \"gap\", \"sound\"], \"title\": \"Verdict\", \"type\": \"string\"}, \"weakest_step\": {\"title\": \"Weakest Step\", \"type\": \"integer\"}, \"working\": {\"title\": \"Working\", \"type\": \"string\"}}, \"required\": [\"working\", \"verdict\", \"weakest_step\", \"objection\", \"test\", \"counterexample\"], \"title\": \"Reply\", \"type\": \"object\"}"
+      ],
+      "env": {
+        "HOME": "/home/[private]",
+        "PATH": "/usr/local/bin:/usr/bin:/bin",
+        "LANG": "C.UTF-8",
+        "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "128000",
+        "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+        "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+        "CLAUDE_CODE_NO_MODEL_FALLBACK": "1",
+        "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
+        "DISABLE_AUTOUPDATER": "1"
+      },
+      "cwd": "/tmp/suite-clean-room",
+      "stdin": "THE CLAIM\nM_0 is one variable and M_(k+1) = (A and B) or (C and (A or B)), with A, B and C three copies of M_k on separate variables; f_k is the function M_k computes, on n = 3^k variables. A random restriction with parameter p leaves each variable free with probability p and otherwise fixes it to 0 or to 1 by a fair coin, independently; constants are then propagated through M_k (x and 1 = x, x and 0 = 0, x or 0 = x, x or 1 = 1) and nothing else is simplified. L(f) is the least number of leaves of a formula over AND, OR and NOT that computes f, counted as 0 for a constant function. Q(q) = q(3 - q^2)/2, D(q) = (3 + 8q - q^2)/2, q_0 = p, q_(j+1) = Q(q_j), e_k = p * D(q_0) * ... * D(q_(k-1)). Two things are taken as given, each a claim of its own: the one-level map (the probability that what is left of M_k is not a constant is q_k, and the expected number of leaves left is e_k), and the bound L(f_k) >= 4^k of Laplante, Lee and Szegedy. Then: (a) ln 3 / ln 1.5 = 1 / alpha for alpha = 1 - ln 2 / ln 3, and (2/3)^k = n^(-alpha); so the scale p = x * (2/3)^k is p = x * n^(-alpha). (b) For every restriction, what is left of M_k is a constant exactly when the restricted function is constant; so q_k <= E[L(f_k restricted)] <= e_k. (c) For 0 < x <= 1, every k >= 1 and p = x * (2/3)^k: (11/15) x <= q_k <= x and x <= e_k <= x * exp(16x/3); so E[L(f_k restricted)] lies between (11/15) x and x * exp(16x/3). (d) With g = ln 5 / ln 1.5 = 3.9694 and g4 = ln 4 / ln 1.5 = 3.4190, for the same x, k and p: (11/15) * x^(1 - g) * p^g <= E[L(f_k restricted)] / L(f_k) <= exp(16x/3) * x^(1 - g4) * p^g4; and if L(f_k) = lambda^k then the ratio lies between (11/15) * x^(1 - c) * p^c and exp(16x/3) * x^(1 - c) * p^c with c = ln(lambda) / ln 1.5. What this does not say: anything about p off this scale, or about x above 1; what L(f_k) is; or that noise and random restrictions are the same thing: (a) is an identity between two numbers.\n\nITS PROOF\nStep 1. (a). 1 - ln 2 / ln 3 = (ln 3 - ln 2) / ln 3 = ln 1.5 / ln 3, whose inverse is ln 3 / ln 1.5. And n^(-alpha) = exp(-alpha * k * ln 3) = exp(-k * ln 1.5) = (2/3)^k.\nStep 2. A function without NOT that is not constant is 0 when all its variables are 0 and 1 when all are 1, because its value lies between those two. A restriction of f_k is again a function without NOT.\nStep 3. (b), by induction on k: what is left of M_k is the constant c exactly when the restricted function is the constant c, and otherwise what is left is a formula for a function that is not constant. For k = 0 the variable is either fixed or free. For k + 1, constant propagation never changes the function, so what is left computes the majority of the three restricted subfunctions a, b, c, which are on separate variables. By induction each of A, B, C is left as a constant exactly when its function is constant. There are four cases. Two of them are left as the same constant (whatever the third is): the rules give that constant, and the majority is that constant. Exactly two are left as constants, and these differ: the rules give the third formula, which is live, and the majority is the third function, not constant by induction. Exactly one is left as a constant: what the rules leave holds no constant any more, so no rule turns it into one, and it computes the AND (the constant was 0) or the OR (the constant was 1) of the other two functions; by step 2 the AND or OR of two functions on separate variables, neither constant, is 0 at all zeros and 1 at all ones, so it is not constant. None is left as a constant: no rule applies at this gate, and by step 2 the majority of a, b, c is 0 at all zeros and 1 at all ones.\nStep 4. L of a function that is not constant is at least 1 and L of a constant is 0, so E[L(f_k restricted)] >= P[the restricted function is not constant], which by step 3 and the one-level map is q_k. What is left of M_k is a formula over AND and OR for the restricted function (or a constant, with no leaves), so L(f_k restricted) is at most the number of leaves left, whose expectation is e_k by the one-level map.\nStep 5. Q(q) = (3/2) q (1 - q^2/3) <= (3/2) q for 0 <= q <= 1. So q_j <= (3/2)^j p = x (2/3)^(k - j) for j = 0, ..., k; in particular q_k <= x, and every q_j <= x <= 1.\nStep 6. q_k = (3/2)^k p * product over j < k of (1 - q_j^2/3) = x * product over j < k of (1 - q_j^2/3). A product of factors 1 - a_j with every a_j in [0, 1] is at least 1 - (the sum of the a_j). By step 5 the sum of q_j^2 over j < k is at most x^2 * ((4/9) + (4/9)^2 + ...) = (4/5) x^2. So q_k >= x (1 - (4/15) x^2) >= (11/15) x for x <= 1.\nStep 7. D(q) = (3/2) (1 + (8q - q^2)/3). For 0 <= q <= 1, 0 <= (8q - q^2)/3 <= 8q/3, so 3/2 <= D(q) <= (3/2) exp(8q/3). So e_k = p (3/2)^k * product over j < k of D(q_j)/(3/2) lies between x and x * exp((8/3) * the sum of q_j over j < k). By step 5 that sum is at most x ((2/3) + (2/3)^2 + ...) = 2x. So x <= e_k <= x exp(16x/3).\nStep 8. (c) is steps 4, 6 and 7 together.\nStep 9. (d). p = x (2/3)^k gives (3/2)^k = x/p, so lambda^k = (x/p)^(ln(lambda)/ln 1.5) for every lambda > 1. M_k is a formula for f_k with 5^k leaves, so L(f_k) <= 5^k = (x/p)^g, and by (c) the ratio is at least (11/15) x (p/x)^g = (11/15) x^(1 - g) p^g. With L(f_k) >= 4^k = (x/p)^g4, by (c) the ratio is at most x exp(16x/3) (p/x)^g4 = exp(16x/3) x^(1 - g4) p^g4. The case L(f_k) = lambda^k is the same computation with c in place of g and g4.\n\nAttack the proof.\n\n1. Find its weakest step: the one that is wrong, or that does not follow from the steps before it and from what the claim grants, or that uses something the claim does not grant. Rework every calculation yourself; do not take one on trust. If a mistake is made in one step and carried on by later ones, name the step where it is made.\n2. Say exactly what is wrong with that step or missing from it, so that someone else can check what you say.\n3. Put your objection as a test that a short computer program could settle, with the values written out (for example: \"for n = 3 the left side is 7 and the right side is 8\"). If you have a counterexample to the step or to the claim itself, give it in full.\n\nIf after a real attempt every step holds, say so. An objection you cannot make exact is worth nothing here, so do not invent one.\n\nReply with one JSON object with these fields:\n\"working\": your own working, as short as it can be and still be checked.\n\"verdict\": \"wrong\" if a step or the claim is false; \"gap\" if a step is not justified as it is written, though it may be true; \"sound\" if every step holds.\n\"weakest_step\": the number of the weakest step, also when your verdict is \"sound\".\n\"objection\": what is wrong or missing; an empty string when your verdict is \"sound\".\n\"test\": the test a program could run to settle it; an empty string when you have none.\n\"counterexample\": the counterexample with its values; an empty string when you have none.\n"
+    }
+  }
+}

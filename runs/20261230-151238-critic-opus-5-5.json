@@ -1,0 +1,336 @@
+{
+  "version": 1,
+  "id": "20261230-151238-critic-opus-5-5",
+  "at": "2026-12-30T15:12:38-08:00",
+  "status": "answered",
+  "question": {
+    "role": "critic",
+    "model": "opus-5-5",
+    "purpose": "The recipe 'reader' (read the text as a stranger would and say what it is taken to claim). About hand-in/trial-2/text.txt of tasks/475edf736ec8. Question 1 of the experiment 'hand-in-trial-2-text'.",
+    "system": "You read one short research text as a careful stranger would: someone who works in the field and knows nothing of how the text was made. You have nothing to compute with and nothing to look anything up in. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+    "prompt": "THE TEXT\nFinding: M_k's exponents beside the known values. Tags: [proved] Lean, local, not judged by the hub; [computed] script; [argued] by hand; [cited] source opened, passage kept.\n\nSetting: each variable stays free with probability p, else a fair bit; constants propagated, nothing else. M_k: majority of 3 iterated k times, each gate (A&B)|(C&(A|B)); 5^k leaves, n = 3^k variables. q_k = P[M_k left not constant], e_k = E[leaves left].\n\n1. Map (note cd7d3a5b3e1e): q_{k+1} = q_k(3 - q_k^2)/2, e_{k+1} = e_k(3 + 8q_k - q_k^2)/2, q_0 = e_0 = p. [proved for one gate; argued to M_k; computed exactly for k = 1, 2]\n\n2. We read \"near the critical point\" as p = x/1.5^k, x fixed (q-map's fixed point q = 0, slope 1.5). There e_k/(5^k p^g) tends to F(x) > 0, so gamma_inf = g = ln 5/ln 1.5 = 3.9694; that scale is p = x n^-a, a = 1 - ln 2/ln 3 = 0.36907. [argued]\n\n3. Read-once MAJ3 tree (majority as one 3-input gate, 3^k leaves): same q_k; leaves left t_{k+1} = t_k(3 - 1.5(1 - q_k)^2), t_0 = p; t_k/(3^k p^h) tends to a limit, h = ln 3/ln 1.5 = 2.7095 = 1/a. [argued; computed for k = 1, 2] Known: recursive MAJ3 is sensitive to noise of rate n^-a, folklore per Mossel, O'Donnell (2003 copy). [cited; noise, not restrictions]\n\n4. Hastad's Gamma = 2: p-restricted, a size-S formula has expected size O(p^2 (log 1/p)^1.5 S + p sqrt S) [cited: Hastad, SIAM J. Comput.]; the factor is O(p^2), tight [cited: Tal, ECCC report 48 (2014)]. That is a worst case over formulas; g is for M_k as written. The function M_k computes has smallest formula size L >= 4^k [cited: Laplante, Lee, Szegedy, arXiv:quant-ph/0501057] and <= 5^k, so for x <= 1 E[L restricted]/L is between A p^g and B p^g4 (A, B depend on x), g4 = ln 4/ln 1.5 = 3.4190. [argued] Both exceed 2: no conflict.\n\n5. Small k: the largest s with e_k <= 3 p^s 5^k on [1/9, 1) is 2.3154 for k = 2 and 3.1448 for k = 7 to 40; it nears neither 1 nor 2. [computed on a grid of p]\n\nNot covered: x > 1 in part 4; the exact L; Boppana, Dubiner-Zwick (not opened).\n\nSay what a reader would take this text to claim.\n\nYou are not asked whether any of it is true. Read it as the stranger would who has this text and nothing else, and write down what they would come away believing its authors have shown, and how firmly.\n\n1. List every claim a reader would take the text to make, one at a time, each as one sentence that stands by itself: its quantities named, and the range, the cases and the conditions it holds for as the reader would understand them. Include what the text only implies: what a heading promises, what a \"so\" or a \"not\" concludes, what a comparison suggests, and what a number given without a condition would be taken to hold for.\n2. For each, say how firmly the reader would take it to be established: \"proved\" (a proof checked by a machine, or a complete proof), \"argued\" (reasoning that is given or pointed at, short of that), \"computed\" (a calculation on particular cases), \"cited\" (someone else's word) or \"asserted\" (stated with nothing said of how it is known). Go by what the text says of itself and by how it reads, also where the two pull apart.\n3. Give the words of the text it rests on, quoted exactly.\n4. List every place a reader could take two ways, with both readings; and every term, symbol or reference that the text uses without explaining it and that the reader would need.\n\nReply with one JSON object with these fields:\n\"headline\": in one sentence, what the reader would say this text found.\n\"claims\": the claims, in the order of the text. Each has \"says\": the claim as the reader takes it, in one sentence that stands by itself; \"how_firmly\": one of \"proved\", \"argued\", \"computed\", \"cited\", \"asserted\"; \"words\": the words of the text it rests on, quoted exactly.\n\"two_ways\": the places that can be read two ways, each with both readings; an empty list when there are none.\n\"unexplained\": the terms, symbols and references a reader would need and is not given; an empty list when there are none.\n",
+    "effort": "xhigh",
+    "max_output_tokens": 128000,
+    "answer_schema": {
+      "additionalProperties": false,
+      "description": "What the critic gives back.",
+      "properties": {
+        "headline": {
+          "title": "Headline",
+          "type": "string"
+        },
+        "claims": {
+          "items": {
+            "additionalProperties": false,
+            "description": "One claim a reader takes a text to make.",
+            "properties": {
+              "says": {
+                "title": "Says",
+                "type": "string"
+              },
+              "how_firmly": {
+                "enum": [
+                  "proved",
+                  "argued",
+                  "computed",
+                  "cited",
+                  "asserted"
+                ],
+                "title": "How Firmly",
+                "type": "string"
+              },
+              "words": {
+                "title": "Words",
+                "type": "string"
+              }
+            },
+            "required": [
+              "says",
+              "how_firmly",
+              "words"
+            ],
+            "title": "Taken",
+            "type": "object"
+          },
+          "title": "Claims",
+          "type": "array"
+        },
+        "two_ways": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Two Ways",
+          "type": "array"
+        },
+        "unexplained": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Unexplained",
+          "type": "array"
+        }
+      },
+      "required": [
+        "headline",
+        "claims",
+        "two_ways",
+        "unexplained"
+      ],
+      "title": "Reply",
+      "type": "object"
+    }
+  },
+  "model_name": "claude-opus-5-5",
+  "yes": "hand-in-trial-2",
+  "estimate": 131622,
+  "answer": {
+    "text": "{\"headline\":\"For the iterated-majority formula M_k (5^k leaves on n = 3^k variables) under p-random restrictions that only propagate constants, the text gives recursions for how often M_k stays non-constant and how many leaves survive, and argues that at the critical scale p = x/1.5^k (about n^-0.369) M_k shrinks with exponent ln5/ln1.5 ≈ 3.97 (≈ 2.71 for the read-once MAJ3 tree, and between ≈ 3.42 and ≈ 3.97 measured against the function's smallest formula), all above Håstad's worst-case exponent 2 and so not in conflict with it.\",\"claims\":[{\"says\":\"The text compares exponents it obtains for the iterated-majority formula M_k with known values (Håstad's shrinkage exponent 2 and the folklore noise-sensitivity scale of recursive majority) and finds them consistent.\",\"how_firmly\":\"asserted\",\"words\":\"Finding: M_k's exponents beside the known values.\"},{\"says\":\"M_k, the 3-input majority iterated k times with each gate written as (A&B)|(C&(A|B)), is a formula with 5^k leaves on n = 3^k variables.\",\"how_firmly\":\"asserted\",\"words\":\"M_k: majority of 3 iterated k times, each gate (A&B)|(C&(A|B)); 5^k leaves, n = 3^k variables.\"},{\"says\":\"Take a single gate (A&B)|(C&(A|B)) whose input subformulas are each non-constant with probability q and keep e leaves in expectation, under a restriction that leaves each variable free with probability p, otherwise sets it to a fair random bit, and simplifies only by propagating constants; the gate's output is then non-constant with probability q(3 - q^2)/2 and keeps e(3 + 8q - q^2)/2 leaves in expectation, and this one-gate step was checked in Lean locally but not checked by the outside 'hub'.\",\"how_firmly\":\"proved\",\"words\":\"q_{k+1} = q_k(3 - q_k^2)/2, e_{k+1} = e_k(3 + 8q_k - q_k^2)/2, q_0 = e_0 = p. [proved for one gate; argued to M_k; computed exactly for k = 1, 2]\"},{\"says\":\"For every k >= 0, the probability q_k that restricted M_k is not constant and the expected number e_k of leaves left satisfy q_{k+1} = q_k(3 - q_k^2)/2 and e_{k+1} = e_k(3 + 8q_k - q_k^2)/2, with q_0 = e_0 = p.\",\"how_firmly\":\"argued\",\"words\":\"1. Map (note cd7d3a5b3e1e): q_{k+1} = q_k(3 - q_k^2)/2, e_{k+1} = e_k(3 + 8q_k - q_k^2)/2, q_0 = e_0 = p. [proved for one gate; argued to M_k; computed exactly for k = 1, 2]\"},{\"says\":\"For k = 1 and k = 2, the values of q_k and e_k given by the recursion agree with an exact calculation for M_k.\",\"how_firmly\":\"computed\",\"words\":\"computed exactly for k = 1, 2\"},{\"says\":\"The map q -> q(3 - q^2)/2 has a fixed point at q = 0 with slope 1.5, and on that basis the text reads 'near the critical point' as p = x/1.5^k with x held fixed as k grows.\",\"how_firmly\":\"argued\",\"words\":\"2. We read \\\"near the critical point\\\" as p = x/1.5^k, x fixed (q-map's fixed point q = 0, slope 1.5).\"},{\"says\":\"At p = x/1.5^k with x fixed, the ratio e_k/(5^k p^g) converges as k -> infinity to a positive limit F(x), where g = ln 5/ln 1.5 ≈ 3.9694.\",\"how_firmly\":\"argued\",\"words\":\"There e_k/(5^k p^g) tends to F(x) > 0\"},{\"says\":\"Hence the limiting shrinkage exponent gamma_inf of the formula M_k at this critical scale is g = ln 5/ln 1.5 ≈ 3.9694.\",\"how_firmly\":\"argued\",\"words\":\"so gamma_inf = g = ln 5/ln 1.5 = 3.9694\"},{\"says\":\"The critical scale p = x/1.5^k is the same as p = x n^-a with n = 3^k and a = 1 - ln 2/ln 3 ≈ 0.36907.\",\"how_firmly\":\"argued\",\"words\":\"that scale is p = x n^-a, a = 1 - ln 2/ln 3 = 0.36907. [argued]\"},{\"says\":\"For the read-once MAJ3 tree (majority as one 3-input gate, 3^k leaves) under the same restriction, the probability of being non-constant follows the same recursion q_k, and the expected number of leaves left obeys t_{k+1} = t_k(3 - 1.5(1 - q_k)^2) with t_0 = p.\",\"how_firmly\":\"argued\",\"words\":\"3. Read-once MAJ3 tree (majority as one 3-input gate, 3^k leaves): same q_k; leaves left t_{k+1} = t_k(3 - 1.5(1 - q_k)^2), t_0 = p;\"},{\"says\":\"The read-once tree's recursions were checked by calculation for k = 1 and k = 2.\",\"how_firmly\":\"computed\",\"words\":\"[argued; computed for k = 1, 2]\"},{\"says\":\"For the read-once MAJ3 tree, presumably at the same scale p = x/1.5^k, t_k/(3^k p^h) tends to a limit as k -> infinity, with h = ln 3/ln 1.5 ≈ 2.7095, which equals 1/a.\",\"how_firmly\":\"argued\",\"words\":\"t_k/(3^k p^h) tends to a limit, h = ln 3/ln 1.5 = 2.7095 = 1/a. [argued; computed for k = 1, 2]\"},{\"says\":\"It is folklore, as reported by Mossel and O'Donnell, that recursive MAJ3 on n variables is sensitive to noise of rate n^-a; this is about noise, not random restrictions.\",\"how_firmly\":\"cited\",\"words\":\"Known: recursive MAJ3 is sensitive to noise of rate n^-a, folklore per Mossel, O'Donnell (2003 copy). [cited; noise, not restrictions]\"},{\"says\":\"The juxtaposition implies that the critical restriction scale p ≈ n^-a found here is the same as the known noise-sensitivity scale n^-a of recursive majority.\",\"how_firmly\":\"asserted\",\"words\":\"that scale is p = x n^-a, a = 1 - ln 2/ln 3 = 0.36907.\"},{\"says\":\"Håstad proved that after a p-random restriction a formula of size S has expected size O(p^2 (log 1/p)^1.5 S + p sqrt S), i.e. the shrinkage exponent Gamma of formulas is 2.\",\"how_firmly\":\"cited\",\"words\":\"4. Hastad's Gamma = 2: p-restricted, a size-S formula has expected size O(p^2 (log 1/p)^1.5 S + p sqrt S) [cited: Hastad, SIAM J. Comput.]\"},{\"says\":\"Tal (ECCC report 48, 2014) showed that the shrinkage factor in Håstad's bound is O(p^2), without the log factor, and that this is tight.\",\"how_firmly\":\"cited\",\"words\":\"the factor is O(p^2), tight [cited: Tal, ECCC report 48 (2014)]\"},{\"says\":\"Håstad's bound is a worst case over all formulas, while g describes the particular formula M_k as written, so an exponent for M_k different from 2 is not a contradiction.\",\"how_firmly\":\"argued\",\"words\":\"That is a worst case over formulas; g is for M_k as written.\"},{\"says\":\"The smallest formula size L of the Boolean function computed by M_k is at least 4^k.\",\"how_firmly\":\"cited\",\"words\":\"The function M_k computes has smallest formula size L >= 4^k [cited: Laplante, Lee, Szegedy, arXiv:quant-ph/0501057]\"},{\"says\":\"The smallest formula size L of the function computed by M_k is at most 5^k (because M_k itself has 5^k leaves).\",\"how_firmly\":\"asserted\",\"words\":\"and <= 5^k\"},{\"says\":\"For x <= 1 at p = x/1.5^k, the expected smallest formula size of the restricted function divided by L lies between A p^g and B p^g4, where A and B depend on x and g4 = ln 4/ln 1.5 ≈ 3.4190.\",\"how_firmly\":\"argued\",\"words\":\"so for x <= 1 E[L restricted]/L is between A p^g and B p^g4 (A, B depend on x), g4 = ln 4/ln 1.5 = 3.4190. [argued]\"},{\"says\":\"Since both g ≈ 3.97 and g4 ≈ 3.42 are larger than 2, the exponents found for M_k do not conflict with Håstad's Gamma = 2.\",\"how_firmly\":\"argued\",\"words\":\"Both exceed 2: no conflict.\"},{\"says\":\"For k = 2, the largest exponent s such that e_k <= 3 p^s 5^k for all p on a grid in [1/9, 1) is 2.3154.\",\"how_firmly\":\"computed\",\"words\":\"5. Small k: the largest s with e_k <= 3 p^s 5^k on [1/9, 1) is 2.3154 for k = 2\"},{\"says\":\"For every k from 7 to 40, the largest exponent s such that e_k <= 3 p^s 5^k for all p on a grid in [1/9, 1) is 3.1448.\",\"how_firmly\":\"computed\",\"words\":\"and 3.1448 for k = 7 to 40\"},{\"says\":\"These finite-k, fixed-range exponents tend toward neither 1 nor 2.\",\"how_firmly\":\"computed\",\"words\":\"it nears neither 1 nor 2. [computed on a grid of p]\"},{\"says\":\"The text does not establish the part-4 bounds for x > 1, does not determine L exactly, and did not consult Boppana or Dubiner–Zwick.\",\"how_firmly\":\"asserted\",\"words\":\"Not covered: x > 1 in part 4; the exact L; Boppana, Dubiner-Zwick (not opened).\"}],\"two_ways\":[\"\\\"[proved] Lean, local, not judged by the hub\\\": a complete machine-checked proof, or an unreviewed local Lean check whose statement nobody else has confirmed.\",\"\\\"[proved for one gate\\\": the general inductive step (one gate over independent subformulas with arbitrary q, e), or only the base case M_1 (one gate over three variables).\",\"\\\"computed exactly for k = 1, 2\\\": the recursion checked symbolically as polynomials in p, or by exact enumeration at particular values of p.\",\"\\\"gamma_inf = g\\\": a real measured shrinkage exponent of M_k, or a consequence of how the scale was chosen, since at p = x/1.5^k the quantity 5^k p^g equals x^g, so the convergence only says e_k tends to a finite positive limit.\",\"\\\"gamma_inf\\\": the exponent at the critical scale only, or the k -> infinity limit of finite-k exponents like the s in part 5. Under the second reading it clashes with s staying at 3.1448 for k = 7 to 40 rather than moving toward 3.9694.\",\"\\\"t_k/(3^k p^h) tends to a limit\\\": at the same scale p = x/1.5^k as part 2, or at fixed p. It is also unclear whether the limit is positive, as F(x) > 0 is in part 2.\",\"\\\"x fixed\\\" / \\\"F(x) > 0\\\": for every x > 0, or only for some range of x (part 4 later restricts to x <= 1).\",\"\\\"the factor is O(p^2), tight\\\": Tal removed the (log 1/p)^1.5 factor and the resulting bound is tight, or simply that the exponent 2 is tight.\",\"\\\"E[L restricted]\\\": the expected smallest formula size of the restricted function, or the expected size of a smallest formula for M_k after it is restricted and constants are propagated.\",\"\\\"between A p^g and B p^g4\\\": for every k at p = x/1.5^k, or only in the limit k -> infinity, and possibly for p in general.\",\"\\\"Both exceed 2\\\": the exponents g and g4, or both bounds A p^g and B p^g4 (h ≈ 2.71 also exceeds 2).\",\"\\\"no conflict\\\": consistent with Håstad's upper bound because a larger exponent means stronger shrinkage, or consistent because M_k is not a worst-case formula and so is outside the reach of Tal's tightness result.\",\"\\\"3.1448 for k = 7 to 40\\\": the same value, to four decimals, for every k from 7 to 40, or one aggregate value over that range of k.\",\"\\\"on [1/9, 1)\\\": the inequality must hold for every p in the interval, or only at the grid points actually tested.\",\"\\\"it nears neither 1 nor 2\\\": the sequence of s values does not converge to 1 or 2 as k grows, or the individual values are simply not close to 1 or 2 (yet 2.3154 is fairly close to 2).\",\"\\\"recursive MAJ3\\\" in the folklore citation: the read-once tree of part 3, or the formula M_k. Also, the citation may be offered as support for the scale n^-a or only as an analogy.\",\"\\\"(2003 copy)\\\": the paper dates from 2003, or a 2003 version of the paper is the one that was opened.\",\"\\\"Finding: M_k's exponents beside the known values\\\": compared against the known values, or merely set alongside them without any claim that they agree.\"],\"unexplained\":[\"\\\"the hub\\\": what it is and what being judged by it would add.\",\"\\\"note cd7d3a5b3e1e\\\": an internal reference with no contents given.\",\"\\\"near the critical point\\\": given in quotation marks, but its source (a question or task statement) and its intended meaning are not given.\",\"\\\"gamma_inf\\\": never defined; presumably a limiting shrinkage exponent, but limit in what and at which p.\",\"F(x): the limiting function is not given, nor how it depends on x.\",\"A, B: the constants in part 4 are not given, nor how they depend on x.\",\"\\\"Gamma\\\" / shrinkage exponent: used as standard notation without a definition.\",\"The formula model and size measure (De Morgan formulas, leaf count) assumed for L, for Håstad's bound and for the Laplante–Lee–Szegedy lower bound.\",\"\\\"constants propagated, nothing else\\\": the exact simplification rules are not spelled out, nor how they compare with the simplifications in Håstad's setting.\",\"\\\"Hastad, SIAM J. Comput.\\\": no title or year given.\",\"\\\"Tal, ECCC report 48 (2014)\\\": title and exact statement not given.\",\"\\\"Mossel, O'Donnell (2003 copy)\\\": which paper, and the exact statement of the folklore.\",\"\\\"Laplante, Lee, Szegedy, arXiv:quant-ph/0501057\\\": which bound or method gives 4^k.\",\"\\\"Boppana, Dubiner-Zwick\\\": references named but not identified, and their relevance not stated.\",\"The constant 3 in \\\"e_k <= 3 p^s 5^k\\\" and the interval [1/9, 1): why these were chosen.\",\"\\\"script\\\": the script behind the [computed] results is not provided.\",\"\\\"Lean\\\": no statement of what exactly was formalized.\"]}",
+    "structured": {
+      "headline": "For the iterated-majority formula M_k (5^k leaves on n = 3^k variables) under p-random restrictions that only propagate constants, the text gives recursions for how often M_k stays non-constant and how many leaves survive, and argues that at the critical scale p = x/1.5^k (about n^-0.369) M_k shrinks with exponent ln5/ln1.5 ≈ 3.97 (≈ 2.71 for the read-once MAJ3 tree, and between ≈ 3.42 and ≈ 3.97 measured against the function's smallest formula), all above Håstad's worst-case exponent 2 and so not in conflict with it.",
+      "claims": [
+        {
+          "says": "The text compares exponents it obtains for the iterated-majority formula M_k with known values (Håstad's shrinkage exponent 2 and the folklore noise-sensitivity scale of recursive majority) and finds them consistent.",
+          "how_firmly": "asserted",
+          "words": "Finding: M_k's exponents beside the known values."
+        },
+        {
+          "says": "M_k, the 3-input majority iterated k times with each gate written as (A&B)|(C&(A|B)), is a formula with 5^k leaves on n = 3^k variables.",
+          "how_firmly": "asserted",
+          "words": "M_k: majority of 3 iterated k times, each gate (A&B)|(C&(A|B)); 5^k leaves, n = 3^k variables."
+        },
+        {
+          "says": "Take a single gate (A&B)|(C&(A|B)) whose input subformulas are each non-constant with probability q and keep e leaves in expectation, under a restriction that leaves each variable free with probability p, otherwise sets it to a fair random bit, and simplifies only by propagating constants; the gate's output is then non-constant with probability q(3 - q^2)/2 and keeps e(3 + 8q - q^2)/2 leaves in expectation, and this one-gate step was checked in Lean locally but not checked by the outside 'hub'.",
+          "how_firmly": "proved",
+          "words": "q_{k+1} = q_k(3 - q_k^2)/2, e_{k+1} = e_k(3 + 8q_k - q_k^2)/2, q_0 = e_0 = p. [proved for one gate; argued to M_k; computed exactly for k = 1, 2]"
+        },
+        {
+          "says": "For every k >= 0, the probability q_k that restricted M_k is not constant and the expected number e_k of leaves left satisfy q_{k+1} = q_k(3 - q_k^2)/2 and e_{k+1} = e_k(3 + 8q_k - q_k^2)/2, with q_0 = e_0 = p.",
+          "how_firmly": "argued",
+          "words": "1. Map (note cd7d3a5b3e1e): q_{k+1} = q_k(3 - q_k^2)/2, e_{k+1} = e_k(3 + 8q_k - q_k^2)/2, q_0 = e_0 = p. [proved for one gate; argued to M_k; computed exactly for k = 1, 2]"
+        },
+        {
+          "says": "For k = 1 and k = 2, the values of q_k and e_k given by the recursion agree with an exact calculation for M_k.",
+          "how_firmly": "computed",
+          "words": "computed exactly for k = 1, 2"
+        },
+        {
+          "says": "The map q -> q(3 - q^2)/2 has a fixed point at q = 0 with slope 1.5, and on that basis the text reads 'near the critical point' as p = x/1.5^k with x held fixed as k grows.",
+          "how_firmly": "argued",
+          "words": "2. We read \"near the critical point\" as p = x/1.5^k, x fixed (q-map's fixed point q = 0, slope 1.5)."
+        },
+        {
+          "says": "At p = x/1.5^k with x fixed, the ratio e_k/(5^k p^g) converges as k -> infinity to a positive limit F(x), where g = ln 5/ln 1.5 ≈ 3.9694.",
+          "how_firmly": "argued",
+          "words": "There e_k/(5^k p^g) tends to F(x) > 0"
+        },
+        {
+          "says": "Hence the limiting shrinkage exponent gamma_inf of the formula M_k at this critical scale is g = ln 5/ln 1.5 ≈ 3.9694.",
+          "how_firmly": "argued",
+          "words": "so gamma_inf = g = ln 5/ln 1.5 = 3.9694"
+        },
+        {
+          "says": "The critical scale p = x/1.5^k is the same as p = x n^-a with n = 3^k and a = 1 - ln 2/ln 3 ≈ 0.36907.",
+          "how_firmly": "argued",
+          "words": "that scale is p = x n^-a, a = 1 - ln 2/ln 3 = 0.36907. [argued]"
+        },
+        {
+          "says": "For the read-once MAJ3 tree (majority as one 3-input gate, 3^k leaves) under the same restriction, the probability of being non-constant follows the same recursion q_k, and the expected number of leaves left obeys t_{k+1} = t_k(3 - 1.5(1 - q_k)^2) with t_0 = p.",
+          "how_firmly": "argued",
+          "words": "3. Read-once MAJ3 tree (majority as one 3-input gate, 3^k leaves): same q_k; leaves left t_{k+1} = t_k(3 - 1.5(1 - q_k)^2), t_0 = p;"
+        },
+        {
+          "says": "The read-once tree's recursions were checked by calculation for k = 1 and k = 2.",
+          "how_firmly": "computed",
+          "words": "[argued; computed for k = 1, 2]"
+        },
+        {
+          "says": "For the read-once MAJ3 tree, presumably at the same scale p = x/1.5^k, t_k/(3^k p^h) tends to a limit as k -> infinity, with h = ln 3/ln 1.5 ≈ 2.7095, which equals 1/a.",
+          "how_firmly": "argued",
+          "words": "t_k/(3^k p^h) tends to a limit, h = ln 3/ln 1.5 = 2.7095 = 1/a. [argued; computed for k = 1, 2]"
+        },
+        {
+          "says": "It is folklore, as reported by Mossel and O'Donnell, that recursive MAJ3 on n variables is sensitive to noise of rate n^-a; this is about noise, not random restrictions.",
+          "how_firmly": "cited",
+          "words": "Known: recursive MAJ3 is sensitive to noise of rate n^-a, folklore per Mossel, O'Donnell (2003 copy). [cited; noise, not restrictions]"
+        },
+        {
+          "says": "The juxtaposition implies that the critical restriction scale p ≈ n^-a found here is the same as the known noise-sensitivity scale n^-a of recursive majority.",
+          "how_firmly": "asserted",
+          "words": "that scale is p = x n^-a, a = 1 - ln 2/ln 3 = 0.36907."
+        },
+        {
+          "says": "Håstad proved that after a p-random restriction a formula of size S has expected size O(p^2 (log 1/p)^1.5 S + p sqrt S), i.e. the shrinkage exponent Gamma of formulas is 2.",
+          "how_firmly": "cited",
+          "words": "4. Hastad's Gamma = 2: p-restricted, a size-S formula has expected size O(p^2 (log 1/p)^1.5 S + p sqrt S) [cited: Hastad, SIAM J. Comput.]"
+        },
+        {
+          "says": "Tal (ECCC report 48, 2014) showed that the shrinkage factor in Håstad's bound is O(p^2), without the log factor, and that this is tight.",
+          "how_firmly": "cited",
+          "words": "the factor is O(p^2), tight [cited: Tal, ECCC report 48 (2014)]"
+        },
+        {
+          "says": "Håstad's bound is a worst case over all formulas, while g describes the particular formula M_k as written, so an exponent for M_k different from 2 is not a contradiction.",
+          "how_firmly": "argued",
+          "words": "That is a worst case over formulas; g is for M_k as written."
+        },
+        {
+          "says": "The smallest formula size L of the Boolean function computed by M_k is at least 4^k.",
+          "how_firmly": "cited",
+          "words": "The function M_k computes has smallest formula size L >= 4^k [cited: Laplante, Lee, Szegedy, arXiv:quant-ph/0501057]"
+        },
+        {
+          "says": "The smallest formula size L of the function computed by M_k is at most 5^k (because M_k itself has 5^k leaves).",
+          "how_firmly": "asserted",
+          "words": "and <= 5^k"
+        },
+        {
+          "says": "For x <= 1 at p = x/1.5^k, the expected smallest formula size of the restricted function divided by L lies between A p^g and B p^g4, where A and B depend on x and g4 = ln 4/ln 1.5 ≈ 3.4190.",
+          "how_firmly": "argued",
+          "words": "so for x <= 1 E[L restricted]/L is between A p^g and B p^g4 (A, B depend on x), g4 = ln 4/ln 1.5 = 3.4190. [argued]"
+        },
+        {
+          "says": "Since both g ≈ 3.97 and g4 ≈ 3.42 are larger than 2, the exponents found for M_k do not conflict with Håstad's Gamma = 2.",
+          "how_firmly": "argued",
+          "words": "Both exceed 2: no conflict."
+        },
+        {
+          "says": "For k = 2, the largest exponent s such that e_k <= 3 p^s 5^k for all p on a grid in [1/9, 1) is 2.3154.",
+          "how_firmly": "computed",
+          "words": "5. Small k: the largest s with e_k <= 3 p^s 5^k on [1/9, 1) is 2.3154 for k = 2"
+        },
+        {
+          "says": "For every k from 7 to 40, the largest exponent s such that e_k <= 3 p^s 5^k for all p on a grid in [1/9, 1) is 3.1448.",
+          "how_firmly": "computed",
+          "words": "and 3.1448 for k = 7 to 40"
+        },
+        {
+          "says": "These finite-k, fixed-range exponents tend toward neither 1 nor 2.",
+          "how_firmly": "computed",
+          "words": "it nears neither 1 nor 2. [computed on a grid of p]"
+        },
+        {
+          "says": "The text does not establish the part-4 bounds for x > 1, does not determine L exactly, and did not consult Boppana or Dubiner–Zwick.",
+          "how_firmly": "asserted",
+          "words": "Not covered: x > 1 in part 4; the exact L; Boppana, Dubiner-Zwick (not opened)."
+        }
+      ],
+      "two_ways": [
+        "\"[proved] Lean, local, not judged by the hub\": a complete machine-checked proof, or an unreviewed local Lean check whose statement nobody else has confirmed.",
+        "\"[proved for one gate\": the general inductive step (one gate over independent subformulas with arbitrary q, e), or only the base case M_1 (one gate over three variables).",
+        "\"computed exactly for k = 1, 2\": the recursion checked symbolically as polynomials in p, or by exact enumeration at particular values of p.",
+        "\"gamma_inf = g\": a real measured shrinkage exponent of M_k, or a consequence of how the scale was chosen, since at p = x/1.5^k the quantity 5^k p^g equals x^g, so the convergence only says e_k tends to a finite positive limit.",
+        "\"gamma_inf\": the exponent at the critical scale only, or the k -> infinity limit of finite-k exponents like the s in part 5. Under the second reading it clashes with s staying at 3.1448 for k = 7 to 40 rather than moving toward 3.9694.",
+        "\"t_k/(3^k p^h) tends to a limit\": at the same scale p = x/1.5^k as part 2, or at fixed p. It is also unclear whether the limit is positive, as F(x) > 0 is in part 2.",
+        "\"x fixed\" / \"F(x) > 0\": for every x > 0, or only for some range of x (part 4 later restricts to x <= 1).",
+        "\"the factor is O(p^2), tight\": Tal removed the (log 1/p)^1.5 factor and the resulting bound is tight, or simply that the exponent 2 is tight.",
+        "\"E[L restricted]\": the expected smallest formula size of the restricted function, or the expected size of a smallest formula for M_k after it is restricted and constants are propagated.",
+        "\"between A p^g and B p^g4\": for every k at p = x/1.5^k, or only in the limit k -> infinity, and possibly for p in general.",
+        "\"Both exceed 2\": the exponents g and g4, or both bounds A p^g and B p^g4 (h ≈ 2.71 also exceeds 2).",
+        "\"no conflict\": consistent with Håstad's upper bound because a larger exponent means stronger shrinkage, or consistent because M_k is not a worst-case formula and so is outside the reach of Tal's tightness result.",
+        "\"3.1448 for k = 7 to 40\": the same value, to four decimals, for every k from 7 to 40, or one aggregate value over that range of k.",
+        "\"on [1/9, 1)\": the inequality must hold for every p in the interval, or only at the grid points actually tested.",
+        "\"it nears neither 1 nor 2\": the sequence of s values does not converge to 1 or 2 as k grows, or the individual values are simply not close to 1 or 2 (yet 2.3154 is fairly close to 2).",
+        "\"recursive MAJ3\" in the folklore citation: the read-once tree of part 3, or the formula M_k. Also, the citation may be offered as support for the scale n^-a or only as an analogy.",
+        "\"(2003 copy)\": the paper dates from 2003, or a 2003 version of the paper is the one that was opened.",
+        "\"Finding: M_k's exponents beside the known values\": compared against the known values, or merely set alongside them without any claim that they agree."
+      ],
+      "unexplained": [
+        "\"the hub\": what it is and what being judged by it would add.",
+        "\"note cd7d3a5b3e1e\": an internal reference with no contents given.",
+        "\"near the critical point\": given in quotation marks, but its source (a question or task statement) and its intended meaning are not given.",
+        "\"gamma_inf\": never defined; presumably a limiting shrinkage exponent, but limit in what and at which p.",
+        "F(x): the limiting function is not given, nor how it depends on x.",
+        "A, B: the constants in part 4 are not given, nor how they depend on x.",
+        "\"Gamma\" / shrinkage exponent: used as standard notation without a definition.",
+        "The formula model and size measure (De Morgan formulas, leaf count) assumed for L, for Håstad's bound and for the Laplante–Lee–Szegedy lower bound.",
+        "\"constants propagated, nothing else\": the exact simplification rules are not spelled out, nor how they compare with the simplifications in Håstad's setting.",
+        "\"Hastad, SIAM J. Comput.\": no title or year given.",
+        "\"Tal, ECCC report 48 (2014)\": title and exact statement not given.",
+        "\"Mossel, O'Donnell (2003 copy)\": which paper, and the exact statement of the folklore.",
+        "\"Laplante, Lee, Szegedy, arXiv:quant-ph/0501057\": which bound or method gives 4^k.",
+        "\"Boppana, Dubiner-Zwick\": references named but not identified, and their relevance not stated.",
+        "The constant 3 in \"e_k <= 3 p^s 5^k\" and the interval [1/9, 1): why these were chosen.",
+        "\"script\": the script behind the [computed] results is not provided.",
+        "\"Lean\": no statement of what exactly was formalized."
+      ]
+    },
+    "start": {
+      "model": "claude-opus-5-5",
+      "tools": [
+        "StructuredOutput"
+      ],
+      "mcp_servers": [],
+      "skills": [],
+      "commands": [],
+      "agents": [
+        "claude",
+        "Explore",
+        "general-purpose",
+        "Plan",
+        "web-fetch"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-flag-gate",
+        "cc-plugin-flag",
+        "cc-plugin-verbs"
+      ],
+      "key_source": "none",
+      "carrier_version": "2.1.358"
+    },
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "usage": {
+      "input": 2,
+      "cache_write": 3085,
+      "cache_read": 0,
+      "output": 18607,
+      "estimated": false
+    },
+    "cost_usd": 0.39682799999999996,
+    "seconds": 157.1,
+    "error": "",
+    "declined": "",
+    "launch": {
+      "argv": [
+        "/home/[private]/.local/bin/claude",
+        "-p",
+        "--model",
+        "claude-opus-5-5",
+        "--system-prompt",
+        "You read one short research text as a careful stranger would: someone who works in the field and knows nothing of how the text was made. You have nothing to compute with and nothing to look anything up in. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+        "--tools",
+        "",
+        "--strict-mcp-config",
+        "--safe-mode",
+        "--restricted",
+        "--disable-slash-commands",
+        "--no-session-persistence",
+        "--effort",
+        "xhigh",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--json-schema",
+        "{\"additionalProperties\": false, \"description\": \"What the critic gives back.\", \"properties\": {\"claims\": {\"items\": {\"additionalProperties\": false, \"description\": \"One claim a reader takes a text to make.\", \"properties\": {\"how_firmly\": {\"enum\": [\"proved\", \"argued\", \"computed\", \"cited\", \"asserted\"], \"title\": \"How Firmly\", \"type\": \"string\"}, \"says\": {\"title\": \"Says\", \"type\": \"string\"}, \"words\": {\"title\": \"Words\", \"type\": \"string\"}}, \"required\": [\"says\", \"how_firmly\", \"words\"], \"title\": \"Taken\", \"type\": \"object\"}, \"title\": \"Claims\", \"type\": \"array\"}, \"headline\": {\"title\": \"Headline\", \"type\": \"string\"}, \"two_ways\": {\"items\": {\"type\": \"string\"}, \"title\": \"Two Ways\", \"type\": \"array\"}, \"unexplained\": {\"items\": {\"type\": \"string\"}, \"title\": \"Unexplained\", \"type\": \"array\"}}, \"required\": [\"headline\", \"claims\", \"two_ways\", \"unexplained\"], \"title\": \"Reply\", \"type\": \"object\"}"
+      ],
+      "env": {
+        "HOME": "/home/[private]",
+        "PATH": "/usr/local/bin:/usr/bin:/bin",
+        "LANG": "C.UTF-8",
+        "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "128000",
+        "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+        "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+        "CLAUDE_CODE_NO_MODEL_FALLBACK": "1",
+        "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
+        "DISABLE_AUTOUPDATER": "1"
+      },
+      "cwd": "/tmp/suite-clean-room",
+      "stdin": "THE TEXT\nFinding: M_k's exponents beside the known values. Tags: [proved] Lean, local, not judged by the hub; [computed] script; [argued] by hand; [cited] source opened, passage kept.\n\nSetting: each variable stays free with probability p, else a fair bit; constants propagated, nothing else. M_k: majority of 3 iterated k times, each gate (A&B)|(C&(A|B)); 5^k leaves, n = 3^k variables. q_k = P[M_k left not constant], e_k = E[leaves left].\n\n1. Map (note cd7d3a5b3e1e): q_{k+1} = q_k(3 - q_k^2)/2, e_{k+1} = e_k(3 + 8q_k - q_k^2)/2, q_0 = e_0 = p. [proved for one gate; argued to M_k; computed exactly for k = 1, 2]\n\n2. We read \"near the critical point\" as p = x/1.5^k, x fixed (q-map's fixed point q = 0, slope 1.5). There e_k/(5^k p^g) tends to F(x) > 0, so gamma_inf = g = ln 5/ln 1.5 = 3.9694; that scale is p = x n^-a, a = 1 - ln 2/ln 3 = 0.36907. [argued]\n\n3. Read-once MAJ3 tree (majority as one 3-input gate, 3^k leaves): same q_k; leaves left t_{k+1} = t_k(3 - 1.5(1 - q_k)^2), t_0 = p; t_k/(3^k p^h) tends to a limit, h = ln 3/ln 1.5 = 2.7095 = 1/a. [argued; computed for k = 1, 2] Known: recursive MAJ3 is sensitive to noise of rate n^-a, folklore per Mossel, O'Donnell (2003 copy). [cited; noise, not restrictions]\n\n4. Hastad's Gamma = 2: p-restricted, a size-S formula has expected size O(p^2 (log 1/p)^1.5 S + p sqrt S) [cited: Hastad, SIAM J. Comput.]; the factor is O(p^2), tight [cited: Tal, ECCC report 48 (2014)]. That is a worst case over formulas; g is for M_k as written. The function M_k computes has smallest formula size L >= 4^k [cited: Laplante, Lee, Szegedy, arXiv:quant-ph/0501057] and <= 5^k, so for x <= 1 E[L restricted]/L is between A p^g and B p^g4 (A, B depend on x), g4 = ln 4/ln 1.5 = 3.4190. [argued] Both exceed 2: no conflict.\n\n5. Small k: the largest s with e_k <= 3 p^s 5^k on [1/9, 1) is 2.3154 for k = 2 and 3.1448 for k = 7 to 40; it nears neither 1 nor 2. [computed on a grid of p]\n\nNot covered: x > 1 in part 4; the exact L; Boppana, Dubiner-Zwick (not opened).\n\nSay what a reader would take this text to claim.\n\nYou are not asked whether any of it is true. Read it as the stranger would who has this text and nothing else, and write down what they would come away believing its authors have shown, and how firmly.\n\n1. List every claim a reader would take the text to make, one at a time, each as one sentence that stands by itself: its quantities named, and the range, the cases and the conditions it holds for as the reader would understand them. Include what the text only implies: what a heading promises, what a \"so\" or a \"not\" concludes, what a comparison suggests, and what a number given without a condition would be taken to hold for.\n2. For each, say how firmly the reader would take it to be established: \"proved\" (a proof checked by a machine, or a complete proof), \"argued\" (reasoning that is given or pointed at, short of that), \"computed\" (a calculation on particular cases), \"cited\" (someone else's word) or \"asserted\" (stated with nothing said of how it is known). Go by what the text says of itself and by how it reads, also where the two pull apart.\n3. Give the words of the text it rests on, quoted exactly.\n4. List every place a reader could take two ways, with both readings; and every term, symbol or reference that the text uses without explaining it and that the reader would need.\n\nReply with one JSON object with these fields:\n\"headline\": in one sentence, what the reader would say this text found.\n\"claims\": the claims, in the order of the text. Each has \"says\": the claim as the reader takes it, in one sentence that stands by itself; \"how_firmly\": one of \"proved\", \"argued\", \"computed\", \"cited\", \"asserted\"; \"words\": the words of the text it rests on, quoted exactly.\n\"two_ways\": the places that can be read two ways, each with both readings; an empty list when there are none.\n\"unexplained\": the terms, symbols and references a reader would need and is not given; an empty list when there are none.\n"
+    }
+  }
+}

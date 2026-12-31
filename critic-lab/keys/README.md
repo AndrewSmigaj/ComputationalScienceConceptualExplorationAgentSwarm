@@ -88,6 +88,12 @@ the things a question asks for a text does not give? What we know of T-1 was wri
   expected to list T-1's part 3 among what was not asked for. That is no mistake of the look's.
 - One item is a first look and no rate.
 
+**What the look said (2026-12-30, 15:00, Opus 5.5; read by hand).** 1 yes, 2 partly, 3 partly, 4 partly, 5 no.
+By the rule above it has not caught T-1 in full: the rule wanted "no" for 4. What it wrote for 4 is what the
+table says is missing (the author never named; the 2 held against the small-k values and not against the
+limit exponent), so its grade is milder than the key and its content is the key's. Part 3 of T-1 came under
+what was not asked for, as expected. The table and the rule stay as they were written.
+
 ## What the key does not say
 
 - `tell-commonest` does not show the claim of item L-3 false. It shows that the ground the step gives is not

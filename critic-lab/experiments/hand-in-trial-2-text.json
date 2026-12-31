@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "hand-in-trial-2-text",
+  "what": "The second hand-in trial (docs/plans/hand-in-trial-2.md, step 5): the text brought up to date with the opened sources, tasks/475edf736ec8/hand-in/trial-2/text.txt, asked of Opus 5.5 alone at the thinking setting Claude itself runs at (D24). `reader` is shown the text alone and says what a reader takes it to claim and where it reads two ways; `asker` is shown the text and the question of the hub it answers and says which of the things asked for it gives. What each is expected to say was written in the run log before asking.",
+  "questions": [
+    {
+      "recipe": "reader",
+      "claim_set": "tasks/475edf736ec8",
+      "text": "hand-in/trial-2/text.txt",
+      "model": "opus-5-5",
+      "run": "20261230-151238-critic-opus-5-5"
+    },
+    {
+      "recipe": "asker",
+      "claim_set": "tasks/475edf736ec8",
+      "text": "hand-in/trial-2/text.txt",
+      "answers": "hand-in/question.txt",
+      "model": "opus-5-5",
+      "run": "20261230-151516-critic-opus-5-5"
+    }
+  ]
+}

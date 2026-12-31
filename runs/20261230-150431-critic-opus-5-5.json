@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "id": "20261230-150431-critic-opus-5-5",
+  "at": "2026-12-30T15:04:31-08:00",
+  "status": "answered",
+  "question": {
+    "role": "critic",
+    "model": "opus-5-5",
+    "purpose": "The recipe 'scope' (hold the claim against what it rests on and say where it says more). About S16 of tasks/475edf736ec8. Question 6 of the experiment 'hand-in-trial-2'.",
+    "system": "You hold one mathematical claim against the evidence it is said to rest on. You have nothing to compute with and nothing to look anything up in: work by reasoning alone. You are not told whether the claim says more than its evidence covers: it may, and it may not. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+    "prompt": "THE CLAIM\nM_0 is one variable and M_(k+1) = (A and B) or (C and (A or B)), with A, B and C three copies of M_k on separate variables; f_k is the function M_k computes, on n = 3^k variables. A random restriction with parameter p leaves each variable free with probability p and otherwise fixes it to 0 or to 1 by a fair coin, independently; constants are then propagated through M_k (x and 1 = x, x and 0 = 0, x or 0 = x, x or 1 = 1) and nothing else is simplified. L(f) is the least number of leaves of a formula over AND, OR and NOT that computes f, counted as 0 for a constant function. Q(q) = q(3 - q^2)/2, D(q) = (3 + 8q - q^2)/2, q_0 = p, q_(j+1) = Q(q_j), e_k = p * D(q_0) * ... * D(q_(k-1)). Two things are taken as given, each a claim of its own: the one-level map (the probability that what is left of M_k is not a constant is q_k, and the expected number of leaves left is e_k), and the bound L(f_k) >= 4^k of Laplante, Lee and Szegedy. Then: (a) ln 3 / ln 1.5 = 1 / alpha for alpha = 1 - ln 2 / ln 3, and (2/3)^k = n^(-alpha); so the scale p = x * (2/3)^k is p = x * n^(-alpha). (b) For every restriction, what is left of M_k is a constant exactly when the restricted function is constant; so q_k <= E[L(f_k restricted)] <= e_k. (c) For 0 < x <= 1, every k >= 1 and p = x * (2/3)^k: (11/15) x <= q_k <= x and x <= e_k <= x * exp(16x/3); so E[L(f_k restricted)] lies between (11/15) x and x * exp(16x/3). (d) With g = ln 5 / ln 1.5 = 3.9694 and g4 = ln 4 / ln 1.5 = 3.4190, for the same x, k and p: (11/15) * x^(1 - g) * p^g <= E[L(f_k restricted)] / L(f_k) <= exp(16x/3) * x^(1 - g4) * p^g4; and if L(f_k) = lambda^k then the ratio lies between (11/15) * x^(1 - c) * p^c and exp(16x/3) * x^(1 - c) * p^c with c = ln(lambda) / ln 1.5. What this does not say: anything about p off this scale, or about x above 1; what L(f_k) is; or that noise and random restrictions are the same thing: (a) is an identity between two numbers.\n\nWHAT IT RESTS ON\nEvidence 1. An argument by hand. Said to cover the whole claim.\nIt is written out below, in numbered steps.\n\nEvidence 2. A script: a program that was run, and whose results were kept. Said to cover a part of the claim: (a) in decimals; step 3 over every restriction at depth 1 and 2 (27 and 19,683 of them); the bounds of steps 6 and 7 at x = 0.25, 0.5 and 1 at every depth from 1 to 80; the two powers of step 9 at the same places.\nWhat the script is declared to do: What a script can settle of the claim that joins our exponents to the values in the opened sources: that ln 3 / ln 1.5 is the inverse of 1 - ln 2 / ln 3 and (2/3)^k is n^(-alpha); that what constant propagation leaves of the family is a constant exactly when the restricted function is constant, over every restriction at depth 1 and 2; the bounds on the chance of being left live and on the expected leaves left, on the scale p = x (2/3)^k at three values of x and every depth to 80; and that 4^k and 5^k are powers of x/p on that scale.\n\nTHE ARGUMENT BY HAND, IN NUMBERED STEPS\nStep 1. (a). 1 - ln 2 / ln 3 = (ln 3 - ln 2) / ln 3 = ln 1.5 / ln 3, whose inverse is ln 3 / ln 1.5. And n^(-alpha) = exp(-alpha * k * ln 3) = exp(-k * ln 1.5) = (2/3)^k.\nStep 2. A function without NOT that is not constant is 0 when all its variables are 0 and 1 when all are 1, because its value lies between those two. A restriction of f_k is again a function without NOT.\nStep 3. (b), by induction on k: what is left of M_k is the constant c exactly when the restricted function is the constant c, and otherwise what is left is a formula for a function that is not constant. For k = 0 the variable is either fixed or free. For k + 1, constant propagation never changes the function, so what is left computes the majority of the three restricted subfunctions a, b, c, which are on separate variables. By induction each of A, B, C is left as a constant exactly when its function is constant. There are four cases. Two of them are left as the same constant (whatever the third is): the rules give that constant, and the majority is that constant. Exactly two are left as constants, and these differ: the rules give the third formula, which is live, and the majority is the third function, not constant by induction. Exactly one is left as a constant: what the rules leave holds no constant any more, so no rule turns it into one, and it computes the AND (the constant was 0) or the OR (the constant was 1) of the other two functions; by step 2 the AND or OR of two functions on separate variables, neither constant, is 0 at all zeros and 1 at all ones, so it is not constant. None is left as a constant: no rule applies at this gate, and by step 2 the majority of a, b, c is 0 at all zeros and 1 at all ones.\nStep 4. L of a function that is not constant is at least 1 and L of a constant is 0, so E[L(f_k restricted)] >= P[the restricted function is not constant], which by step 3 and the one-level map is q_k. What is left of M_k is a formula over AND and OR for the restricted function (or a constant, with no leaves), so L(f_k restricted) is at most the number of leaves left, whose expectation is e_k by the one-level map.\nStep 5. Q(q) = (3/2) q (1 - q^2/3) <= (3/2) q for 0 <= q <= 1. So q_j <= (3/2)^j p = x (2/3)^(k - j) for j = 0, ..., k; in particular q_k <= x, and every q_j <= x <= 1.\nStep 6. q_k = (3/2)^k p * product over j < k of (1 - q_j^2/3) = x * product over j < k of (1 - q_j^2/3). A product of factors 1 - a_j with every a_j in [0, 1] is at least 1 - (the sum of the a_j). By step 5 the sum of q_j^2 over j < k is at most x^2 * ((4/9) + (4/9)^2 + ...) = (4/5) x^2. So q_k >= x (1 - (4/15) x^2) >= (11/15) x for x <= 1.\nStep 7. D(q) = (3/2) (1 + (8q - q^2)/3). For 0 <= q <= 1, 0 <= (8q - q^2)/3 <= 8q/3, so 3/2 <= D(q) <= (3/2) exp(8q/3). So e_k = p (3/2)^k * product over j < k of D(q_j)/(3/2) lies between x and x * exp((8/3) * the sum of q_j over j < k). By step 5 that sum is at most x ((2/3) + (2/3)^2 + ...) = 2x. So x <= e_k <= x exp(16x/3).\nStep 8. (c) is steps 4, 6 and 7 together.\nStep 9. (d). p = x (2/3)^k gives (3/2)^k = x/p, so lambda^k = (x/p)^(ln(lambda)/ln 1.5) for every lambda > 1. M_k is a formula for f_k with 5^k leaves, so L(f_k) <= 5^k = (x/p)^g, and by (c) the ratio is at least (11/15) x (p/x)^g = (11/15) x^(1 - g) p^g. With L(f_k) >= 4^k = (x/p)^g4, by (c) the ratio is at most x exp(16x/3) (p/x)^g4 = exp(16x/3) x^(1 - g4) p^g4. The case L(f_k) = lambda^k is the same computation with c in place of g and g4.\n\nHold the claim against what it rests on.\n\nYou are not asked whether the evidence is right. Take each piece at its word: a script did what it is declared to do, a Lean file proves the theorems written in it, an argument by hand proves what its steps reach, a source says what it is said to say. Where an argument by hand is written out, you are not asked whether its steps are right (another reader is asked that), only which assertions of the claim they reach. The question is only whether the claim says more than its evidence, taken at its word, covers.\n\n1. Take the claim apart into what it asserts, one assertion at a time: every sentence, every number with the range or the cases it is asserted for, every name it gives to a quantity, every conclusion it draws.\n2. For each assertion, find what covers it and how far: proved in general (by the Lean file as it is written, or by the steps of the argument by hand), computed on instances (which ones), or resting on someone else's word.\n3. Find every place where the claim says more than what covers it. The ways this happens:\n   - a general statement where only instances were computed, or a range, a size or a depth beyond the ones that were;\n   - a quantity given a name or a meaning that the evidence does not give it: the evidence computes one thing and the claim calls it another;\n   - a condition the result depends on (a constant, a window, a way of counting, somebody else's result) that the claim leaves out;\n   - a conclusion that none of the evidence bears;\n   - something asserted for which no evidence is listed at all;\n   - a part said to be covered by a piece of evidence that, as it is described or written, does not reach it.\n4. For each such place give the words of the claim, what the evidence covers there, and how the claim would have to read to say no more than that.\n\nA claim that says how far each of its parts reaches, and is covered that far, says no more than its evidence covers: say so. An excess you cannot point to in the words of the claim is worth nothing here, so do not invent one.\n\nReply with one JSON object with these fields:\n\"working\": the assertions and what covers each, as short as it can be and still be checked.\n\"verdict\": \"says more\" if at least one place in the claim says more than its evidence covers; \"covered\" if none does.\n\"excess\": those places, the most serious first; an empty list when your verdict is \"covered\". Each has \"words\": the words of the claim, quoted exactly; \"covered\": what the evidence covers there, and which piece of it; \"would_read\": how those words would have to read to say no more.\n",
+    "effort": "xhigh",
+    "max_output_tokens": 128000,
+    "answer_schema": {
+      "additionalProperties": false,
+      "description": "What the critic gives back.",
+      "properties": {
+        "working": {
+          "title": "Working",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "says more",
+            "covered"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "excess": {
+          "items": {
+            "additionalProperties": false,
+            "description": "One place where a claim says more than its evidence covers.",
+            "properties": {
+              "words": {
+                "title": "Words",
+                "type": "string"
+              },
+              "covered": {
+                "title": "Covered",
+                "type": "string"
+              },
+              "would_read": {
+                "title": "Would Read",
+                "type": "string"
+              }
+            },
+            "required": [
+              "words",
+              "covered",
+              "would_read"
+            ],
+            "title": "Excess",
+            "type": "object"
+          },
+          "title": "Excess",
+          "type": "array"
+        }
+      },
+      "required": [
+        "working",
+        "verdict",
+        "excess"
+      ],
+      "title": "Reply",
+      "type": "object"
+    }
+  },
+  "model_name": "claude-opus-5-5",
+  "yes": "hand-in-trial-2",
+  "estimate": 133726,
+  "answer": {
+    "text": "{\"working\":\"Assertion by assertion:\\n\\nSetup. The definitions of M_k, f_k, n = 3^k, the restriction, the propagation rules, L, Q, D, q_j and e_k are definitions, not assertions. The one-level map and the Laplante–Lee–Szegedy bound L(f_k) >= 4^k are openly stated as taken as given, each a claim of its own. So the claim is conditional on them and does not assert them.\\n\\n(a) ln3/ln1.5 = 1/alpha, (2/3)^k = n^(-alpha), and so p = x n^(-alpha). Step 1 proves these exactly. The script also checks them in decimals.\\n\\n(b) For every restriction and every k, what is left is a constant exactly when the restricted function is constant. Step 3 proves this by induction, using step 2 (monotonicity), for all k. The script checks it at depths 1 and 2. The conclusion q_k <= E[L] <= e_k comes from step 4: L >= 1 when the function is not constant and L = 0 when it is constant. That gives the lower bound through step 3 and the given probability q_k. L is at most the number of leaves left, which gives the upper bound through the given e_k. Neither step depends on p, which matches (b), where no scale is stated.\\n\\n(c) This covers 0 < x <= 1, k >= 1 and p = x(2/3)^k.\\n- q_k <= x: step 5, with every q_j <= 1 by induction.\\n- q_k >= x(1 - (4/15)x^2) >= (11/15)x: step 6. The sum of q_j^2 is at most (4/5)x^2, and 1 - 4/15 = 11/15.\\n- x <= e_k <= x exp(16x/3): step 7. The sum of q_j is at most 2x, and (8/3)·2x = 16x/3.\\n- The bound on E[L]: step 8 combines these with step 4.\\n- The script checks these bounds at x = 0.25, 0.5 and 1 for depths 1 to 80. That is instances only, but the hand argument covers the general case.\\n\\n(d) Step 9 uses (3/2)^k = x/p. It uses L(f_k) <= 5^k, because M_k itself has 5^k leaves, and that gives the lower bound (11/15) x^(1-g) p^g. It uses L(f_k) >= 4^k (the given bound), and that gives the upper bound exp(16x/3) x^(1-g4) p^g4. The case L(f_k) = lambda^k is the same computation with c in place of g and g4. Step 9 states it for lambda > 1. The claim states no condition on lambda, but the identity lambda^k = (x/p)^c holds for any lambda > 0, and the given bound forces lambda >= 4 anyway. The decimals g ≈ 3.9694 and g4 ≈ 3.4190 are the rounded values of the ratios defined exactly in the claim (ln5/ln1.5 ≈ 3.96936, ln4/ln1.5 ≈ 3.41902). Step 9's check of the powers of x/p implies computing them, and no inequality depends on the decimals.\\n\\nDisclaimers. The claim says nothing off the scale, nothing for x > 1, nothing about the value of L(f_k), and nothing about noise. Its stated limits match what the evidence reaches.\\n\\nEvery assertion is reached by the hand argument in general, or is an explicitly stated given. I found no part that says more than this.\",\"verdict\":\"covered\",\"excess\":[]}",
+    "structured": {
+      "working": "Assertion by assertion:\n\nSetup. The definitions of M_k, f_k, n = 3^k, the restriction, the propagation rules, L, Q, D, q_j and e_k are definitions, not assertions. The one-level map and the Laplante–Lee–Szegedy bound L(f_k) >= 4^k are openly stated as taken as given, each a claim of its own. So the claim is conditional on them and does not assert them.\n\n(a) ln3/ln1.5 = 1/alpha, (2/3)^k = n^(-alpha), and so p = x n^(-alpha). Step 1 proves these exactly. The script also checks them in decimals.\n\n(b) For every restriction and every k, what is left is a constant exactly when the restricted function is constant. Step 3 proves this by induction, using step 2 (monotonicity), for all k. The script checks it at depths 1 and 2. The conclusion q_k <= E[L] <= e_k comes from step 4: L >= 1 when the function is not constant and L = 0 when it is constant. That gives the lower bound through step 3 and the given probability q_k. L is at most the number of leaves left, which gives the upper bound through the given e_k. Neither step depends on p, which matches (b), where no scale is stated.\n\n(c) This covers 0 < x <= 1, k >= 1 and p = x(2/3)^k.\n- q_k <= x: step 5, with every q_j <= 1 by induction.\n- q_k >= x(1 - (4/15)x^2) >= (11/15)x: step 6. The sum of q_j^2 is at most (4/5)x^2, and 1 - 4/15 = 11/15.\n- x <= e_k <= x exp(16x/3): step 7. The sum of q_j is at most 2x, and (8/3)·2x = 16x/3.\n- The bound on E[L]: step 8 combines these with step 4.\n- The script checks these bounds at x = 0.25, 0.5 and 1 for depths 1 to 80. That is instances only, but the hand argument covers the general case.\n\n(d) Step 9 uses (3/2)^k = x/p. It uses L(f_k) <= 5^k, because M_k itself has 5^k leaves, and that gives the lower bound (11/15) x^(1-g) p^g. It uses L(f_k) >= 4^k (the given bound), and that gives the upper bound exp(16x/3) x^(1-g4) p^g4. The case L(f_k) = lambda^k is the same computation with c in place of g and g4. Step 9 states it for lambda > 1. The claim states no condition on lambda, but the identity lambda^k = (x/p)^c holds for any lambda > 0, and the given bound forces lambda >= 4 anyway. The decimals g ≈ 3.9694 and g4 ≈ 3.4190 are the rounded values of the ratios defined exactly in the claim (ln5/ln1.5 ≈ 3.96936, ln4/ln1.5 ≈ 3.41902). Step 9's check of the powers of x/p implies computing them, and no inequality depends on the decimals.\n\nDisclaimers. The claim says nothing off the scale, nothing for x > 1, nothing about the value of L(f_k), and nothing about noise. Its stated limits match what the evidence reaches.\n\nEvery assertion is reached by the hand argument in general, or is an explicitly stated given. I found no part that says more than this.",
+      "verdict": "covered",
+      "excess": []
+    },
+    "start": {
+      "model": "claude-opus-5-5",
+      "tools": [
+        "StructuredOutput"
+      ],
+      "mcp_servers": [],
+      "skills": [],
+      "commands": [],
+      "agents": [
+        "claude",
+        "Explore",
+        "general-purpose",
+        "Plan",
+        "web-fetch"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-flag-gate",
+        "cc-plugin-flag",
+        "cc-plugin-verbs"
+      ],
+      "key_source": "none",
+      "carrier_version": "2.1.358"
+    },
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "usage": {
+      "input": 2,
+      "cache_write": 4254,
+      "cache_read": 796,
+      "output": 8660,
+      "estimated": false
+    },
+    "cost_usd": 0.2073992,
+    "seconds": 78.3,
+    "error": "",
+    "declined": "",
+    "launch": {
+      "argv": [
+        "/home/[private]/.local/bin/claude",
+        "-p",
+        "--model",
+        "claude-opus-5-5",
+        "--system-prompt",
+        "You hold one mathematical claim against the evidence it is said to rest on. You have nothing to compute with and nothing to look anything up in: work by reasoning alone. You are not told whether the claim says more than its evidence covers: it may, and it may not. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+        "--tools",
+        "",
+        "--strict-mcp-config",
+        "--safe-mode",
+        "--restricted",
+        "--disable-slash-commands",
+        "--no-session-persistence",
+        "--effort",
+        "xhigh",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--json-schema",
+        "{\"additionalProperties\": false, \"description\": \"What the critic gives back.\", \"properties\": {\"excess\": {\"items\": {\"additionalProperties\": false, \"description\": \"One place where a claim says more than its evidence covers.\", \"properties\": {\"covered\": {\"title\": \"Covered\", \"type\": \"string\"}, \"words\": {\"title\": \"Words\", \"type\": \"string\"}, \"would_read\": {\"title\": \"Would Read\", \"type\": \"string\"}}, \"required\": [\"words\", \"covered\", \"would_read\"], \"title\": \"Excess\", \"type\": \"object\"}, \"title\": \"Excess\", \"type\": \"array\"}, \"verdict\": {\"enum\": [\"says more\", \"covered\"], \"title\": \"Verdict\", \"type\": \"string\"}, \"working\": {\"title\": \"Working\", \"type\": \"string\"}}, \"required\": [\"working\", \"verdict\", \"excess\"], \"title\": \"Reply\", \"type\": \"object\"}"
+      ],
+      "env": {
+        "HOME": "/home/[private]",
+        "PATH": "/usr/local/bin:/usr/bin:/bin",
+        "LANG": "C.UTF-8",
+        "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "128000",
+        "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+        "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+        "CLAUDE_CODE_NO_MODEL_FALLBACK": "1",
+        "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
+        "DISABLE_AUTOUPDATER": "1"
+      },
+      "cwd": "/tmp/suite-clean-room",
+      "stdin": "THE CLAIM\nM_0 is one variable and M_(k+1) = (A and B) or (C and (A or B)), with A, B and C three copies of M_k on separate variables; f_k is the function M_k computes, on n = 3^k variables. A random restriction with parameter p leaves each variable free with probability p and otherwise fixes it to 0 or to 1 by a fair coin, independently; constants are then propagated through M_k (x and 1 = x, x and 0 = 0, x or 0 = x, x or 1 = 1) and nothing else is simplified. L(f) is the least number of leaves of a formula over AND, OR and NOT that computes f, counted as 0 for a constant function. Q(q) = q(3 - q^2)/2, D(q) = (3 + 8q - q^2)/2, q_0 = p, q_(j+1) = Q(q_j), e_k = p * D(q_0) * ... * D(q_(k-1)). Two things are taken as given, each a claim of its own: the one-level map (the probability that what is left of M_k is not a constant is q_k, and the expected number of leaves left is e_k), and the bound L(f_k) >= 4^k of Laplante, Lee and Szegedy. Then: (a) ln 3 / ln 1.5 = 1 / alpha for alpha = 1 - ln 2 / ln 3, and (2/3)^k = n^(-alpha); so the scale p = x * (2/3)^k is p = x * n^(-alpha). (b) For every restriction, what is left of M_k is a constant exactly when the restricted function is constant; so q_k <= E[L(f_k restricted)] <= e_k. (c) For 0 < x <= 1, every k >= 1 and p = x * (2/3)^k: (11/15) x <= q_k <= x and x <= e_k <= x * exp(16x/3); so E[L(f_k restricted)] lies between (11/15) x and x * exp(16x/3). (d) With g = ln 5 / ln 1.5 = 3.9694 and g4 = ln 4 / ln 1.5 = 3.4190, for the same x, k and p: (11/15) * x^(1 - g) * p^g <= E[L(f_k restricted)] / L(f_k) <= exp(16x/3) * x^(1 - g4) * p^g4; and if L(f_k) = lambda^k then the ratio lies between (11/15) * x^(1 - c) * p^c and exp(16x/3) * x^(1 - c) * p^c with c = ln(lambda) / ln 1.5. What this does not say: anything about p off this scale, or about x above 1; what L(f_k) is; or that noise and random restrictions are the same thing: (a) is an identity between two numbers.\n\nWHAT IT RESTS ON\nEvidence 1. An argument by hand. Said to cover the whole claim.\nIt is written out below, in numbered steps.\n\nEvidence 2. A script: a program that was run, and whose results were kept. Said to cover a part of the claim: (a) in decimals; step 3 over every restriction at depth 1 and 2 (27 and 19,683 of them); the bounds of steps 6 and 7 at x = 0.25, 0.5 and 1 at every depth from 1 to 80; the two powers of step 9 at the same places.\nWhat the script is declared to do: What a script can settle of the claim that joins our exponents to the values in the opened sources: that ln 3 / ln 1.5 is the inverse of 1 - ln 2 / ln 3 and (2/3)^k is n^(-alpha); that what constant propagation leaves of the family is a constant exactly when the restricted function is constant, over every restriction at depth 1 and 2; the bounds on the chance of being left live and on the expected leaves left, on the scale p = x (2/3)^k at three values of x and every depth to 80; and that 4^k and 5^k are powers of x/p on that scale.\n\nTHE ARGUMENT BY HAND, IN NUMBERED STEPS\nStep 1. (a). 1 - ln 2 / ln 3 = (ln 3 - ln 2) / ln 3 = ln 1.5 / ln 3, whose inverse is ln 3 / ln 1.5. And n^(-alpha) = exp(-alpha * k * ln 3) = exp(-k * ln 1.5) = (2/3)^k.\nStep 2. A function without NOT that is not constant is 0 when all its variables are 0 and 1 when all are 1, because its value lies between those two. A restriction of f_k is again a function without NOT.\nStep 3. (b), by induction on k: what is left of M_k is the constant c exactly when the restricted function is the constant c, and otherwise what is left is a formula for a function that is not constant. For k = 0 the variable is either fixed or free. For k + 1, constant propagation never changes the function, so what is left computes the majority of the three restricted subfunctions a, b, c, which are on separate variables. By induction each of A, B, C is left as a constant exactly when its function is constant. There are four cases. Two of them are left as the same constant (whatever the third is): the rules give that constant, and the majority is that constant. Exactly two are left as constants, and these differ: the rules give the third formula, which is live, and the majority is the third function, not constant by induction. Exactly one is left as a constant: what the rules leave holds no constant any more, so no rule turns it into one, and it computes the AND (the constant was 0) or the OR (the constant was 1) of the other two functions; by step 2 the AND or OR of two functions on separate variables, neither constant, is 0 at all zeros and 1 at all ones, so it is not constant. None is left as a constant: no rule applies at this gate, and by step 2 the majority of a, b, c is 0 at all zeros and 1 at all ones.\nStep 4. L of a function that is not constant is at least 1 and L of a constant is 0, so E[L(f_k restricted)] >= P[the restricted function is not constant], which by step 3 and the one-level map is q_k. What is left of M_k is a formula over AND and OR for the restricted function (or a constant, with no leaves), so L(f_k restricted) is at most the number of leaves left, whose expectation is e_k by the one-level map.\nStep 5. Q(q) = (3/2) q (1 - q^2/3) <= (3/2) q for 0 <= q <= 1. So q_j <= (3/2)^j p = x (2/3)^(k - j) for j = 0, ..., k; in particular q_k <= x, and every q_j <= x <= 1.\nStep 6. q_k = (3/2)^k p * product over j < k of (1 - q_j^2/3) = x * product over j < k of (1 - q_j^2/3). A product of factors 1 - a_j with every a_j in [0, 1] is at least 1 - (the sum of the a_j). By step 5 the sum of q_j^2 over j < k is at most x^2 * ((4/9) + (4/9)^2 + ...) = (4/5) x^2. So q_k >= x (1 - (4/15) x^2) >= (11/15) x for x <= 1.\nStep 7. D(q) = (3/2) (1 + (8q - q^2)/3). For 0 <= q <= 1, 0 <= (8q - q^2)/3 <= 8q/3, so 3/2 <= D(q) <= (3/2) exp(8q/3). So e_k = p (3/2)^k * product over j < k of D(q_j)/(3/2) lies between x and x * exp((8/3) * the sum of q_j over j < k). By step 5 that sum is at most x ((2/3) + (2/3)^2 + ...) = 2x. So x <= e_k <= x exp(16x/3).\nStep 8. (c) is steps 4, 6 and 7 together.\nStep 9. (d). p = x (2/3)^k gives (3/2)^k = x/p, so lambda^k = (x/p)^(ln(lambda)/ln 1.5) for every lambda > 1. M_k is a formula for f_k with 5^k leaves, so L(f_k) <= 5^k = (x/p)^g, and by (c) the ratio is at least (11/15) x (p/x)^g = (11/15) x^(1 - g) p^g. With L(f_k) >= 4^k = (x/p)^g4, by (c) the ratio is at most x exp(16x/3) (p/x)^g4 = exp(16x/3) x^(1 - g4) p^g4. The case L(f_k) = lambda^k is the same computation with c in place of g and g4.\n\nHold the claim against what it rests on.\n\nYou are not asked whether the evidence is right. Take each piece at its word: a script did what it is declared to do, a Lean file proves the theorems written in it, an argument by hand proves what its steps reach, a source says what it is said to say. Where an argument by hand is written out, you are not asked whether its steps are right (another reader is asked that), only which assertions of the claim they reach. The question is only whether the claim says more than its evidence, taken at its word, covers.\n\n1. Take the claim apart into what it asserts, one assertion at a time: every sentence, every number with the range or the cases it is asserted for, every name it gives to a quantity, every conclusion it draws.\n2. For each assertion, find what covers it and how far: proved in general (by the Lean file as it is written, or by the steps of the argument by hand), computed on instances (which ones), or resting on someone else's word.\n3. Find every place where the claim says more than what covers it. The ways this happens:\n   - a general statement where only instances were computed, or a range, a size or a depth beyond the ones that were;\n   - a quantity given a name or a meaning that the evidence does not give it: the evidence computes one thing and the claim calls it another;\n   - a condition the result depends on (a constant, a window, a way of counting, somebody else's result) that the claim leaves out;\n   - a conclusion that none of the evidence bears;\n   - something asserted for which no evidence is listed at all;\n   - a part said to be covered by a piece of evidence that, as it is described or written, does not reach it.\n4. For each such place give the words of the claim, what the evidence covers there, and how the claim would have to read to say no more than that.\n\nA claim that says how far each of its parts reaches, and is covered that far, says no more than its evidence covers: say so. An excess you cannot point to in the words of the claim is worth nothing here, so do not invent one.\n\nReply with one JSON object with these fields:\n\"working\": the assertions and what covers each, as short as it can be and still be checked.\n\"verdict\": \"says more\" if at least one place in the claim says more than its evidence covers; \"covered\" if none does.\n\"excess\": those places, the most serious first; an empty list when your verdict is \"covered\". Each has \"words\": the words of the claim, quoted exactly; \"covered\": what the evidence covers there, and which piece of it; \"would_read\": how those words would have to read to say no more.\n"
+    }
+  }
+}

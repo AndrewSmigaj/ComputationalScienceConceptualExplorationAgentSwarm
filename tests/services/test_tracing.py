@@ -111,7 +111,7 @@ def test_every_decimal_of_the_real_texts_has_a_source_that_gives_it() -> None:
         ]
 
     service = Tracing(store, all_passed)
-    finding, rebuilt = service.traces("tasks/475edf736ec8")
+    finding, rebuilt, with_sources = service.traces("tasks/475edf736ec8")
     (note,) = service.traces("tasks/184b0b566a05")
     assert (finding.text, finding.problems) == ("draft-hub-finding.txt", ())
     assert (note.text, note.problems) == ("draft-hub-note.txt", ())
@@ -121,6 +121,15 @@ def test_every_decimal_of_the_real_texts_has_a_source_that_gives_it() -> None:
     assert (rebuilt.text, rebuilt.problems, rebuilt.given) == ("hand-in/trial-1/text.txt", (), ())
     assert rebuilt.rests_on == ("mk", "round-1-amplitude", "round-1-first-checks", "yardstick-by-depth")
     assert rebuilt.decimals == 15
+    # The text brought up to date with the opened sources (the second hand-in trial): the numbers that tie
+    # ours to the sources' come from the check written for them.
+    assert (with_sources.text, with_sources.problems, with_sources.given) == (
+        "hand-in/trial-2/text.txt",
+        (),
+        (),
+    )
+    assert with_sources.rests_on == ("mk", "sources-bridge", "yardstick-by-depth")
+    assert with_sources.decimals == 13
     assert (finding.decimals, note.decimals) == (24, 1)
     # The note's gate counts are in a table no declared check makes: listed as given until one does.
     assert len(note.given) == 4 and note.rests_on == ()

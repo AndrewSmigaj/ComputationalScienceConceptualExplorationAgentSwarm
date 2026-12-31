@@ -1,0 +1,15 @@
+M_k's exponents beside the known values. ([proved]: in Lean, compiled here only.)
+
+Setting: each variable stays free with probability p, else a fair bit; constants propagated, nothing else. M_k: majority of 3 iterated k times, each gate (A&B)|(C&(A|B)); 5^k leaves, n = 3^k variables. q_k = P[M_k left not constant], e_k = E[leaves left].
+
+1. Map (note cd7d3a5b3e1e): q_{k+1} = q_k(3 - q_k^2)/2, e_{k+1} = e_k(3 + 8q_k - q_k^2)/2, q_0 = e_0 = p. [proved for one gate; argued to M_k; computed exactly for k = 1, 2]
+
+2. We read "near the critical point" as p = x/1.5^k, x > 0 fixed (q-map's fixed point q = 0, slope 1.5). There 5^k p^g = x^g for g = ln 5/ln 1.5 = 3.9694, and e_k tends to a limit > 0 (x times factors in [1, exp(8q_j/3)]; sum of q_j <= 2x). So gamma_inf = g; that scale is p = x n^-a, a = 1 - ln 2/ln 3 = 0.36907. [argued]
+
+3. Read-once MAJ3 tree (majority as one 3-input gate, 3^k leaves): same q_k; leaves left t_{k+1} = t_k(3 - 1.5(1 - q_k)^2), t_0 = p; on that scale t_k tends to a limit > 0 and 3^k p^h = x^h, h = ln 3/ln 1.5 = 2.7095 = 1/a. [argued; computed for k = 1, 2] Known: the function is sensitive to noise of rate n^-a, folklore per Mossel, O'Donnell, "On the noise sensitivity of monotone functions" (2003 copy). [cited; noise, not restrictions]
+
+4. Hastad, "The shrinkage exponent of de Morgan formulae is 2", SIAM J. Comput.: p-restricted, a formula of size S has expected size O(p^2 (log 1/p)^1.5 S + p sqrt S). [cited] A worst-case bound: g, for M_k as written, exceeds 2 without conflict. Against the function's smallest formula too (size L >= 4^k [cited: Laplante, Lee, Szegedy, arXiv:quant-ph/0501057]): for x <= 1, E[L of the restricted function]/L <= e^(16x/3) x^(1-g4) p^g4, g4 = ln 4/ln 1.5 = 3.4190. [argued]
+
+5. Small k: the largest s with e_k <= 3 p^s 5^k on [1/9, 1) is 2.3154 for k = 2, 3.1448 for each k from 7 to 40: not gamma_inf, and nearing neither 1 nor 2. [computed on a grid of p]
+
+Not covered: x > 1 in part 4; the exact L; other literature.

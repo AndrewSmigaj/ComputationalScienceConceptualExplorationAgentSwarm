@@ -48,8 +48,11 @@ Reading the hub, computing and compiling Lean here need no yes.
    - `reader`: the text alone. What does a reader take it to claim, and where can it be read two ways?
    - `asker`: the text beside the hub's question, word for word as it was put. Which of the things asked for
      does the text give, which not, and does it say what it leaves open? *(New, Claude's design under D14:
-     built on 2026-12-30 as a look of its own, so that the reader still knows nothing but the text; being
-     tried in the second trial, and not yet shown to work.)*
+     built on 2026-12-30 as a look of its own, so that the reader still knows nothing but the text. Tried
+     in the second trial on three texts. On the one whose answer was written down beforehand it named
+     every missing thing and graded one of them "partly" where "no" was written. So its list of what is
+     not given in full counts, and its words "partly" and "no" do not by themselves. One text with a
+     known answer is a first look and no rate.)*
 6. **Every point is tested before anything changes.** By a check or a worked argument. A point that stands
    narrows the claim or cuts the sentence. Arguing a reviewer down without a test is not a repair.
 7. **One more look at what changed.** A claim that would need a third repair is cut from the text. A

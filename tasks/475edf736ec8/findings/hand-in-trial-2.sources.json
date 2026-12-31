@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "text": "hand-in/trial-2/text.txt",
+  "numbers": [
+    {
+      "number": "1.5",
+      "times": 7,
+      "kind": "formula",
+      "formula": "3/2"
+    },
+    {
+      "number": "3.9694",
+      "kind": "output",
+      "file": "bridge.json",
+      "at": [
+        "1_exponents",
+        "five_leaves"
+      ]
+    },
+    {
+      "number": "0.36907",
+      "kind": "output",
+      "file": "bridge.json",
+      "at": [
+        "1_exponents",
+        "alpha_as_the_source_writes_it"
+      ]
+    },
+    {
+      "number": "2.7095",
+      "kind": "output",
+      "file": "bridge.json",
+      "at": [
+        "1_exponents",
+        "read_once_tree"
+      ]
+    },
+    {
+      "number": "3.4190",
+      "kind": "output",
+      "file": "bridge.json",
+      "at": [
+        "1_exponents",
+        "four_leaves"
+      ]
+    },
+    {
+      "number": "2.3154",
+      "kind": "output",
+      "file": "mk.json",
+      "at": [
+        "window_cp_k2",
+        0
+      ]
+    },
+    {
+      "number": "3.1448",
+      "kind": "output",
+      "file": "yardstick.json",
+      "at": [
+        "summary",
+        "from_depth_7",
+        "lowest_value"
+      ]
+    }
+  ]
+}

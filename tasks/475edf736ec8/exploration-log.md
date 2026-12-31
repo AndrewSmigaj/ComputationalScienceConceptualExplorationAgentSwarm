@@ -246,6 +246,18 @@ Looked for and not opened: Dubiner and Zwick's two papers on read-once formulas 
 closed; the author's page offers drafts only as compressed PostScript, which is a program, and none was run);
 Boppana's 1989 paper (no open copy found; its proposition is kept as Hastad, Razborov and Yao state it).
 
+### An idea from the repair of the text, not a claim (30 December 2026)
+
+Noise and random restrictions may be one thing seen twice. Take x uniform, and y made from x by flipping each
+bit with chance d. The same pair comes from picking each variable with chance 2d, filling the picked ones
+twice, independently and fairly, once for x and once for y, and giving every other variable one fair bit that
+both share. The shared part is a random restriction with p = 2d. So f(x) and f(y) can differ only where the
+restricted function is not constant: the chance that they differ is at most q_k at p = 2d, and it is the
+average over restrictions of 2 m (1 - m), with m the chance that the restricted function is 1. If that is
+right, the folklore value for noise (S15) and the scale p = x n^(-alpha) of S16 are one fact, and not two
+numbers that happen to agree. It is not checked, not looked up, in no claim and in no text, and it is likely
+to be known. For a later run.
+
 ## What was not checked
 
 - Anything above 5 variables. The two main findings (S6, S7) are for small gates only.

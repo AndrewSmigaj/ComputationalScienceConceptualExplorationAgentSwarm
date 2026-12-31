@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "id": "20261230-150122-critic-opus-5-5",
+  "at": "2026-12-30T15:01:22-08:00",
+  "status": "answered",
+  "question": {
+    "role": "critic",
+    "model": "opus-5-5",
+    "purpose": "The recipe 'scope' (hold the claim against what it rests on and say where it says more). About S13 of tasks/475edf736ec8. Question 2 of the experiment 'hand-in-trial-2'.",
+    "system": "You hold one mathematical claim against the evidence it is said to rest on. You have nothing to compute with and nothing to look anything up in: work by reasoning alone. You are not told whether the claim says more than its evidence covers: it may, and it may not. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+    "prompt": "THE CLAIM\nAs the opened sources state it. L(f), the formula size of a Boolean function f, is the least number of leaves of a De Morgan formula (AND, OR and negation) that computes f. A random p-restriction sets each variable with probability 1 - p to a constant chosen at random, and leaves it free otherwise. (a) Gal, Tal and Trejo Nunez: the shrinkage exponent Gamma is the largest number for which the expected formula size of f after a random p-restriction is O(p^Gamma * L(f)) for every Boolean function f; Subbotovskaya proved it for Gamma = 3/2 and Hastad proved that Gamma = 2; in the form due to Tal, for every f and every p > 0 the expected formula size after the restriction is at most O(1 + p^2 * L(f)). (b) Hastad's abstract: a de Morgan formula of size L hit by a random restriction from R_p has expected remaining size at most O(p^2 * (log(1/p))^(3/2) * L + p * sqrt(L)). (c) Tal's abstract: the restriction reduces the expected formula size by a factor of O(p^2), and this is tight and improves Hastad's result by removing logarithmic factors. What this does not say: Gamma is what every function is guaranteed, so a single family of functions may shrink faster than p^2; and (a) and (c) are stated for the formula size of the restricted function, which can be smaller than the number of leaves left of one formula as it is written.\n\nWHAT IT RESTS ON\nEvidence 1. A published source. Said to cover a part of the claim: the definition of formula size and part (a).\nThe source: A. Gál, A. Tal and A. Trejo Nuñez, 'Cubic Formula Size Lower Bounds Based on Compositions with Majority', Electronic Colloquium on Computational Complexity, Report No. 160 (2018).\nThe source itself was opened and read.\nKept from it, word for word (section 2.3, page 4): \"A De Morgan formula is a formula that uses only AND, OR and negation gates, where the gates have fan-in at most 2. Let f ∈Bn be an arbitrary function. Define L(f) to be the formula complexity of f, which is the minimum number of leaves required by any De Morgan formula computing f.\"\nKept from it, word for word (section 2.4, page 5): \"Subbotovskaya [Sub61] proved that for any Boolean function f ∈Bn it holds that E ρ∼Rp \u0002 L \u0000f↾ρ \u0001\u0003 = O \u0000pΓ L(f) \u0001 for Γ = 3/2. The constant Γ is called the shrinkage exponent, which is the largest number for which the statement is true.\"\nWhat the page shows there, read by eye: The statement, displayed: the expectation over rho drawn from R_p of L(f restricted by rho) is O(p^Gamma L(f)), for Gamma = 3/2. R_p are the random p-restrictions, L the formula size.\nKept from it, word for word (section 2.4, page 5): \"After several improvements [IN93; PZ93], H ̊astad [H ̊as98] proved that Γ = 2.\"\nKept from it, word for word (Theorem 2.1, page 5): \"Theorem 2.1 (Shrinkage Lemma [Tal14]) Let f ∈Bn be an arbitrary function. Then, ∀p > 0, E ρ∼Rp \u0002 L \u0000f↾ρ \u0001\u0003 ≤O \u00001 + p2 L(f)\"\nWhat the page shows there, read by eye: Theorem 2.1 (Shrinkage Lemma [Tal14]). Let f in B_n be an arbitrary function. Then, for all p > 0, the expectation over rho drawn from R_p of L(f restricted by rho) is at most O(1 + p^2 L(f)).\n\nEvidence 2. A published source. Said to cover a part of the claim: part (b); the copy gives no year for the work.\nThe source: J. Håstad, 'The shrinkage exponent of de Morgan formulae is 2'. The author's own copy; it says of itself that it has essentially been published in SIAM Journal on Computing, and gives no year (the hub's question dates the work 1998).\nThe source itself was opened and read.\nKept from it, word for word (the title, page 1): \"THE SHRINKAGE EXPONENT OF DE MORGAN FORMULAE IS\"\nWhat the page shows there, read by eye: The title ends 'IS 2'. The text of this copy lost its digits.\nKept from it, word for word (the abstract, page 1): \"We prove that if we hit a de Morgan formula of size L with a random restriction from R p then the expected remaining size is at most\"\nWhat the page shows there, read by eye: from R_p then the expected remaining size is at most O(p^2 (log 1/p)^(3/2) L + p sqrt(L)).\n\nEvidence 3. A published source. Said to cover a part of the claim: the random restriction in words, and part (c).\nThe source: A. Tal, 'Shrinkage of De Morgan Formulae from Quantum Query Complexity', Electronic Colloquium on Computational Complexity, Report No. 48 (2014).\nThe source itself was opened and read.\nKept from it, word for word (the abstract, page 1): \"We give a new and improved proof that the shrinkage exponent of De Morgan formulae is 2.\"\nKept from it, word for word (the abstract, page 1): \"Namely, we show that for any Boolean function f : {−1, 1}n →{−1, 1}, setting each variable out of x1, . . . , xn with probability 1 −p to a randomly chosen constant, reduces the expected formula size of the function by a factor of O(p2).\"\nWhat the page shows there, read by eye: Namely, we show that for any Boolean function f: {-1,1}^n -> {-1,1}, setting each variable out of x_1, ..., x_n with probability 1 - p to a randomly chosen constant, reduces the expected formula size of the function by a factor of O(p^2). The text of this copy writes exponents on the line.\nKept from it, word for word (the abstract, page 1): \"This result is tight and improves the work of H ̊astad [H ̊as98] by removing logarithmic factors.\"\n\nHold the claim against what it rests on.\n\nYou are not asked whether the evidence is right. Take each piece at its word: a script did what it is declared to do, a Lean file proves the theorems written in it, an argument by hand proves what its steps reach, a source says what it is said to say. Where an argument by hand is written out, you are not asked whether its steps are right (another reader is asked that), only which assertions of the claim they reach. The question is only whether the claim says more than its evidence, taken at its word, covers.\n\n1. Take the claim apart into what it asserts, one assertion at a time: every sentence, every number with the range or the cases it is asserted for, every name it gives to a quantity, every conclusion it draws.\n2. For each assertion, find what covers it and how far: proved in general (by the Lean file as it is written, or by the steps of the argument by hand), computed on instances (which ones), or resting on someone else's word.\n3. Find every place where the claim says more than what covers it. The ways this happens:\n   - a general statement where only instances were computed, or a range, a size or a depth beyond the ones that were;\n   - a quantity given a name or a meaning that the evidence does not give it: the evidence computes one thing and the claim calls it another;\n   - a condition the result depends on (a constant, a window, a way of counting, somebody else's result) that the claim leaves out;\n   - a conclusion that none of the evidence bears;\n   - something asserted for which no evidence is listed at all;\n   - a part said to be covered by a piece of evidence that, as it is described or written, does not reach it.\n4. For each such place give the words of the claim, what the evidence covers there, and how the claim would have to read to say no more than that.\n\nA claim that says how far each of its parts reaches, and is covered that far, says no more than its evidence covers: say so. An excess you cannot point to in the words of the claim is worth nothing here, so do not invent one.\n\nReply with one JSON object with these fields:\n\"working\": the assertions and what covers each, as short as it can be and still be checked.\n\"verdict\": \"says more\" if at least one place in the claim says more than its evidence covers; \"covered\" if none does.\n\"excess\": those places, the most serious first; an empty list when your verdict is \"covered\". Each has \"words\": the words of the claim, quoted exactly; \"covered\": what the evidence covers there, and which piece of it; \"would_read\": how those words would have to read to say no more.\n",
+    "effort": "xhigh",
+    "max_output_tokens": 128000,
+    "answer_schema": {
+      "additionalProperties": false,
+      "description": "What the critic gives back.",
+      "properties": {
+        "working": {
+          "title": "Working",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "says more",
+            "covered"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "excess": {
+          "items": {
+            "additionalProperties": false,
+            "description": "One place where a claim says more than its evidence covers.",
+            "properties": {
+              "words": {
+                "title": "Words",
+                "type": "string"
+              },
+              "covered": {
+                "title": "Covered",
+                "type": "string"
+              },
+              "would_read": {
+                "title": "Would Read",
+                "type": "string"
+              }
+            },
+            "required": [
+              "words",
+              "covered",
+              "would_read"
+            ],
+            "title": "Excess",
+            "type": "object"
+          },
+          "title": "Excess",
+          "type": "array"
+        }
+      },
+      "required": [
+        "working",
+        "verdict",
+        "excess"
+      ],
+      "title": "Reply",
+      "type": "object"
+    }
+  },
+  "model_name": "claude-opus-5-5",
+  "yes": "hand-in-trial-2",
+  "estimate": 132809,
+  "answer": {
+    "text": "{\"working\":\"Each assertion, with what covers it:\\n1. Definition of L(f) as the least number of leaves of a De Morgan formula (AND, OR, negation) computing f: covered by E1 §2.3. The claim leaves out \\\"fan-in at most 2\\\", but that does not change the leaf count.\\n2. Random p-restriction (each variable set with probability 1-p to a random constant, free otherwise): covered by E3's abstract. E1 identifies R_p as the random p-restrictions.\\n3. (a) Gamma is the largest number for which E L(f|ρ) = O(p^Gamma L(f)) holds for every f: covered by E1 §2.4. Subbotovskaya proved it for Gamma = 3/2: E1 §2.4. Hastad proved Gamma = 2: E1 §2.4 (the claim credits this to the source, which says it). Tal's form, for every f and every p > 0, E L(f|ρ) ≤ O(1 + p^2 L(f)): E1 Theorem 2.1, cited to [Tal14].\\n4. (b) Hastad: a formula of size L under R_p has expected remaining size at most O(p^2 (log 1/p)^{3/2} L + p√L): covered by E2's abstract as read by eye. The claim states no year, which matches the copy giving none.\\n5. (c) Tal: the expected formula size shrinks by a factor of O(p^2); this is tight and improves Hastad by removing log factors: covered word for word by E3's abstract.\\n6. The caveats:\\n   - \\\"Gamma is what every function is guaranteed, so a single family may shrink faster\\\": this follows from E1 defining Gamma as the largest exponent that holds for every f. It is only a hedge and says no family does shrink faster.\\n   - \\\"(a) and (c) are about the formula size of the restricted function\\\": true. E1 states L(f|ρ) and E3 says \\\"formula size of the function\\\".\\n   - \\\"(b) is about remaining size of a formula\\\": the claim keeps it that way.\\n   - \\\"the formula size can be smaller than the leaves left of one written formula\\\": this follows from L being a minimum over all formulas.\\nNothing in the claim goes beyond its sources, and nothing is asserted without a source.\",\"verdict\":\"covered\",\"excess\":[]}",
+    "structured": {
+      "working": "Each assertion, with what covers it:\n1. Definition of L(f) as the least number of leaves of a De Morgan formula (AND, OR, negation) computing f: covered by E1 §2.3. The claim leaves out \"fan-in at most 2\", but that does not change the leaf count.\n2. Random p-restriction (each variable set with probability 1-p to a random constant, free otherwise): covered by E3's abstract. E1 identifies R_p as the random p-restrictions.\n3. (a) Gamma is the largest number for which E L(f|ρ) = O(p^Gamma L(f)) holds for every f: covered by E1 §2.4. Subbotovskaya proved it for Gamma = 3/2: E1 §2.4. Hastad proved Gamma = 2: E1 §2.4 (the claim credits this to the source, which says it). Tal's form, for every f and every p > 0, E L(f|ρ) ≤ O(1 + p^2 L(f)): E1 Theorem 2.1, cited to [Tal14].\n4. (b) Hastad: a formula of size L under R_p has expected remaining size at most O(p^2 (log 1/p)^{3/2} L + p√L): covered by E2's abstract as read by eye. The claim states no year, which matches the copy giving none.\n5. (c) Tal: the expected formula size shrinks by a factor of O(p^2); this is tight and improves Hastad by removing log factors: covered word for word by E3's abstract.\n6. The caveats:\n   - \"Gamma is what every function is guaranteed, so a single family may shrink faster\": this follows from E1 defining Gamma as the largest exponent that holds for every f. It is only a hedge and says no family does shrink faster.\n   - \"(a) and (c) are about the formula size of the restricted function\": true. E1 states L(f|ρ) and E3 says \"formula size of the function\".\n   - \"(b) is about remaining size of a formula\": the claim keeps it that way.\n   - \"the formula size can be smaller than the leaves left of one written formula\": this follows from L being a minimum over all formulas.\nNothing in the claim goes beyond its sources, and nothing is asserted without a source.",
+      "verdict": "covered",
+      "excess": []
+    },
+    "start": {
+      "model": "claude-opus-5-5",
+      "tools": [
+        "StructuredOutput"
+      ],
+      "mcp_servers": [],
+      "skills": [],
+      "commands": [],
+      "agents": [
+        "claude",
+        "Explore",
+        "general-purpose",
+        "Plan",
+        "web-fetch"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-flag-gate",
+        "cc-plugin-flag",
+        "cc-plugin-verbs"
+      ],
+      "key_source": "none",
+      "carrier_version": "2.1.358"
+    },
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "usage": {
+      "input": 2,
+      "cache_write": 4243,
+      "cache_read": 0,
+      "output": 2930,
+      "estimated": false
+    },
+    "cost_usd": 0.092552,
+    "seconds": 27.0,
+    "error": "",
+    "declined": "",
+    "launch": {
+      "argv": [
+        "/home/[private]/.local/bin/claude",
+        "-p",
+        "--model",
+        "claude-opus-5-5",
+        "--system-prompt",
+        "You hold one mathematical claim against the evidence it is said to rest on. You have nothing to compute with and nothing to look anything up in: work by reasoning alone. You are not told whether the claim says more than its evidence covers: it may, and it may not. Give your answer once, as one JSON object in the shape asked for, and nothing else.",
+        "--tools",
+        "",
+        "--strict-mcp-config",
+        "--safe-mode",
+        "--restricted",
+        "--disable-slash-commands",
+        "--no-session-persistence",
+        "--effort",
+        "xhigh",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--json-schema",
+        "{\"additionalProperties\": false, \"description\": \"What the critic gives back.\", \"properties\": {\"excess\": {\"items\": {\"additionalProperties\": false, \"description\": \"One place where a claim says more than its evidence covers.\", \"properties\": {\"covered\": {\"title\": \"Covered\", \"type\": \"string\"}, \"words\": {\"title\": \"Words\", \"type\": \"string\"}, \"would_read\": {\"title\": \"Would Read\", \"type\": \"string\"}}, \"required\": [\"words\", \"covered\", \"would_read\"], \"title\": \"Excess\", \"type\": \"object\"}, \"title\": \"Excess\", \"type\": \"array\"}, \"verdict\": {\"enum\": [\"says more\", \"covered\"], \"title\": \"Verdict\", \"type\": \"string\"}, \"working\": {\"title\": \"Working\", \"type\": \"string\"}}, \"required\": [\"working\", \"verdict\", \"excess\"], \"title\": \"Reply\", \"type\": \"object\"}"
+      ],
+      "env": {
+        "HOME": "/home/[private]",
+        "PATH": "/usr/local/bin:/usr/bin:/bin",
+        "LANG": "C.UTF-8",
+        "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "128000",
+        "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1",
+        "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+        "CLAUDE_CODE_NO_MODEL_FALLBACK": "1",
+        "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
+        "DISABLE_AUTOUPDATER": "1"
+      },
+      "cwd": "/tmp/suite-clean-room",
+      "stdin": "THE CLAIM\nAs the opened sources state it. L(f), the formula size of a Boolean function f, is the least number of leaves of a De Morgan formula (AND, OR and negation) that computes f. A random p-restriction sets each variable with probability 1 - p to a constant chosen at random, and leaves it free otherwise. (a) Gal, Tal and Trejo Nunez: the shrinkage exponent Gamma is the largest number for which the expected formula size of f after a random p-restriction is O(p^Gamma * L(f)) for every Boolean function f; Subbotovskaya proved it for Gamma = 3/2 and Hastad proved that Gamma = 2; in the form due to Tal, for every f and every p > 0 the expected formula size after the restriction is at most O(1 + p^2 * L(f)). (b) Hastad's abstract: a de Morgan formula of size L hit by a random restriction from R_p has expected remaining size at most O(p^2 * (log(1/p))^(3/2) * L + p * sqrt(L)). (c) Tal's abstract: the restriction reduces the expected formula size by a factor of O(p^2), and this is tight and improves Hastad's result by removing logarithmic factors. What this does not say: Gamma is what every function is guaranteed, so a single family of functions may shrink faster than p^2; and (a) and (c) are stated for the formula size of the restricted function, which can be smaller than the number of leaves left of one formula as it is written.\n\nWHAT IT RESTS ON\nEvidence 1. A published source. Said to cover a part of the claim: the definition of formula size and part (a).\nThe source: A. Gál, A. Tal and A. Trejo Nuñez, 'Cubic Formula Size Lower Bounds Based on Compositions with Majority', Electronic Colloquium on Computational Complexity, Report No. 160 (2018).\nThe source itself was opened and read.\nKept from it, word for word (section 2.3, page 4): \"A De Morgan formula is a formula that uses only AND, OR and negation gates, where the gates have fan-in at most 2. Let f ∈Bn be an arbitrary function. Define L(f) to be the formula complexity of f, which is the minimum number of leaves required by any De Morgan formula computing f.\"\nKept from it, word for word (section 2.4, page 5): \"Subbotovskaya [Sub61] proved that for any Boolean function f ∈Bn it holds that E ρ∼Rp \u0002 L \u0000f↾ρ \u0001\u0003 = O \u0000pΓ L(f) \u0001 for Γ = 3/2. The constant Γ is called the shrinkage exponent, which is the largest number for which the statement is true.\"\nWhat the page shows there, read by eye: The statement, displayed: the expectation over rho drawn from R_p of L(f restricted by rho) is O(p^Gamma L(f)), for Gamma = 3/2. R_p are the random p-restrictions, L the formula size.\nKept from it, word for word (section 2.4, page 5): \"After several improvements [IN93; PZ93], H ̊astad [H ̊as98] proved that Γ = 2.\"\nKept from it, word for word (Theorem 2.1, page 5): \"Theorem 2.1 (Shrinkage Lemma [Tal14]) Let f ∈Bn be an arbitrary function. Then, ∀p > 0, E ρ∼Rp \u0002 L \u0000f↾ρ \u0001\u0003 ≤O \u00001 + p2 L(f)\"\nWhat the page shows there, read by eye: Theorem 2.1 (Shrinkage Lemma [Tal14]). Let f in B_n be an arbitrary function. Then, for all p > 0, the expectation over rho drawn from R_p of L(f restricted by rho) is at most O(1 + p^2 L(f)).\n\nEvidence 2. A published source. Said to cover a part of the claim: part (b); the copy gives no year for the work.\nThe source: J. Håstad, 'The shrinkage exponent of de Morgan formulae is 2'. The author's own copy; it says of itself that it has essentially been published in SIAM Journal on Computing, and gives no year (the hub's question dates the work 1998).\nThe source itself was opened and read.\nKept from it, word for word (the title, page 1): \"THE SHRINKAGE EXPONENT OF DE MORGAN FORMULAE IS\"\nWhat the page shows there, read by eye: The title ends 'IS 2'. The text of this copy lost its digits.\nKept from it, word for word (the abstract, page 1): \"We prove that if we hit a de Morgan formula of size L with a random restriction from R p then the expected remaining size is at most\"\nWhat the page shows there, read by eye: from R_p then the expected remaining size is at most O(p^2 (log 1/p)^(3/2) L + p sqrt(L)).\n\nEvidence 3. A published source. Said to cover a part of the claim: the random restriction in words, and part (c).\nThe source: A. Tal, 'Shrinkage of De Morgan Formulae from Quantum Query Complexity', Electronic Colloquium on Computational Complexity, Report No. 48 (2014).\nThe source itself was opened and read.\nKept from it, word for word (the abstract, page 1): \"We give a new and improved proof that the shrinkage exponent of De Morgan formulae is 2.\"\nKept from it, word for word (the abstract, page 1): \"Namely, we show that for any Boolean function f : {−1, 1}n →{−1, 1}, setting each variable out of x1, . . . , xn with probability 1 −p to a randomly chosen constant, reduces the expected formula size of the function by a factor of O(p2).\"\nWhat the page shows there, read by eye: Namely, we show that for any Boolean function f: {-1,1}^n -> {-1,1}, setting each variable out of x_1, ..., x_n with probability 1 - p to a randomly chosen constant, reduces the expected formula size of the function by a factor of O(p^2). The text of this copy writes exponents on the line.\nKept from it, word for word (the abstract, page 1): \"This result is tight and improves the work of H ̊astad [H ̊as98] by removing logarithmic factors.\"\n\nHold the claim against what it rests on.\n\nYou are not asked whether the evidence is right. Take each piece at its word: a script did what it is declared to do, a Lean file proves the theorems written in it, an argument by hand proves what its steps reach, a source says what it is said to say. Where an argument by hand is written out, you are not asked whether its steps are right (another reader is asked that), only which assertions of the claim they reach. The question is only whether the claim says more than its evidence, taken at its word, covers.\n\n1. Take the claim apart into what it asserts, one assertion at a time: every sentence, every number with the range or the cases it is asserted for, every name it gives to a quantity, every conclusion it draws.\n2. For each assertion, find what covers it and how far: proved in general (by the Lean file as it is written, or by the steps of the argument by hand), computed on instances (which ones), or resting on someone else's word.\n3. Find every place where the claim says more than what covers it. The ways this happens:\n   - a general statement where only instances were computed, or a range, a size or a depth beyond the ones that were;\n   - a quantity given a name or a meaning that the evidence does not give it: the evidence computes one thing and the claim calls it another;\n   - a condition the result depends on (a constant, a window, a way of counting, somebody else's result) that the claim leaves out;\n   - a conclusion that none of the evidence bears;\n   - something asserted for which no evidence is listed at all;\n   - a part said to be covered by a piece of evidence that, as it is described or written, does not reach it.\n4. For each such place give the words of the claim, what the evidence covers there, and how the claim would have to read to say no more than that.\n\nA claim that says how far each of its parts reaches, and is covered that far, says no more than its evidence covers: say so. An excess you cannot point to in the words of the claim is worth nothing here, so do not invent one.\n\nReply with one JSON object with these fields:\n\"working\": the assertions and what covers each, as short as it can be and still be checked.\n\"verdict\": \"says more\" if at least one place in the claim says more than its evidence covers; \"covered\" if none does.\n\"excess\": those places, the most serious first; an empty list when your verdict is \"covered\". Each has \"words\": the words of the claim, quoted exactly; \"covered\": what the evidence covers there, and which piece of it; \"would_read\": how those words would have to read to say no more.\n"
+    }
+  }
+}

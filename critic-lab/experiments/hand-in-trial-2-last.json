@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "hand-in-trial-2-last",
+  "what": "The second hand-in trial (docs/plans/hand-in-trial-2.md, step 5): one more look at what changed. The text tasks/475edf736ec8/hand-in/trial-2/text.txt as repaired after the looks of hand-in-trial-2-text, asked of Opus 5.5 alone at the thinking setting Claude itself runs at (D24): `reader` on the text alone, `asker` on the text and the question of the hub. What each is expected to say was written in the run log before asking.",
+  "questions": [
+    {
+      "recipe": "reader",
+      "claim_set": "tasks/475edf736ec8",
+      "text": "hand-in/trial-2/text.txt",
+      "model": "opus-5-5",
+      "run": "20261230-152245-critic-opus-5-5"
+    },
+    {
+      "recipe": "asker",
+      "claim_set": "tasks/475edf736ec8",
+      "text": "hand-in/trial-2/text.txt",
+      "answers": "hand-in/question.txt",
+      "model": "opus-5-5",
+      "run": "20261230-152505-critic-opus-5-5"
+    }
+  ]
+}

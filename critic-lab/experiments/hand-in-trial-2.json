@@ -8,37 +8,43 @@
       "claim_set": "critic-lab/planted",
       "text": "texts/T-1.txt",
       "answers": "texts/T-1.question.txt",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261230-150023-critic-opus-5-5"
     },
     {
       "recipe": "scope",
       "claim_set": "tasks/475edf736ec8",
       "claim": "S13",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261230-150122-critic-opus-5-5"
     },
     {
       "recipe": "scope",
       "claim_set": "tasks/475edf736ec8",
       "claim": "S14",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261230-150150-critic-opus-5-5"
     },
     {
       "recipe": "scope",
       "claim_set": "tasks/475edf736ec8",
       "claim": "S15",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261230-150206-critic-opus-5-5"
     },
     {
       "recipe": "attack",
       "claim_set": "tasks/475edf736ec8",
       "claim": "S16",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261230-150315-critic-opus-5-5"
     },
     {
       "recipe": "scope",
       "claim_set": "tasks/475edf736ec8",
       "claim": "S16",
-      "model": "opus-5-5"
+      "model": "opus-5-5",
+      "run": "20261230-150431-critic-opus-5-5"
     }
   ]
 }
