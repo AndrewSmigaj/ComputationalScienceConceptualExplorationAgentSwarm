@@ -2,16 +2,21 @@
 
    Everything the owner chooses or notes is kept in this browser (localStorage) and nowhere else: nothing is sent.
    "Copy for Claude" writes it out as a short text for pasting into the conversation.
-   A page opened with #demo at the end of its address fills in an EXAMPLE state, which is not kept. */
+   A page opened with #demo at the end of its address shows an EXAMPLE state, which is not kept.
+   A page opened with #selftest presses its own controls (app.selftest.js) and keeps nothing. */
 (function () {
   "use strict";
 
   var KEY = "research-suite-sketch.desk.v1";
   var demo = location.hash === "#demo";
+  var selftest = location.hash === "#selftest";
   var state = load();
 
   function load() {
-    if (!demo) {
+    if (demo) {
+      var example = document.getElementById("example-state");
+      try { if (example) return JSON.parse(example.textContent); } catch (err) { /* an empty example then */ }
+    } else if (!selftest) {
       try {
         var kept = JSON.parse(localStorage.getItem(KEY));
         if (kept && kept.answers && kept.notes) return kept;
@@ -21,7 +26,7 @@
   }
 
   function save() {
-    if (demo) return;
+    if (demo || selftest) return;
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (err) { /* see load */ }
   }
 
@@ -114,7 +119,7 @@
     var entry = make("div", "entry");
     var area = make("textarea");
     area.rows = 2;
-    area.placeholder = "Your note to Claude, in your own words";
+    area.placeholder = "Your note to Claude. It is listed on For you, ready to send with your answers.";
     var keep = make("button", "btn small go", "Keep the note");
     var drop = make("button", "btn small quiet", "Cancel");
     keep.type = drop.type = "button";
@@ -149,7 +154,8 @@
     if (pill) {
       var parts = [];
       if (given.length) parts.push(counted(given.length, "answer"));
-      if (state.notes.length) parts.push(counted(state.notes.length, "note"));
+      var noted = state.notes.length + given.filter(function (answer) { return !!answer.note; }).length;
+      if (noted) parts.push(counted(noted, "note"));
       pill.className = "pill dashed";
       pill.textContent = "◌ Not sent yet: " + parts.join(", ");
       pill.hidden = total === 0;
@@ -253,23 +259,10 @@
   }
 
   function example() {
-    var forms = all("form[data-ask]");
-    if (forms[0]) forms[0].querySelector("input[data-pick]").click();
-    if (forms[1]) {
-      var fold = forms[1].closest("details");
-      if (fold) fold.open = true;
-      var choices = all("input[type=radio]", forms[1]);
-      choices[choices.length - 1].click();
-      var note = forms[1].querySelector("textarea[name=note]");
-      note.value = "EXAMPLE note: yes, but tell me what it found in two lines.";
-      note.dispatchEvent(new Event("input", { bubbles: true }));
-    }
-    var box = document.querySelector(".sec[open] .notes, #decided .notes");
-    if (box) {
-      box.querySelector("[data-do=note]").click();
-      box.querySelector(".entry textarea").value = "EXAMPLE note: I do not follow this part. Say it in one plain line.";
-      box.querySelector(".entry .go").click();
-    }
+    all("form[data-ask]").forEach(function (form) {
+      var fold = form.closest("details");
+      if (fold && state.answers[form.dataset.ask]) fold.open = true;
+    });
     var strip = document.querySelector(".sketch");
     if (strip) strip.appendChild(make("b", "", "EXAMPLE state: the answers and notes on this picture were filled in by the sketch"));
   }
@@ -296,5 +289,10 @@
     });
     show();
     if (demo) example();
+    if (selftest) {
+      var probe = make("script");
+      probe.src = "app.selftest.js";
+      document.head.appendChild(probe);
+    }
   });
 })();

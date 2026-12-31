@@ -8,6 +8,7 @@ their own mark; a hatched tag is the sketch speaking (EXAMPLE, REPLAY) and is no
 from __future__ import annotations
 
 import html
+import json
 import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
@@ -407,6 +408,8 @@ def opening_bar(records: Records, which: str, tab: str) -> str:
 
 def frame(page: Page, number: int, total: int, records: Records) -> str:
     now, later = records.waiting_counts()
+    # The example state travels in the page as data; a closing tag inside it must not end the script element.
+    example = json.dumps(records.example_state()).replace("</", "<" + chr(92) + "/")
     crumbs = " <span class=faint>›</span> ".join(
         f'<a href="{href}">{e(label)}</a>' if href else f"<b>{e(label)}</b>" for label, href in page.crumb
     )
@@ -414,10 +417,12 @@ def frame(page: Page, number: int, total: int, records: Records) -> str:
         "<!doctype html>\n<html lang=en><head><meta charset=utf-8>"
         f"<title>{e(page.title)} · sketch</title>"
         '<meta name=viewport content="width=device-width, initial-scale=1">'
-        '<link rel=stylesheet href="app.css"><script src="app.js" defer></script></head><body>'
+        '<link rel=stylesheet href="app.css">'
+        f'<script type="application/json" id="example-state">{example}</script>'
+        '<script src="app.js" defer></script></head><body>'
         + side_bar(page.nav, now)
         + '<div class="main">'
-        f'<div class="sketch sketchy"><b>Sketch {number} of {total}, version {VERSION}</b><span>Real records as of {AS_OF}, unless tagged '
+        f'<div class="sketch sketchy"><b>{f"Sketch {number} of {total}" if number else "A document on the reading page"}, version {VERSION}</b><span>Real records as of {AS_OF}, unless tagged '
         "EXAMPLE or REPLAY</span><span>Nothing is built. Choices and notes work and stay in this browser; other buttons are drawn</span>"
         "<span>Dotted underline = no page of its own in the sketches</span></div>"
         f'<div class="top"><div class="crumb">{crumbs}</div><div class="right">'

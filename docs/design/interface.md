@@ -266,6 +266,55 @@ Would I use it as it is drawn? For reading a text before a yes, for seeing where
 choosing the next step through the lenses: yes. For following the mathematics: only through the plain lines,
 and those need the owner to try them.
 
+## Claude's own look at the third version
+
+Written on 2026-12-31 while the critics of round 1 were looking, before reading any of their reports.
+
+**Is it useful, organised software for the owner and Claude to work through the openings?** For deciding
+together it is now closer than anything before: everything that needs the owner's word is in one place, each
+as a short question with choices, and one paste brings all the answers to Claude. For reading it is better
+organised, and the walls are folded. Six things still fall short:
+
+1. **An answer reaches Claude by copy and paste.** It works today, and it is a way round a backend that does
+   not exist. After the paste nothing on the page shows that Claude recorded the answer: "sent, picked up,
+   answered" is still a list of example rows.
+2. **Choices and notes live in one browser.** Another browser, or a cleared one, has none of what was not yet
+   copied.
+3. **The questions are Claude's wording, and so is the sorting.** Claude chose which three things it decided
+   itself and which two come up later. The owner may sort them differently; a note can say so.
+4. **Folding hides a wall; it does not remove it.** The documents hold about 84,000 words. Only one has a
+   summary of three lines. Each would need one, and the longest would need rewriting to be read at all.
+5. **The pages of an opening still speak in the records' own words.** Statements, evidence, feedback and the
+   text had their detail tables folded and nothing else changed.
+6. **Nobody has pressed anything by hand.** The example pictures show that choosing, noting and listing run;
+   copying, clearing, taking Claude's picks and searching were not run.
+
+The seven shortfalls listed for the second version below still hold, except that a press now reaches Claude
+in the one way described above.
+
+
+## What the critics of round 1 found (2026-12-31)
+
+Four critics looked at the third version: 7.2 of 10 on average against 6.1 for the first version, with the bar
+at 8 not met. The scores, all 34 points and the answer to each are in
+`docs/testing/critics/interface-sketches.md`. In short:
+
+| | What they found | State |
+|---|---|---|
+| Best pages | For you and Documents: one question a card, Claude's pick showing, a note beside it; one line a document | kept; the critics ask for the same pattern elsewhere |
+| Went backwards | Ideas, ranked (a wall since it gained its reasons) and the drawing of where ideas came from | open, points 9 and 20 |
+| Still walls | Feedback; the hub's directions, where our side's lines also have no plain-words name | open, points 10 and 18 |
+| Marks and words | dashed, violet and the small squares each mean several things; "checked" is a stage and a trust word; several things have several names | open, points 11 to 14 |
+| Deciding where the work is | no choose-and-note card for the next step, for the yes on a text or after posting; no note on one sentence or one proof step | open, points 15 to 17; a proposal, the owner's to accept |
+| Sending | a note left on a document did not show in the list to send | mended: it was a fault of the example picture, point 1 |
+
+Changed after the round, each "changed (waiting for a decision)" like the rest of the third version: the eight
+mended points (1 to 8 in the critics' log); a reading page for every listed document, folded like the one
+sketched (18 more pages, `doc-*.html`, not pictured; the owner's own exploration manual is the exception: its
+page names the file and does not copy its text); and a script that presses the choices, the notes, the
+picks, the copy text, the clearing and the search in Edge (`builder/selftest.py`), which answers the last of
+the six shortfalls above in part: a script has pressed them, a person has not.
+
 ## Certainty
 
 | What | How sure | It rests on | What would raise it |

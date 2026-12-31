@@ -323,6 +323,13 @@ This log was started on 2026-12-29. D1 to D8 were made on 2026-12-28 and were ke
 - **Why it was written down.** It was said three times and not kept. It also answers a question that stood
   on the waiting list.
 
+- **The same slip again, with agents (2026-12-31, 09:43).** For the second round of UI/UX critics Claude gave
+  an estimate of about 1.5 million tokens when asking for the yes. The owner said yes and named no ceiling.
+  Claude then wrote of that figure as what the owner had allowed, and shaped the round to fit it. The owner
+  asked where the figure came from and how often this has to be said. It came from Claude. Claude's
+  reading: the cost Claude states when asking for agents is an estimate, as in a plan. When the measured
+  cost differs, Claude says so and goes on; it is never written or spoken of as a limit of the owner's.
+
 ### D23 — Checking questions go to Opus 5.5; Fable 5.2 is kept for conceptual exploration (2026-12-30)
 - **The decision.** From step 6 of the first hand-in trial on, the questions that check a statement or a
   text are put to Opus 5.5 alone. The owner's reason: this is mostly confirmation work, and Fable 5.2 will
@@ -496,19 +503,19 @@ A yes for one action. It does not carry over to the next one.
 | 2026-12-30, 22:28 | What is done next, as Claude recommended (D25): Claude checks the idea from the repair alone, by hand and by script, and then drafts the plan for the screens with sketches for the owner to look at. | Building any screen (the plan waits for the owner's approval, sketches first); any question to another model; helper agents; taking a task; any post but the one in the next row. | Used: both parts are done. The idea is checked (2026-12-30): it holds, and is now the statement S17 of `tasks/475edf736ec8/claims.json` with its check `noise-link`; no other model has looked at it and it is in no text. The plan for the screens is drafted with five sketches (2026-12-30): `docs/plans/screens-1.md`, which the owner did not approve (D26, 2026-12-31); nothing of it is built. |
 | 2026-12-30, 22:28 | Posting the second trial's text (`tasks/475edf736ec8/hand-in/trial-2/text.txt`) as the answer to question `b8327bb1efd7` on the hub. It goes in the way Claude recommended just before: once the hub is back, after one fresh look at the question as it then stands. The hub is looked at once at the start of a working session, never in a loop. This lifts the pause of D13 for this one text. | A text that had to change (then one more look by Opus 5.5, which needs the owner's word, and the owner's yes to the final wording); posting if the question is by then closed, answered or changed (then Claude reports and does not post); the note for `184b0b566a05`, the first trial's text and the draft finding, which stay on hold; a correction after posting (the owner's yes each time, D21); taking a task; helper agents. | Open: the hub was switched off for a rebuild when asked on 2026-12-30, about 22:20, and named no time of reopening. Looked at once more on 2026-12-31, 07:09: still switched off. Not posted. |
 | 2026-12-31, 07:13 | Four UI/UX critic agents look at the sketches of the interface (D26): looks and organisation, and function, trying the tasks the owner listed. The owner named the number and the kinds of look. The model is Claude's choice: Opus 5.5 for each, because a look is a check (D23, D24) and a review of a design wants a strong model by the owner's standing rule. Claude's estimate before starting: 300,000 to 500,000 tokens for each agent, most of it the agent reading its own pictures again at each step. The first is measured before the other three start. | A second round of critics; any other agent; a question to another model through the suite's door; building any screen. | Used: the four ran on 2026-12-31 between 07:57 and 08:07, each as Opus 5.5, 1,499,149 tokens together (about 375,000 each; the first was measured before the other three were started together). The round is in docs/testing/critics/interface-sketches.md. |
-| 2026-12-31, 09:12 | Four fresh UI/UX critic agents look at the sketches again. As Claude asked just before: each as Opus 5.5 (a review of a design wants a strong model by the owner's standing rule, and the same model as round 0 so that the scores compare), about 1.5 million tokens together by Claude's estimate from round 0. In the same message the owner asked for a change to the sketches (D27); Claude draws that change first, so the critics look at the sketches with it (Claude's reading of the order; the agents, their model and their number are as asked). | A third round; any other agent; a question to another model through the suite's door; building any screen. | Open: the change of D27 is being drawn; no critic started yet. |
+| 2026-12-31, 09:12 | Four fresh UI/UX critic agents look at the sketches again. As Claude asked just before: each as Opus 5.5 (a review of a design wants a strong model by the owner's standing rule, and the same model as round 0 so that the scores compare), about 1.5 million tokens together by Claude's estimate from round 0. In the same message the owner asked for a change to the sketches (D27); Claude draws that change first, so the critics look at the sketches with it (Claude's reading of the order; the agents, their model and their number are as asked). | A third round; any other agent; a question to another model through the suite's door; building any screen. | Used on 2026-12-31, 09:35 to about 09:47: four critics, each as Opus 5.5, 1,223,026 tokens together (448,418; 255,128; 259,157; 260,323). The 1.5 million was Claude's estimate and no limit of the owner's (D22). Result: 7.2 of 10 on average against 6.1 in round 0, the bar of 8 not met (`docs/testing/critics/interface-sketches.md`). No agent starts without a new yes. |
 
 ## Waiting for the owner
 
-- **The design of the interface** (D26): all of it is sketched, and four UI/UX critics have looked at the
-  sketches (round 0, 2026-12-31: 6.1 of 10 on average, where 8 was the bar set beforehand). Claude answered
-  each of their 27 points and drew a second version, 26 pages, on every point it took. No critic has seen
-  the second version. The owner says what to change, whether critics look again, or yes to a plan to build
-  it. Nothing is built. The second version is the one to open
-  (`docs/design/interface/sketches/index.html`); the first is kept beside it (`docs/design/interface/v1/`);
-  the design is written down (`docs/design/interface.md`), and so is the critics' round
-  (`docs/testing/critics/interface-sketches.md`). The first plan for the screens
-  (`docs/plans/screens-1.md`, five sketches) is set aside.
+- **The design of the interface** (D26, D27): all of it is sketched, and four UI/UX critics have looked
+  twice. Round 0 gave the first version 6.1 of 10 on average; round 1 gave the third version 7.2, where 8 was
+  the bar set beforehand. The pages the owner asked for in D27 (For you, Documents) were judged the best of
+  the sketches. Claude answered each of round 1's 34 points and mended eight at once; 26 are open, and none
+  asks for a different approach. The owner says what happens next: Claude draws the next version from the
+  open points (Claude's recommendation), the owner names changes first, or a plan to build the first pages
+  is written. A third round of critics needs the owner's yes. Nothing is built. The sketches to open are in
+  `docs/design/interface/sketches/` (start at `for-you.html`); the design is written down
+  (`docs/design/interface.md`), and so are both rounds (`docs/testing/critics/interface-sketches.md`).
 - How ideas are stored, how a later question gets its yes, and the suite's name: three things left open from
   the first plan, none of them needed for the screens. The shape of the ideas record is a draft and is read
   unchanged for now (`tasks/<id>/ideas.json`). A question to another model gets its yes from the owner each

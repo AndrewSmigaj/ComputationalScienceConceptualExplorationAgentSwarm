@@ -126,12 +126,18 @@ def lab(records: Records) -> str:
              "A critic sees only what its look gives it; a colleague sees more, and its agreement never raises trust.")
         + '<div class="row c3 stretch">'
         f'<div class="card kpi"><b>{count(tokens)}</b><span>tokens over {questions} questions, {when(days[0])} to {when(days[-1])}</span>'
-        '<small>No question is waiting. Every yes you gave is used.</small></div>'
+        '<small>No question is waiting. Every yes you gave for questions to other models is used. Helper agents are listed below.</small></div>'
         + flat("By model", "", table(("Model", "Questions", "Tokens"), by_model, frozenset({1, 2})))
         + card("Who answers what", '<ul class="list small">' + "".join(f"<li><b>{e(what)}</b> {ref}<span class=\"sub\">{e(rule)}</span></li>" for what, rule, ref in rules) + "</ul>")
         + "</div>"
         + flat("Questions, by the yes that covered them", "one row for each yes and model", asked,
                "Not answered: the question came back declined, cut off or empty. Such a question is not asked again by itself, and it is not reworded.")
+        + '<div class="gap"></div>'
+        + flat("Helper agents", "started only on your yes, each with its model named; not counted in the questions above", table(
+            ("Finished", "What they did", "Model", "Tokens"),
+            ((when(row["date"]), f'Four UI/UX critics looked at the sketches of these pages: round {row["round"]}', who("model", MODELS.get(row["model"], row["model"])), count(row["tokens"])) for row in records.loops),
+            frozenset({3}),
+        ))
         + '<div class="row c12 gap">'
         + card("The looks a critic can take", '<ul class="list small">' + "".join(f"<li><b>{e(name)}</b><span class=\"sub\">{e(what)}</span></li>" for name, what in LOOKS.items()) + "</ul>")
         + flat("Experiments on the critics themselves", "does a look catch a planted mistake?", experiments)

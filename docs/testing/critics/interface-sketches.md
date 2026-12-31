@@ -231,7 +231,7 @@ script fills in (two answers and a note); their plain pictures are left out, sin
 same page.
 
 **Side by side.** The setup asks for a later round to be set beside the best so far. That is the first
-version, the only one measured. To keep the round near the cost the owner allowed, each critic is given six
+version, the only one measured. The owner named no ceiling for this round. It is Claude's own choice, to save tokens, that each critic is given six
 pages of the first version as small pictures (Today, the ranked ideas, the drawing of the ideas, the lenses,
 the hub's directions, the text) and says for each which serves the audience better, or that it cannot tell.
 Two critics are told to look at the earlier pictures first, two last.
@@ -247,5 +247,136 @@ is the owner's to judge.
 
 **Cost, estimated before starting.** The pictures of this version add up to about the same area as round 0's
 (about 93 million points, against a measured 125,000 tokens for one reading of round 0's pictures), so about
-375,000 tokens for each critic and 1.5 million together, which is what the owner was told. The first critic
+375,000 tokens for each critic and 1.5 million together. That is the estimate Claude gave the owner when asking; it is an estimate and not a limit of theirs (D22). The first critic
 is measured before the other three start.
+
+
+### The result (2026-12-31, 09:35 to about 09:47)
+
+Four critics, each a fresh agent, each running as `claude-opus-5-5` (each wrote its model on the first line
+of its report, and each run's record says the same). `hands` was started first and measured; `eye`, `map` and
+`partner` were then started together. The reports are in `docs/testing/critics/interface-sketches/`
+(`round-1-hands.md`, `round-1-eye.md`, `round-1-map.md`, `round-1-partner.md`), word for word.
+
+Cost: 448,418 + 255,128 + 259,157 + 260,323 = **1,223,026 tokens** (Claude's estimate beforehand: 1.5
+million). `hands` wrote its own report file, in four steps. The other three handed their report back as their
+answer, in three steps, and Claude saved it from the run. That was Claude's choice, to save each of them one
+more reading of the pictures; what a critic sees and judges is the same either way.
+
+| Critic | A first look | B finding your way | C the tasks | D visual craft | E drawings | F trust | Mean |
+|---|---|---|---|---|---|---|---|
+| `hands` | 7 | 7 | 7 | 7 | 6 | 8 | 7.0 |
+| `eye` | 7 | 7 | 7 | 7 | 6 | 8 | 7.0 |
+| `map` | 7 | 7 | 8 | 7 | 6 | 8 | 7.2 |
+| `partner` | 8 | 8 | 8 | 7 | 7 | 8 | 7.7 |
+| **Mean** | 7.25 | 7.25 | 7.5 | 7.0 | 6.25 | 8.0 | **7.2** |
+| Round 0 | 6.75 | 5.75 | 6.25 | 6.75 | 4.75 | 6.5 | 6.1 |
+
+**The threshold is not met.** The mean is 7.2 where 8 was asked; the drawings are at 6.25 where nothing was to
+be under 7; and two tasks stall:
+
+- task 4 (the hub) for `hands`, a critic of function: our side's lines are named by a hash, and the
+  plain-words reading of a line is not written;
+- task 9 (decisions and documents) for `eye` and `map`: a note left on a document was not in the list to
+  send. This one was a fault of the example picture and is mended (point 1).
+
+Every criterion rose. Tasks 1 to 3 and 5 to 8 were carried through by all four.
+
+**The earlier drawing beside the present one.** `hands` and `map` were shown the six earlier pictures last,
+`eye` and `partner` first; the order made no visible difference.
+
+| Page | Present better | Earlier better |
+|---|---|---|
+| Today | 4 | 0 |
+| Lenses | 4 | 0 |
+| The text | 4 | 0 |
+| Ideas, ranked | 1 (`partner`) | 3 |
+| The drawing of the ideas | 1 (`map`) | 3 |
+| The hub's directions | 2 (`eye`, `partner`) | 2 |
+
+So two pages went backwards for most critics: the ranked list grew into a wall while gaining its reasons, and
+the drawing of where ideas came from says less than the map it replaced.
+
+### The points of round 1, and the answer to each
+
+Kinds as in round 0. Points 1 to 8 are in the pages the owner asked for in D27 or are plain contradictions,
+and were mended on 2026-12-31 before this was reported. Points 9 to 34 are open: what is drawn next is the
+owner's to say (D26).
+
+| # | The point | Who | Kind | Answer |
+|---|---|---|---|---|
+| 1 | A note left on a document was not in "Yours to send", and the top bar and the list counted notes differently, so sending looked broken (task 9) | eye, map, partner; hands asked | fault | Taken, mended. The page itself always listed every note from every page; the example picture did not, because its state was typed into the script by hand and left the document's note out. The example now comes from one place for every page, the bar counts a note on an answer as the list does, the list says it gathers notes from every page, and the note field says where a note goes |
+| 2 | "Clear" does not say what it clears | hands, map, partner | polish | Taken, mended: "Clear all", with its effect said; it still asks first |
+| 3 | "unopened" in the lead, "the rest" on the button | hands | polish | Taken, mended: the lead says "every question you have not answered" |
+| 4 | Documents marks the design page "waits for you", and For you has no item by that name | map | fault | Taken, mended: the mark leads to its question |
+| 5 | A dashed outline on "draft, in use" on Documents, where dashed is said to mean "waits" | map | fault | Taken, mended on Documents; the other uses of dashed are point 11 |
+| 6 | Other pages send the owner to "Waiting for you" or "Needs attention"; Today calls it "For you now" | hands | polish | Taken, mended in three places |
+| 7 | Evidence says nothing is cited from memory; two ideas say "cited from memory" | map | fault | Taken, mended: the sentence is about the text; an idea's note on what is known is from memory and says so |
+| 8 | What helper agents cost shows nowhere, and "every yes you gave is used" stands beside two yeses still open | partner, map | fault | Taken, mended: Asked of other models lists helper agents with model and tokens, read from the loop records; the sentence now speaks of questions to other models only |
+| 9 | Ideas, ranked is a wall: four cells of prose a row, three to six rows a screen where the first version held fourteen; the reason for a rank in pale grey; "Claude's reading" twice a row; ideas called "not ranked" carry ranks 3, 12 and 13 | all four | fault | Taken. One line a row (what is gained, what the next check costs) in full colour, "Claude's reading" once in the column head, the rest on the idea's page; the work list numbered 1 to 11 |
+| 10 | Feedback is a wall: "What became of it" is 100 to 150 words in every row, and the only control comes after two screens | all four | fault | Taken. One word and one line a row, the account folded, the control first |
+| 11 | One mark, several meanings: dashed (waits, locked, not met, from memory, a dead end, an empty column); a violet chip (it only has a page in the sketch, and reads as a status); small squares (stage and trust); "in a text" shown four ways | all four | fault | Taken. One meaning a mark, said once in a key reached from the top bar. The violet "has a page" mark is the sketch's own and goes |
+| 12 | "Checked" names an idea's stage and a statement's trust: R-1 sits under "Checked by machine" while its statement is "partly checked" | map, partner | fault | Taken. The stage gets another name; the trust words belong to statements alone |
+| 13 | One thing, several names: Board twice in the side bar; six labels for leaving a note; "side" for two things; "all checks" opens Evidence; "Claude's first read" beside "Claude's reading"; "looks" beside the stage "Looked at"; one waiting state with four names; "the lead", "W, S, T", "Own" and "points" not explained | hands, map, partner, eye | polish | Taken |
+| 14 | The owner's word "attempts" is in no tab | hands, eye, map | polish | Taken: the view is named with it |
+| 15 | The choose-and-note card is missing where the owner decides elsewhere: the next step on Lenses, the yes on a text, After posting, and "Choose another step…", whose list is not drawn (the grid's empty cells could be where a step is picked) | hands, partner | structural | Taken as a proposal for the next version. It changes how the yes on a text is given, so the owner sees it before it counts |
+| 16 | No note on one sentence of a text, one numbered step of a proof, or one cell of the grid | hands, partner | structural | Taken as a proposal for the next version |
+| 17 | A request shows only on Today: Lenses still offers "Run this next" for a step Today lists as sent, and no page lists every request | map, partner | fault | Taken. A request's state shows where the request starts |
+| 18 | Directions: our side's lines are named by a hash; every ask is printed in full, about three screens; the legend of the bars is at the bottom (task 4 stalls for `hands`) | all four | fault | Taken: an ask shows two lines with the rest folded, the legend on top. A line's plain-words name has to be written from the hub's own text; Claude writes them for the lines our openings sit on and for the largest lines first |
+| 19 | Directions says 461 lines, the Board's filter 462 | hands, map | fault | Taken. Which is right is not yet looked up |
+| 20 | "Where they came from" is a fan from one box, two-thirds empty, and says what one sentence says; three of four prefer the first version's map of lens, idea and statement | eye, partner, hands (map prefers the present one) | structural | Taken. Lens, idea, statement and text are drawn again in one picture, without the crossing curves round 0 faulted; "started from" becomes a column of the ranked list |
+| 21 | An opening on its first day is not in the side bar, though the page before promises it; its breadcrumb "Openings" leads nowhere | hands, map, partner | fault | Taken |
+| 22 | Techniques is a dead end: an entry does not open, and "Where we used it" is not a link | hands, map, partner | fault | Taken |
+| 23 | "When something is wrong" sits in an opening's frame with no tab lit, and no example leads to a real row | map, partner | polish | Taken: it moves beside Process, with the key of point 11 |
+| 24 | Process marks "where work waits" on step 11; the text's own "Ready when" shows it waiting at step 9 | partner | fault | Taken |
+| 25 | For R-9, R-13 and R-14 "If it holds" repeats "Why this rank" and names no gain | partner | fault | Taken: Claude's lines for the three are rewritten, or say that no gain is named yet |
+| 26 | Layout slips: the "CLAUDE'S READING" tag breaks in the R-13 row; names in monospace break over three lines on Evidence and Techniques; two headings squeezed; the Board's grey "Open" buttons look switched off; cards stretched and mostly empty; empty columns squeeze their headings on How far each got | all four | polish | Taken |
+| 27 | Counts with no date on Feedback, Techniques, and Lenses and operators | map, partner | polish | Taken |
+| 28 | Today: the openings sit low in the narrow column; a whole card holds EXAMPLE requests | eye | polish | Taken in part: the openings move up. The requests are examples because none has yet been made from a page |
+| 29 | Opening summary: "Next" is two paragraphs with its one key fact in the middle; "14 ideas" is a sentence beside a bar | eye | polish | Taken |
+| 30 | On One document a folded part's line gives its form ("11 numbered points"), not its gist | eye (map and partner count the same line as a strength) | polish | Taken in part: a gist has to be written for each part, and only one document has a summary so far. Claude's own look says the same |
+| 31 | Folding differs between the text's page and its replay | eye | polish | Taken |
+| 32 | The lens counts are lists of numbers; the first version's bars of ideas by lens and its chart of open work are gone | eye | polish | Taken in part: bars for the lens counts. The two charts return only where they answer one of the tasks |
+| 33 | The "Not sent yet" mark should open the list from any page | map, partner | polish | It already leads there and does not look like it. Taken: it is drawn as a link |
+| 34 | The five boxes repeat the word printed beside them | eye | polish | Not taken: `partner` and `hands` read the stage from them at a glance. They stay, explained once in the key |
+
+What the critics said to keep, and is kept: For you as one list, with Claude's pick showing while a question
+is folded; Documents as the pattern for a list (one line, a state, a date, the minutes to read) and the one
+document page's folding; a sentence of effect beside every button; the marks HUB, Claude's reading, EXAMPLE
+and REPLAY; one colour for each trust word; the stage line, the trust bar and the board "How far each got";
+Process with who acts at each step; "Your requests to Claude"; "What changed since the text you read before";
+the start form on a hub question; one frame on all pages; counts that agree across pages.
+
+### Round 0's points in round 1
+
+Of round 0's 27 points, 14 were not raised again (2, 3, 4, 6, 9, 12, 13, 15, 18, 20, 23, 24, 26, 27). 13 came
+back in some form, most of them smaller: 1 (requests, now point 17), 5 (names, 12 to 14), 7 (dead ends, 21 to
+23), 8 (the drawing of the ideas, 20), 10 (the hub's lines, 18), 11 (marks, 11), 14 (the ranked list, 9), 16
+(numbers, 19), 17 (a page contradicting another, 17), 19 (words not explained, 13), 21 (a control's effect, 2),
+22 (things visibly wrong, 26), 25 (Techniques, 22).
+
+### What round 1 says about the loop
+
+- The mean rose from 6.1 to 7.2, and no criterion fell. The gap to the bar is 0.8.
+- The lowest criterion is again the drawings (6.25), and it is the one criterion under 7. One drawing, where
+  the ideas came from, is the cause in all four reports.
+- Three kinds of fault make up most of what is open: pages that are still walls (9, 10, 18), a mark or a word
+  with more than one meaning (11 to 14), and a decision or a note that cannot be made where the work is
+  (15 to 17). None of them asks for a different approach.
+- `partner`, who judges it as the pair who would use it, is the highest at 7.7; the three others are at 7.0
+  to 7.2. The pages work better than they read.
+- The pages added for D27 were judged the best of the sketches by three of four (For you and Documents), and
+  the critics ask for their pattern on the other pages.
+- A third round needs new agents and so the owner's yes (D26).
+
+### Not tested in round 1
+
+- A critic sees still pictures: no critic pressed a choice, a note, a fold or a search field.
+- Since the round, the controls are pressed by a script in this computer's Edge
+  (`docs/design/interface/builder/selftest.py`: 22 checks on three pages, all passing, and shown to fail when
+  the keeping of a note is broken on purpose). A person has still not pressed them; copying to the clipboard
+  is not tested, only the text that would be copied.
+- The eight points mended after the round have been seen by no critic.
+- The reading pages for the other 18 documents were built after the round; no critic saw them, and Claude
+  looked at one. The page of the owner's own exploration manual names the file and does not copy its text: the
+  privacy check refused the first build, which did.

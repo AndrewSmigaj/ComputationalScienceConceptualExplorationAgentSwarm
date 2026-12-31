@@ -74,7 +74,7 @@ def parts(out: Path) -> int:
 
 def main(names: list[str]) -> int:
     CAPTURES.mkdir(exist_ok=True)
-    pages = [SKETCHES / name for name in names] if names else sorted(SKETCHES.glob("*.html"))
+    pages = [SKETCHES / name for name in names] if names else sorted(page for page in SKETCHES.glob("*.html") if not page.name.startswith("doc-"))
     takes = [(page, page.stem, "") for page in pages] + [(page, FILLED[page.name], "#demo") for page in pages if page.name in FILLED]
     for page, name, state in takes:
         out = CAPTURES / (name + ".png")

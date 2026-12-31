@@ -7,6 +7,9 @@ checked against both when the records are loaded.
 
 from __future__ import annotations
 
+import re
+from collections.abc import Callable
+
 import prose
 from data import ROOT, Records, Row, plain
 from parts import (
@@ -32,7 +35,7 @@ from parts import (
 )
 
 WORDS_A_MINUTE = 220
-STILL_OPEN = ("waits for you", "open", "draft, in use")
+STILL_OPEN = ("waits for you", "open")
 
 
 def facts(records: Records) -> dict[str, str]:
@@ -94,10 +97,11 @@ def rail() -> str:
     """What the owner has chosen and noted so far, and the one button that sends it. The script fills it."""
     return (
         '<section class="card yours rail" id="yours"><span class="tag">Yours to send</span><h2>Your answers and notes</h2>'
-        '<p class="small dim" data-empty>Nothing chosen yet. Choose on the left; it is kept as you go.</p><ol class="mine" data-mine></ol>'
+        '<p class="small dim" style="margin:-6px 0 8px">From every page, each note with where you left it. Kept as you go.</p>'
+        '<p class="small dim" data-empty>Nothing chosen or noted yet.</p><ol class="mine" data-mine></ol>'
         '<div class="railacts"><button type="button" class="btn go" data-do="copy">Copy for Claude</button>'
         '<button type="button" class="btn" data-do="picks">Take Claude’s pick for the rest</button>'
-        '<button type="button" class="btn quiet" data-do="clear">Clear</button></div>'
+        '<button type="button" class="btn quiet" data-do="clear" title="Removes every choice and every note kept in this browser">Clear all</button></div>'
         '<p class="small said" data-said hidden></p><textarea class="out" data-out readonly hidden></textarea>'
         '<p class="small dim sketchnote">In this sketch your choices and notes stay in this browser. “Copy for Claude” puts them on the clipboard as a short '
         "text: paste it into the conversation, and Claude records each one in the decision log. In the built suite they would reach Claude without the pasting.</p>"
@@ -136,7 +140,7 @@ def for_you(records: Records) -> str:
     )
     return (
         head("For you", "Everything that needs your word, as one short question each. Choose, add a note if you like, and send them together. "
-             "Open a question to see its choices; one press takes Claude’s pick for all you leave unopened.")
+             "Open a question to see its choices; one press takes Claude’s pick for every question you have not answered.")
         + jump
         + '<div class="row c21"><div class="stack">'
         + f'<h3 class="band" id="now">Asked for now · {len(now)}</h3>'
@@ -255,17 +259,21 @@ def minutes(words: int) -> int:
     return max(1, round(words / WORDS_A_MINUTE))
 
 
-def documents(records: Records) -> str:
-    sketched = records.desk["sketched_document"]["path"]
+def page_of(records: Records, doc: Row) -> str:
+    """The page a document is read on: a page of its own kind, the sketched reading page, or a reading page of its own."""
+    if doc.get("page"):
+        return str(doc["page"])
+    if doc["path"] == records.desk["sketched_document"]["path"]:
+        return "document.html"
+    return "doc-" + re.sub(r"[^a-z0-9]+", "-", doc["path"][len("docs/") : -len(".md")].lower()).strip("-") + ".html"
 
+
+def documents(records: Records) -> str:
     def row(doc: Row) -> tuple[str, str, str, str]:
-        if doc["path"] == sketched:
-            name = f'<a href="document.html"><b>{e(doc["name"])}</b></a>'
-        elif doc.get("page"):
-            name = f'<a href="{e(doc["page"])}"><b>{e(doc["name"])}</b></a>'
-        else:
-            name = f'<b class="off" title="its page is not sketched">{e(doc["name"])}</b>'
+        name = f'<a href="{e(page_of(records, doc))}"><b>{e(doc["name"])}</b></a>'
         state = waits(doc["state"]) if doc["state"] in STILL_OPEN else chip(doc["state"])
+        if doc.get("ask"):
+            state = f'<a href="for-you.html#ask-{e(doc["ask"])}" title="the question it waits on">{state}</a>'
         return (f'{name}<span class="sub">{e(doc["line"])}</span>', state, f'<span class="nw small dim">{when(doc["changed"])}</span>', f'{minutes(doc["words"])} min')
 
     def place(group: str) -> str:
@@ -296,32 +304,75 @@ def documents(records: Records) -> str:
 
 
 def document(records: Records) -> str:
+    """The reading page as it is sketched and pictured: one real document, with Claude's three lines of summary."""
     sketched = records.desk["sketched_document"]
     doc = next(one for one in records.documents if one["path"] == sketched["path"])
+    return reading_page(doc, sketched["in_short"], sketched["open"])
+
+
+def other_documents(records: Records) -> list[tuple[str, str, Callable[[Records], str]]]:
+    """Every other listed document on the same reading page: its file, its name and its body. Not numbered sketches."""
+    pages = []
+    for doc in records.documents:
+        file = page_of(records, doc)
+        if not file.startswith("doc-"):
+            continue
+        if doc.get("copied") is False:
+            pages.append((file, str(doc["name"]), lambda _records, doc=doc: file_only_page(doc)))
+        else:
+            pages.append((file, str(doc["name"]), lambda _records, doc=doc: reading_page(doc, [["What it is", doc["line"]]], "")))
+    return pages
+
+
+def document_head(doc: Row) -> str:
+    state = waits(doc["state"]) if doc["state"] in STILL_OPEN else chip(doc["state"])
+    return (
+        f'<div class="head"><p class="back"><a href="documents.html">Documents</a> › {e(doc["group"])}</p>'
+        f'<h1>{e(doc["name"])}</h1><div class="meta">{state}<span class="chip">changed {when(doc["changed"])}</span>'
+        f'<span class="chip">{minutes(doc["words"])} min to read whole</span></div></div>'
+    )
+
+
+def file_only_page(doc: Row) -> str:
+    """A document whose text the sketches do not copy: what it is, where it lies, and a place for a note on it."""
+    return (
+        document_head(doc)
+        + '<div class="row reader"><div class="stack side-notes">'
+        + can("Your notes", f'<p class="small dim" style="margin-bottom:10px">A note on this document goes to Claude with your answers.</p>'
+              f'{note(doc["name"], "Note on the whole document")}')
+        + '</div><div class="stack">'
+        + card("In short", f'<dl class="kv"><dt>What it is</dt><dd>{e(doc["line"])}</dd><dt>Where it is</dt><dd><code>{e(doc["path"])}</code></dd></dl>'
+               f'<p class="small gap">{reading("The first line is Claude’s, not part of the document.")}</p>')
+        + card("Read it in its own file", '<p class="small">The sketches do not copy this document’s text: it is your own writing, and it is read where it lies. '
+               'In the built suite this page shows the file itself, folded part by part like the other documents.</p>')
+        + "</div></div>"
+    )
+
+
+def reading_page(doc: Row, in_short: list[list[str]], opened: str) -> str:
     text = prose.read((ROOT / doc["path"]).read_text(encoding="utf-8"), "How this document came about")
-    sections = (*text.sections, text.lead)
+    sections = (*text.sections, text.lead) if text.sections else (prose.Section("The whole document", "whole", text.lead.body, text.lead.size),)
+    summary = "These three lines are Claude’s summary, not part of the document." if len(in_short) > 1 else "This line is Claude’s, not part of the document."
     outline = "".join(f'<li><a href="#{e(section.place)}">{e(section.title)}</a><span class="sub">{e(section.size)}</span></li>' for section in sections)
-    short = "".join(f"<dt>{e(label)}</dt><dd>{e(words)}</dd>" for label, words in sketched["in_short"])
+    short = "".join(f"<dt>{e(label)}</dt><dd>{e(words)}</dd>" for label, words in in_short)
     body = "".join(
         fold(
             f'<b>{e(section.title)}</b><span class="sub">{e(section.size)}</span>',
             f'<div class="doc">{section.body}</div>{note(doc["name"] + " › " + section.title, "Note on this part")}',
-            section.title == sketched["open"],
+            section.title == opened,
             section.place,
             "card sec",
         )
         for section in sections
     )
     return (
-        '<div class="head"><p class="back"><a href="documents.html">Documents</a> › How we work</p>'
-        f'<h1>{e(doc["name"])}</h1><div class="meta">{waits(doc["state"])}<span class="chip">changed {when(doc["changed"])}</span>'
-        f'<span class="chip">{minutes(doc["words"])} min to read whole</span></div></div>'
-        '<div class="row reader"><div class="stack side-notes">'
+        document_head(doc)
+        + '<div class="row reader"><div class="stack side-notes">'
         + card("In this document", f'<ul class="list small">{outline}</ul>')
         + can("Your notes", f'<p class="small dim" style="margin-bottom:10px">A note beside a part goes to Claude with your answers. '
               f'One for the whole document:</p>{note(doc["name"], "Note on the whole document")}')
         + '</div><div class="stack">'
-        + card("In short", f'<dl class="kv">{short}</dl><p class="small gap">{reading("These three lines are Claude’s summary, not part of the document.")}</p>')
+        + card("In short", f'<dl class="kv">{short}</dl><p class="small gap">{reading(summary)}</p>')
         + body
         + "</div></div>"
     )

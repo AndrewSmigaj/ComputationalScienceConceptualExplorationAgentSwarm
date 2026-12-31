@@ -384,7 +384,7 @@ def evidence(records: Records) -> str:
         f'<div class="card kpi"><b>{"all" if records.up_to_date() else "some"}</b><span>{"up to date" if records.up_to_date() else "out of date"}</span>'
         "<small>a check goes out of date when a file it read changes</small></div>"
         f'<div class="card kpi"><b>{seconds / 60:.0f} min</b><span>to run them all again</span></div>'
-        f'<div class="card kpi"><b>{len(records.references)}</b><span>sources opened</span><small>nothing is cited from memory</small></div></div>'
+        f'<div class="card kpi"><b>{len(records.references)}</b><span>sources opened</span><small>nothing in the text is cited from memory</small></div></div>'
         + can(
             "Run the checks again",
             acts(

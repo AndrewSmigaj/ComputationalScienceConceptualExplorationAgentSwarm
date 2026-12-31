@@ -1,7 +1,8 @@
 """Turns the small part of Markdown the project's documents use into HTML, one section at a time.
 
-It knows headings of the second level, paragraphs, numbered and plain lists (a plain list may sit inside a numbered
-point), tables, bold, emphasis and code. It is written for the sketches and is not a general Markdown reader.
+It knows headings of the second and third level, paragraphs, numbered and plain lists (a plain list may sit inside
+a point), tables, fenced code, bold, emphasis and code. A picture is named, not shown. It is written for the
+sketches and is not a general Markdown reader.
 """
 
 from __future__ import annotations
@@ -13,7 +14,9 @@ from dataclasses import dataclass
 ITEM = re.compile(r"^(\d+\.|-) +(.*)$")
 INNER = re.compile(r"^\s+- +(.*)$")
 RULE = re.compile(r"^\|[\s:|-]+\|$")
+FENCE = "```"
 INLINE = (
+    (re.compile(r"!\[([^\]]*)\]\([^)]+\)"), r'<span class="faint">[picture: \1]</span>'),
     (re.compile(r"\[([^\]]+)\]\([^)]+\)"), r"\1"),
     (re.compile(r"`([^`]+)`"), r"<code>\1</code>"),
     (re.compile(r"\*\*(.+?)\*\*"), r"<b>\1</b>"),
@@ -87,7 +90,16 @@ def render(lines: list[str]) -> tuple[str, str]:
     at = 0
     while at < len(lines):
         line = lines[at]
-        if not line.strip():
+        if not line.strip() or re.match(r"^-{3,}\s*$", line):
+            at += 1
+        elif line.startswith(FENCE):
+            end = at + 1
+            while end < len(lines) and not lines[end].startswith(FENCE):
+                end += 1
+            out.append('<pre class="exact">' + html.escape("\n".join(lines[at + 1 : end]), quote=False) + "</pre>")
+            at = end + 1
+        elif line.startswith("### "):
+            out.append("<h4>" + inline(line.lstrip("#")) + "</h4>")
             at += 1
         elif line.startswith("|"):
             end = at
@@ -102,7 +114,7 @@ def render(lines: list[str]) -> tuple[str, str]:
             sizes.append(size)
         else:
             end = at
-            while end < len(lines) and lines[end].strip() and not lines[end].startswith("|") and not ITEM.match(lines[end]):
+            while end < len(lines) and lines[end].strip() and not lines[end].startswith(("|", FENCE, "### ")) and not ITEM.match(lines[end]):
                 end += 1
             out.append("<p>" + inline(" ".join(lines[at:end])) + "</p>")
             paragraphs += 1
@@ -115,8 +127,12 @@ def read(text: str, lead_title: str) -> Document:
     """A document split at its second-level headings."""
     title = ""
     parts: list[tuple[str, list[str]]] = [(lead_title, [])]
+    fenced = False
     for line in text.splitlines():
-        if line.startswith("# ") and not title:
+        fenced = fenced != line.startswith(FENCE)
+        if fenced:
+            parts[-1][1].append(line)
+        elif line.startswith("# ") and not title:
             title = line[2:].strip()
         elif line.startswith("## "):
             parts.append((line[3:].strip(), []))

@@ -213,7 +213,7 @@ def hub_reply(records: Records) -> str:
         + card("What the hub answered", hub_box(reply, "From the hub: another account's reply, shown as text only") + f'<p class="small dim" style="margin-top:8px">{example("Placeholder")} No reply exists.</p>')
         + flat("Each point of the reply, tested", "the same rule as for a look: every point is tested before anything changes", tested)
         + yours(
-            "Waiting for you",
+            "For you now",
             "A correction to the posted text",
             '<div class="row c2" style="margin-bottom:10px">'
             '<div><h3>The sentence as posted</h3><pre class="exact old">(the posted sentence, word for word)</pre></div>'
@@ -240,7 +240,7 @@ def hub_reply(records: Records) -> str:
             ),
         )
         + card("Where the reply also shows", '<ul class="list small"><li><a href="feedback.html">Feedback</a><span class="sub">under “From the hub”, with each point and what became of it</span></li>'
-               '<li><a href="index.html">Today</a><span class="sub">in “Waiting for you”, counted with the rest</span></li>'
+               '<li><a href="index.html">Today</a><span class="sub">in “For you now”, counted with the rest</span></li>'
                '<li><a href="statements.html">Statements</a><span class="sub">a statement the reply touched is marked until the point is settled</span></li></ul>')
         + "</div></div>"
     )
@@ -291,7 +291,7 @@ def trouble(records: Records) -> str:
     return (
         head("When something is wrong", "How trouble looks, and where it shows. Three cases are drawn as examples on real rows; the last two are real.")
         + '<p class="note" style="margin-bottom:16px"><b>The rule.</b> Red is used only where something is wrong. Trouble shows in three places at once: on the row itself, '
-        "on the opening's summary, and on Today under “Needs attention”, above everything else. Waiting is not trouble: something that waits is dashed, never red.</p>"
+        "on the opening's summary, and at the top of Today, above everything else. Waiting is not trouble: something that waits is dashed, never red.</p>"
         '<div class="row c2">'
         + card("On Today, above everything else", attention, example(), css="wrong")
         + card(

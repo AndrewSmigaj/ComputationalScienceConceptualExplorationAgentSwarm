@@ -18,7 +18,7 @@ import pages_method as method
 import pages_opening as opening
 import pages_states as states
 import pages_texts as texts
-from data import load
+from data import Records, load
 from parts import NEW_QUESTION, SKETCHED_CLAIM, SKETCHED_DECISION, SKETCHED_IDEA, Page, frame
 
 OUT = Path(__file__).resolve().parents[1] / "sketches"
@@ -81,9 +81,9 @@ def broken_links(pages: dict[str, str]) -> list[str]:
     return problems
 
 
-def walk(pages: dict[str, str]) -> str:
+def walk(pages: dict[str, str], readers: dict[str, str]) -> str:
     """The pages in the order of a walk through them, and where each page's own links lead."""
-    titles = {page.file: page.title for page in PAGES}
+    titles = {**{page.file: page.title for page in PAGES}, **readers}
     lines = [
         "The sketched pages, in the order of a walk through them. Every page also has the side bar, which leads to:",
         "Today, For you, the opening, the hub's board (also as 'Start one from the hub'), Directions, Process, Lenses and operators,",
@@ -104,9 +104,17 @@ def walk(pages: dict[str, str]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def reading_pages(records: Records) -> list[Page]:
+    """Every listed document on the reading page. They are not numbered sketches and are not pictured."""
+    crumb = (RECORD, ("Documents", "documents.html"))
+    return [Page(file, "Document: " + name, "documents", (*crumb, (name, "")), body) for file, name, body in desk.other_documents(records)]
+
+
 def main() -> int:
     records = load()
     built = {page.file: frame(page, number, len(PAGES), records) for number, page in enumerate(PAGES, start=1)}
+    readers = reading_pages(records)
+    built.update({page.file: frame(page, 0, len(PAGES), records) for page in readers})
     problems = broken_links(built)
     if problems:
         print("\n".join(problems))
@@ -117,8 +125,8 @@ def main() -> int:
             old.unlink()
     for name, text in built.items():
         (OUT / name).write_text(text, encoding="utf-8", newline="\n")
-    (OUT / "walk.txt").write_text(walk(built), encoding="utf-8", newline="\n")
-    print(f"{len(built)} sketches written to {OUT}")
+    (OUT / "walk.txt").write_text(walk(built, {page.file: page.title for page in readers}), encoding="utf-8", newline="\n")
+    print(f"{len(PAGES)} sketches and {len(readers)} documents written to {OUT}")
     return 0
 
 

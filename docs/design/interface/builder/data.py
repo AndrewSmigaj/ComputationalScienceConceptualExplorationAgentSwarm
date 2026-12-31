@@ -115,6 +115,7 @@ class Records:
     readings: Row
     desk: Row
     documents: list[Row]
+    loops: list[Row]
 
     def idea(self, idea_id: str) -> Row:
         return next(one for one in self.ideas if one["id"] == idea_id)
@@ -174,6 +175,24 @@ class Records:
         word = self.asks("word")
         now = sum(1 for ask in word if ask.get("now"))
         return now, len(word) - now
+
+    def example_state(self) -> Row:
+        """Two answers and two notes, for the pictures that show a page after the owner has chosen and noted."""
+        word = self.asks("word")
+        first = next(ask for ask in word if ask.get("now"))
+        second = next(ask for ask in word if not ask.get("now"))
+        sketched = self.desk["sketched_document"]
+        document = next(doc for doc in self.desk["documents"] if doc["path"] == sketched["path"])
+        return {
+            "answers": {
+                first["id"]: {"q": first["question"], "choice": next(one["label"] for one in first["options"] if one.get("pick")), "note": ""},
+                second["id"]: {"q": second["question"], "choice": second["options"][-1]["label"], "note": "EXAMPLE note: yes, but tell me what it found in two lines."},
+            },
+            "notes": [
+                {"where": document["name"] + " › " + sketched["open"], "text": "EXAMPLE note: I do not follow step 7. Say it in one plain line.", "at": "31 Dec, 10:12"},
+                {"where": "Claude decided: " + self.asks("decided")[0]["what"], "text": "EXAMPLE note: fine. Tell me when the shape does change.", "at": "31 Dec, 10:14"},
+            ],
+        }
 
     def topic_of(self, number: str) -> str:
         return next(topic for topic, numbers in self.desk["topics"].items() if number in numbers)
@@ -405,4 +424,5 @@ def load() -> Records:
         readings=read_json(FROZEN / "readings.json"),
         desk=desk,
         documents=documents_of(desk),
+        loops=[json.loads(line) for path in sorted((ROOT / "docs/testing/loops").glob("*.jsonl")) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()],
     )

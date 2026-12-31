@@ -145,7 +145,7 @@ def text_before(records: Records) -> str:
         + card("What it answers", hub_box(records.question))
         + "</div><div class=\"stack\">"
         + yours(
-            "Waiting for you",
+            "For you now",
             "Your word on this exact text",
             acts(
                 act("Yes, post it", "Claude posts this exact text when the hub is back, after one fresh look at the question. One yes, one text: a changed text needs a new yes.", "go"),

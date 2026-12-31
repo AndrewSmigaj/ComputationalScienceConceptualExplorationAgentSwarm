@@ -8,13 +8,13 @@
       "topic": "The interface",
       "from": "The design of the interface",
       "question": "What happens next with the interface?",
-      "about": "All of it is sketched and nothing is built. Critics looked at the first version (6.1 of 10, where 8 was the bar). This third version adds this page, Documents and the notes.",
+      "about": "All of it is sketched and nothing is built. Critics have looked twice: 6.1 of 10 on the first version and 7.2 on this one, where 8 was the bar.",
       "options": [
-        {"label": "Mend what the critics find, then show me", "effect": "Claude draws the next version from their points and brings it to you. No further critics without your yes.", "pick": true},
+        {"label": "Mend what the critics find, then show me", "effect": "Claude draws the next version from their 26 open points and brings it to you. No further critics without your yes.", "pick": true},
         {"label": "I want changes first", "effect": "Say which in the note. Claude draws them before anything else."},
         {"label": "Plan the build of the first pages", "effect": "Claude writes a plan with its steps and checks. Nothing is built until you approve that plan."}
       ],
-      "why": "The bar set before the first look was missed, and a page that is built is costlier to change than a sketch.",
+      "why": "The bar set beforehand is still missed, at 7.2 against 8, and a page that is built is costlier to change than a sketch.",
       "more": [["D26", ""], ["D27", ""], ["The documents on it", "documents.html"]]
     },
     {
@@ -206,11 +206,11 @@
     "Working together": ["D25"]
   },
   "documents": [
-    {"group": "How we work", "path": "docs/conceptual_exploration_field_manual.md", "name": "The exploration manual", "line": "Your manual of operators and frames. Every exploration run follows it.", "state": "yours"},
+    {"group": "How we work", "path": "docs/conceptual_exploration_field_manual.md", "name": "The exploration manual", "line": "Your manual of operators and frames. Every exploration run follows it.", "state": "yours", "copied": false},
     {"group": "How we work", "path": "docs/process/exploration-run.md", "name": "The process for an exploration run", "line": "The steps of one run on an open question, and what each step leaves behind.", "state": "approved, 29 Dec"},
     {"group": "How we work", "path": "docs/process/handing-in.md", "name": "The process for handing a text in", "line": "The steps a text goes through before it is posted on the hub, and when it counts as ready.", "state": "draft, in use"},
     {"group": "How we work", "path": "docs/testing.md", "name": "The map of the software's checks", "line": "Which checks the software has, where each lives and how to run it.", "state": "kept current"},
-    {"group": "Design", "path": "docs/design/interface.md", "name": "The design of these pages", "line": "What each page shows, what changed between the versions, and why.", "state": "waits for you"},
+    {"group": "Design", "path": "docs/design/interface.md", "name": "The design of these pages", "line": "What each page shows, what changed between the versions, and why.", "state": "waits for you", "ask": "interface-next"},
     {"group": "Design", "path": "docs/design/hand-in-and-review.md", "name": "Handing in without errors", "line": "When a text is ready and how much review it gets, with your nine answers.", "state": "decided, 29 Dec"},
     {"group": "Plans", "path": "docs/plans/research-suite.md", "name": "The whole suite, in outline", "line": "The shape of the whole suite. Each later part gets a plan of its own.", "state": "outline"},
     {"group": "Plans", "path": "docs/plans/research-suite-1.md", "name": "The suite, part 1", "line": "Records, checks, the one door to other models, the first critics and colleagues.", "state": "finished"},
