@@ -82,6 +82,22 @@
       check("an empty search shows every row", rows.every(function (row) { return !row.hidden; }));
     }
 
+    var small = document.querySelector(".page .notes.tiny");
+    if (small) {
+      var had = notesInBar();
+      small.querySelector("[data-do=note]").click();
+      small.querySelector(".entry textarea").value = "selftest small note";
+      small.querySelector(".entry .go").click();
+      check("a note on one row, step or cell shows beside it", /selftest small note/.test(small.textContent));
+      check("a note on one row, step or cell is counted in the bar", notesInBar() === had + 1);
+    }
+
+    var given = document.querySelector(".ask.answered form:not([data-ask])");
+    if (given) {
+      check("a question shown as it was answered cannot be changed", all("input[type=radio]", given).every(function (input) { return input.disabled; }));
+      check("a question shown as it was answered keeps nothing", !/answer/.test(words("[data-unsent]")));
+    }
+
     var place = document.querySelector(".top [data-note]");
     var before = notesInBar();
     place.querySelector("[data-do=note]").click();

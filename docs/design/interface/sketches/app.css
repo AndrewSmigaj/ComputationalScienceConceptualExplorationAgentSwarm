@@ -269,7 +269,7 @@ table.raised td:first-child { width: 190px; } table.raised td:nth-child(2) { wid
 .bul { list-style: disc; padding-left: 18px; } .bul li { margin: 3px 0; }
 .kv { display: grid; grid-template-columns: 150px 1fr; gap: 6px 12px; font-size: 13.5px; }
 .kv dt { color: var(--ink2); } .kv dd { margin: 0; }
-.proof li { display: grid; grid-template-columns: 26px 1fr; gap: 8px; padding: 6px 0; font: 13.5px/1.55 var(--serif); }
+.proof li { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; padding: 6px 0; font: 13.5px/1.55 var(--serif); }
 .proof li b { font: 600 12px/1.9 var(--sans); color: var(--ink3); }
 
 /* ---------- the exploration techniques against the domains, and domain by domain ---------- */
@@ -376,6 +376,12 @@ p.big { font: 16px/1.55 var(--serif); }
 
 /* a note the owner leaves */
 .notes { display: inline-block; }
+/* A note on one row, step or cell: quiet until it is used. */
+.notes.tiny { display: block; max-width: 260px; font-family: var(--sans); }
+.notes.tiny > .btn { border-color: transparent; background: none; color: var(--ink3); padding: 1px 6px; font-weight: 400; font-size: 11.5px; }
+.notes.tiny > .btn:hover { color: var(--accent); border-color: var(--accent-line); }
+.grid .notes.tiny { margin-top: 4px; }
+.ask.answered form:not([data-ask]) .opt { cursor: default; }
 .notes.open, .notes.has { display: block; }
 .notes .entry { display: grid; gap: 6px; margin-top: 8px; }
 .mynote { background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 8px; padding: 8px 10px;

@@ -57,8 +57,31 @@ Claude's choices in it, for the owner to overrule:
 - The record of ideas keeps its shape. It said "operators" and "frames" all along; the word "lens" came in
   with the sketches.
 
-Not tested: no test presses the next-step question on the Exploration page, and no critic has seen any of the
-fourth version.
+### After the change: the critics' open points (2026-12-31)
+
+With the change drawn, Claude went on to the 25 points round 1 left open (D28 records that order). Each is
+answered in `docs/testing/critics/interface-sketches.md`, in the table "What the fourth version did with the
+open points": 20 are mended, 4 in part, 1 stays as it was answered. Every one is **changed (waiting for a
+decision)**; no critic has seen any of it.
+
+| What a critic could not do or read | Now | Picture |
+|---|---|---|
+| The ranked list was a wall | One line a row, numbered in the order to work on | ![Ideas, ranked](interface/captures/ideas.png) |
+| The drawing of where ideas came from said little | A map from domain to idea to statement to text | ![Ideas, the map](interface/captures/idea-map.png) |
+| Feedback was a wall | One sentence a row, the rest one press away | ![Feedback](interface/captures/feedback.png) |
+| One mark had several meanings | A key on one page, reached from every page's top bar | ![Marks and states](interface/captures/states.png) |
+| The hub's lines were named by a hash | A name in plain words, marked as Claude's reading | ![Directions](interface/captures/hub-map.png) |
+| The yes on a text was a drawn button | A question with choices and a note, as everywhere else | ![The text](interface/captures/text.png) |
+| A known technique did not open | One entry has its page | ![One known technique](interface/captures/technique.png) |
+| Today put the openings low | Openings under what waits for the owner | ![Today](interface/captures/index.png) |
+
+Claude's choices in it, for the owner to overrule: the names of an idea's stages; the names of the hub's
+lines (Claude's reading of each line's first ask, nothing checked); a note on a single sentence, proof step
+or grid cell is a small quiet button; on the text's page the owner's yes is a standing choice they can take
+back.
+
+Not tested: no person has pressed the controls, and no critic has seen any of the fourth version. The
+self-test presses the working controls on eight pages in Edge; its newest checks were not broken on purpose.
 
 ## The third version: a desk for decisions and documents (D27, 2026-12-31)
 

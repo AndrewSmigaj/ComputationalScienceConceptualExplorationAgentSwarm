@@ -544,9 +544,10 @@ A yes for one action. It does not carry over to the next one.
   the bar set beforehand. The pages the owner asked for in D27 (For you, Documents) were judged the best of
   the sketches. Claude answered each of round 1's 34 points and mended eight at once; 26 are open, and none
   asks for a different approach. On what happens next the owner named a change first (D28, 2026-12-31,
-  10:10: domains are not lenses); Claude draws it as the fourth version and then goes on to the open
-  points. What the owner is still to say: whether the fourth version is right, and what follows it (a
-  third round of critics needs their yes; so does a plan to build). Nothing is built. The sketches to open are in
+  10:10: domains are not lenses); Claude drew it as the fourth version and then went through the open
+  points: 20 mended, 4 in part, 1 left as answered, none seen by a critic. What the owner is still to say:
+  whether the fourth version is right, and what follows it (a third round of critics needs their yes; so
+  does a plan to build). Nothing is built. The sketches to open are in
   `docs/design/interface/sketches/` (start at `for-you.html`); the design is written down
   (`docs/design/interface.md`), and so are both rounds (`docs/testing/critics/interface-sketches.md`).
 - How ideas are stored, how a later question gets its yes, and the suite's name: three things left open from

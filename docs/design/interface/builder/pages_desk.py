@@ -201,7 +201,7 @@ def decision(records: Records) -> str:
         + card("", f"<h3>{e(first_label.capitalize())}</h3><p class=\"big\">{e(plain(first_words))}</p>{rest}")
         + "</div><div class=\"stack\">"
         + can("Change it, or ask about it", f'<p class="small dim" style="margin-bottom:10px">A decision changes only by your word. A note here goes to Claude with your answers; '
-              f'the change gets an entry of its own, and this one stays in the log.</p>{note("Decision " + number, "Leave a note on this decision")}')
+              f'the change gets an entry of its own, and this one stays in the log.</p>{note("Decision " + number, "Note on this decision")}')
         + card("Named by", f'<ul class="list small">{links}</ul>' if links else '<p class="small dim">Nothing else names it.</p>', "other entries that point at it")
         + card("Where it shows on these pages", '<ul class="list small"><li><a href="lab.html">Asked of other models</a><span class="sub">who answers what</span></li>'
                '<li><a href="process.html">Process</a><span class="sub">handing in, step 5: the looks</span></li></ul>')
@@ -314,7 +314,7 @@ def reading_page(doc: Row, in_short: list[list[str]], opened: str) -> str:
     short = "".join(f"<dt>{e(label)}</dt><dd>{e(words)}</dd>" for label, words in in_short)
     body = "".join(
         fold(
-            f'<b>{e(section.title)}</b><span class="sub">{e(section.size)}</span>',
+            f'<b>{e(section.title)}</b><span class="sub">{e(section.opens + " · " if section.opens else "")}{e(section.size)}</span>',
             f'<div class="doc">{section.body}</div>{note(doc["name"] + " › " + section.title, "Note on this part")}',
             section.title == opened,
             section.place,

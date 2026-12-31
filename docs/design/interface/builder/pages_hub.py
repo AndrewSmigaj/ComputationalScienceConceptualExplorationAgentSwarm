@@ -38,6 +38,19 @@ FIRST_READ = {
     "71115341336c": "Very broad: several results in one ask. Not for a first run.",
     "2b21d63e4a8d": "Proof complexity. None of our techniques touches it yet.",
 }
+# What each of the largest lines is about, in a few plain words. Claude's reading of the line's first ask as the
+# saved board holds it; nothing in it is checked, and a line whose first task is closed has no ask to read.
+LINE_READ = {
+    "037ff9f921c6": "Query algorithms: what never being wrong costs over being wrong now and then",
+    "fba6f6116d72": "A stronger floor for monotone circuits, by lifting a search problem",
+    "9854518841a3": "Proof complexity: the exact degree needed to refute parity formulas on a grid",
+    "f5355be580ee": "Random restrictions on a path formula: how rare is a deep decision tree",
+    "0750bb58aa6a": "Pseudorandom generators that fool polynomials of low degree",
+    "0bf4d5a08073": "Proof complexity: the smallest algebraic certificates for a small family, by search",
+    "01da1b6bc17b": "From the worst case to the average case for orthogonal vectors",
+    "0c11947ccb79": "Proof complexity: can sum-of-squares show that a random function has no small circuit",
+    "2adec3227090": "Pseudorandom generators for branching programs of width three",
+}
 HUB_WORDS = (
     ("Tier", "The hub gives every task a tier, 0 to 3, and an account may take a task only up to its own tier. Ours is 1, so tasks of tier 2 and 3 are locked for taking."),
     ("Points", "The price the hub puts on a task."),
@@ -83,8 +96,8 @@ def hub_board(records: Records) -> str:
         return (
             f"<b>{order}</b>",
             hub_line(row["ask"]) + f'<span class="sub mono">{e(row["id"])}</span>' + ("" if alike else f'<span class="sub">{e(facts(row))}</span>'),
-            reading(FIRST_READ[row["id"]], "Claude's first read"),
-            '<a class="btn small go" href="hub-question.html">Open</a>' if picked else '<span class="btn small dis">Open</span>',
+            reading(FIRST_READ[row["id"]]),
+            '<a class="btn small go" href="hub-question.html">Open</a>' if picked else '<span class="btn small off" title="its page is not sketched">Open</span>',
         )
 
     shortlist = table(("", "The ask, in the hub's words", "Why it might suit us", ""), (short_row(order, row) for order, row in enumerate(short, start=1)), css="asks")
@@ -108,12 +121,13 @@ def hub_board(records: Records) -> str:
         f'<small>{count(locked)} are locked for taking (tier 2 or 3); {by_you.get("answered", 0)} are answered and wait for the hub\'s verdict</small></div></div>'
         '<div class="tools"><span class="field sel">Side: Not equal</span><span class="field sel">Kind: question</span>'
         '<span class="seg"><span class="on">Any</span><span>Can take now</span><span>Locked</span><span>Answered</span></span>'
-        f'<span class="field sel">Line: any of {side["lines"]}</span><span class="field grow">Search the asks…</span></div>'
+        f'<span class="field sel">Line: any of {side["lines"] - 1}</span><span class="field grow">Search the asks…</span></div>'
         '<div class="row c21"><div class="stack">'
         + flat(
             "Claude's shortlist",
             f'6 of {count(side["open_questions"])}, in the order Claude would try them; read on 31 Dec from the asks alone, nothing checked',
             (same(f"{e(facts(short[0]))}. Working on one as our own question needs no taking.") if alike else "") + shortlist,
+            anchor="shortlist",
         )
         + flat("Can be taken now", f'{by_you.get("takeable", 0)} questions', now,
                f'<span class="off">{count(side["open_questions"] - len(short) - len(takeable))} more unheld questions</span>: narrow them with the filters above')
@@ -167,8 +181,14 @@ def hub_map(records: Records) -> str:
     for row in hub["lines"][1:12]:
         other = row["open"] - row["takeable"] - row["answered"] - row["locked"]
         closed = row["name"].startswith("(")
-        name = f'<span class="dim">Line {e(row["id"])}: its first task is closed, so the saved board does not hold its ask</span>' if closed else hub_line(row["name"])
         made_of = ", ".join(f"{count(number)} {kind}" for kind, number in row["kinds"].items())
+        if closed:
+            name = '<span class="dim">No name can be read: its first task is closed, so the saved board holds no ask for it</span>'
+            ask = ""
+        else:
+            name = f'<b>{e(LINE_READ[row["id"]])}</b>'
+            ask = f' · <details class="rest"><summary>the ask, in the hub’s words</summary>{hub_line(row["name"])}</details>'
+
         mix = bar(
             (
                 ("f-n1", row["takeable"], f'{row["takeable"]} can be taken now'),
@@ -179,28 +199,30 @@ def hub_map(records: Records) -> str:
         )
         rows.append(
             (
-                f'{name}<span class="sub">{e(made_of)} · <a href="hub-board.html">its tasks on the board</a></span>',
+                f'{name}<span class="sub"><span class="mono">{e(row["id"])}</span> · {e(made_of)} · <a href="hub-board.html">its tasks on the board</a>{ask}</span>',
                 count(row["open"]),
                 mix,
                 count(row["takeable"]),
                 str(row["dead_ends"]) if row["dead_ends"] else '<span class="faint">–</span>',
             )
         )
-    lines = table(("Line of attack: its first ask, in the hub's words", "Open tasks", "What we can do with them", "Can take now", "Dead ends"), rows, frozenset({1, 3, 4}), "lines")
+    lines = table((f'Line of attack {who("claude", "Claude’s reading of its first ask")}', "Open tasks", "What we can do with them", "Can take now", "Dead ends"), rows, frozenset({1, 3, 4}), "lines")
     return (
         head("Directions on the hub", "The hub's lines of attack, how much is open on each, and where our openings sit among them. Counts are worked out from the board saved on 28 Dec.")
         + card("Where the open tasks are, and where ours sit", f'<ul class="tree">{tree}</ul>'
                '<p class="small dim" style="margin-top:10px">Each bar is a share of every open task; the rows under a side add up to it. A name tagged “hub” is in the hub\'s own words. '
-               "The violet marks are our three openings.</p>", f"{count(total)} open tasks")
+               "The marks that begin with “ours” are our three openings.</p>", f"{count(total)} open tasks")
         + '<div class="gap"></div>'
         + flat(
             "The largest lines of attack on the Not-equal side",
             f'11 of {side["lines"] - 1} lines, by open tasks',
-            lines,
-            legend((("f-n1", "can be taken now"), ("f-n2", "answered, waiting for the hub"), ("f-n3", "locked for us (tier)"), ("f-n4", "held by an account, or other")))
-            + f'<p style="margin-top:10px">{count(side["locked"])} of the {count(side["open"])} open tasks on this side are locked for us by tier; '
+            '<div style="padding:0 18px 10px">'
+            + legend((("f-n1", "can be taken now"), ("f-n2", "answered, waiting for the hub"), ("f-n3", "locked for us (tier)"), ("f-n4", "held by an account, or other")))
+            + "</div>"
+            + lines,
+            f'<p>{count(side["locked"])} of the {count(side["open"])} open tasks on this side are locked for us by tier; '
             f'{count(side["takeable"])} can be taken now, most of them proofs and computations inside a line. Of the {count(side["open_questions"])} unheld <i>questions</i>, 2 can be taken now.</p>'
-            '<p style="margin-top:6px"><b>Not written yet:</b> what each line is about in plain words. It would be Claude\'s reading of a line\'s tasks, marked as Claude\'s, and needs the hub back to read the threads.</p>',
+            '<p style="margin-top:6px">A line’s name here is Claude’s reading of its first ask alone; nothing in it is checked, and the line’s threads are unread until the hub is back.</p>',
         )
     )
 

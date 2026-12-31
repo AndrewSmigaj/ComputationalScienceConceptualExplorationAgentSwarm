@@ -207,15 +207,15 @@ def idea_board(records: Records) -> str:
     )
     marks = legend((f"f-{css}", word) for word, css in TRUST_CSS.items())
     return (
-        head("Ideas", "The attempts: how far the work on each idea got. A card sits in the furthest column any of its statements has reached; the squares say how far each statement is trusted.")
+        head("Ideas", "The attempts: how far the work on each idea got. A card sits in the furthest column any of its statements has reached; the dots say how far each statement is trusted.")
         + f'<div class="tools">{view_switch("board")}<span class="field sel">Domain: all</span><span class="grow"></span>{marks}</div>'
         f'<div class="board" style="grid-template-columns:{columns}">{board}</div>'
         '<div class="row c12 gap">'
         + card("Closed", "".join(closed) + '<p class="small dim">A dead end is kept with its reason.</p>')
         + card(
-            "Reading the board",
+            "Reading the columns",
             '<p class="small">A column is a stage, not a verdict: an idea that was looked at can still rest on statements that are only partly checked. '
-            "The squares on each card show that. Nothing is on the hub yet: the one text that is ready waits for the hub to come back.</p>",
+            "The dots on each card show that. Nothing is on the hub yet: the one text that is ready waits for the hub to come back.</p>",
         )
         + "</div>"
     )

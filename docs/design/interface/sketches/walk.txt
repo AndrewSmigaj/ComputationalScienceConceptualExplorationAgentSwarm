@@ -7,9 +7,9 @@ The bar at the top of every page has 'Key to the marks', 'Note on this page' and
     'The documents on it' leads to documents.html (Documents)
     '9 more questions, when you like' leads to for-you.html (For you)
     'For you' leads to for-you.html (For you)
-    'The text' leads to text.html (Opening: the text that waits)
     'start one from the hub' leads to hub-board.html (The hub's board)
     'How slowly can a monotone formula shrink under random restrictions?' leads to opening.html (Opening: summary)
+    'The text' leads to text.html (Opening: the text that waits)
     'the whole list' leads to lab.html (Asked of other models)
 2. for-you.html: For you
     'The documents on it' leads to documents.html (Documents)
@@ -36,7 +36,7 @@ The bar at the top of every page has 'Key to the marks', 'Note on this page' and
     'A run part-way' leads to run.html (Opening: a run part-way (replay))
 7. opening.html: Opening: summary
     'the steps behind each stage' leads to process.html (Process)
-    'For you' leads to for-you.html (For you)
+    'What is tried next' leads to exploration.html (Opening: exploration)
     'The answer, second trial' leads to text.html (Opening: the text that waits)
     'all feedback' leads to feedback.html (Opening: feedback)
     'all 14 ideas' leads to ideas.html (Opening: ideas, ranked)
@@ -90,10 +90,11 @@ The bar at the top of every page has 'Key to the marks', 'Note on this page' and
     'S1' leads to statement.html (Opening: one statement)
     'How a reply would look' leads to hub-reply.html (Opening: after posting (example))
 18. text-before.html: Opening: a text before your yes (replay)
+    'the page as it is now' leads to text.html (Opening: the text that waits)
     'S1' leads to statement.html (Opening: one statement)
     'the text's own page' leads to text.html (Opening: the text that waits)
 19. text.html: Opening: the text that waits
-    'This page as it stood before your yes' leads to text-before.html (Opening: a text before your yes (replay))
+    'This page as it stood when you were asked' leads to text-before.html (Opening: a text before your yes (replay))
     'S1' leads to statement.html (Opening: one statement)
 20. hub-reply.html: Opening: after posting (example)
     'Feedback' leads to feedback.html (Opening: feedback)

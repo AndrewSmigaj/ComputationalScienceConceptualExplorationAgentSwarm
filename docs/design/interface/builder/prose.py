@@ -30,6 +30,7 @@ class Section:
     place: str  # its name inside the page's address
     body: str  # HTML
     size: str  # what is inside, in a few words
+    opens: str = ""  # how it begins: the first sentence of its first paragraph, in the document's own words
 
 
 @dataclass(frozen=True)
@@ -44,6 +45,13 @@ def inline(text: str) -> str:
     for pattern, put in INLINE:
         out = pattern.sub(put, out)
     return out
+
+
+def first_words(paragraph: str) -> str:
+    """A paragraph's first sentence as plain text, cut at a word when it is long."""
+    plain = re.sub(r"[`*_]|\[([^\]]*)\]\([^)]*\)", r"\1", " ".join(paragraph.split()))
+    first = re.split(r"(?<=[a-z0-9)])[.:] ", plain, maxsplit=1)[0].rstrip(".:")
+    return first if len(first) <= 150 else first[:150].rsplit(" ", 1)[0] + " …"
 
 
 def table(rows: list[str]) -> str:
@@ -82,8 +90,9 @@ def listing(lines: list[str], start: int) -> tuple[str, str, int]:
     return f"<{tag}>{body}</{tag}>", f"{len(items)} numbered points" if ordered else f"{len(items)} points", at
 
 
-def render(lines: list[str]) -> tuple[str, str]:
-    """A section's lines as HTML, and its size: the first list or table in it, or its paragraphs."""
+def render(lines: list[str]) -> tuple[str, str, str]:
+    """A section's lines as HTML, its size (the first list or table in it, or its paragraphs), and how it begins."""
+    opens = ""
     out: list[str] = []
     sizes: list[str] = []
     paragraphs = 0
@@ -117,10 +126,11 @@ def render(lines: list[str]) -> tuple[str, str]:
             while end < len(lines) and lines[end].strip() and not lines[end].startswith(("|", FENCE, "### ")) and not ITEM.match(lines[end]):
                 end += 1
             out.append("<p>" + inline(" ".join(lines[at:end])) + "</p>")
+            opens = opens or first_words(" ".join(lines[at:end]))
             paragraphs += 1
             at = end
     size = sizes[0] if sizes else f"{paragraphs} paragraph" + ("" if paragraphs == 1 else "s")
-    return "".join(out), size
+    return "".join(out), size, opens
 
 
 def read(text: str, lead_title: str) -> Document:
@@ -140,7 +150,7 @@ def read(text: str, lead_title: str) -> Document:
             parts[-1][1].append(line)
     sections = []
     for heading, lines in parts:
-        body, size = render(lines)
+        body, size, opens = render(lines)
         place = re.sub(r"[^a-z0-9]+", "-", heading.lower()).strip("-")
-        sections.append(Section(re.sub(r"\s*\([^()]*\)\s*$", "", heading), place, body, size))
+        sections.append(Section(re.sub(r"\s*\([^()]*\)\s*$", "", heading), place, body, size, opens))
     return Document(title, sections[0], tuple(sections[1:]))

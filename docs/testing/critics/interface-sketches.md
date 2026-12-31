@@ -300,8 +300,8 @@ the drawing of where ideas came from says less than the map it replaced.
 ### The points of round 1, and the answer to each
 
 Kinds as in round 0. Points 1 to 8 are in the pages the owner asked for in D27 or are plain contradictions,
-and were mended on 2026-12-31 before this was reported. Points 9 to 34 are open: what is drawn next is the
-owner's to say (D26).
+and were mended on 2026-12-31 before this was reported. Points 9 to 34 were open when this was reported; what
+the fourth version did with them is in the table after this one.
 
 | # | The point | Who | Kind | Answer |
 |---|---|---|---|---|
@@ -339,6 +339,44 @@ owner's to say (D26).
 | 32 | The lens counts are lists of numbers; the first version's bars of ideas by lens and its chart of open work are gone | eye | polish | Taken in part: bars for the lens counts. The two charts return only where they answer one of the tasks |
 | 33 | The "Not sent yet" mark should open the list from any page | map, partner | polish | It already leads there and does not look like it. Taken: it is drawn as a link |
 | 34 | The five boxes repeat the word printed beside them | eye | polish | Not taken: `partner` and `hands` read the stage from them at a glance. They stay, explained once in the key |
+
+### What the fourth version did with the open points (2026-12-31)
+
+Drawn by Claude after the owner's change of 10:10 (D28), in the order D28 records. No critic has seen any of
+it, so nothing here is scored: "mended" means drawn and looked at by Claude, not judged.
+
+| # | What was done | State |
+|---|---|---|
+| 9 | Ranked: one line a row, numbered 1 to 11 in the order to work on; "Claude's reading" once, in the column head; the next check as its cost and one sentence; ideas in a text or filed carry no rank | mended |
+| 10 | Feedback: one sentence a row with the rest one press away ("in full"); the note control and the date in the head | mended |
+| 11 | One meaning a mark, in a key reached from the top bar of every page (Marks and states). Dashed means waiting and nothing else; trust is a round dot, a stage is five boxes; what opens is an underlined link, with no violet chip | mended |
+| 12 | An idea's stages are: not worked on, no statement yet, written as a statement, a check passes, looked at, in a text, on the hub. No stage borrows a trust word | mended |
+| 13 | One name for the waiting text ("text approved, waits for the hub"); "Note on …" for every note control; "Claude's reading" on the board; "at its own end" for the hub being off; the key explains a look, a point, the lead, a run and an opening | mended |
+| 14 | The view of attempts is named Attempts | mended |
+| 15 | The next step on the opening's search is a working question on Exploration (D28's version). The yes on a text is a question with three choices and a note: shown as it was answered on the replay, and working on the text's page, where the yes can be taken back. The example of a correction after posting stays drawn: an answer to an invented correction would land in the owner's real list | mended in part |
+| 16 | A working note on each sentence of the text, each numbered step of a proof, each cell of the domain-by-domain grid and each technique's row | mended |
+| 17 | The step is chosen in one place, the question on Exploration, whose card shows its state; For you lists every answer and note not yet sent. The example rows on Today no longer name a step | mended |
+| 18 | Directions: each of the largest lines has a name in plain words, Claude's reading of its first ask, marked as such; the ask is folded under it; the legend is on top. Two lines have no name: their first task is closed and the saved board holds no ask | mended |
+| 19 | 461 is right: the saved board lists 462 groups on our side, and the first is the tasks asked directly, in no line. The Board's filter now says 461 | mended |
+| 20 | The map is drawn again in four columns, domain to idea to statement to text, with no line crossing another | mended |
+| 21 | The opening on its first day is in the side bar; its breadcrumb leads to Today | mended |
+| 22 | One entry of Known techniques opens on a page of its own, with where it came from, how far it is trusted and where we used it, each a link. The other fourteen are marked as not drawn | mended in part |
+| 23 | "When something is wrong" is under The method, on one page with the key | mended |
+| 24 | Process says that the text waits at step 11, posting, and that the text's own list shows the same wait at its ninth condition | mended |
+| 25 | The gain lines of R-9, R-13 and R-14 are rewritten; two say that no gain is named yet | mended |
+| 26 | Names in monospace stay on one line on Evidence and Known techniques; the Board's "Open" is drawn as a link without a page; the reading tag no longer sits in the rows of Ranked. Not looked for again: the two squeezed headings and the stretched cards | mended in part |
+| 27 | Counts carry "counted on" and the date on Feedback, Exploration, Exploration techniques, Domains and Known techniques | mended |
+| 28 | Today: the openings sit under what waits for the owner; the example requests are last | mended |
+| 29 | Summary: "Next" is three short lines (now; then, in the search; then, on the ideas); the ideas tile gives three figures | mended |
+| 30 | A folded part of a document shows how it begins, in the document's own words, before its form. A gist written by Claude exists for one document only | mended in part |
+| 31 | The sentences are open on the text's page and on its replay alike | mended |
+| 32 | Four figures on Exploration and one card a domain; the first version's two charts are not back | as answered |
+| 33 | The mark is drawn as a link | mended |
+
+Checks run on it: the builder refuses a broken link or a missing place; the self-test presses the working
+controls in Edge on eight pages (41 checks, all passed), with new checks for a note on one row, step or cell
+and for a question shown as answered. Not tested: the new checks were not broken on purpose; no person and
+no critic has tried any of it; the names of the hub's lines are Claude's reading of one ask each.
 
 What the critics said to keep, and is kept: For you as one list, with Claude's pick showing while a question
 is folded; Documents as the pattern for a list (one line, a state, a date, the minutes to read) and the one

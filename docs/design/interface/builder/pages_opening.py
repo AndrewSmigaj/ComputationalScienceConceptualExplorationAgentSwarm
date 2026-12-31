@@ -38,6 +38,7 @@ from parts import (
     domain,
     done,
     e,
+    first_sentence,
     flat,
     flat_fold,
     head,
@@ -119,7 +120,8 @@ def summary(records: Records) -> str:
         ("hold", "On the hub", "waits: the hub is off"),
     )
     stages = [records.stage_of(idea) for idea in records.ideas]
-    by_stage = ", ".join(f"{stages.count(word)} {word}" for word in (*reversed(STAGES), DEAD_END) if stages.count(word))
+    stated = sum(1 for idea in records.ideas if records.claims_of(idea["id"]))
+    by_stage = f"{stated} have a statement · {sum(1 for word in stages if word in STAGES[5:])} in the text · {stages.count(DEAD_END)} a dead end"
     fresh = "all up to date" if records.up_to_date() else "some are out of date"
     kpis = (
         f'<div class="card kpi"><b>{len(records.ideas)}</b><span>ideas from 3 domains</span><small>{e(by_stage)}</small></div>'
@@ -130,8 +132,8 @@ def summary(records: Records) -> str:
         f"<small>{len(records.reviews)} looks at statements: {critics} by a critic, {colleagues} by a colleague. {raised} raised a point; every one is answered.</small></div>"
     )
     top = table(
-        ("Rank", "The idea", "How far it got"),
-        ((str(idea["rank"]), the_idea(records, idea), stage(records.stage_of(idea))) for idea in work[:3]),
+        ("", "The idea", "How far it got"),
+        ((f"<b>{place}</b>", the_idea(records, idea), stage(records.stage_of(idea))) for place, idea in enumerate(work[:3], start=1)),
     )
     latest = sorted(records.reviews, key=lambda review: review["run"], reverse=True)[:4]
     looks = "".join(
@@ -146,11 +148,13 @@ def summary(records: Records) -> str:
         + '<div class="row c21 gap">'
         + card(
             "Next",
-            f"<p><b>1. Post the answer</b> to the hub's question {claim_ref('b8327bb1efd7')} when the hub is back. You said yes on 30 Dec. "
-            "Nothing is needed from you: Claude looks once at the start of each working session.</p>"
-            "<p><b>2. After that, what to work on is yours to say.</b> Nobody is asking now: the work is on the suite itself, by your decision of 29 Dec. "
-            f'It is on <a href="for-you.html#parked">For you</a> as “Which tasks to try next”, to come up when your pause ends. When you take it up, Claude would start with {idea_ref(first["id"])} '
-            f'{e(first["title"])} <span class="dim">Next check: {e(first["next_check"])}</span></p>',
+            '<dl class="kv" style="grid-template-columns:150px 1fr">'
+            f"<dt>Now</dt><dd><b>Post the answer</b> to the hub's question {claim_ref('b8327bb1efd7')} when the hub is back."
+            '<span class="sub">Nothing is needed from you: you said yes on 30 Dec.</span></dd>'
+            '<dt>Then, in the search</dt><dd><a href="exploration.html#ask-explore-next"><b>What is tried next</b></a> is yours to choose, on Exploration.'
+            '<span class="sub">Nobody is asking now: the work is on the suite itself, by your decision of 29 Dec.</span></dd>'
+            f'<dt>Then, on the ideas</dt><dd>Claude would start with {idea_ref(first["id"])} {e(first["title"])}'
+            f'<span class="sub">Its next check: {e(first_sentence(first["next_check"]))}</span></dd></dl>',
         )
         + card(
             "Texts",
@@ -165,8 +169,7 @@ def summary(records: Records) -> str:
                + hub_box(ours["b8327bb1efd7"], "From the hub"))
         + card("Latest feedback", f'<ul class="feed">{looks}</ul>', '<a href="feedback.html">all feedback</a>')
         + "</div>"
-        + flat("To work on next, by rank", f'<a href="ideas.html">all {len(records.ideas)} ideas</a>', top,
-               "A rank that is missing here belongs to an idea that is already in a text or filed.")
+        + flat("To work on next, in order", f'the first 3 of {len(work)}', top, f'<a href="ideas.html">all {len(records.ideas)} ideas</a>')
         + "</div>"
     )
 
@@ -213,7 +216,8 @@ def technique_grid(records: Records) -> str:
             for key in SOURCES:
                 here = "".join(idea_mark(records, idea) for idea in used if key in domain_keys(idea))
                 cells += f'<td class="cell">{here or UNTRIED}</td>'
-            rows.append(f'<tr><td class="op"><code>L{level}</code>{e(name)}{reframing_word(level)}</td>{cells}</tr>')
+            mine = note("Exploration technique: " + name, "Note", small=True)
+            rows.append(f'<tr><td class="op"><code>L{level}</code>{e(name)}{reframing_word(level)}{mine}</td>{cells}</tr>')
         if unused:
             rows.append(f'<tr class="untried"><td colspan="{len(SOURCES) + 1}"><code>L{level}</code>not used yet: {e(", ".join(unused))}</td></tr>')
 
@@ -270,10 +274,12 @@ def domain_matrix(records: Records) -> str:
                 cells += '<td class="cell mirror"></td>'
                 continue
             marks = "".join(idea_mark(records, idea) for idea in together(records, left, right))
+            words = DOMAINS[left].name + " alone" if column == row else pair_words((left, right)).replace(" × ", " against ")
+            mine = note("Exploration: " + words, "Note", small=True)
             if column == row:
-                cells += f'<td class="cell alone"><span class="sub">alone</span>{marks or untried("not used alone yet")}</td>'
+                cells += f'<td class="cell alone"><span class="sub">alone</span>{marks or untried("not used alone yet")}{mine}</td>'
             else:
-                cells += f'<td class="cell">{marks or untried("not met yet")}</td>'
+                cells += f'<td class="cell">{marks or untried("not met yet")}{mine}</td>'
         rows += f'<tr><th class="l">{domain(left)}</th>{cells}</tr>'
     headings = "<th></th>" + "".join(f'<th class="l">{domain(key)}</th>' for key in DOMAINS)
     return f'<table class="grid matrix"><thead><tr>{headings}</tr></thead><tbody>{rows}</tbody></table>'
@@ -414,7 +420,9 @@ def statements(records: Records) -> str:
 def statement(records: Records) -> str:
     claim = next(one for one in records.claims if one["id"] == SKETCHED_CLAIM)
     row = records.status[claim["id"]]
-    proof = "".join(f"<li><b>{step['n']}</b><span>{e(step['text'])}</span></li>" for step in claim["proof"])
+    proof = "".join(
+        f"<li><b>{step['n']}</b><span>{e(step['text'])}</span>" + note(f"{claim['id']}, step {step['n']} of its proof", "Note", small=True) + "</li>" for step in claim["proof"]
+    )
 
     def held(item: Row) -> str:
         return (
@@ -482,7 +490,7 @@ def evidence(records: Records) -> str:
         result = records.results[check["id"]]
         rows.append(
             (
-                f'<span class="mono">{e(check["id"])}</span>',
+                f'<span class="mono nw">{e(check["id"])}</span>',
                 "Lean" if check["kind"].startswith("lean") else "script",
                 e(check["what"]),
                 " ".join(claim_ref(i) for i in uses.get(check["id"], [])) or '<span class="faint">a table others read</span>',
@@ -566,7 +574,7 @@ def feedback(records: Records) -> str:
         head(
             "Feedback",
             "Everything anyone said about this opening's work: looks at statements, looks at the text, what colleagues suggested, the hub, and you.",
-            counted() + note("The opening “" + OPENING_TITLE + "”", "Leave a note on this opening"),
+            counted() + note("The opening “" + OPENING_TITLE + "”", "Note on this opening"),
         )
         + '<div class="row c5 stretch">'
         f'<div class="card kpi"><b>{len(reviews)}</b><span>looks at statements</span><small>{critics} by a critic, who sees only the statement; {colleagues} by a colleague, who saw the log too</small></div>'

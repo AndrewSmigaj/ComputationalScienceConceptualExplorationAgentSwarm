@@ -8,14 +8,14 @@
       "topic": "The interface",
       "from": "The design of the interface",
       "question": "What happens next with the interface?",
-      "about": "All of it is sketched and nothing is built. Critics have looked twice: 6.1 of 10 on the first version and 7.2 on this one, where 8 was the bar.",
+      "about": "The fourth version is drawn: your change of 31 Dec (a field such as aerodynamics is a domain) and what the critics left open. Nothing is built, and no critic has seen this version.",
       "options": [
-        {"label": "Mend what the critics find, then show me", "effect": "Claude draws the next version from their 26 open points and brings it to you. No further critics without your yes.", "pick": true},
+        {"label": "Four fresh critics look at this version", "effect": "Four UI/UX critics, each as Opus 5.5, try the same tasks on the fourth version and score it against the same bar. Claude’s estimate is 1.2 to 1.5 million tokens, from the two rounds measured. None starts without this yes.", "pick": true},
         {"label": "I want changes first", "effect": "Say which in the note. Claude draws them before anything else."},
         {"label": "Plan the build of the first pages", "effect": "Claude writes a plan with its steps and checks. Nothing is built until you approve that plan."}
       ],
-      "why": "The bar set beforehand is still missed, at 7.2 against 8, and a page that is built is costlier to change than a sketch.",
-      "more": [["D26", ""], ["D27", ""], ["The documents on it", "documents.html"]]
+      "why": "The last score, 7.2 against a bar of 8, is for the version before this one, and only Claude has looked since.",
+      "more": [["D26", ""], ["D27", ""], ["D28", ""], ["The documents on it", "documents.html"]]
     },
     {
       "id": "s17-look",

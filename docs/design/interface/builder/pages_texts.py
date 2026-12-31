@@ -5,25 +5,21 @@ from __future__ import annotations
 from data import Records, Row
 from parts import (
     LOOKS,
-    act,
-    acts,
+    ask_card,
     banner,
     brief,
-    can,
     card,
     claim_ref,
     count,
-    done,
     e,
     flat,
     flat_fold,
     head,
     hub_box,
-    note_act,
+    note,
     table,
     waits,
     with_claims,
-    yours,
 )
 
 WORDS = (
@@ -56,9 +52,16 @@ def by_word(records: Records) -> str:
 
 def sentences_table(records: Records) -> str:
     return table(
-        ("#", "The sentence, in short", "Rests on", "Its word", "What holds it"),
+        ("#", "The sentence, in short", "Rests on", "Its word", "What holds it", "Yours"),
         (
-            (row["n"], e(row["sentence"]), with_claims(row["claim"]), e(row["word"]), f'<span class="dim">{e(row["holds"])}</span>')
+            (
+                row["n"],
+                e(row["sentence"]),
+                with_claims(row["claim"]),
+                e(row["word"]),
+                f'<span class="dim">{e(row["holds"])}</span>',
+                note(f'The text that waits, sentence {row["n"]}', "Note", small=True),
+            )
             for row in records.sentences
         ),
     )
@@ -100,6 +103,44 @@ def listing(current: str) -> str:
     )
 
 
+THE_YES = "30 Dec, 22:28"
+YES_MORE = [["D21", ""], ["D19", ""]]
+
+
+def yes_asked(records: Records) -> Row:
+    """The owner's word on a text, as it was asked: one question, three choices, a note."""
+    return {
+        "id": "text-yes-asked",
+        "topic": "This text",
+        "question": "May this exact text be posted on the hub?",
+        "about": f"It answers the hub's question in {count(len(records.text))} of 2,000 characters. One yes, one text: a changed text needs a new yes.",
+        "options": [
+            {"label": "Yes, post it", "effect": "Claude posts this exact text when the hub is back, after one fresh look at the question."},
+            {"label": "Not yet", "effect": "Say in the note what to change or what you want to know. The text comes back here when it is ready again."},
+            {"label": "No, do not post", "effect": "The text is kept, marked not posted, and leaves your list. The statements it rests on stay as they are."},
+        ],
+        "why": "",
+        "more": YES_MORE,
+    }
+
+
+def yes_stands() -> Row:
+    """The owner's word on the text that waits, as a choice they can change where the text is."""
+    return {
+        "id": "text-yes",
+        "topic": "This text",
+        "question": "Does your yes on this text still stand?",
+        "about": f"You said yes to this exact text on {THE_YES}. The text has not changed since. It goes when the hub is back, after one fresh look at the question.",
+        "options": [
+            {"label": "Yes, it stands", "effect": "Nothing changes. If the question has changed by the time the hub is back, nothing is posted and Claude reports.", "pick": True},
+            {"label": "Take my yes back", "effect": "The post is not made. The text goes back to waiting for your yes, and that shows in your list. Nothing else changes."},
+            {"label": "Hold it: I have a question first", "effect": "Write it in the note. Nothing is posted until Claude has answered and you have said yes again."},
+        ],
+        "why": "The text is as you read it, and the yes was for this one text.",
+        "more": YES_MORE,
+    }
+
+
 def text(records: Records) -> str:
     return (
         head("The answer to the hub's question, second trial", "The text that goes to the hub, each sentence with how we know it, and your word on it.")
@@ -108,19 +149,11 @@ def text(records: Records) -> str:
         + card("Ready when", ready(records, ["done"] * 8 + ["hold", "done"]), "9 of 10")
         + card("What it answers", hub_box(records.question))
         + "</div><div class=\"stack\">"
-        + '<p class="note said"><b>You said yes to this exact text on 30 Dec, 22:28.</b> It has not changed since. It goes when the hub is back, after one fresh look at the question. '
-        "If the question has changed by then, nothing is posted and Claude reports. Your pause on taking part does not hold it: the yes was for this one text. "
-        '<a href="text-before.html">This page as it stood before your yes</a></p>'
+        + f'<p class="note said"><b>You said yes to this exact text on {THE_YES}.</b> Your pause on taking part does not hold it: the yes was for this one text. '
+        '<a href="text-before.html">This page as it stood when you were asked</a></p>'
         + card("What this text asserts, and how we know", by_word(records))
         + card("The text, exactly as it would go", f'<pre class="exact">{e(records.text)}</pre>', f"{count(len(records.text))} of 2,000 characters")
-        + can(
-            "Your word on this text",
-            acts(
-                act("Take my yes back", "The post is not made. The text goes back to waiting for your yes, and that shows in your list. Nothing else changes."),
-                note_act("The text that waits for the hub", "A question about the text. It goes to Claude with your answers; the text does not change without a new yes."),
-            )
-            + f'<p class="small dim" style="margin-top:10px">{done("Yes, post it: given 30 Dec, 22:28")}</p>',
-        )
+        + ask_card(yes_stands(), {}, folded=False, mark="yours to change, any time")
         + "</div></div>"
         + flat("Each sentence, and how we know it", f"{len(records.sentences)} sentences; a statement's name opens the statement", sentences_table(records))
         + '<div class="gap"></div>'
@@ -145,15 +178,9 @@ def text_before(records: Records) -> str:
         + card("Ready when", ready(records, ["done"] * 8 + ["hold", "now"]), "8 of 10")
         + card("What it answers", hub_box(records.question))
         + "</div><div class=\"stack\">"
-        + yours(
-            "For you now",
-            "Your word on this exact text",
-            acts(
-                act("Yes, post it", "Claude posts this exact text when the hub is back, after one fresh look at the question. One yes, one text: a changed text needs a new yes.", "go"),
-                act("Not yet", "Opens a note to Claude: say what to change or what you want to know. The text comes back here when it is ready again."),
-                act("No, do not post", "The text is kept, marked not posted, and leaves your list. The statements it rests on stay as they are."),
-            ),
-        )
+        + ask_card(yes_asked(records), {}, folded=False, mark="asked on 30 Dec", given="Yes, post it", said=THE_YES)
+        + '<p class="small dim" style="margin:-8px 0 14px">The question as you answered it; it cannot be changed here. '
+        'Your yes can be changed on <a href="text.html">the page as it is now</a>.</p>'
         + card("What this text asserts, and how we know", by_word(records))
         + card(
             "What changed since the text you read before",
@@ -166,6 +193,6 @@ def text_before(records: Records) -> str:
         + card("The first trial, as you read it", f'<pre class="exact old">{e(records.first_text)}</pre>', "not posted")
         + card("The second trial, exactly as it would go", f'<pre class="exact">{e(records.text)}</pre>', f"{count(len(records.text))} of 2,000 characters")
         + "</div>"
-        + flat_fold("Each sentence, and how we know it", f"{len(records.sentences)} sentences, each with its word and its statement. Open to read them.", sentences_table(records))
+        + flat("Each sentence, and how we know it", f"{len(records.sentences)} sentences; a statement's name opens the statement", sentences_table(records))
         + f'<p class="small dim gap">The {len(records.points)} points the looks raised are on <a href="text.html#points">the text\'s own page</a>.</p>'
     )

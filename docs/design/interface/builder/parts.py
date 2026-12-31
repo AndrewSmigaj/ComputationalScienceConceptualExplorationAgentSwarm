@@ -285,9 +285,13 @@ def acts(*items: str) -> str:
     return '<div class="acts">' + "".join(items) + "</div>"
 
 
-def note(where: str, label: str = "Note on this") -> str:
-    """A place where the owner leaves a note. It works in the sketch: the note is kept in the browser and goes out with their answers."""
-    return f'<div class="notes" data-note="{e(where)}"><button type="button" class="btn small" data-do="note">✎ {e(label)}</button></div>'
+def note(where: str, label: str = "Note on this", small: bool = False) -> str:
+    """A place where the owner leaves a note. It works in the sketch: the note is kept in the browser and goes out with their answers.
+
+    The small one sits on a single row, step or cell, and stays quiet until it is used.
+    """
+    css = "notes tiny" if small else "notes"
+    return f'<div class="{css}" data-note="{e(where)}"><button type="button" class="btn small" data-do="note">✎ {e(label)}</button></div>'
 
 
 def note_act(where: str, effect: str) -> str:
@@ -325,38 +329,43 @@ def kpi(number: str, label: str, small: str = "") -> str:
 # ---------- one question, with its choices and a note ----------
 
 
-def option(ask: Row, one: Row, numbers: dict[str, str]) -> str:
-    picked = bool(one.get("pick"))
+def option(ask: Row, one: Row, numbers: dict[str, str], given: str = "") -> str:
+    picked = bool(one.get("pick")) and not given
+    fixed = (" disabled" + (" checked" if one["label"] == given else "")) if given else ""
     pick = f'<span class="pick">{who("claude", "Claude would pick this")}</span>' if picked else ""
     why = f'<small class="why">Why: {e(ask["why"])}</small>' if picked else ""
     return (
-        f'<label class="opt"><input type="radio" name="{e(ask["id"])}" value="{e(one["label"])}"{" data-pick" if picked else ""}>'
+        f'<label class="opt"><input type="radio" name="{e(ask["id"])}" value="{e(one["label"])}"{" data-pick" if picked else ""}{fixed}>'
         f'<span><b>{e(one["label"])}</b>{pick}<small>{e(one["effect"].format(**numbers))}</small>{why}</span></label>'
     )
 
 
-def ask_form(ask: Row, numbers: dict[str, str]) -> str:
+def ask_form(ask: Row, numbers: dict[str, str], given: str = "") -> str:
+    """The choices and the note. With an answer given, it is a question as it was answered: nothing in it can be changed."""
     links = " ".join(f'<a href="{e(href)}">{e(label)}</a>' if href else decision_ref(label) for label, href in ask.get("more", []))
+    bound = "" if given else f' data-ask="{e(ask["id"])}" data-q="{e(ask["question"])}"'
+    field = "" if given else '<label class="notefield"><span>Note, if you like</span><textarea name="note" rows="1" placeholder="In your own words"></textarea></label>'
     return (
-        f'<form data-ask="{e(ask["id"])}" data-q="{e(ask["question"])}"><p class="about">{e(ask["about"].format(**numbers))}</p>'
-        f'<div class="opts">{"".join(option(ask, one, numbers) for one in ask["options"])}</div>'
-        '<label class="notefield"><span>Note, if you like</span><textarea name="note" rows="1" placeholder="In your own words"></textarea></label>'
+        f'<form{bound}><p class="about">{e(ask["about"].format(**numbers))}</p>'
+        f'<div class="opts">{"".join(option(ask, one, numbers, given) for one in ask["options"])}</div>'
+        + field
         + (f'<p class="askfoot small dim">More on this: {links}</p>' if links else "")
         + "</form>"
     )
 
 
-def ask_card(ask: Row, numbers: dict[str, str], folded: bool, mark: str = "asked for now") -> str:
+def ask_card(ask: Row, numbers: dict[str, str], folded: bool, mark: str = "asked for now", given: str = "", said: str = "") -> str:
     """A question with its choices and a note. Folded, it is one line: the question and what Claude would pick.
 
     The mark says how it stands: asked for now on the owner's desk, or a standing choice on a page of the work.
+    With an answer given and when it was said, the card shows a question the owner has answered.
     """
-    state = '<span class="askstate" data-state>not answered</span>'
+    state = f'<span class="askstate">answered {e(said)}</span>' if given else '<span class="askstate" data-state>not answered</span>'
     topic = f'<span class="tag">{e(ask["topic"])}</span>'
     if not folded:
         return (
-            f'<section class="card ask" id="ask-{e(ask["id"])}"><div class="askhead">{topic}{chip(mark, "nowchip", "●")}{state}</div>'
-            f'<h2>{e(ask["question"])}</h2>{ask_form(ask, numbers)}</section>'
+            f'<section class="card ask{" answered" if given else ""}" id="ask-{e(ask["id"])}"><div class="askhead">{topic}{chip(mark, "nowchip", "●")}{state}</div>'
+            f'<h2>{e(ask["question"])}</h2>{ask_form(ask, numbers, given)}</section>'
         )
     pick = next(one["label"] for one in ask["options"] if one.get("pick"))
     return fold(
@@ -409,7 +418,7 @@ def marks_key() -> str:
 REQUESTS = (
     ("answered", "A note on R-4: what would a counterexample look like, in plain words?", "31 Dec, 09:40", "Answered on the idea's page in two lines. Nothing else changed."),
     ("picked up", "R-7 moved above R-1 in the ranking", "31 Dec, 09:52", "Claude works from your order from its next step on."),
-    ("sent", "Run this next: machine learning against aerodynamics", "31 Dec, 10:05", "Not picked up yet. Claude reads requests at the start of its next turn."),
+    ("sent", "A note on statement S9: say in one line what the yardstick is", "31 Dec, 10:05", "Not picked up yet. Claude reads requests at the start of its next turn."),
 )
 REQUEST_MARK = {"answered": done("answered"), "picked up": chip("picked up", "", "●"), "sent": waits("sent")}
 
@@ -471,7 +480,7 @@ def side_bar(current: str, waiting_now: int) -> str:
         + opening("", "A floor on one slice of clique", "Note written · on hold")
         + opening("", "Kernel pairs of rank-four Hessians", "First try · a finding drafted")
         + opening("new", f"Question {NEW_QUESTION}: no title yet", "EXAMPLE · handed over, day 1", "opening-new.html")
-        + item("start", "+ Start one from the hub", "hub-board.html")
+        + item("start", "+ Start one from the hub", "hub-board.html#shortlist")
         + "<h4>The hub</h4>"
         + item("hub-board", "Board", "hub-board.html")
         + item("hub-map", "Directions", "hub-map.html")

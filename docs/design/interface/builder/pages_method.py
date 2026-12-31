@@ -270,8 +270,8 @@ SKETCHED_TECHNIQUE = "similarity-variable"
 def technique_ref(entry: str) -> str:
     """A library entry's name. One entry is sketched and opens; the others would open the same way."""
     if entry == SKETCHED_TECHNIQUE:
-        return f'<a class="mono" href="technique.html"><b>{e(entry)}</b></a>'
-    return f'<b class="mono off" title="its page is not sketched">{e(entry)}</b>'
+        return f'<a class="mono nw" href="technique.html"><b>{e(entry)}</b></a>'
+    return f'<b class="mono nw off" title="its page is not sketched">{e(entry)}</b>'
 
 
 def technique(records: Records) -> str:

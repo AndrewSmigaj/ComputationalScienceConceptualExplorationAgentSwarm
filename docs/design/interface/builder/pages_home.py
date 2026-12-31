@@ -54,7 +54,8 @@ def today(records: Records) -> str:
         '<p class="small dim" style="margin-top:4px">The first try, before the process was written: a finding drafted, no statements recorded</p></li>'
     )
     lately = (
-        ("31 Dec, 08:07", "Four UI/UX critics finished their first look at the sketches: 6.1 of 10 on average; the bar of 8 is not met."),
+        ("31 Dec, 10:10", "You named a change to the sketches: a field such as aerodynamics is a domain, and the techniques are what use it."),
+        ("31 Dec", "Four UI/UX critics finished their second look at the sketches: 7.2 of 10 on average, after 6.1; the bar of 8 is not met."),
         ("31 Dec, 07:09", "The hub was looked at once: still switched off."),
         ("30 Dec, 22:35", f"Statement {claim_ref('S17')} checked by hand and by script: noise is a restriction filled in twice."),
         ("30 Dec, 22:28", "You said yes: the second trial's text goes when the hub is back."),
@@ -65,10 +66,10 @@ def today(records: Records) -> str:
     feed = "".join(f"<li><time>{at}</time><div>{what}</div></li>" for at, what in lately)
     questions = sum(row["questions"] for row in records.asked)
     return (
-        head("Today", "Thursday 31 December 2026. What waits for you, what you asked for, what is moving without you, and where each opening stands.")
+        head("Today", "Thursday 31 December 2026. What waits for you, where each opening stands, and what is moving without you.")
         + '<div class="row c32"><div class="stack">'
         + desk_card(records)
-        + requests_card()
+        + card("Openings", f'<ul class="list">{openings}</ul>', '<a href="hub-board.html#shortlist">start one from the hub</a>')
         + "</div><div class=\"stack\">"
         + card(
             "Moving without you",
@@ -80,11 +81,11 @@ def today(records: Records) -> str:
             f'<p class="small" style="margin:4px 0">{waits("held by your pause")}</p>'
             '<p class="small dim">Your pause on taking part (29 Dec) holds it. It goes only when you say so.</p></li></ul>',
         )
-        + card("Openings", f'<ul class="list">{openings}</ul>', '<a href="hub-board.html">start one from the hub</a>')
         + card("Lately", f'<ul class="feed">{feed}</ul>'
                f'<p class="small dim" style="margin-top:8px">Written by hand for the sketch; the built page reads it from the records. '
                f'{questions} questions have been put to other models so far: <a href="lab.html">the whole list</a>.</p>')
         + "</div></div>"
+        + requests_card()
     )
 
 
