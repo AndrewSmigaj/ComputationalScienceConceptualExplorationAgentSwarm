@@ -1,7 +1,8 @@
 /* Makes the choices and the notes of the sketches work. Hand-written, like app.css.
 
    Everything the owner chooses or notes is kept in this browser (localStorage) and nowhere else: nothing is sent.
-   "Copy for Claude" writes it out as a short text for pasting into the conversation.
+   "Copy for Claude" writes it out as a short text for pasting into the conversation. Wherever something is
+   kept, a line beside it says so and leads to the place it is sent from.
    A page opened with #demo at the end of its address shows an EXAMPLE state, which is not kept.
    A page opened with #used shows itself in use, for a picture: its folds open, a choice taken, a note being
    written. That is an EXAMPLE state too, and is not kept.
@@ -56,11 +57,27 @@
     return number + " " + word + (number === 1 ? "" : "s");
   }
 
+  /* What the owner picked from the page into a choice of their own. It counts only while that choice is the one taken. */
+  function itemsOf(answer) {
+    return answer && answer.items && answer.choice === answer.own ? answer.items : [];
+  }
+
   function answers() {
     return Object.keys(state.answers).map(function (id) {
       var answer = state.answers[id];
-      return { id: id, q: answer.q, choice: answer.choice, note: answer.note };
+      return { id: id, q: answer.q, choice: answer.choice, note: answer.note, items: itemsOf(answer) };
     });
+  }
+
+  function keptCount() {
+    return Object.keys(state.answers).length + state.notes.length;
+  }
+
+  /* A link to the one place things are sent from, saying how much waits there. */
+  function sendLink() {
+    var link = make("a", "", "Send what is kept (" + keptCount() + ")");
+    link.href = "for-you.html#yours";
+    return link;
   }
 
   /* ---------- a question with its choices ---------- */
@@ -76,14 +93,86 @@
     var card = form.closest(".ask");
     card.classList.toggle("answered", chosen);
     var label = card.querySelector("[data-state]");
-    if (label) label.textContent = chosen ? "answered · not sent" : answer ? "a note only · not sent" : "not answered";
+    if (label) label.textContent = chosen ? "answered · not sent" : answer ? "a note only · not sent" : label.dataset.rest;
+    var line = form.querySelector("[data-send]");
+    line.textContent = "";
+    line.hidden = !answer;
+    if (answer) {
+      line.appendChild(document.createTextNode("Kept in this browser. Nothing reaches Claude until you send it: "));
+      line.appendChild(sendLink());
+    }
+    showOwn(form, answer);
+  }
+
+  /* The choice the owner fills from the page: what they pressed is listed inside it, and each can be taken out again. */
+  function showOwn(form, answer) {
+    var list = form.querySelector("[data-own-list]");
+    if (!list) return;
+    var own = form.querySelector("input[data-own]");
+    var items = answer && answer.items ? answer.items : [];
+    list.textContent = "";
+    if (!items.length) {
+      if (own.checked) list.appendChild(make("em", "", "None chosen yet: press “+ try” in the table below."));
+      return;
+    }
+    items.forEach(function (item) {
+      var one = make("span", "ownitem", item);
+      var drop = make("button", "", "×");
+      drop.type = "button";
+      drop.title = "Take this one out";
+      drop.addEventListener("click", function (event) {
+        event.preventDefault();
+        toggleItem(form, item);
+      });
+      one.appendChild(drop);
+      list.appendChild(one);
+    });
+  }
+
+  function toggleItem(form, item) {
+    var own = form.querySelector("input[data-own]");
+    var answer = state.answers[form.dataset.ask] || { q: form.dataset.q, choice: "", note: "" };
+    var before = answer.items || [];
+    var items = before.filter(function (other) { return other !== item; });
+    if (items.length === before.length) items.push(item);
+    answer.items = items;
+    answer.own = own.value;
+    if (items.length) answer.choice = own.value;
+    else if (answer.choice === own.value) answer.choice = "";
+    if (!answer.choice && !answer.note) delete state.answers[form.dataset.ask];
+    else state.answers[form.dataset.ask] = answer;
+    save();
+    show();
+  }
+
+  /* The places on a page that add to a choice of the owner's own: each says whether it is chosen. */
+  function showAdds() {
+    all("[data-add]").forEach(function (button) {
+      var answer = state.answers[button.dataset.add];
+      var on = !!answer && !!answer.items && answer.items.indexOf(button.dataset.item) >= 0;
+      button.classList.toggle("on", on);
+      button.textContent = on ? "✓ chosen" : "+ try";
+    });
+    all("[data-own-count]").forEach(function (place) {
+      var answer = state.answers[place.dataset.ownCount];
+      var number = answer && answer.items ? answer.items.length : 0;
+      place.textContent = number ? "· " + number + " chosen" : "";
+    });
   }
 
   function keepAsk(form) {
     var chosen = form.querySelector("input[type=radio]:checked");
     var note = form.querySelector("textarea[name=note]").value.trim();
+    var before = state.answers[form.dataset.ask];
     if (!chosen && !note) delete state.answers[form.dataset.ask];
-    else state.answers[form.dataset.ask] = { q: form.dataset.q, choice: chosen ? chosen.value : "", note: note };
+    else {
+      var answer = { q: form.dataset.q, choice: chosen ? chosen.value : "", note: note };
+      if (before && before.items && before.items.length) {
+        answer.items = before.items;
+        answer.own = before.own;
+      }
+      state.answers[form.dataset.ask] = answer;
+    }
     save();
     show();
   }
@@ -113,6 +202,11 @@
       kept.appendChild(drop);
       box.appendChild(kept);
     });
+    if (mine.length) {
+      var line = make("div", "mynote sendline small", "Kept in this browser, not sent. ");
+      line.appendChild(sendLink());
+      box.appendChild(line);
+    }
   }
 
   function openNote(box) {
@@ -123,7 +217,7 @@
     var entry = make("div", "entry");
     var area = make("textarea");
     area.rows = 2;
-    area.placeholder = "Your note to Claude. It is listed on For you, ready to send with your answers.";
+    area.placeholder = "Your note to Claude";
     var keep = make("button", "btn small go", "Keep the note");
     var drop = make("button", "btn small quiet", "Cancel");
     keep.type = drop.type = "button";
@@ -144,6 +238,7 @@
     buttons.appendChild(drop);
     entry.appendChild(area);
     entry.appendChild(buttons);
+    entry.appendChild(make("small", "hint", "It is kept in this browser and listed on For you, ready to send with your answers."));
     box.insertBefore(entry, box.querySelector(".mynote"));
     box.classList.add("open");
     area.focus();
@@ -160,8 +255,8 @@
       if (given.length) parts.push(counted(given.length, "answer"));
       var noted = state.notes.length + given.filter(function (answer) { return !!answer.note; }).length;
       if (noted) parts.push(counted(noted, "note"));
-      pill.className = "pill dashed";
-      pill.textContent = "◌ Not sent yet: " + parts.join(", ");
+      pill.textContent = "◌ Not sent yet: " + parts.join(", ") + " · send";
+      pill.title = "Kept in this browser. Open the place it is sent from.";
       pill.hidden = total === 0;
     }
     var list = document.querySelector("[data-mine]");
@@ -171,6 +266,7 @@
       var row = make("li");
       row.appendChild(make("b", "", answer.q));
       if (answer.choice) row.appendChild(make("span", "", "→ " + answer.choice));
+      if (answer.items.length) row.appendChild(make("span", "", answer.items.join("; ")));
       if (answer.note) row.appendChild(make("em", "", "Note: " + answer.note));
       list.appendChild(row);
     });
@@ -190,6 +286,7 @@
       number += 1;
       lines.push(number + ". [" + answer.id + "] " + answer.q);
       if (answer.choice) lines.push("   My choice: " + answer.choice);
+      answer.items.forEach(function (item) { lines.push("   - " + item); });
       if (answer.note) lines.push("   My note: " + answer.note);
     });
     state.notes.forEach(function (note) {
@@ -259,6 +356,7 @@
   function show() {
     all("form[data-ask]").forEach(showAsk);
     all("[data-note]").forEach(showNotes);
+    showAdds();
     showRail();
   }
 
@@ -270,8 +368,8 @@
     say("EXAMPLE state: the answers and notes on this picture were filled in by the sketch");
   }
 
-  /* The page as it looks in use: every fold open, the first choice of each question taken, one note kept and
-     one being written. */
+  /* The page as it looks in use: every fold open, the first choice of each question taken, one pairing chosen
+     where the page offers them, one note kept and one being written. */
   function inUse() {
     all("details").forEach(function (fold) { fold.open = true; });
     all("form[data-ask]").forEach(function (form) {
@@ -279,11 +377,18 @@
       if (first) first.checked = true;
       keepAsk(form);
     });
+    var tries = all("[data-add]");
+    if (tries.length) addFrom(tries[0]);
     var boxes = all("[data-note]");
     if (boxes.length > 2) state.notes.push({ where: boxes[2].dataset.note, text: "EXAMPLE note: say this in plainer words.", at: stamp() });
     show();
     if (boxes.length) openNote(boxes[Math.min(1, boxes.length - 1)]);
     say("EXAMPLE state: the sketch opened every fold, took the first choice, kept one note and began another");
+  }
+
+  function addFrom(button) {
+    var form = document.querySelector('form[data-ask="' + button.dataset.add + '"]');
+    if (form) toggleItem(form, button.dataset.item);
   }
 
   function say(words) {
@@ -303,6 +408,8 @@
       input.addEventListener("input", function () { filter(input); });
     });
     document.addEventListener("click", function (event) {
+      var add = event.target.closest("[data-add]");
+      if (add) addFrom(add);
       var button = event.target.closest("[data-do]");
       if (!button) return;
       var what = button.dataset.do;

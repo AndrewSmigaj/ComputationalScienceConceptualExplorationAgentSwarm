@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from data import Records, Row
+from data import Records, Row, plain
 from parts import (
     LOOKS,
     ask_card,
@@ -17,9 +17,11 @@ from parts import (
     head,
     hub_box,
     note,
+    reading,
+    same,
     table,
     waits,
-    with_claims,
+    with_refs,
 )
 
 WORDS = (
@@ -29,6 +31,19 @@ WORDS = (
     ("observed", "observed: a pattern from cases"),
     ("cited", "cited: an opened source, the passage kept"),
 )
+THE_YES = "30 Dec, 22:28"
+YES_MORE = [["D21", ""], ["D19", ""]]
+NOT_PART = (
+    "The numbers at the left are not part of the text; they are the numbers its sentences have in the records. "
+    "Where a sentence begins is Claude's reading. A note on a sentence goes to Claude with your answers; by itself a note does not hold the post."
+)
+
+
+def hand_count(records: Records) -> tuple[int, int]:
+    """How many sentences of the text assert something, and how many of those are argued by hand only."""
+    asserting = [row for row in records.sentences if row["word"] != "none"]
+    by_hand = [row for row in asserting if "argued" in row["word"] and "proved" not in row["word"] and "computed" not in row["word"]]
+    return len(asserting), len(by_hand)
 
 
 def by_word(records: Records) -> str:
@@ -40,31 +55,50 @@ def by_word(records: Records) -> str:
             lines += f"<dt>{e(meaning)}</dt><dd>sentences {e(', '.join(numbers))}</dd>"
     silent = [row["n"] for row in records.sentences if row["word"] == "none"]
     lines += f"<dt>no claim: a definition, a pointer or a limit</dt><dd>sentences {e(', '.join(silent))}</dd>"
-    asserting = [row for row in records.sentences if row["word"] != "none"]
-    by_hand = [row for row in asserting if "argued" in row["word"] and "proved" not in row["word"] and "computed" not in row["word"]]
+    asserting, by_hand = hand_count(records)
     return (
-        f'<p><b>{len(by_hand)} of the {len(asserting)} sentences that assert something are argued by hand only.</b> '
-        "Another model read each argument and its points were tested; no machine has checked them. "
-        "The table below says which sentence rests on what.</p>"
+        f"<p><b>{by_hand} of the {asserting} sentences that assert something are argued by hand only.</b> "
+        "Another model read each argument and its points were tested; no machine has checked them.</p>"
         f'<dl class="kv small" style="grid-template-columns:1fr 1fr;margin-top:10px">{lines}</dl>'
     )
 
 
-def sentences_table(records: Records) -> str:
-    return table(
-        ("#", "The sentence, in short", "Rests on", "Its word", "What holds it", "Yours"),
-        (
+def in_plain_words(records: Records) -> str:
+    """What each part of the text says, in Claude's plain words: for reading before the text itself."""
+    lines = "".join(f"<li>{e(line)}</li>" for line in records.readings["text"]["parts"])
+    return f'{reading("What each part says. Written to explain; the text itself is below, word for word.")}<ul class="bul small" style="margin-top:8px">{lines}</ul>'
+
+
+def known_how(row: Row, numbered: bool) -> str:
+    """How one sentence is known: its word, what it rests on, and what holds it one press away."""
+    word = '<span class="dim">no claim</span>' if row["word"] == "none" else f'<b>{e(row["word"])}</b>'
+    rests = with_refs(row["claim"].removeprefix("none: "))
+    holds = f' <details class="rest"><summary>what holds it</summary>{e(plain(row["holds"]))}</details>' if row["holds"] else ""
+    lead = f'<span class="faint">{e(row["n"])}:</span> ' if numbered else ""
+    return f'<div class="how">{lead}{word} <span class="small">· {rests}</span>{holds}</div>'
+
+
+def sentence_rows(records: Records) -> str:
+    """The text cut into its sentences: the exact words, and beside each how it is known. A note goes on the sentence itself."""
+    trace = {int(row["n"]): row for row in records.sentences}
+    seen: set[int] = set()
+    rows = []
+    for numbers, words in records.text_spans():
+        label = ", ".join(str(number) for number in numbers)
+        if seen.issuperset(numbers):
+            how = f'<span class="small dim">sentence {label} goes on here</span>'
+        else:
+            how = "".join(known_how(trace[number], len(numbers) > 1) for number in numbers)
+        seen.update(numbers)
+        ends_part = " last" if words.endswith("\n\n") else ""
+        rows.append(
             (
-                row["n"],
-                e(row["sentence"]),
-                with_claims(row["claim"]),
-                e(row["word"]),
-                f'<span class="dim">{e(row["holds"])}</span>',
-                note(f'The text that waits, sentence {row["n"]}', "Note", small=True),
+                f'<span class="n">{label}</span>',
+                f'<div class="words{ends_part}">{e(words.strip())}</div>',
+                how + note(f"The text that waits, sentence {label}", "Note on this sentence", small=True),
             )
-            for row in records.sentences
-        ),
-    )
+        )
+    return same(NOT_PART, "Reading this table") + table(("", "The text, word for word", "How we know it"), rows, css="sentences")
 
 
 def points_table(points: list[Row]) -> str:
@@ -82,16 +116,17 @@ def points_table(points: list[Row]) -> str:
 
 def stood(points: list[Row]) -> str:
     right = sum(1 for row in points if row["stood"] == "Stood")
-    return f"{right} of the {len(points)} points were right when tested; the other is marked"
+    return f"{right} of the {len(points)} points were right when tested; the other says “When tested” under it"
 
 
 def ready(records: Records, states: list[str]) -> str:
+    """The ten conditions of a text, each in Claude's plain words; the process page's own wording shows to a pointer."""
     notes = {"hold": "when the hub is back", "now": "waits for you"}
     return '<ol class="vsteps">' + "".join(
-        f'<li class="{state}"><span class="n">{"✓" if state == "done" else "…"}</span><div>{e(condition)}'
+        f'<li class="{state}" title="{e("In the process page’s words: " + recorded)}"><span class="n">{"✓" if state == "done" else "…"}</span><div>{e(words)}'
         + (f"<small>{notes[state]}</small>" if state in notes else "")
         + "</div></li>"
-        for state, condition in zip(states, records.ready_when, strict=False)
+        for state, words, recorded in zip(states, records.readings["ready"], records.ready_when, strict=True)
     ) + "</ol>"
 
 
@@ -101,10 +136,6 @@ def listing(current: str) -> str:
         '<li class="dim"><span class="off">The answer, first trial</span><span class="sub">not posted · replaced by the second</span></li>'
         '<li class="dim"><span class="off">An earlier draft finding</span><span class="sub">never approved · on hold</span></li></ul>'
     )
-
-
-THE_YES = "30 Dec, 22:28"
-YES_MORE = [["D21", ""], ["D19", ""]]
 
 
 def yes_asked(records: Records) -> Row:
@@ -125,40 +156,56 @@ def yes_asked(records: Records) -> Row:
 
 
 def yes_stands() -> Row:
-    """The owner's word on the text that waits, as a choice they can change where the text is."""
+    """The owner's yes on the text that waits. It stands until they change it, so the only choices are the two that change it."""
     return {
         "id": "text-yes",
         "topic": "This text",
-        "question": "Does your yes on this text still stand?",
-        "about": f"You said yes to this exact text on {THE_YES}. The text has not changed since. It goes when the hub is back, after one fresh look at the question.",
+        "question": "Your yes stands. Change it?",
+        "rest": "your yes stands",
+        "about": f"You said yes to this exact text on {THE_YES}, and the text has not changed since. It goes when the hub is back, after one fresh look at the question; "
+        "if the question has changed by then, nothing is posted and Claude reports. Your pause on taking part does not hold it: the yes was for this one text. "
+        "Leave this as it is and the yes stands.",
         "options": [
-            {"label": "Yes, it stands", "effect": "Nothing changes. If the question has changed by the time the hub is back, nothing is posted and Claude reports.", "pick": True},
             {"label": "Take my yes back", "effect": "The post is not made. The text goes back to waiting for your yes, and that shows in your list. Nothing else changes."},
             {"label": "Hold it: I have a question first", "effect": "Write it in the note. Nothing is posted until Claude has answered and you have said yes again."},
         ],
-        "why": "The text is as you read it, and the yes was for this one text.",
+        "why": "",
         "more": YES_MORE,
     }
 
 
+def whole_text(records: Records, title: str) -> str:
+    return flat_fold(title, f"{count(len(records.text))} of 2,000 characters, as the hub would show it", f'<div style="padding:14px 18px"><pre class="exact">{e(records.text)}</pre></div>')
+
+
+def looks_found(records: Records, open_: bool = False) -> str:
+    return flat_fold(
+        "What the looks at this text found",
+        f"{len(records.points)} points, all by Opus 5.5; {stood(records.points)}.",
+        points_table(records.points),
+        anchor="points",
+        open_=open_,
+    )
+
+
 def text(records: Records) -> str:
     return (
-        head("The answer to the hub's question, second trial", "The text that goes to the hub, each sentence with how we know it, and your word on it.")
+        head("The answer to the hub's question, second trial", "The text that goes to the hub: what it says, how each sentence is known, and your word on it.")
         + '<div class="row c12"><div class="stack">'
         + card("Texts of this opening", listing(waits("text approved · waits for the hub")))
         + card("Ready when", ready(records, ["done"] * 8 + ["hold", "done"]), "9 of 10")
         + card("What it answers", hub_box(records.question))
         + "</div><div class=\"stack\">"
-        + f'<p class="note said"><b>You said yes to this exact text on {THE_YES}.</b> Your pause on taking part does not hold it: the yes was for this one text. '
-        '<a href="text-before.html">This page as it stood when you were asked</a></p>'
-        + card("What this text asserts, and how we know", by_word(records))
-        + card("The text, exactly as it would go", f'<pre class="exact">{e(records.text)}</pre>', f"{count(len(records.text))} of 2,000 characters")
         + ask_card(yes_stands(), {}, folded=False, mark="yours to change, any time")
+        + '<p class="small dim" style="margin:8px 0 0"><a href="text-before.html">This page as it stood when you were asked</a></p>'
+        + card("What it says, in plain words", in_plain_words(records))
+        + card("How we know it, in short", by_word(records))
         + "</div></div>"
-        + flat("Each sentence, and how we know it", f"{len(records.sentences)} sentences; a statement's name opens the statement", sentences_table(records))
+        + flat("The text, sentence by sentence", f"{len(records.sentences)} sentences; a statement's number opens the statement", sentence_rows(records), anchor="sentences")
         + '<div class="gap"></div>'
-        + flat_fold("What the looks at this text found", f"{len(records.points)} points, all by Opus 5.5; {stood(records.points)}. Open to read each point and what became of it.", points_table(records.points), anchor="points")
-        + '<p class="small dim gap">Not drawn: each row lighting up its sentence in the text above. The trace records each sentence in short, not its exact words; the built page needs the exact words.</p>'
+        + whole_text(records, "The text in one block, exactly as it would go")
+        + '<div class="gap"></div>'
+        + looks_found(records)
     )
 
 
@@ -168,31 +215,40 @@ def text_before(records: Records) -> str:
     dropped = [name for name in records.first_claims if name not in now]
 
     def refs(names: list[str]) -> str:
-        return " ".join(claim_ref(name) for name in names) or "none"
+        return "".join(f"<div>{claim_ref(name)}</div>" for name in names) or "none"
 
+    means = (
+        f'<p style="margin-top:10px">{reading("The second text adds what the hub’s question asks for and the first did not have: the known values, each from an opened source, and how our numbers sit beside them.")}</p>'
+        if added
+        else ""
+    )
     return (
-        banner("Replay", "This page as it stood on 30 Dec at about 22:20, before your yes. The records are real; the buttons are drawn.")
-        + head("The answer to the hub's question, second trial", "A text is waiting for your word. Read what it claims and what changed, then say yes, not yet, or no.")
+        banner("Replay", "This page as it stood on 30 Dec at about 22:20, before your yes. The records are real; the question at the end is shown as you answered it.")
+        + head("The answer to the hub's question, second trial", "A text is waiting for your word. Read what it says and what changed, then the text and what the looks found. The question is at the end.")
         + '<div class="row c12"><div class="stack">'
         + card("Texts of this opening", listing(waits("waits for your yes")))
         + card("Ready when", ready(records, ["done"] * 8 + ["hold", "now"]), "8 of 10")
         + card("What it answers", hub_box(records.question))
         + "</div><div class=\"stack\">"
-        + ask_card(yes_asked(records), {}, folded=False, mark="asked on 30 Dec", given="Yes, post it", said=THE_YES)
-        + '<p class="small dim" style="margin:-8px 0 14px">The question as you answered it; it cannot be changed here. '
-        'Your yes can be changed on <a href="text.html">the page as it is now</a>.</p>'
-        + card("What this text asserts, and how we know", by_word(records))
+        + card("What it says, in plain words", in_plain_words(records))
+        + card("How we know it, in short", by_word(records))
         + card(
             "What changed since the text you read before",
             f'<p>You read the first trial\'s page on 30 Dec, 14:01. The second trial is written afresh: no sentence is the same, and it is {count(len(records.text))} characters where the first was {count(len(records.first_text))}.</p>'
-            f'<dl class="kv small" style="margin-top:10px"><dt>Rested on before</dt><dd>{refs(records.first_claims)}</dd>'
-            f"<dt>Rests on now</dt><dd>{refs(now)}</dd><dt>New in this text</dt><dd>{refs(added)}</dd><dt>No longer used</dt><dd>{refs(dropped)}</dd></dl>",
+            + means
+            + f'<dl class="kv small" style="margin-top:10px"><dt>New in this text</dt><dd>{refs(added)}</dd><dt>No longer used</dt><dd>{refs(dropped)}</dd>'
+            f"<dt>Kept from before</dt><dd>{refs([name for name in now if name in records.first_claims])}</dd></dl>",
         )
         + "</div></div>"
-        + '<div class="row c2">'
-        + card("The first trial, as you read it", f'<pre class="exact old">{e(records.first_text)}</pre>', "not posted")
-        + card("The second trial, exactly as it would go", f'<pre class="exact">{e(records.text)}</pre>', f"{count(len(records.text))} of 2,000 characters")
-        + "</div>"
-        + flat("Each sentence, and how we know it", f"{len(records.sentences)} sentences; a statement's name opens the statement", sentences_table(records))
-        + f'<p class="small dim gap">The {len(records.points)} points the looks raised are on <a href="text.html#points">the text\'s own page</a>.</p>'
+        + flat("The text, sentence by sentence", f"{len(records.sentences)} sentences; a statement's number opens the statement", sentence_rows(records), anchor="sentences")
+        + '<div class="gap"></div>'
+        + looks_found(records, open_=True)
+        + '<div class="gap"></div>'
+        + whole_text(records, "The second trial in one block, exactly as it would go")
+        + '<div class="gap"></div>'
+        + flat_fold("The first trial, as you read it", "not posted; replaced by the second", f'<div style="padding:14px 18px"><pre class="exact old">{e(records.first_text)}</pre></div>')
+        + '<div class="gap"></div>'
+        + ask_card(yes_asked(records), {}, folded=False, mark="asked on 30 Dec", given="Yes, post it", said=THE_YES)
+        + '<p class="small dim" style="margin:8px 0 0">The question as you answered it; it cannot be changed here. '
+        'Your yes can be changed on <a href="text.html">the page as it is now</a>.</p>'
     )

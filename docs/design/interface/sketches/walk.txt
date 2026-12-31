@@ -1,6 +1,6 @@
 The sketched pages, in the order of a walk through them. Every page also has the side bar, which leads to:
 Today, For you, the opening, the hub's board (also as 'Start one from the hub'), Directions, Process, Exploration techniques, Domains,
-Known techniques, Marks and states, Decisions, Documents, Asked of other models. The pages of the opening share one row of seven tabs.
+Known techniques, Marks and words, Decisions, Documents, Asked of other models. The pages of the opening share one row of seven tabs.
 The bar at the top of every page has 'Key to the marks', 'Note on this page' and 'For you', which leads to for-you.html.
 
 1. index.html: Today
@@ -32,14 +32,21 @@ The bar at the top of every page has 'Key to the marks', 'Note on this page' and
     'all 13 steps' leads to process.html (Process)
 6. opening-new.html: Example: an opening on its first day
     'the steps behind each stage' leads to process.html (Process)
-    'all 13 steps' leads to process.html (Process)
     'A run part-way' leads to run.html (Opening: a run part-way (replay))
 7. opening.html: Opening: summary
+    'the text, sentence by sentence' leads to text.html (Opening: the text that waits)
     'the steps behind each stage' leads to process.html (Process)
-    'What is tried next' leads to exploration.html (Opening: exploration)
     'The answer, second trial' leads to text.html (Opening: the text that waits)
+    'What is tried next in the search' leads to exploration.html (Opening: exploration)
     'all feedback' leads to feedback.html (Opening: feedback)
-    'all 14 ideas' leads to ideas.html (Opening: ideas, ranked)
+    'the text' leads to text.html (Opening: the text that waits)
+    'looks at statements' leads to feedback.html (Opening: feedback)
+    'Run 1' leads to exploration.html (Opening: exploration)
+    '14 ideas from run 1 11 to work on · 1 in the text · 2 filed or closed' leads to ideas.html (Opening: ideas, ranked)
+    '17 statements 1 checked 12 partly checked 1 by hand 3 cited' leads to statements.html (Opening: statements)
+    '16 of 16 checks pass all up to date · 1 in Lean, 15 by script' leads to checks.html (Opening: evidence)
+    '0 objections open 35 looks: 26 by a critic, 9 by a colleague · 10 points raised, every one is answered' leads to feedback.html (Opening: feedback)
+    'all 14 ideas, with the reason for each place' leads to ideas.html (Opening: ideas, ranked)
 8. exploration.html: Opening: exploration
     'How a run looks while it is going' leads to run.html (Opening: a run part-way (replay))
     'R-6' leads to idea.html (Opening: one idea)
@@ -60,9 +67,8 @@ The bar at the top of every page has 'Key to the marks', 'Note on this page' and
     'Ranked' leads to ideas.html (Opening: ideas, ranked)
     'Map' leads to idea-map.html (Opening: ideas, the map)
     'Attempts' leads to idea-board.html (Opening: ideas, the attempts)
-    'R-6: One similarity variable: p times influence. in a text. R-6 One similarity variable: p times in… in a text' leads to idea.html (Opening: one idea)
+    'R-6: One similarity variable: p times influence. in a text. R-6 One similarity variable in a text' leads to idea.html (Opening: one idea)
     'The answer, second trial rests on 7 statements your yes, 30 Dec · waits for the hub' leads to text.html (Opening: the text that waits)
-    'the ranked list' leads to ideas.html (Opening: ideas, ranked)
 12. idea-board.html: Opening: ideas, the attempts
     'Ranked' leads to ideas.html (Opening: ideas, ranked)
     'Map' leads to idea-map.html (Opening: ideas, the map)
@@ -70,29 +76,30 @@ The bar at the top of every page has 'Key to the marks', 'Note on this page' and
     'R-6 Aero One similarity variable: p times influence S1 S3 S11 S12 S16 S17 in a text, not ranked · 16 looks' leads to idea.html (Opening: one idea)
 13. idea.html: Opening: one idea
     'Ideas' leads to ideas.html (Opening: ideas, ranked)
+    'R-6' leads to idea.html (Opening: one idea)
     'S1' leads to statement.html (Opening: one statement)
     'All feedback on this opening' leads to feedback.html (Opening: feedback)
-    'similarity-variable' leads to technique.html (One known technique)
+    'Similarity variable' leads to technique.html (One known technique)
 14. statements.html: Opening: statements
-    'What each word means' leads to process.html (Process)
+    'What each word means' leads to states.html (Marks and words)
     'S1' leads to statement.html (Opening: one statement)
-    'how a statement looks when something is wrong' leads to states.html (Marks and states)
+    'how a statement looks when something is wrong' leads to states.html (Marks and words)
     'R-6' leads to idea.html (Opening: one idea)
 15. statement.html: Opening: one statement
     'Statements' leads to statements.html (Opening: statements)
+    'S1' leads to statement.html (Opening: one statement)
     'R-6' leads to idea.html (Opening: one idea)
-    'all checks' leads to checks.html (Opening: evidence)
+    'Evidence: all checks' leads to checks.html (Opening: evidence)
 16. checks.html: Opening: evidence
-    'how a failing or out-of-date check looks' leads to states.html (Marks and states)
+    'how a failing or out-of-date check looks' leads to states.html (Marks and words)
     'S1' leads to statement.html (Opening: one statement)
 17. feedback.html: Opening: feedback
     'the text's page' leads to text.html (Opening: the text that waits)
     'S1' leads to statement.html (Opening: one statement)
     'How a reply would look' leads to hub-reply.html (Opening: after posting (example))
 18. text-before.html: Opening: a text before your yes (replay)
-    'the page as it is now' leads to text.html (Opening: the text that waits)
     'S1' leads to statement.html (Opening: one statement)
-    'the text's own page' leads to text.html (Opening: the text that waits)
+    'the page as it is now' leads to text.html (Opening: the text that waits)
 19. text.html: Opening: the text that waits
     'This page as it stood when you were asked' leads to text-before.html (Opening: a text before your yes (replay))
     'S1' leads to statement.html (Opening: one statement)
@@ -126,7 +133,7 @@ The bar at the top of every page has 'Key to the marks', 'Note on this page' and
     'R-6' leads to idea.html (Opening: one idea)
     'How slowly can a monotone formula shrink under random restrictions?' leads to exploration.html (Opening: exploration)
     'The answer, second trial' leads to text.html (Opening: the text that waits)
-26. states.html: Marks and states
+26. states.html: Marks and words
     'S1' leads to statement.html (Opening: one statement)
 27. decisions.html: Decisions
     'Still needs your word: 10' leads to for-you.html (For you)

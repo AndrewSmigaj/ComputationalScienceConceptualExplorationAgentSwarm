@@ -26,6 +26,11 @@ TRUST_WORDS = ("checked", "partly checked", "by hand", "cited", "idea only")
 STAGES = ("not worked on", "no statement yet", "written as a statement", "a check passes", "looked at", "in a text", "on the hub")
 DEAD_END = "dead end"
 FILE_ASIDE = re.compile(r"\s*\([^()]*(?:/|\.md\b|\.json\b|\.txt\b|\.toml\b)[^()]*\)")
+# One of the hub's own long ids in running text, alone or in brackets. A person cannot read it; a path keeps its own.
+# One of the hub's long ids: twelve letters and digits, with at least one of each, standing alone. In running text
+# it goes, together with a bracket that ends in it ("(answers child <id>)"); inside a path it stays.
+_ID = r"(?<![/\w])(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{12}(?![/\w])"
+HUB_ID = re.compile(r"\s*(?:\([^()]*?" + _ID + r"\)|" + _ID + ")")
 
 
 @dataclass(frozen=True)
@@ -101,8 +106,13 @@ def picture_name(frame: str) -> str:
 
 
 def plain(text: str) -> str:
-    """A record's entry as running text: no marks, and no aside that only names a file."""
-    return FILE_ASIDE.sub("", " ".join(str(text).replace("**", "").replace("`", "").split()))
+    """A record's entry as running text: no marks, no aside that only names a file, and none of the hub's long ids."""
+    return HUB_ID.sub("", FILE_ASIDE.sub("", " ".join(str(text).replace("**", "").replace("`", "").split())))
+
+
+def no_ids(text: str) -> str:
+    """A title without the hub's long ids, which a person cannot read."""
+    return HUB_ID.sub("", text)
 
 
 def word_of(status: Row) -> str:
@@ -163,6 +173,42 @@ class Records:
 
     def reviews_of(self, claim_ids: set[str]) -> list[Row]:
         return [review for review in self.reviews if review["claim"] in claim_ids]
+
+    def looks_by_day(self) -> list[tuple[str, int, int]]:
+        """The looks at statements by day, newest first: the day, how many looks, and how many of them raised a point."""
+        days: dict[str, list[int]] = {}
+        for review in self.reviews:
+            stamp = review["run"]
+            day = days.setdefault(f"{stamp[:4]}-{stamp[4:6]}-{stamp[6:8]}", [0, 0])
+            day[0] += 1
+            day[1] += bool(review.get("objections"))
+        return [(day, looks, raised) for day, (looks, raised) in sorted(days.items(), reverse=True)]
+
+    def cited_by(self) -> dict[str, list[str]]:
+        """The statements that rest on each opened source, by the source's name in the records."""
+        found: dict[str, list[str]] = {}
+        for claim in self.claims:
+            for item in claim["evidence"]:
+                if item["kind"] == "literature" and claim["id"] not in found.setdefault(item["reference"], []):
+                    found[item["reference"]].append(claim["id"])
+        return found
+
+    def text_spans(self) -> list[tuple[list[int], str]]:
+        """The text that waits, cut where each sentence of its trace begins: the trace's numbers, and the exact words.
+
+        Where a sentence begins is Claude's reading (readings.json). The pieces are cut from the text itself, so put
+        together again they are the text; a beginning that is not found in its place, or a sentence of the trace
+        that no piece carries, refuses the build.
+        """
+        marks = self.readings["text"]["spans"]
+        starts: list[int] = []
+        for _, first_words in marks:
+            starts.append(self.text.index(first_words, starts[-1] if starts else 0))
+        carried = {number for numbers, _ in marks for number in numbers}
+        if starts[0] != 0 or carried != {int(row["n"]) for row in self.sentences}:
+            raise ValueError("readings.json: the pieces of the text do not cover the text, or not every sentence of its trace")
+        ends = [*starts[1:], len(self.text)]
+        return [(list(numbers), self.text[start:end]) for (numbers, _), start, end in zip(marks, starts, ends, strict=True)]
 
     def trust_of(self, claim_id: str) -> str:
         return word_of(self.status[claim_id])
@@ -335,6 +381,16 @@ def decision_notes_of(text: str) -> dict[str, Row]:
             fields = {"as recorded": opening}
         notes[number.group(1)] = fields
     return notes
+
+
+def names() -> dict[str, str]:
+    """A few words to call a thing by, beside its number: Claude's wording for an idea, a statement and a check, and a decision's own title."""
+    found = dict(read_json(FROZEN / "readings.json")["names"])
+    found.update({number: title for number, title, _ in decisions_of((ROOT / "docs/DECISIONS.md").read_text(encoding="utf-8"))})
+    return found
+
+
+NAMES = names()
 
 
 def run_steps_of(log: str) -> list[Row]:

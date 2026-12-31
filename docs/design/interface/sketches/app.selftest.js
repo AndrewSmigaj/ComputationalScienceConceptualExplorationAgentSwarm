@@ -65,10 +65,27 @@
 
     if (forms.length && !tray) {
       /* A question on a page of the work, away from the desk: the choice is kept and counted in the bar. */
+      var stands = forms[0].closest(".ask").querySelector("[data-state]");
+      check("a question nobody has answered says how it stands", stands.textContent === stands.dataset.rest);
       forms[0].querySelector("input[type=radio]").click();
       check("a choice on a page of the work marks its card answered", /answered/.test(forms[0].closest(".ask").querySelector("[data-state]").textContent));
       type(forms[0].querySelector("textarea[name=note]"), "selftest note");
       check("the bar counts 1 answer, 1 note", /1 answer, 1 note/.test(words("[data-unsent]")));
+      var line = forms[0].querySelector("[data-send]");
+      check("a kept choice says where it is sent from", !line.hidden && /Send what is kept \(1\)/.test(line.textContent));
+    }
+
+    var tries = all("[data-add]");
+    if (tries.length) {
+      /* A pairing pressed on the page goes into the choice the owner fills, and comes out when pressed again. */
+      var filled = document.querySelector("form[data-ask=" + tries[0].dataset.add + "]");
+      var own = filled.querySelector("input[data-own]");
+      tries[0].click();
+      check("a pairing pressed is taken into the choice the owner fills",
+        own.checked && filled.querySelector("[data-own-list]").textContent.indexOf(tries[0].dataset.item) >= 0);
+      check("a pairing pressed says it is chosen", /chosen/.test(tries[0].textContent));
+      tries[0].click();
+      check("a pairing pressed again is taken out", !own.checked && !/chosen/.test(tries[0].textContent));
     }
 
     var search = document.querySelector("[data-filter]");

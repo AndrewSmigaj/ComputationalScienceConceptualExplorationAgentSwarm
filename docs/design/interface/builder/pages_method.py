@@ -19,8 +19,10 @@ from data import (
 from pages_opening import by_level, idea_mark, made_by, pair_words, reframing_word, search_counts, together
 from parts import (
     LOOKS,
+    OPENING_STAGES,
     OPENING_TITLE,
     SKETCHED_IDEA,
+    TRUST_KEY,
     can,
     card,
     chip,
@@ -69,23 +71,23 @@ HAND_GLOSS = (
 )
 RUN_SHOWS = {5: "exploration.html", 6: "ideas.html", 8: "checks.html", 9: "statement.html", 10: "statements.html", 12: "techniques.html"}
 HAND_SHOWS = {2: "text.html", 5: "feedback.html", 10: "text-before.html", 11: "hub-reply.html"}
-STAGE_STEPS = (
-    ("Chosen", "run, step 1"),
-    ("Read", "run, steps 2 and 3"),
-    ("Explored", "run, steps 4 and 5"),
-    ("Ideas ranked", "run, steps 6 and 7"),
-    ("Checks run", "run, steps 8 to 10"),
-    ("Looked at", "handing in, steps 5 to 7"),
-    ("Text", "handing in, steps 1 to 4 and 8 to 10"),
-    ("On the hub", "handing in, step 11"),
+# The steps of the two process pages behind each stage of an opening, in the stages' own order.
+STAGE_STEPS = tuple(
+    zip(
+        OPENING_STAGES,
+        (
+            "run, step 1",
+            "run, steps 2 and 3",
+            "run, steps 4 and 5",
+            "run, steps 6 and 7",
+            "run, steps 8 to 10",
+            "handing in, steps 5 to 7",
+            "handing in, steps 1 to 4 and 8 to 10",
+            "handing in, step 11",
+        ),
+        strict=True,
+    )
 )
-TRUST_KEY = {
-    "checked": ("a machine covers every part: a Lean file compiles, or a script's output settles it", "proved (Lean) or computed (script)"),
-    "partly checked": ("a machine covers a part; the rest is a proof by hand", "proved or computed for that part, argued for the rest"),
-    "by hand": ("a proof in numbered steps; no machine", "argued"),
-    "cited": ("an opened source says it, and the passage is kept", "cited"),
-    "idea only": ("nothing holds it yet", "nothing: the sentence is left out, or says “not checked”"),
-}
 
 
 def step_list(titles: list[str], gloss: tuple[str, ...], shows: dict[int, str], mine: set[int], asked: set[int], states: dict[int, str]) -> str:

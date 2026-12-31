@@ -510,8 +510,8 @@ notes on Exploration as clutter.
 
 ### The points, and the answer to each
 
-Nothing below is drawn yet. Taken means Claude agrees and would draw it in a fifth version; what is drawn
-next is the owner's to say.
+Nothing below was drawn when this was written. Taken means Claude agrees and would draw it in a fifth version.
+What was then drawn is in "What the fifth version did with the points", after the tables.
 
 The critic's ten changes, in its order:
 
@@ -560,6 +560,38 @@ Points on single parts, where the tables above do not already answer them:
 What the critic said it could not judge: the sending itself (on For you, outside its pages), any idea's page
 but the one drawn, what pointing at the map shows, whether a kept note appears under Feedback, and whether
 the mathematics is right.
+
+### What the fifth version did with the points (2026-12-31, finished 12:19)
+
+The owner said yes to a fifth version at 11:38 and left its choices to Claude. No agent took part. Each row is
+**changed (waiting for a decision)**. Before and after, page by page: `docs/design/interface.md`, "The fifth
+version", with the fourth version's pictures in `docs/design/interface/v4/`.
+
+| | The point | What was drawn |
+|---|---|---|
+| 1 | Numbers for names | Drawn. A short name (Claude's reading) beside ideas, statements and checks, a decision by its title, the name on pointing at a bare number; the hub's long ids out of running text. |
+| 2 | Made-up words | Drawn. The key has every mark, six kinds of number and 27 words. What became of a point is one plain sentence. |
+| 3 | Not sent; the yes on record | Drawn. A line beside what is kept leads to where it is sent from. The yes stands, with two choices that change it. |
+| 4 | One technique with one domain | Drawn. All 26 techniques in rows; each pairing not tried is "+ try" and fills "Pairings of my choice". |
+| 5 | No reason for a place | Drawn, differently: the record's own reason for each idea, word for word. The idea in the text says why it is in the text and has no control to move it. |
+| 6 | No plain line on a statement or a check | Drawn in part, as answered. |
+| 7 | Sentence numbers; the order before a yes | Drawn. The text is cut into its sentences, each with how it is known and a note of its own. |
+| 8 | Repetition | Drawn. What opens never repeats what shows; suggestions not taken come first. |
+| 9 | One form for each thing | Drawn in part, as answered: one list of stage names, no counts on tabs, one name for Evidence, the example answered as any other question. Three views of the ideas stay. |
+| 10 | A note box that moves the page | Drawn. A note in a bar or on a row opens over the page; no column grows with its content. |
+
+The points on single parts were drawn as answered, with three differences: the map shows short names whole in
+place of wrapped titles; the list of domains has seven groups (each domain alone, each pair, our earlier
+work), not six rows; the run page names the idea that counts twice.
+
+Claude's own points from its look of 11:13 to 11:22 went in with these. Added beyond both lists: "What it
+found so far" and the next three ideas on the Summary; "What it says, in plain words" on the text; the
+requests card as a list.
+
+Not tested: no critic and no other reader has seen the fifth version, so the scores of 5, 6 and 7 stand as the
+last measurement. Claude ran the self-test (46 checks on eight pages, all pass) and looked at the opening's 16
+pages and two pages in use at reduced size. A fresh critic with the same brief would say whether understanding
+moved; that needs the owner's yes.
 
 ### Not tested in this look
 

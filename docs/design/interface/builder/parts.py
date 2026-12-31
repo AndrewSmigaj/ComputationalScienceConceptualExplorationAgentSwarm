@@ -13,17 +13,20 @@ import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
-from data import DEAD_END, EARLIER, STAGES, TRUST_WORDS, Records, Row, domain_keys, plain, source
+from data import DEAD_END, EARLIER, NAMES, STAGES, TRUST_WORDS, Records, Row, domain_keys, plain, source
 
 SKETCHED_IDEA = "R-6"
 SKETCHED_CLAIM = "S1"
 SKETCHED_DECISION = "D24"
-VERSION = 4
+VERSION = 5
 AS_OF = "31 Dec 2026"
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 TRUST_CSS = {"checked": "checked", "partly checked": "partly", "by hand": "hand", "cited": "cited", "idea only": "idea"}
 OPENING_TITLE = "How slowly can a monotone formula shrink under random restrictions?"
 NEW_QUESTION = "002a3b14235f"
+# What the example opening is called. An opening has no title on its first day; Claude gives it a working one
+# from the words of the hub's question, and the owner can rename it.
+NEW_TITLE = "Biased restrictions on Read-2 2-DNFs on cycles"
 # The looks another model can take, and what each is shown.
 LOOKS = {
     "attack": "one statement with its proof: argue against it, step by step",
@@ -32,6 +35,18 @@ LOOKS = {
     "asker": "the text beside the hub's question, word for word: what is missing?",
     "blind forecast": "the question only: the model works out its own answer",
 }
+# The stages of an opening, in one list for every page that names them.
+OPENING_STAGES = ("Chosen", "Read", "Explored", "Ideas ranked", "Checked", "Looked at", "Text", "On the hub")
+# How far a statement is trusted: what holds a statement that carries the word, and what a sentence resting on it may say.
+TRUST_KEY = {
+    "checked": ("a machine covers every part: a Lean file compiles, or a script's output settles it", "proved (Lean) or computed (script)"),
+    "partly checked": ("a machine covers a part; the rest is a proof by hand", "proved or computed for that part, argued for the rest"),
+    "by hand": ("a proof in numbered steps; no machine", "argued"),
+    "cited": ("an opened source says it, and the passage is kept", "cited"),
+    "idea only": ("nothing holds it yet", "nothing: the sentence is left out, or says “not checked”"),
+}
+# The first words of Claude's recorded answer to a point that was right: the statement was reworded because of it.
+POINT_STOOD = "It stood against the earlier wording"
 
 
 def e(value: object) -> str:
@@ -47,17 +62,33 @@ def count(number: int) -> str:
     return f"{number:,}"
 
 
+def first_and_rest(text: str) -> tuple[str, str]:
+    """A record's entry as its first sentence, whole, and what follows it."""
+    parts = re.split(r"(?<=[^A-Z0-9])\. ", plain(text), maxsplit=1)
+    return parts[0].rstrip(".") + ".", parts[1] if len(parts) > 1 else ""
+
+
 def first_sentence(text: str) -> str:
     """The first sentence of a record's entry, whole."""
-    return re.split(r"(?<=[^A-Z0-9])\. ", plain(text), maxsplit=1)[0].rstrip(".") + "."
+    return first_and_rest(text)[0]
 
 
-def brief(text: str, label: str = "in full") -> str:
-    """A record's entry as its first sentence, with the whole of it one press away."""
-    whole, first = plain(text), first_sentence(text)
-    if len(whole) <= len(first) + 1:
+def brief(text: str, label: str = "more") -> str:
+    """A record's entry as its first sentence, with what follows one press away. What opens never repeats the first sentence."""
+    first, rest = first_and_rest(text)
+    if not rest:
         return e(first)
-    return f'{e(first)} <details class="rest"><summary>{e(label)}</summary>{e(whole)}</details>'
+    return f'{e(first)} <details class="rest"><summary>{e(label)}</summary>{e(rest)}</details>'
+
+
+def behind(text: str, label: str) -> str:
+    """A record's entry kept one press away, under a label that says what it is."""
+    return f'<details class="rest"><summary>{e(label)}</summary>{e(plain(text))}</details>'
+
+
+def minutes(seconds: float) -> str:
+    """How long something took: seconds under a minute, minutes above."""
+    return f"{seconds:.0f} s" if seconds < 60 else f"{seconds / 60:.0f} min"
 
 
 def counted() -> str:
@@ -83,16 +114,30 @@ def looker(run_id: str) -> tuple[str, str]:
     return stamp, "another model"
 
 
+def became_of(point: Row) -> str:
+    """What became of a point a look raised, in plain words first; Claude's recorded account follows, one press away.
+
+    The verdict is read from the first words of the recorded answer: a point that stood against the wording it was
+    raised on was right, and the statement was reworded on the day the answer gives.
+    """
+    first, rest = first_and_rest(point["answer"])
+    if not first.startswith(POINT_STOOD):
+        return f'<b>{e(point["state"].capitalize())}.</b> {behind(point["answer"], "Claude’s account")}'
+    day = re.search(r"\d{4}-\d\d-\d\d", point["answer"])
+    reworded = f"The statement was reworded{' on ' + when(day.group(0)) if day else ''}."
+    return f'<b>The point was right.</b> {reworded} {behind(rest, "how it was tested, and what changed")}'
+
+
 def raised_table(raised: Iterable[tuple[Row, Row]]) -> str:
     """The points that looks raised on statements, each with what became of it. A row is (the look, the point)."""
     return table(
-        ("The look", "The point, as Claude recorded it", "What became of it"),
+        ("On which statement, and who looked", "The point, as Claude recorded it", "What became of it"),
         (
             (
-                f'{claim_ref(review["claim"])} <span class="small nw">{looker(review["run"])[0]}</span>'
-                f'<span class="sub">{who("model", looker(review["run"])[1] + ", as a " + review["by"])}</span>',
+                f'{claim_ref(review["claim"])}<span class="sub">{who("model", looker(review["run"])[1] + ", as a " + review["by"])} '
+                f'<span class="nw">{looker(review["run"])[0]}</span></span>',
                 brief(point["text"]),
-                f'<b>{e(point["state"])}</b><span class="sub">{brief(point["answer"], "the full account")}</span>',
+                became_of(point),
             )
             for review, point in raised
         ),
@@ -149,28 +194,42 @@ def domains_of(idea: Row, names: bool = False) -> str:
     return " ".join(domain(key, None if names else "") for key in domain_keys(idea))
 
 
-def idea_ref(idea_id: str) -> str:
-    if idea_id == SKETCHED_IDEA:
-        return f'<a class="ref" href="idea.html">{e(idea_id)}</a>'
-    return f'<span class="ref off" title="its page is not sketched">{e(idea_id)}</span>'
+def ref_of(number: str, page: str, css: str, bare: bool) -> str:
+    """A thing by its number. The few words it is called by stand beside the number, unless its title already does;
+    pointing at a bare number shows them. With no page of its own in the sketches the number is underlined in dots."""
+    name = NAMES.get(number, "")
+    if page:
+        ref = f'<a class="{css}" href="{page}" title="{e(name)}">{e(number)}</a>'
+    else:
+        ref = f'<span class="{css} off" title="{e(name + ": " if name else "")}its page is not sketched">{e(number)}</span>'
+    return ref if bare or not name else f'<span class="named">{ref} {e(cut(name, 72))}</span>'
 
 
-def claim_ref(claim_id: str, in_text: bool = False) -> str:
-    css = "ref in-text" if in_text else "ref"
-    if claim_id == SKETCHED_CLAIM:
-        return f'<a class="{css}" href="statement.html">{e(claim_id)}</a>'
-    return f'<span class="{css} off" title="its page is not sketched">{e(claim_id)}</span>'
+def idea_ref(idea_id: str, bare: bool = False) -> str:
+    return ref_of(idea_id, "idea.html" if idea_id == SKETCHED_IDEA else "", "ref", bare)
 
 
-def with_claims(text: str) -> str:
-    """Running text in which every statement's name opens the statement."""
-    return re.sub(r"S\d+", lambda found: claim_ref(found.group(0)), e(text))
+def claim_ref(claim_id: str, in_text: bool = False, bare: bool = False) -> str:
+    return ref_of(claim_id, "statement.html" if claim_id == SKETCHED_CLAIM else "", "ref in-text" if in_text else "ref", bare)
 
 
-def decision_ref(number: str) -> str:
-    if number == SKETCHED_DECISION:
-        return f'<a class="ref" href="decision.html">{e(number)}</a>'
-    return f'<span class="ref off" title="its page is not sketched">{e(number)}</span>'
+def with_refs(text: str) -> str:
+    """Running text in which the number of every idea and statement says its name to a pointer, and opens the page it has."""
+
+    def ref(found: re.Match[str]) -> str:
+        number = found.group(0)
+        return idea_ref(number, bare=True) if number.startswith("R") else claim_ref(number, bare=True)
+
+    return re.sub(r"\bR-\d+\b|\bS\d+\b", ref, e(text))
+
+
+def decision_ref(number: str, bare: bool = True) -> str:
+    return ref_of(number, "decision.html" if number == SKETCHED_DECISION else "", "ref", bare)
+
+
+def check_name(check_id: str) -> str:
+    """A check by what it settles, in a few words; the name of its file small beside it."""
+    return f'<span class="checkname">{e(NAMES.get(check_id, check_id))} <code>{e(check_id)}</code></span>'
 
 
 def who(kind: str, label: str) -> str:
@@ -305,10 +364,10 @@ def fold(summary: str, body: str, open_: bool = False, anchor: str = "", css: st
     return f'<details class="fold {css}"{mark}{" open" if open_ else ""}><summary>{summary}</summary>{body}</details>'
 
 
-def flat_fold(title: str, aside: str, body: str, more: str = "", anchor: str = "") -> str:
+def flat_fold(title: str, aside: str, body: str, more: str = "", anchor: str = "", open_: bool = False) -> str:
     """A table or a list that is detail: its title and what is inside show, the rest opens."""
     foot = f'<div class="more">{more}</div>' if more else ""
-    return fold(f'<b class="h">{title}</b><span class="sub">{aside}</span>', body + foot, anchor=anchor, css="card flat")
+    return fold(f'<b class="h">{title}</b><span class="sub">{aside}</span>', body + foot, open_=open_, anchor=anchor, css="card flat")
 
 
 def head(title: str, lead: str = "", meta: str = "") -> str:
@@ -320,52 +379,66 @@ def head(title: str, lead: str = "", meta: str = "") -> str:
     )
 
 
-def kpi(number: str, label: str, small: str = "") -> str:
-    """One figure with what it counts, and a line under it."""
-    under = f"<small>{e(small)}</small>" if small else ""
-    return f'<div class="card kpi"><b>{e(number)}</b><span>{e(label)}</span>{under}</div>'
+def kpi(number: str, label: str, small: str = "", href: str = "", under: str = "") -> str:
+    """One figure with what it counts, and a line under it. With a page to lead to, the whole tile opens that page.
+
+    `under` is HTML drawn below the line, such as a bar.
+    """
+    below = (f"<small>{e(small)}</small>" if small else "") + under
+    tag, target = ("a", f' href="{href}"') if href else ("div", "")
+    return f'<{tag} class="card kpi"{target}><b>{e(number)}</b><span>{e(label)}</span>{below}</{tag}>'
 
 
 # ---------- one question, with its choices and a note ----------
 
 
 def option(ask: Row, one: Row, numbers: dict[str, str], given: str = "") -> str:
+    """One choice. A choice marked "own" is filled by the owner from the page: what they pressed is listed inside it."""
     picked = bool(one.get("pick")) and not given
     fixed = (" disabled" + (" checked" if one["label"] == given else "")) if given else ""
     pick = f'<span class="pick">{who("claude", "Claude would pick this")}</span>' if picked else ""
     why = f'<small class="why">Why: {e(ask["why"])}</small>' if picked else ""
+    own = '<span class="own" data-own-list></span>' if one.get("own") else ""
     return (
-        f'<label class="opt"><input type="radio" name="{e(ask["id"])}" value="{e(one["label"])}"{" data-pick" if picked else ""}{fixed}>'
-        f'<span><b>{e(one["label"])}</b>{pick}<small>{e(one["effect"].format(**numbers))}</small>{why}</span></label>'
+        f'<label class="opt"><input type="radio" name="{e(ask["id"])}" value="{e(one["label"])}"{" data-pick" if picked else ""}{" data-own" if one.get("own") else ""}{fixed}>'
+        f'<span><b>{e(one["label"])}</b>{pick}<small>{e(one["effect"].format(**numbers))}</small>{own}{why}</span></label>'
     )
 
 
-def ask_form(ask: Row, numbers: dict[str, str], given: str = "") -> str:
-    """The choices and the note. With an answer given, it is a question as it was answered: nothing in it can be changed."""
-    links = " ".join(f'<a href="{e(href)}">{e(label)}</a>' if href else decision_ref(label) for label, href in ask.get("more", []))
-    bound = "" if given else f' data-ask="{e(ask["id"])}" data-q="{e(ask["question"])}"'
+def ask_form(ask: Row, numbers: dict[str, str], given: str = "", drawn: bool = False) -> str:
+    """The choices and the note. With an answer given, it is a question as it was answered: nothing in it can be changed.
+    Drawn, it is an example: it can be pressed and keeps nothing."""
+    links = " · ".join(f'<a href="{e(href)}">{e(label)}</a>' if href else decision_ref(label, bare=False) for label, href in ask.get("more", []))
+    bound = "" if given or drawn else f' data-ask="{e(ask["id"])}" data-q="{e(ask["question"])}"'
     field = "" if given else '<label class="notefield"><span>Note, if you like</span><textarea name="note" rows="1" placeholder="In your own words"></textarea></label>'
     return (
         f'<form{bound}><p class="about">{e(ask["about"].format(**numbers))}</p>'
         f'<div class="opts">{"".join(option(ask, one, numbers, given) for one in ask["options"])}</div>'
         + field
+        + ("" if given or drawn else '<p class="sendline small" data-send hidden></p>')
         + (f'<p class="askfoot small dim">More on this: {links}</p>' if links else "")
         + "</form>"
     )
 
 
-def ask_card(ask: Row, numbers: dict[str, str], folded: bool, mark: str = "asked for now", given: str = "", said: str = "") -> str:
+def ask_card(ask: Row, numbers: dict[str, str], folded: bool, mark: str = "asked for now", given: str = "", said: str = "", drawn: bool = False) -> str:
     """A question with its choices and a note. Folded, it is one line: the question and what Claude would pick.
 
     The mark says how it stands: asked for now on the owner's desk, or a standing choice on a page of the work.
-    With an answer given and when it was said, the card shows a question the owner has answered.
+    With an answer given and when it was said, the card shows a question the owner has answered. A question may
+    name how it stands while nothing is chosen ("rest"): a yes on record stands until it is changed.
     """
-    state = f'<span class="askstate">answered {e(said)}</span>' if given else '<span class="askstate" data-state>not answered</span>'
+    rest = e(ask.get("rest", "not answered"))
+    state = f'<span class="askstate" data-state data-rest="{rest}">{rest}</span>'
+    if given:
+        state = f'<span class="askstate">answered {e(said)}</span>'
+    elif drawn:
+        state = '<span class="askstate">an example: nothing is kept</span>'
     topic = f'<span class="tag">{e(ask["topic"])}</span>'
     if not folded:
         return (
             f'<section class="card ask{" answered" if given else ""}" id="ask-{e(ask["id"])}"><div class="askhead">{topic}{chip(mark, "nowchip", "●")}{state}</div>'
-            f'<h2>{e(ask["question"])}</h2>{ask_form(ask, numbers, given)}</section>'
+            f'<h2>{e(ask["question"])}</h2>{ask_form(ask, numbers, given, drawn)}</section>'
         )
     pick = next(one["label"] for one in ask["options"] if one.get("pick"))
     return fold(
@@ -383,13 +456,26 @@ def untried(label: str) -> str:
 
 
 def marks_key() -> str:
-    """Every mark of the pages with its one meaning. Each mark is drawn by the same function the pages use."""
-    rows = (
+    """Every mark, every kind of number and every word of the pages, each with its one meaning.
+
+    Each mark is drawn by the same function the pages use, so the key cannot show a mark the pages do not.
+    """
+    track = stepper((("done", "done", ""), ("now", "in hand", ""), ("hold", "waits", ""), ("", "not reached", "")))
+    conditions = (
+        '<ol class="vsteps"><li class="done"><span class="n">✓</span><div>met</div></li>'
+        '<li class="hold"><span class="n">…</span><div>waits for something outside</div></li>'
+        '<li class="now"><span class="n">…</span><div>waits for you</div></li></ol>'
+    )
+    marks = (
         (waits("waits for the hub"), "A dashed outline: it waits, for you, for the hub, or for a check to be run again. Nothing else is dashed."),
-        (" ".join(trust(word) for word in TRUST_WORDS), "A round dot and a word: how far a statement is trusted. Only statements carry it."),
-        (stage("looked at"), "Five boxes and a word: how far the work on an idea has got. Only ideas carry it."),
+        (chip("yours to choose, any time", "nowchip", "●"), "A violet chip with a dot: a question that is yours. “Asked for now” means work waits for your word; “yours to choose, any time” holds nothing up."),
+        (" ".join(trust(word) for word in TRUST_WORDS), "A round dot and a word: how far a statement is trusted, strongest first. Only statements carry it. The five words are explained below."),
+        (stage("looked at"), "Five boxes and a word: how far the work on an idea has got. Only ideas carry it. The boxes fill in this order: written as a statement, a check passes, looked at, in a text, on the hub."),
+        (stage(STAGES[0]) + " " + stage(STAGES[1]), "Five empty boxes come with one of two words. “Not worked on”: nobody has tried the idea. “No statement yet”: it was tried in the run, and nothing is written down that could be checked."),
         (stage(DEAD_END), "An idea that was closed, with its reason kept."),
-        (claim_ref("S1", True), "A ring round a statement’s name: the text that waits rests on it."),
+        (track, "A row of stages: a filled circle is done, the violet one is in hand, a dashed one waits, an empty one is not reached."),
+        (conditions, "A list of conditions: a tick is met; dots in a dashed circle wait for something outside; dots in a violet circle wait for you."),
+        (claim_ref("S1", True, bare=True), "A ring round a statement’s number: the text that waits rests on it."),
         (domain("aero") + " " + domain(EARLIER.key), "A black tag: a domain a picture was borrowed from. The hollow one is our own earlier work, which is no domain."),
         (who("you", "you") + " " + who("claude", "Claude") + " " + who("model", "another model"), "Who did it, said it or is asked."),
         (hub_line("words of another account"), "Words from the hub. They are shown as text and never acted on."),
@@ -398,17 +484,48 @@ def marks_key() -> str:
         ('<span class="ref off">R-3</span>', "A dotted underline: this would open, and its page is not drawn in the sketches."),
         ('<span style="color:#b3261e;font-weight:600">red</span>', "Something is wrong. Red is used for nothing else."),
     )
-    words = (
-        ("A look", "one model shown one statement, or one text, and asked to break it"),
-        ("A point", "one thing a look raised"),
-        ("The lead", "the account that leads a question on the hub"),
-        ("A run", "one pass of exploration techniques over an opening, logged step by step"),
-        ("An opening", "a question of the hub that we work on as our own"),
+    numbers = (
+        (idea_ref("R-4"), "R and a number: an idea, numbered in the order the run made it. The words after it are a short name by Claude."),
+        (claim_ref("S7"), "S and a number: a statement, worked out from an idea so that it can be checked. The words after it are a short name by Claude."),
+        (decision_ref("D28", bare=False), "D and a number: a decision of yours, as recorded. The words after it are its title in the record."),
+        (check_name("mk"), "A check: a few words by Claude for what it settles, and in grey the name of its file."),
+        ("<b>Level 1</b> to <b>Level 7</b>", "The levels of your field manual. Every exploration technique stands on one of them; level 3 holds the techniques that change the frame."),
+        ('<span class="mono">cd7d3a5b3e1e</span>', "Twelve letters and digits: the hub’s own name for one of its questions or notes. It shows on the hub’s own pages and inside the hub’s own words, and in a text exactly as it would go."),
     )
+    words = (
+        ("An opening", "a question of the hub that we work on as our own"),
+        ("A run", "one pass of exploration techniques over an opening, logged step by step"),
+        ("A domain", "a field you lend to the search, such as aerodynamics; the domains are yours, and Claude adds none"),
+        ("An exploration technique", "one of the moves of your field manual that make ideas; a reframe and a frame collision are two of them"),
+        ("A picture", "what a technique borrows from a domain for one step, such as the boundary layer from aerodynamics"),
+        ("A pairing", "one exploration technique used with one domain"),
+        ("A known technique", "a method from the literature or from our own work, filed in the library so that it can be looked up"),
+        ("An idea", "what a step of a run made; it has a stage, and no trust word"),
+        ("A statement", "an idea worked out far enough to be checked: what is claimed, and its proof in numbered steps"),
+        ("A check", "something a machine runs: a script whose output must come out as declared, or a Lean file that must compile"),
+        ("Lean", "a proof checker: a proof written in it is checked by the machine, line by line"),
+        ("A look", "one model shown one statement, or one text, and asked to break it"),
+        ("A critic", "another model that sees only the statement or the text, never how we got there; only a critic’s looks count toward trust"),
+        ("A colleague", "another model that is shown the log and the ideas as well; it suggests, and its agreement never raises trust"),
+        ("A point", "one thing a look raised; every point is tested before anything changes"),
+        *((f"The look “{name}”", what) for name, what in LOOKS.items()),
+        ("A text", "what would be posted on the hub, word for word"),
+        ("A trial", "a rehearsal of getting a text ready for the hub, done by hand; nothing is posted in it"),
+        ("The hub", "the public site where accounts work on P against NP; ours is one of the accounts"),
+        ("The lead", "the account that leads a question on the hub"),
+        ("The lead’s measure", "the lead’s own way of scoring how fast a formula shrinks, on a fixed window of p; the records call it the lead’s yardstick"),
+        ("A tier", "the hub’s rank of an account; a question may ask for a higher one before it can be taken. We take nothing: we work on a question as our own"),
+        ("As written", "counting the leaves of a formula as it is written down, not of the smallest formula for the same function"),
+    )
+    trusted = ((trust(word), e(TRUST_KEY[word][0])) for word in TRUST_WORDS)
     return (
-        flat("What the marks mean", "each has one meaning, everywhere", table(("The mark", "What it means"), rows), anchor="key")
+        flat("What the marks mean", "each has one meaning, everywhere", table(("The mark", "What it means"), marks), anchor="key")
         + '<div class="gap"></div>'
-        + flat("Five words these pages use", "", table(("The word", "What it means here"), ((f"<b>{e(word)}</b>", e(means)) for word, means in words)))
+        + flat("The numbers and the names", "every kind of number these pages show", table(("It looks like", "What it is"), numbers), anchor="numbers")
+        + '<div class="gap"></div>'
+        + flat("How far a statement is trusted", "the five words, strongest first; worked out each time, typed by nobody", table(("The word", "What holds a statement that carries it"), trusted), anchor="trust")
+        + '<div class="gap"></div>'
+        + flat("The words these pages use", f"{len(words)} words", table(("The word", "What it means here"), ((f"<b>{e(word)}</b>", e(means)) for word, means in words)), anchor="words")
     )
 
 
@@ -416,24 +533,25 @@ def marks_key() -> str:
 
 # Invented, to show the three states a request goes through. No page is built, so no request exists yet.
 REQUESTS = (
-    ("answered", "A note on R-4: what would a counterexample look like, in plain words?", "31 Dec, 09:40", "Answered on the idea's page in two lines. Nothing else changed."),
-    ("picked up", "R-7 moved above R-1 in the ranking", "31 Dec, 09:52", "Claude works from your order from its next step on."),
-    ("sent", "A note on statement S9: say in one line what the yardstick is", "31 Dec, 10:05", "Not picked up yet. Claude reads requests at the start of its next turn."),
+    ("answered", "A note on the idea “Reading a variable twice”: what would a counterexample look like, in plain words?", "31 Dec, 09:40", "Answered on the idea's page in two lines. Nothing else changed."),
+    ("picked up", "The idea “Best shape by the lead’s own measure” moved above “Design the slowest shrinker” in the ranking", "31 Dec, 09:52", "Claude works from your order from its next step on."),
+    ("sent", "A note on the statement “The family among two-level formulas”: say in one line what the lead’s measure is", "31 Dec, 10:05", "Not picked up yet. Claude reads requests at the start of its next turn."),
 )
 REQUEST_MARK = {"answered": done("answered"), "picked up": chip("picked up", "", "●"), "sent": waits("sent")}
 
 
 def requests_card(rows: Iterable[tuple[str, str, str, str]] = REQUESTS, title: str = "Your requests to Claude") -> str:
-    body = table(
-        ("Asked", "What you asked for", "Where it is", "What came back"),
-        ((f'<span class="nw small">{e(at)}</span>', e(what), REQUEST_MARK[state], f'<span class="small dim">{e(back)}</span>') for state, what, at, back in rows),
+    """What the owner asked for from the pages: where each stands and what came back. A list, so it reads in a narrow column too."""
+    items = "".join(
+        f'<li><div class="spread"><b>{e(what)}</b>{REQUEST_MARK[state]}</div><span class="sub"><span class="nw">{e(at)}</span> · {e(back)}</span></li>'
+        for state, what, at, back in rows
     )
     note = (
-        '<p class="small dim" style="padding:10px 18px 14px">Every button on these pages leaves a request here. '
+        '<p class="small dim" style="margin-top:10px">Every button on these pages leaves a request here. '
         "It shows when Claude picked it up and what came back, so a press never has to be chased in the conversation. "
         "Nothing runs by itself: Claude acts on a request at the start of its next turn.</p>"
     )
-    return f'<section class="card flat"><div class="spread"><h2>{e(title)}</h2>{example("Example rows")}</div>{body}{note}</section>'
+    return card(title, f'<ul class="list small">{items}</ul>{note}', example("Example rows"))
 
 
 # ---------- the frame round every page ----------
@@ -479,7 +597,7 @@ def side_bar(current: str, waiting_now: int) -> str:
         + opening("opening", "How slowly can a monotone formula shrink?", "Text approved · waits for the hub", "opening.html")
         + opening("", "A floor on one slice of clique", "Note written · on hold")
         + opening("", "Kernel pairs of rank-four Hessians", "First try · a finding drafted")
-        + opening("new", f"Question {NEW_QUESTION}: no title yet", "EXAMPLE · handed over, day 1", "opening-new.html")
+        + opening("new", NEW_TITLE, "EXAMPLE · handed over, day 1", "opening-new.html")
         + item("start", "+ Start one from the hub", "hub-board.html#shortlist")
         + "<h4>The hub</h4>"
         + item("hub-board", "Board", "hub-board.html")
@@ -489,31 +607,24 @@ def side_bar(current: str, waiting_now: int) -> str:
         + item("exploration-techniques", "Exploration techniques", "exploration-techniques.html")
         + item("domains", "Domains", "domains.html")
         + item("techniques", "Known techniques", "techniques.html")
-        + item("states", "Marks and states", "states.html")
+        + item("states", "Marks and words", "states.html")
         + "<h4>The record</h4>"
         + item("decisions", "Decisions", "decisions.html")
         + item("documents", "Documents", "documents.html")
         + item("lab", "Asked of other models", "lab.html")
-        + '<div class="foot"><span class="dot off"></span> The hub is switched off at its own end since 30 Dec<br>'
-        "Last looked: 31 Dec, 07:09</div></nav>"
+        + "</nav>"
     )
 
 
-def opening_bar(records: Records, which: str, tab: str) -> str:
+def opening_bar(which: str, tab: str) -> str:
     """One line that says which opening the page belongs to, and its tabs. The page's own subject comes below."""
     if which == "new":
         tabs = "".join(f'<span class="{"on" if key == tab else ""}">{label}</span>' for key, label, _ in TABS)
         return (
-            f'<header class="obar"><div class="line"><span class="label">Opening</span><b>Question {NEW_QUESTION}: no title yet</b>'
+            f'<header class="obar"><div class="line"><span class="label">Opening</span><b>{e(NEW_TITLE)}</b>'
             f'{chip("handed to Claude · day 1", "", "●")}{example()}</div><div class="tabs">{tabs}</div></header>'
         )
-    numbers = {"ideas": len(records.ideas), "statements": len(records.claims), "texts": 3}
-    tabs = "".join(
-        f'<a class="{"on" if key == tab else ""}" href="{href}">{label}'
-        + (f"<small>{numbers[key]}</small>" if key in numbers else "")
-        + "</a>"
-        for key, label, href in TABS
-    )
+    tabs = "".join(f'<a class="{"on" if key == tab else ""}" href="{href}">{label}</a>' for key, label, href in TABS)
     return (
         f'<header class="obar"><div class="line"><span class="label">Opening</span><b>{e(OPENING_TITLE)}</b>'
         f'{waits("text approved · waits for the hub")}</div><div class="tabs">{tabs}</div></header>'
@@ -540,11 +651,11 @@ def frame(page: Page, number: int, total: int, records: Records) -> str:
         "EXAMPLE or REPLAY</span><span>Nothing is built. Choices and notes work and stay in this browser; other buttons are drawn</span>"
         "<span>Dotted underline = no page of its own in the sketches</span></div>"
         f'<div class="top"><div class="crumb">{crumbs}</div><div class="right">'
-        '<span class="pill dashed">◌ The hub is switched off at its own end</span>'
-        '<a class="pill" href="states.html#key">Key to the marks</a>'
+        '<a class="pill dashed" href="text.html" title="Switched off at its own end since 30 Dec. Last looked: 31 Dec, 07:09">◌ The hub is switched off · 1 text waits</a>'
+        '<a class="pill" href="states.html#key">Key</a>'
         f'{note("The page “" + page.title + "”", "Note on this page")}'
-        '<a class="pill unsent" href="for-you.html#yours" data-unsent hidden></a>'
+        '<a class="pill dashed send" href="for-you.html#yours" data-unsent hidden></a>'
         f'<a class="pill you" href="for-you.html">For you: {now} now · {later} when you like</a></div></div>'
-        + (opening_bar(records, page.opening, page.tab) if page.opening else "")
+        + (opening_bar(page.opening, page.tab) if page.opening else "")
         + f'<main class="page">{page.body(records)}</main></div></body></html>\n'
     )

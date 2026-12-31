@@ -1,6 +1,6 @@
-# The interface: all of it, sketched (fourth version)
+# The interface: all of it, sketched (fifth version)
 
-**State: sketched, in its fourth version. Nothing of the interface is built.** Every page below is a hand-made
+**State: sketched; the opening's pages are in their fifth version, the others in their fourth. Nothing of the interface is built.** Every page below is a hand-made
 sketch filled from the project's own records. The choices and the notes work in a browser; every other button
 is drawn and does nothing. It waits for the owner:
 what to change, whether critics look again, or a yes to a plan to build it (D26). Everything in it is Claude's
@@ -17,6 +17,68 @@ proposal, so every part has the status **changed (waiting for a decision)**; not
 Four UI/UX critics looked at the first version on 2026-12-31 and scored it 6.1 of 10 on average, where 8 was
 the bar set beforehand. The second version is drawn on every point taken. **No critic has seen the second
 version**, and a further round needs the owner's yes.
+
+## The fifth version: the opening's pages, after one critic's look (2026-12-31)
+
+The owner said yes to a fifth version and left its choices to Claude: whatever gives the best experience for
+the person using it (go-ahead of 2026-12-31, 11:38). The critic's points were the starting list; Claude took,
+changed or left each by its own judgment and added its own. **Every row below is changed (waiting for a
+decision).** No critic has seen this version. Nothing is built.
+
+What the critic stalled on, before and after:
+
+| | Before (fourth version) | Now (fifth version) |
+|---|---|---|
+| The search: choosing what is tried next | ![Exploration, fourth version](interface/v4/exploration.png) | ![Exploration, fifth version](interface/captures/exploration.png) |
+| The ranking: why an idea stands where it does | ![Ideas, fourth version](interface/v4/ideas.png) | ![Ideas, fifth version](interface/captures/ideas.png) |
+| The text, and the owner's word on it | ![The text, fourth version](interface/v4/text.png) | ![The text, fifth version](interface/captures/text.png) |
+| Where the opening stands | ![Summary, fourth version](interface/v4/opening.png) | ![Summary, fifth version](interface/captures/opening.png) |
+
+The other twelve pages, before and after under the same names in `interface/v4/` and `interface/captures/`:
+`idea`, `idea-map`, `idea-board`, `statements`, `statement`, `checks`, `feedback`, `text-before`,
+`opening-new`, `run`, `hub-reply`, `states`. Pictures in use (a choice taken, a note kept, a note being
+written): `interface/captures/exploration-in-use.png`, `text-in-use.png` and six more.
+
+What changed, by what it does for the person using it:
+
+| What was wrong | Now | Where |
+|---|---|---|
+| A number stood in for a name | A short name beside every idea, statement and check; a decision by its title; pointing at a bare number says its name. The hub's long ids are gone from running text | Every page |
+| Made-up words carried the meaning | One page explains every mark, every kind of number and 27 words. What became of a point is one plain sentence ("The point was right. The statement was reworded on 29 Dec."), with Claude's recorded account one press away | Marks and words; Feedback; One idea |
+| One technique with one domain could not be chosen | All 26 techniques against the domains; every pairing not tried is a "+ try" that goes into a choice of the owner's own | Exploration |
+| No reason for an idea's place | The record's own reason on every row, what is gained if it holds, and the cost of the next check with its unit | Ideas, ranked; Summary |
+| A kept choice or note did not say how it reaches Claude | A line right there: kept in this browser, not sent, with the way to where it is sent from; the same in the top bar | Every page |
+| A yes on record read as "not answered" | It shows as standing, with the two choices that change it. A note alone does not hold the post, and the page says so | The text |
+| The text had no sentence numbers, and a note landed far from its sentence | The text cut into its sentences, word for word, each with how it is known and a note of its own; the whole text in one block under a fold | The text |
+| Before the yes, the question sat above the text | The text, then what the looks found, then the question | The text, before the yes |
+| The triangle of domains, with a hatched half | A list: each domain alone, each pair, our earlier work, naming each idea with the picture it borrowed | Exploration |
+| Thirteen steps over eight stages; a long id as a title | One scale of eight stages with the same names on every page; a working title; what a tier is | First day; Summary; After posting; Process |
+| Tiles that were not links, with counts that overlapped | Each tile opens its page, and its small counts add up to its number | Summary |
+| Nothing on the opening's own page said what it had found | "What it found so far" in plain words, what is next, and the dated lines of the opening | Summary |
+| In use, a note pushed the page about | A note in a bar or on a row opens over the page; no column grows with what is put into it | Every page |
+| Titles cut on the map; no mark on what the text uses | Short names, whole; a dark outline on the statements the text rests on | Ideas, the map |
+
+Claude's own additions, not from the critic: "What it found so far" and the three ideas to work on next, on
+the Summary; "What it says, in plain words" on the text; the idea counted twice named on the run page; a
+number inside running text says its name to a pointer; the requests card as a list, so that it reads in a
+narrow column.
+
+Drawn differently from the answer given before drawing:
+
+- The reason for a place in the ranking is the record's own line for that idea, word for word, and not a new
+  line set against the row below: the record already holds one for each of the 14 ideas.
+- The map shows each idea's short name whole instead of wrapping its title.
+- What became of a point shows the outcome alone; all of Claude's recorded account is one press away. It was
+  first drawn with the account's first sentence showing, which was too long for its column.
+
+Left as answered, each with its reason in `docs/testing/critics/interface-sketches.md`: what is left to make
+a statement "checked"; one view of the ideas in place of three; fewer crossings on the map; what holds each
+proof step; a source's passage; "since you last looked".
+
+Not tested: no critic and no other reader has seen the fifth version, so nothing yet says the pages are
+understood better than at 5 of 10. Claude pressed the controls through the self-test (46 checks on eight
+pages, all pass) and looked at the 16 pages of the opening and two pages in use at reduced size. The owner
+has not looked.
 
 ## The fourth version: domains are not lenses (D28, 2026-12-31)
 
@@ -40,7 +102,7 @@ The fourth version is the third with that change. Each row is **changed (waiting
 
 | | Third version | Fourth version |
 |---|---|---|
-| The opening's search | ![Lenses, third version](interface/v3/lenses.png) | ![Exploration, fourth version](interface/captures/exploration.png) |
+| The opening's search | ![Lenses, third version](interface/v3/lenses.png) | ![Exploration, fourth version](interface/v4/exploration.png) |
 | The method: techniques | ![Lenses and operators, third version](interface/v3/lenses-operators.png) | ![Exploration techniques, fourth version](interface/captures/exploration-techniques.png) |
 | The method: domains | the same page as above | ![Domains, fourth version](interface/captures/domains.png) |
 
@@ -69,7 +131,7 @@ decision)**; no critic has seen any of it.
 | The ranked list was a wall | One line a row, numbered in the order to work on | ![Ideas, ranked](interface/captures/ideas.png) |
 | The drawing of where ideas came from said little | A map from domain to idea to statement to text | ![Ideas, the map](interface/captures/idea-map.png) |
 | Feedback was a wall | One sentence a row, the rest one press away | ![Feedback](interface/captures/feedback.png) |
-| One mark had several meanings | A key on one page, reached from every page's top bar | ![Marks and states](interface/captures/states.png) |
+| One mark had several meanings | A key on one page, reached from every page's top bar | ![Marks and states](interface/v4/states.png) |
 | The hub's lines were named by a hash | A name in plain words, marked as Claude's reading | ![Directions](interface/captures/hub-map.png) |
 | The yes on a text was a drawn button | A question with choices and a note, as everywhere else | ![The text](interface/captures/text.png) |
 | A known technique did not open | One entry has its page | ![One known technique](interface/captures/technique.png) |
@@ -114,7 +176,7 @@ The other five in use: `interface/captures/run-in-use.png`, `ideas-in-use.png`, 
 `feedback-in-use.png`, `text-in-use.png`.
 
 Each point and Claude's answer to it: `docs/testing/critics/interface-sketches.md`, "A look at one opening".
-None of the points is drawn yet.
+The points are drawn in the fifth version, above. The pictures in this section's table now show the fifth version; the fourth version's plain pictures are in `interface/v4/`, and its pictures in use are in git at `3b64b45`.
 
 ## The third version: a desk for decisions and documents (D27, 2026-12-31)
 
