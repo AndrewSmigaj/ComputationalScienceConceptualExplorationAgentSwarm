@@ -1,0 +1,122 @@
+{
+ "1_exactly": {
+  "depth_0": {
+   "variables": 1,
+   "pairs": 4,
+   "restrictions": 3,
+   "values_of_d": 13,
+   "noise_is_the_restriction_filled_twice": true,
+   "noise_follows_its_own_map": true,
+   "live_follows_the_one_level_map": true,
+   "noise_at_most_half_the_live_chance": true,
+   "equal_at_d": [
+    "0",
+    "1/24",
+    "1/12",
+    "1/8",
+    "1/6",
+    "5/24",
+    "1/4",
+    "7/24",
+    "1/3",
+    "3/8",
+    "5/12",
+    "11/24",
+    "1/2"
+   ],
+   "at_d_one_eighth": {
+    "they_differ": 0.125,
+    "half_the_live_chance": 0.125
+   }
+  },
+  "depth_1": {
+   "variables": 3,
+   "pairs": 64,
+   "restrictions": 27,
+   "values_of_d": 13,
+   "noise_is_the_restriction_filled_twice": true,
+   "noise_follows_its_own_map": true,
+   "live_follows_the_one_level_map": true,
+   "noise_at_most_half_the_live_chance": true,
+   "equal_at_d": [
+    "0",
+    "1/2"
+   ],
+   "at_d_one_eighth": {
+    "they_differ": 0.166015625,
+    "half_the_live_chance": 0.18359375
+   }
+  },
+  "depth_2": {
+   "variables": 9,
+   "pairs": 262144,
+   "restrictions": 19683,
+   "values_of_d": 13,
+   "noise_is_the_restriction_filled_twice": true,
+   "noise_follows_its_own_map": true,
+   "live_follows_the_one_level_map": true,
+   "noise_at_most_half_the_live_chance": true,
+   "equal_at_d": [
+    "0",
+    "1/2"
+   ],
+   "at_d_one_eighth": {
+    "they_differ": 0.2122572436928749,
+    "half_the_live_chance": 0.26301395893096924
+   }
+  }
+ },
+ "2_the_two_maps": {
+  "gap_is_three_halves_t_squared_times_1_minus_2t": true,
+  "depths": 80,
+  "values_of_d": 400,
+  "noise_at_most_half_the_live_chance": true,
+  "lowest_ratio_of_the_two": 0.6205480865903138,
+  "lowest_ratio_at": {
+   "depth": 15,
+   "d": 0.00125
+  }
+ },
+ "3_on_the_scale": {
+  "x=0.125": {
+   "depths": 80,
+   "within_the_bounds": true,
+   "lower_bound": 0.0546875,
+   "lowest_chance_of_differing": 0.055508876347947,
+   "highest_chance_of_differing": 0.0599681712962963,
+   "at_the_deepest": 0.055508876347947,
+   "half_the_live_chance_at_the_deepest": 0.06224058180626795,
+   "upper_bound": 0.0625
+  },
+  "x=0.25": {
+   "depths": 80,
+   "within_the_bounds": true,
+   "lower_bound": 0.09375,
+   "lowest_chance_of_differing": 0.09972452299734218,
+   "highest_chance_of_differing": 0.11516203703703703,
+   "at_the_deepest": 0.09972452299734218,
+   "half_the_live_chance_at_the_deepest": 0.12294832048552451,
+   "upper_bound": 0.125
+  },
+  "x=0.5": {
+   "depths": 80,
+   "within_the_bounds": true,
+   "lower_bound": 0.125,
+   "lowest_chance_of_differing": 0.1653820028481645,
+   "highest_chance_of_differing": 0.21296296296296297,
+   "at_the_deepest": 0.1653820028481645,
+   "half_the_live_chance_at_the_deepest": 0.2343096483917118,
+   "upper_bound": 0.25
+  },
+  "x=1": {
+   "depths": 80,
+   "within_the_bounds": true,
+   "lower_bound": 0.0,
+   "lowest_chance_of_differing": 0.2457370603185044,
+   "highest_chance_of_differing": 0.3703703703703704,
+   "at_the_deepest": 0.2457370603185044,
+   "half_the_live_chance_at_the_deepest": 0.3938706735665779,
+   "upper_bound": 0.5
+  }
+ }
+}

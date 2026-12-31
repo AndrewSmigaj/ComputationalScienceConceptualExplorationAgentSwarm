@@ -256,7 +256,44 @@ restricted function is not constant: the chance that they differ is at most q_k 
 average over restrictions of 2 m (1 - m), with m the chance that the restricted function is 1. If that is
 right, the folklore value for noise (S15) and the scale p = x n^(-alpha) of S16 are one fact, and not two
 numbers that happen to agree. It is not checked, not looked up, in no claim and in no text, and it is likely
-to be known. For a later run.
+to be known. For a later run. (Checked the same day: the next section.)
+
+### The idea checked: noise is a restriction filled twice (S17, 30 December 2026)
+
+Checked by Claude alone, by hand and by script (`noise_link.py`), with no other model. It holds, and a little
+more than the idea said.
+
+**S17.** *By hand, with its proof in numbered steps; checked by script where a script can.* Write NS_k(d) for
+the chance that f_k(x) and f_k(y) differ under noise of rate d, and q_k(p) for the chance that a restriction
+leaves the function not constant.
+
+- (a) The pair (x, y) under noise of rate d is exactly a restriction with p = 2d whose free variables are
+  filled twice. One variable at a time, the four chances agree.
+- (b) So NS_k(d) is the average of 2 m (1 - m) over restrictions, and since 2 m (1 - m) is 0 for a constant
+  and never above 1/2: **NS_k(d) <= q_k(2d)/2**. The idea said "at most q_k"; the half is the gain. This
+  part holds for every function, not only for the family.
+- (c) NS_k has a one-level map of its own: NS_(k+1) = N(NS_k), N(t) = (3t - 3t^2 + 2t^3)/2, NS_0 = d. Its
+  slope at 0 is 3/2, the slope of the map for q_k. That is why the two live on one scale.
+- (d) On that scale, d = (x/2)(2/3)^k, which is p = x n^(-alpha): (x/2)(1 - x) <= NS_k <= q_k/2 <= x/2 for x
+  at most 1. So for x at most 1/2 the two are within a factor of 2 of each other, whatever the depth.
+- (e) At p = n^(-alpha) the chance of differing is at least 1/8 at every depth, so the correlation of f(x)
+  and f(y) is at most 3/4. This is the statement Mossel and O'Donnell call folklore (S15), with a constant
+  and a proof by hand; their delta is our p.
+
+What the script counted: at depth 0, 1 and 2, every pair of inputs (262,144 at depth 2) and every restriction
+(19,683), in exact fractions at 13 values of d, with no independence and no symmetry assumed: (a), (b) and (c)
+hold exactly, and NS_k(d) = q_k(2d)/2 only at d = 0 and d = 1/2 once the depth is at least 1. With the
+restriction taken at p = d in place of p = 2d the same count fails, as it should (tried once). On a grid of 400
+values of d at every depth to 80 the ratio of NS_k(d) to q_k(2d)/2 is never below 0.6205 (an observation, not
+a claim). At x = 1 the chance of differing settles at 0.2457 as the depth grows.
+
+So the folklore value for noise and the scale of S16 are one fact: sensitivity to noise needs the function
+to be left live by the matching restriction, and for this family the two chances stay within a fixed factor
+on the scale. What it does not give: anything about the number of leaves left, on which noise is silent. So
+it joins the read-once exponent 1/alpha to the literature by a proof, and says nothing new about 3.9694.
+
+Not looked up: whether this is in the literature. It is likely to be; the link is short. It is in no text
+handed in or waiting: the second trial's text is unchanged. Not looked at by another model.
 
 ## What was not checked
 

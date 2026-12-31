@@ -3169,6 +3169,231 @@
           "equals": true
         }
       ]
+    },
+    {
+      "kind": "script",
+      "id": "noise-link",
+      "what": "What a script can settle of the claim that joins noise to random restrictions: at depth 0, 1 and 2, over every pair of inputs and every restriction and in exact fractions, that the chance of the function differing on a noisy pair is the average of 2 m (1 - m) over restrictions with p = 2d, that it follows its own one-level map, and that it is at most half the chance of being left live; the difference of the two maps in exact fractions; the inequality at every depth to 80 on a grid; and the bounds on the scale d = (x/2) (2/3)^k at four values of x and every depth to 80.",
+      "script": "noise_link.py",
+      "seconds": 60,
+      "code": [
+        "noise_link.py"
+      ],
+      "writes": [
+        "noise_link.json"
+      ],
+      "expects": [
+        {
+          "file": "noise_link.json",
+          "at": [
+            "1_exactly",
+            "depth_2",
+            "pairs"
+          ],
+          "equals": 262144
+        },
+        {
+          "file": "noise_link.json",
+          "at": [
+            "1_exactly",
+            "depth_2",
+            "restrictions"
+          ],
+          "equals": 19683
+        },
+        {
+          "file": "noise_link.json",
+          "at": [
+            "1_exactly",
+            "depth_2",
+            "values_of_d"
+          ],
+          "equals": 13
+        },
+        {
+          "file": "noise_link.json",
+          "at": [
+            "1_exactly",
+            "depth_0",
+            "noise_is_the_restriction_filled_twice"
+          ],
+          "equals": true
+        },
+        {
+          "file": "noise_link.json",
+          "at": [
+            "1_exactly",
+            "depth_0",
+            "noise_follows_its_own_map"
+          ],
+          "equals": true
+        },
+        {
+          "file": "noise_link.json",
+          "at": [
+            "1_exactly",
+            "depth_0",
+            "live_follows_the_one_level_map"
+          ],
+          "equals": true
+        },
+        {
+          "file": "noise_link.json",
+          "at": [
+            "1_exactly",
+            "depth_0",
+            "noise_at_most_half_the_live_chance"
+          ],
+          "equals": true
+        },
+        {
+          "file": "noise_link.json",
+          "at": [
+            "1_exactly",
+            "depth_1",
+            "noise_is_the_restriction_filled_twice"
+          ],
+          "equals": true
+        },
+        {
+          "file": "noise_link.json",
+          "at": [
+            "1_exactly",
+            "depth_1",
+            "noise_follows_its_own_map"
+          ],
+          "equals": true
+        },
+        {
+          "file": "noise_link.json",
+          "at": [
+            "1_exactly",
+            "depth_1",
+            "live_follows_the_one_level_map"
+          ],
+          "equals": true
+        },
+        {
+          "file": "noise_link.json",
+          "at": [
+            "1_exactly",
+            "depth_1",
+            "noise_at_most_half_the_live_chance"
+          ],
+          "equals": true
+        },
+        {
+          "file": "noise_link.json",
+          "at": [
+            "1_exactly",
+            "depth_2",
+            "noise_is_the_restriction_filled_twice"
+          ],
+          "equals": true
+        },
+        {
+          "file": "noise_link.json",
+          "at": [
+            "1_exactly",
+            "depth_2",
+            "noise_follows_its_own_map"
+          ],
+          "equals": true
+        },
+        {
+          "file": "noise_link.json",
+          "at": [
+            "1_exactly",
+            "depth_2",
+            "live_follows_the_one_level_map"
+          ],
+          "equals": true
+        },
+        {
+          "file": "noise_link.json",
+          "at": [
+            "1_exactly",
+            "depth_2",
+            "noise_at_most_half_the_live_chance"
+          ],
+          "equals": true
+        },
+        {
+          "file": "noise_link.json",
+          "at": [
+            "2_the_two_maps",
+            "gap_is_three_halves_t_squared_times_1_minus_2t"
+          ],
+          "equals": true
+        },
+        {
+          "file": "noise_link.json",
+          "at": [
+            "2_the_two_maps",
+            "noise_at_most_half_the_live_chance"
+          ],
+          "equals": true
+        },
+        {
+          "file": "noise_link.json",
+          "at": [
+            "2_the_two_maps",
+            "lowest_ratio_of_the_two"
+          ],
+          "within": [
+            0.62,
+            0.621
+          ]
+        },
+        {
+          "file": "noise_link.json",
+          "at": [
+            "3_on_the_scale",
+            "x=0.125",
+            "within_the_bounds"
+          ],
+          "equals": true
+        },
+        {
+          "file": "noise_link.json",
+          "at": [
+            "3_on_the_scale",
+            "x=0.25",
+            "within_the_bounds"
+          ],
+          "equals": true
+        },
+        {
+          "file": "noise_link.json",
+          "at": [
+            "3_on_the_scale",
+            "x=0.5",
+            "within_the_bounds"
+          ],
+          "equals": true
+        },
+        {
+          "file": "noise_link.json",
+          "at": [
+            "3_on_the_scale",
+            "x=1",
+            "within_the_bounds"
+          ],
+          "equals": true
+        },
+        {
+          "file": "noise_link.json",
+          "at": [
+            "3_on_the_scale",
+            "x=1",
+            "at_the_deepest"
+          ],
+          "within": [
+            0.2457,
+            0.2458
+          ]
+        }
+      ]
     }
   ]
 }

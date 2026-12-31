@@ -796,6 +796,73 @@
           "check": "sources-bridge"
         }
       ]
+    },
+    {
+      "id": "S17",
+      "title": "Noise is a random restriction whose free variables are filled twice; so the family's sensitivity to noise of rate d is at most half its chance of being left live at p = 2d, and on the scale n^(-alpha) the two stay within a fixed factor",
+      "statement": "M_k, the function f_k it computes on n = 3^k variables, a random restriction with parameter p and Q(q) = q(3 - q^2)/2 are as in S16. Noise of rate d, for 0 <= d <= 1/2: x is uniform on the n variables and y is x with each bit flipped with chance d, independently. NS_k(d) is the chance that f_k(x) and f_k(y) differ. q_k(p) is the chance that a restriction with parameter p leaves f_k not constant; one thing is taken as given, a claim of its own: the one-level map q_0 = p, q_(j+1) = Q(q_j). N(t) = (3t - 3t^2 + 2t^3)/2. Then: (a) The pair (x, y) has the same distribution as this: draw a restriction with p = 2d; x and y both take its value on every fixed variable; the free variables are filled twice, independently and uniformly, once for x and once for y. (b) So NS_k(d) is the average, over restrictions with p = 2d, of 2 m (1 - m), where m is the share of fillings on which the restricted function is 1; and NS_k(d) <= q_k(2d)/2 for every k and every d in [0, 1/2]. Both (a) and the two statements of (b), with the chance of being left not constant in the place of q_k, hold for every function of n bits and not only for f_k. (c) NS_0(d) = d and NS_(k+1)(d) = N(NS_k(d)). (d) On the scale d = (x/2) (2/3)^k, which is p = 2d = x n^(-alpha) with alpha = 1 - ln 2 / ln 3, for 0 < x <= 1 and every k >= 0: (x/2)(1 - x) <= NS_k(d) <= q_k(2d)/2 <= x/2. (e) NS_k(d) does not fall as d grows on [0, 1/2]. So at p = 2d = n^(-alpha), NS_k(d) >= 1/8 for every k, and the correlation E[f_k(x) f_k(y)], with the two values written +1 and -1, is at most 3/4. In the notation of Mossel and O'Donnell as S15 (b) gives it, this reads Z(f_k, 1 - delta) <= 3/4 at delta = n^(-alpha): their delta is the p of the restriction. What this does not say: that any of it is new (the link between noise and restrictions is likely to be known, and the literature was not looked at for it); anything about the number of leaves left, on which noise is silent; anything for d above 1/2 or, in (d), for x above 1.",
+      "place": {
+        "file": "exploration-log.md",
+        "heading": "The idea checked: noise is a restriction filled twice (S17, 30 December 2026)"
+      },
+      "label": "By hand, with its proof in numbered steps; checked by script where a script can",
+      "ideas": [
+        "R-6"
+      ],
+      "proof": [
+        {
+          "n": 1,
+          "text": "(a), one variable at a time. Under noise, for each bit b: P[x_i = b, y_i = b] = (1 - d)/2 and P[x_i = b, y_i = 1 - b] = d/2. Under the other description the variable is fixed with chance 1 - 2d, to b with half of that, and free with chance 2d, and then (x_i, y_i) is each of the four pairs with chance 1/4. So P[(b, b)] = (1 - 2d)/2 + 2d/4 = (1 - d)/2 and P[(b, 1 - b)] = 2d/4 = d/2. The variables are independent in both descriptions, so the two distributions of the pair (x, y) are the same. This needs 2d <= 1."
+        },
+        {
+          "n": 2,
+          "text": "(b). Given the restriction, x and y are two independent uniform fillings of its free variables, so f(x) and f(y) are two independent draws of a bit that is 1 with chance m: they differ with chance 2 m (1 - m). That is 0 when the restricted function is constant and at most 1/2 always. Averaging over the restriction: NS(d) = E[2 m (1 - m)] <= (1/2) P[the restricted function is not constant]. Nothing here used the family. For f_k the last chance is q_k(2d)."
+        },
+        {
+          "n": 3,
+          "text": "f_k is its own dual: flipping every input flips its value. That is so for one variable and for the majority of three, and composition keeps it. Flipping every bit of x and of y keeps the distribution of the pair. So P[f_k(x) = 0, f_k(y) = 1] = P[f_k(x) = 1, f_k(y) = 0] = NS_k(d)/2 and P[f_k(x) = 1] = 1/2: the pair (f_k(x), f_k(y)) is a fair bit and a copy of it that is flipped with chance NS_k(d) whichever value the bit has."
+        },
+        {
+          "n": 4,
+          "text": "Three independent pairs (a_i, b_i), each a fair bit a_i and a copy b_i flipped with chance t whichever value a_i has. Given which places were flipped: none, the two majorities agree; one place, they differ exactly when the other two a's disagree, chance 1/2; two places, they differ exactly when the two flipped a's agree (then both majorities are decided by those two places, before and after), chance 1/2; all three, they always differ. So the chance is 3 t (1 - t)^2 / 2 + 3 t^2 (1 - t) / 2 + t^3 = (3/2) t (1 - t) + t^3 = N(t)."
+        },
+        {
+          "n": 5,
+          "text": "(c). NS_0(d) = d by definition. M_(k+1) is the majority of three copies of M_k on separate variables, so by step 3 its three inputs are independent pairs of the kind in step 4 with t = NS_k(d), and step 4 gives NS_(k+1)(d) = N(NS_k(d))."
+        },
+        {
+          "n": 6,
+          "text": "N on [0, 1/2]. N(t) = (3/2) t (1 - t) + t^3, so N(t) >= (3/2) t (1 - t); and N(t) <= (3/2) t, because t^3 <= (3/2) t^2 for t <= 3/2. N'(t) = (3/2) ((1 - t)^2 + t^2) > 0, so N rises; N(0) = 0 and N(1/2) = 1/2, so N maps [0, 1/2] into itself."
+        },
+        {
+          "n": 7,
+          "text": "(d), from below. Write t_j = NS_j(d). By step 6, t_j <= (3/2)^j d, and t_k >= (3/2)^k d * product over j < k of (1 - t_j). A product of factors 1 - a_j with every a_j in [0, 1] is at least 1 minus their sum, and the sum over j < k of t_j is at most d * 2 * ((3/2)^k - 1) <= 2 d (3/2)^k. With (3/2)^k d = x/2: t_k >= (x/2)(1 - x)."
+        },
+        {
+          "n": 8,
+          "text": "(d), from above: (b), and q_k(2d) <= (3/2)^k * 2d = x because Q(q) <= (3/2) q (S16, step 5)."
+        },
+        {
+          "n": 9,
+          "text": "(e). NS_0(d) = d rises with d, N rises on [0, 1/2] and maps it into itself (step 6), so NS_k(d) rises with d there. At p = 2d = n^(-alpha) the rate d = (1/2)(2/3)^k is above the rate of x = 1/2 on the scale of (d), where step 7 gives (1/4)(1/2) = 1/8. With values +1 and -1, E[f_k(x) f_k(y)] = P[same] - P[differ] = 1 - 2 NS_k(d) <= 3/4. In the source's notation each bit differs with chance (1 - eta)/2, so eta = 1 - delta is d = delta/2, that is delta = 2d = p."
+        },
+        {
+          "n": 10,
+          "text": "A second way to the inequality of (b), from the two maps alone. With r_k = q_k(2d)/2: r_0 = d = NS_0(d), r_(k+1) = Q(2 r_k)/2, and Q(2t)/2 - N(t) = (3/2) t^2 (1 - 2t) >= 0 on [0, 1/2]. If NS_k <= r_k <= 1/2 then NS_(k+1) = N(NS_k) <= N(r_k) <= Q(2 r_k)/2 = r_(k+1), the first step because N rises; and r_(k+1) <= 1/2 because q_(k+1) <= 1."
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "by hand",
+          "covers": "the whole statement"
+        },
+        {
+          "kind": "script",
+          "covers": "a part",
+          "what": "(a), (b) and (c) at depth 0, 1 and 2, counted over every pair of inputs (262,144 at depth 2) and every restriction (19,683), in exact fractions at 13 values of d, with no independence and no symmetry assumed; the identity of step 10 in exact fractions; the inequality of (b) at every depth from 1 to 80 at 400 values of d; (d) at x = 0.125, 0.25, 0.5 and 1 at every depth from 1 to 80",
+          "check": "noise-link"
+        }
+      ]
     }
   ]
 }
