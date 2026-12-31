@@ -46,20 +46,42 @@ The bar at the top of every page has 'Key to the marks', 'Note on this page' and
     'the text' leads to text.html (Opening: the text that waits)
     'looks at statements' leads to feedback.html (Opening: feedback)
     'Run 1' leads to exploration.html (Opening: exploration)
-    '14 ideas from run 1 11 to work on · 1 in the text · 2 filed or closed' leads to ideas.html (Opening: ideas, ranked)
+    '14 ideas from run 1 11 to work on · 1 in the text · 2 set aside' leads to ideas.html (Opening: ideas, ranked)
     '17 statements 1 checked 12 partly checked 1 by hand 3 cited' leads to statements.html (Opening: statements)
     '16 of 16 checks pass, on Evidence all up to date · 1 in Lean, 15 by script' leads to checks.html (Opening: evidence)
     '0 points still open 35 looks: 26 by a critic, 9 by a colleague · 10 points raised, every one is answered' leads to feedback.html (Opening: feedback)
     'all 14 ideas, each with its reason in full, its next check and its cost' leads to ideas.html (Opening: ideas, ranked)
 8. exploration.html: Opening: exploration
     'How a run looks while it is going' leads to run.html (Opening: a run part-way (replay))
+    '14 ideas found by 14 steps of run 1' leads to ideas.html (Opening: ideas, ranked)
+    '12 kept after filtering 2 set aside, each with its reason' leads to ideas.html (Opening: ideas, ranked)
+    '12 candidates no line drawn: every idea kept' leads to ideas.html (Opening: ideas, ranked)
+    '7 worked into a statement something that can be checked' leads to statements.html (Opening: statements)
+    '1 in a text the text that waits' leads to text.html (Opening: the text that waits)
+    'how these pages hold that size' leads to exploration-many.html (Opening: exploration at the size of hundreds (example))
     'R-6' leads to idea.html (Opening: one idea)
     'Domains' leads to domains.html (Domains)
+    'your field manual' leads to doc-conceptual-exploration-field-manual.html (Document: The exploration manual)
     'Exploration techniques' leads to exploration-techniques.html (Exploration techniques)
-9. run.html: Opening: a run part-way (replay)
+9. exploration-many.html: Opening: exploration at the size of hundreds (example)
+    'The page as it is today' leads to exploration.html (Opening: exploration)
+    '312 ideas found by 298 steps in 3 runs' leads to ideas-many.html (Opening: ideas at the size of hundreds (example))
+    '61 kept after filtering 251 set aside, each with its reason' leads to ideas-many.html (Opening: ideas at the size of hundreds (example))
+    '6 candidates above the line; the line is yours to move' leads to ideas-many.html (Opening: ideas at the size of hundreds (example))
+    '4 worked into a statement something that can be checked' leads to statements.html (Opening: statements)
+    '1 in a text the text that waits' leads to text.html (Opening: the text that waits)
+    'R-6' leads to idea.html (Opening: one idea)
+    'the Ideas page at this size' leads to ideas-many.html (Opening: ideas at the size of hundreds (example))
+10. run.html: Opening: a run part-way (replay)
     'The run as it ended: 14 steps, 14 ideas' leads to exploration.html (Opening: exploration)
     'R-6' leads to idea.html (Opening: one idea)
-10. ideas.html: Opening: ideas, ranked
+11. ideas.html: Opening: ideas, ranked
+    '14 ideas found by 14 steps of run 1' leads to ideas.html (Opening: ideas, ranked)
+    '12 kept after filtering 2 set aside, each with its reason' leads to ideas.html (Opening: ideas, ranked)
+    '12 candidates no line drawn: every idea kept' leads to ideas.html (Opening: ideas, ranked)
+    '7 worked into a statement something that can be checked' leads to statements.html (Opening: statements)
+    '1 in a text the text that waits' leads to text.html (Opening: the text that waits)
+    'how this page holds that size' leads to ideas-many.html (Opening: ideas at the size of hundreds (example))
     'Ranked' leads to ideas.html (Opening: ideas, ranked)
     'Map' leads to idea-map.html (Opening: ideas, the map)
     'Attempts' leads to idea-board.html (Opening: ideas, the attempts)
@@ -67,49 +89,62 @@ The bar at the top of every page has 'Key to the marks', 'Note on this page' and
     'S1' leads to statement.html (Opening: one statement)
     'The answer, second trial' leads to text.html (Opening: the text that waits)
     'Known techniques' leads to techniques.html (Known techniques)
-11. idea-map.html: Opening: ideas, the map
+    'Start a step from it' leads to exploration.html (Opening: exploration)
+12. ideas-many.html: Opening: ideas at the size of hundreds (example)
+    '312 ideas found by 298 steps in 3 runs' leads to ideas-many.html (Opening: ideas at the size of hundreds (example))
+    '61 kept after filtering 251 set aside, each with its reason' leads to ideas-many.html (Opening: ideas at the size of hundreds (example))
+    '6 candidates above the line; the line is yours to move' leads to ideas-many.html (Opening: ideas at the size of hundreds (example))
+    '4 worked into a statement something that can be checked' leads to statements.html (Opening: statements)
+    '1 in a text the text that waits' leads to text.html (Opening: the text that waits)
+    'Ranked' leads to ideas.html (Opening: ideas, ranked)
+    'Map' leads to idea-map.html (Opening: ideas, the map)
+    'Attempts' leads to idea-board.html (Opening: ideas, the attempts)
+    'The page as it is today' leads to ideas.html (Opening: ideas, ranked)
+    'Known techniques' leads to techniques.html (Known techniques)
+    'Start a step from it' leads to exploration.html (Opening: exploration)
+13. idea-map.html: Opening: ideas, the map
     'Ranked' leads to ideas.html (Opening: ideas, ranked)
     'Map' leads to idea-map.html (Opening: ideas, the map)
     'Attempts' leads to idea-board.html (Opening: ideas, the attempts)
     'R-6: One similarity variable. in a text. R-6 One similarity variable in a text' leads to idea.html (Opening: one idea)
     'The answer, second trial rests on 7 statements your yes, 30 Dec · waits for the hub' leads to text.html (Opening: the text that waits)
-12. idea-board.html: Opening: ideas, the attempts
+14. idea-board.html: Opening: ideas, the attempts
     'Ranked' leads to ideas.html (Opening: ideas, ranked)
     'Map' leads to idea-map.html (Opening: ideas, the map)
     'Attempts' leads to idea-board.html (Opening: ideas, the attempts)
     'R-6 Aero One similarity variable S1 S3 S11 S12 S16 S17 in a text, not ranked · 16 looks' leads to idea.html (Opening: one idea)
-13. idea.html: Opening: one idea
+15. idea.html: Opening: one idea
     'step 6 of run 1, in the log' leads to exploration.html (Opening: exploration)
     'S1' leads to statement.html (Opening: one statement)
     'All feedback on this opening' leads to feedback.html (Opening: feedback)
     'Similarity variable' leads to technique.html (One known technique)
-14. statements.html: Opening: statements
+16. statements.html: Opening: statements
     'What each word means' leads to states.html (Marks and words)
     'S1' leads to statement.html (Opening: one statement)
     'how a statement looks when something is wrong' leads to states.html (Marks and words)
     'R-6' leads to idea.html (Opening: one idea)
-15. statement.html: Opening: one statement
+17. statement.html: Opening: one statement
     'S1' leads to statement.html (Opening: one statement)
     'R-6' leads to idea.html (Opening: one idea)
     'Evidence: all checks' leads to checks.html (Opening: evidence)
-16. checks.html: Opening: evidence
+18. checks.html: Opening: evidence
     'how a failing or out-of-date check looks' leads to states.html (Marks and words)
     'S1' leads to statement.html (Opening: one statement)
-17. feedback.html: Opening: feedback
+19. feedback.html: Opening: feedback
     '16 more, each in full, on the text's page' leads to text.html (Opening: the text that waits)
     'S1' leads to statement.html (Opening: one statement)
     'How a reply would look' leads to hub-reply.html (Opening: after posting (example))
-18. text-before.html: Opening: a text before your yes (replay)
+20. text-before.html: Opening: a text before your yes (replay)
     'S1' leads to statement.html (Opening: one statement)
     'the page as it is now' leads to text.html (Opening: the text that waits)
-19. text.html: Opening: the text that waits
+21. text.html: Opening: the text that waits
     'This page as it stood when you were asked' leads to text-before.html (Opening: a text before your yes (replay))
     'S1' leads to statement.html (Opening: one statement)
-20. hub-reply.html: Opening: after posting (example)
+22. hub-reply.html: Opening: after posting (example)
     'Feedback' leads to feedback.html (Opening: feedback)
     'Today' leads to index.html (Today)
     'Statements' leads to statements.html (Opening: statements)
-21. process.html: Process
+23. process.html: Process
     'where it shows' leads to exploration.html (Opening: exploration)
     'where it shows' leads to ideas.html (Opening: ideas, ranked)
     'where it shows' leads to checks.html (Opening: evidence)
@@ -121,30 +156,30 @@ The bar at the top of every page has 'Key to the marks', 'Note on this page' and
     'where it shows' leads to feedback.html (Opening: feedback)
     'where it shows' leads to text-before.html (Opening: a text before your yes (replay))
     'where it shows' leads to hub-reply.html (Opening: after posting (example))
-22. exploration-techniques.html: Exploration techniques
+24. exploration-techniques.html: Exploration techniques
     'R-6' leads to idea.html (Opening: one idea)
     'your field manual' leads to doc-conceptual-exploration-field-manual.html (Document: The exploration manual)
     'Exploration' leads to exploration.html (Opening: exploration)
-23. domains.html: Domains
+25. domains.html: Domains
     'R-6' leads to idea.html (Opening: one idea)
     'How slowly can a monotone formula shrink under random restrictions?' leads to exploration.html (Opening: exploration)
-24. techniques.html: Known techniques
+26. techniques.html: Known techniques
     'similarity-variable' leads to technique.html (One known technique)
-25. technique.html: One known technique
+27. technique.html: One known technique
     'Known techniques' leads to techniques.html (Known techniques)
     'R-6' leads to idea.html (Opening: one idea)
     'How slowly can a monotone formula shrink under random restrictions?' leads to exploration.html (Opening: exploration)
     'The answer, second trial' leads to text.html (Opening: the text that waits)
-26. states.html: Marks and words
+28. states.html: Marks and words
     'S1' leads to statement.html (Opening: one statement)
-27. decisions.html: Decisions
+29. decisions.html: Decisions
     'Still needs your word: 10' leads to for-you.html (For you)
     'D24' leads to decision.html (One decision)
-28. decision.html: One decision
+30. decision.html: One decision
     'Decisions' leads to decisions.html (Decisions)
     'Asked of other models' leads to lab.html (Asked of other models)
     'Process' leads to process.html (Process)
-29. documents.html: Documents
+31. documents.html: Documents
     'The exploration manual' leads to doc-conceptual-exploration-field-manual.html (Document: The exploration manual)
     'The process for an exploration run' leads to doc-process-exploration-run.html (Document: The process for an exploration run)
     'The process for handing a text in' leads to document.html (One document)
@@ -168,8 +203,8 @@ The bar at the top of every page has 'Key to the marks', 'Note on this page' and
     'The critics&#x27; looks at these pages' leads to doc-testing-critics-interface-sketches.html (Document: The critics' looks at these pages)
     'The decision log' leads to decisions.html (Decisions)
     'The index of the technique library' leads to techniques.html (Known techniques)
-30. document.html: One document
+32. document.html: One document
     'Documents' leads to documents.html (Documents)
-31. lab.html: Asked of other models
+33. lab.html: Asked of other models
     'D24' leads to decision.html (One decision)
     'the yes' leads to decisions.html (Decisions)

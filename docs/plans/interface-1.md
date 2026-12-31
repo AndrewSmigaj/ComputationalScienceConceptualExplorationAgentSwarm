@@ -3,15 +3,16 @@
 Status: **a draft, waiting for the owner's approval.** Nothing in it is built. Written 2026-12-31 under the
 go-ahead of 13:10 (a sixth version, then this plan). On approval the run log is `docs/interface-1.md`.
 
-**Open since 2026-12-31, 14:04 (D29):** the owner raised the Exploration page before answering on this plan.
-Its table of every technique against every domain does not fit how the search goes (domains come in through
-frame collisions, the search is recursive, hundreds of ideas are filtered down to a handful). Steps 7 and 8,
-and choice 1 as far as it covers Exploration and Ideas, wait on that and are not yet rewritten. Steps 0 to 6
-do not use the table.
+**Changed 2026-12-31, 14:36 (D29, go-ahead of 14:11):** the owner said that the Exploration page's table of
+every technique against every domain does not fit how the search goes. Exploration and Ideas are drawn again
+as the seventh version (`docs/design/interface.md`, "The seventh version"), and choice 1, steps 7 and 8, one
+line on the script and two rows of the certainty table are changed to match. Steps 0 to 6 are as first
+written.
 
 ## In a few lines
 
-- **What gets built:** the pages of one opening as the sixth version draws them (Summary, Exploration, Ideas,
+- **What gets built:** the pages of one opening as the sketches draw them, Exploration and Ideas in their
+  seventh version and the others in their sixth (Summary, Exploration, Ideas,
   Statements, Evidence, Feedback, Text, with one idea and one statement), the page **For you**, and the key.
   Pictures: `docs/design/interface/captures/`.
 - **What is new against the sketches:** the pages are served by the suite on this computer, so a choice, a
@@ -26,8 +27,10 @@ do not use the table.
 These are design choices, so they are yours. Each is Claude's recommendation; say which you want otherwise,
 and the rest stands.
 
-1. **The sixth version is what is built** for these pages. It is "changed (waiting for a decision)" until
-   you say so; no critic and not you have seen it.
+1. **The sketches are what is built** for these pages: Exploration and Ideas as the seventh version draws
+   them (a step is a start, a chain of techniques and, with a frame collision, its domains; the search is a
+   tree; ideas are candidates or set aside with a reason), the others as the sixth. It is "changed (waiting
+   for a decision)" until you say so; no critic and not you have seen it.
 2. **These pages come first.** Decisions, Documents and Today come in the next plan; the hub's pages and the
    method's pages after that. *The other order:* Decisions and Documents first, the opening after.
    Claude's pick is the opening first, because For you already carries every question that waits for you.
@@ -86,7 +89,7 @@ ports, adapters   as now, plus the desk's file, outside the repository
 - **A small program on this computer** (`suite serve`), reachable only from this computer. Tried today:
   the Windows browser opens a page served from the Linux side in 2 seconds.
 - **Plain forms.** A press is an ordinary form sent to the suite; the page works with its script switched
-  off. The script only opens folds and marks the grid.
+  off. The script only opens folds and helps put a step together; the suite checks the step either way.
 - **One function says whether a text may go.** The Text page and Claude's step before a post both ask it,
   so the page cannot say one thing and the post do another.
 - **Against a press nobody made:** every form carries a token of this run of the program, and a request
@@ -114,8 +117,8 @@ Each step ends with its check, the step tier, a commit (files added by name, pus
 | 4 | **The text that waits.** The record of a text on its way out (its lines, the word for how each is known, its statements, your yes and the exact text it was for); the ten conditions worked out; the Text page; taking the yes back, holding it, and "My yes stands". | `unit` (each condition failing changes the count; a changed text ends the yes; a stop makes "may it go" say no: shown to fail once). `e2e` in the browser (press "Take my yes back": the page, the bar and `suite text` all say it is stopped; "My yes stands" undoes it). |
 | 5 | **For you.** What waits for you, as questions with choices and Claude's pick; what is kept; Send; your requests with the way to take one back; a note on any page, line or step. **After this step you can use it.** | `unit` (the lifecycle through the forms). `e2e` in the browser. `capture (for the owner)`. |
 | 6 | **Summary, Statements, one statement, Evidence, Feedback.** Read from the records; Claude's plain-words lines as a record of the opening, each tied to what it reads. | `unit` (views by tables of cases on a made-up opening; a line written for an earlier wording is marked: shown to fail once; the real opening and the two older ones load). |
-| 7 | **Ideas.** The ranked lists, one idea, the map, the attempts; moving a row and stopping an idea as requests. | `unit` (the order; a moved row; a stopped idea). |
-| 8 | **Exploration.** A run's steps as a record (run 1 converted once from its log and checked against the ideas it made); every technique against every domain; "what is tried next" as a question, with pairings of your choice; pausing and stopping a run as stops. | `unit` (the counts of the grid against the manual and the run; a pairing chosen reaches the desk). |
+| 7 | **Ideas.** The record of an idea gains the step that made it and where the idea stands: a candidate, kept below the line, or set aside with one line of reason. The record of ideas gets its first version number; the 14 are converted once and checked against the log. (This settles how ideas are stored, left open since the first plan.) The page: the count from ideas found down to candidates; the candidates in order, those in a text, those set aside with their reason; one idea, the map, the attempts. Moving a row, moving the line, bringing an idea back and stopping an idea are requests. | `unit` (the order; the count against the record; a moved row; an idea brought back; a made-up opening of 300 ideas keeps the candidates on top and groups the rest by reason). |
+| 8 | **Exploration.** A run's steps as a record: for each step its start (the opening, or an idea already found), its chain of techniques, the domains of its frame collision and the idea it made. Run 1 is converted once from its log and checked against the ideas; a frame collision the log does not write is marked as Claude's reading and never written in as fact. The page: the search as a tree; a step built from a start, techniques and domains; what is untried, as your domains against your domains from one start and as the techniques by level; "what is tried next" as a question, with steps of your choice; pausing and stopping a run as stops. | `unit` (a step that names a domain without a frame collision is refused: shown to fail once; the tree against the log; the untried collisions against the library; a built step reaches the desk). |
 | 9 | **Every page against its sketch.** Pictures of every built page in `docs/screens/`, beside the sketch's; every link leads to a built page or says "not built"; the pages pressed through in a browser; the states the sketches drew as EXAMPLE pages, from made-up records. The plan tier. | `e2e`; `capture (for the owner)`, side by side. |
 | 10 | **One fresh critic** (choice 5), then the report. | `critic gate (the built opening's pages, pressed; all six tasks with no stall; understanding, use and worth each 7 of 10 or more)`. The owner is the gate. |
 
@@ -136,7 +139,8 @@ tests/domain/, store/, services/, views/, web/          the fast suite, mirrorin
 tests/e2e/                                              the program started for real; the browser presses the controls
 tools/capture.py                                        the pictures
 tasks/<opening>/hand-in/<name>/text.json                a text on its way out
-tasks/<opening>/exploration/run-<n>.json                a run's steps
+tasks/<opening>/exploration/run-<n>.json                a run's steps: start, chain, domains, the idea made
+tasks/<opening>/ideas.json                              the record of ideas, in its first numbered version
 tasks/<opening>/readings.json                           Claude's plain-words lines
 desk/questions.json                                     what waits for you, as questions (Claude's wording)
 ~/.local/state/suite/pnp/desk/                          not in the project: your notes and answers
@@ -146,8 +150,9 @@ desk/questions.json                                     what waits for you, as q
 
 | What | How sure | It rests on | What would raise it |
 |---|---|---|---|
-| The built pages look and read as the sixth version | 85% | The same style sheet and the same markup, moved into templates; pictures set side by side in step 9 | Step 5's first pictures |
-| The sixth version is what the owner wants | 60% | Two looks by a critic on the versions before it; nobody has seen this one | The owner's look; step 10 |
+| The built pages look and read as the sketches | 85% | The same style sheet and the same markup, moved into templates; pictures set side by side in step 9 | Step 5's first pictures |
+| The sketches are what the owner wants | 60% | Two looks by a critic on the versions before the sixth; nobody has seen the sixth or the seventh | The owner's look; step 10 |
+| A step, the tree and the count are the owner's method | 75% | Drawn from their own account (D29), which Claude gave back in words before drawing; Claude had misread the method twice before (the word "lens", the table) | The owner's look at the seventh version; the first real step chosen on the built page |
 | A press reaches the suite and Claude | 80% | Plain forms and one file. The line at the start of a turn is the least tried part | Step 3; one real try with the owner |
 | A stop cannot be missed before a post | 85% | One function for the page and for the step before a post. The post itself is still made by Claude by hand, so it rests on Claude asking first | Making the post a command of the suite that cannot run otherwise (a later proposal) |
 | No page can act | 95% | The web face may import only the views and the desk; the layer rule is a test | Step 2 |
@@ -178,6 +183,8 @@ desk/questions.json                                     what waits for you, as q
 - **D19**, **D22**, **D23**, **D24**: used, not changed. No question to another model is in this plan; the
   one agent is choice 5.
 - **D28**: "domain" on every page; no page says "lens". **D8**: the domains shown are the owner's.
+- **D29**: carried out in steps 7 and 8: a domain comes in only with a frame collision, a step can start
+  from an idea already found, and ideas are candidates or set aside with a reason.
 - **D13**: nothing here takes part on the hub. **D25**: one question, at the end of Claude's message.
 - **The go-ahead of 2026-12-30, 22:28** (post the second trial's text when the hub is back): not changed.
   From step 4 on, taking the yes back on the Text page holds that post.
@@ -187,4 +194,5 @@ desk/questions.json                                     what waits for you, as q
 
 Decisions, Documents, Today; the hub's pages; the method's pages; starting an opening from the hub; a
 command of the suite that makes the post; search across an opening; the key beside the page; a phone-sized
-layout. No task taken, nothing posted, no question to another model.
+layout; running the filter over a search of hundreds (the record and the page are made for it and tried on
+made-up records; no run has made that many, and the filter's reasons are proposed on the example page). No task taken, nothing posted, no question to another model.

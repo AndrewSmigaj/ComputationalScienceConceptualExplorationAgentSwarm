@@ -49,7 +49,7 @@ FILE_WORDS = {"reviews": "the record of looks", "atlas": "the script that builds
 
 @dataclass(frozen=True)
 class Domain:
-    """A field the owner lends to the search. An exploration technique borrows a picture from it (D28)."""
+    """A field the owner lends to the search. A frame collision borrows a picture from it (D28, D29)."""
 
     key: str
     name: str
@@ -63,11 +63,9 @@ DOMAINS = {
     "bio": Domain("bio", "Biology", "Bio", "biology"),
     "aero": Domain("aero", "Aerodynamics", "Aero", "aerodynamics"),
 }
-# A step can also start from the project's own earlier work. That is no domain, and it is shown apart.
+# A step can also borrow from the project's own earlier work. That is no domain, and it is shown apart.
 EARLIER = Domain("earlier", "Our earlier work", "Earlier", "a technique or a dial from our first opening; not a domain")
 SOURCES = (*DOMAINS, EARLIER.key)
-# The level of the owner's manual whose techniques change the frame: the ones a domain is lent to first.
-REFRAMING_LEVEL = "3"
 
 
 def source(key: str) -> Domain:
@@ -288,7 +286,7 @@ class Records:
         return STAGES[2]
 
     def ranked(self) -> tuple[list[Row], list[Row], list[Row]]:
-        """The ideas in three lists, each by rank: still to work on, in a text, and filed or closed."""
+        """The ideas in three lists, each by rank: still to work on, in a text, and set aside."""
         work: list[Row] = []
         in_text: list[Row] = []
         closed: list[Row] = []

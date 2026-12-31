@@ -100,17 +100,48 @@
 
     var tries = all("[data-add]");
     if (tries.length) {
-      /* A pairing pressed on the page goes into the choice the owner fills, and comes out when pressed again. */
+      /* A collision not tried, pressed on the page, goes into the choice the owner fills, and comes out when pressed again. */
       var filled = document.querySelector("form[data-ask=" + tries[0].dataset.add + "]");
       var own = filled.querySelector("input[data-own]");
       tries[0].click();
-      check("a pairing pressed is taken into the choice the owner fills",
+      check("a collision pressed is taken into the choice the owner fills",
         own.checked && filled.querySelector("[data-own-list]").textContent.indexOf(tries[0].dataset.item) >= 0);
-      check("a pairing pressed says it is chosen", /chosen/.test(tries[0].textContent));
+      check("a collision pressed says it is chosen", /chosen/.test(tries[0].textContent));
       var status = document.querySelector("[data-own-status]");
-      check("the table says what is chosen and that the answer changed", status.textContent.indexOf(tries[0].dataset.item) >= 0 && /where it was/.test(status.textContent));
+      check("the page says what is chosen and that the answer changed", status.textContent.indexOf(tries[0].dataset.item) >= 0 && /where it was/.test(status.textContent));
       tries[0].click();
-      check("a pairing pressed again is taken out", !own.checked && !/chosen/.test(tries[0].textContent));
+      check("a collision pressed again is taken out", !own.checked && !/chosen/.test(tries[0].textContent));
+    }
+
+    var box = document.querySelector("[data-builder]");
+    if (box) {
+      /* A step is built from a start, techniques in order and, only with a frame collision, its domains. */
+      var asked = document.querySelector("form[data-ask=" + box.dataset.builder + "]");
+      var lentRow = box.querySelector("[data-b-domains]");
+      var addStep = box.querySelector("[data-b-add]");
+      check("a step with no technique cannot be added, and no domain is offered", addStep.disabled && lentRow.hidden);
+      var other = all("[data-b-tech]:not([data-b-collision])", box)[0];
+      other.click();
+      check("a technique that is no frame collision brings no domain in", lentRow.hidden && !addStep.disabled);
+      box.querySelector("[data-b-collision]").click();
+      check("a frame collision offers the domains and waits for one", !lentRow.hidden && addStep.disabled);
+      var lent = all("[data-b-domain]", box);
+      lent[0].click();
+      lent[1].click();
+      check("two domains chosen close the third", lent[2].disabled && !addStep.disabled);
+      check("the step is said in the order pressed, with the domains inside the collision",
+        box.querySelector("[data-b-line]").textContent.indexOf(
+          other.dataset.bTech + ", then " + box.dataset.collision + " (" + lent[0].dataset.bDomain + " × " + lent[1].dataset.bDomain + ")") >= 0);
+      var starter = document.querySelector(".searchtree ul [data-start]");
+      starter.click();
+      check("a place in the tree becomes the start of the step", box.querySelector("[data-b-start]").value === starter.dataset.start);
+      addStep.click();
+      check("a built step goes into the choice the owner fills",
+        asked.querySelector("input[data-own]").checked && asked.querySelector("[data-own-list]").textContent.indexOf(starter.dataset.start) >= 0);
+      addStep.click();
+      check("a built step pressed again is taken out", !asked.querySelector("input[data-own]").checked);
+      box.querySelector("[data-b-collision]").click();
+      check("taking the frame collision out takes its domains out", lentRow.hidden && !all("[data-b-domain].on", box).length);
     }
 
     var search = document.querySelector("[data-filter]");

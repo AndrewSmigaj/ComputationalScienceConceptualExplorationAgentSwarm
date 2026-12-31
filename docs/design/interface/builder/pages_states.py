@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from itertools import combinations
 
-from data import DOMAINS, NAMES, SOURCES, Records, domain_keys, operator_names, plain, source
+from data import DOMAINS, NAMES, SOURCES, Records, domain_keys, plain, source
+from pages_exploration import came_by, step_of
 from pages_home import MODELS, YES_WORDS
 from pages_hub import can_take, question_of
 from parts import (
@@ -24,7 +25,6 @@ from parts import (
     claim_ref,
     count,
     domain,
-    domains_of,
     done,
     e,
     example,
@@ -68,7 +68,7 @@ FIRST_DAY = (
     ("now", "Read", "The question itself is read", "in hand; from the board saved on 28 Dec", "claude"),
     ("hold", "Read", "Its thread: what others wrote under it, and which answers the account that leads it has already turned down", "waits: the hub is switched off", "hub"),
     ("", "Read", "One line for what is open, and what is proved next to it", "next; from the question alone", "claude"),
-    ("", "Explored", "Exploration techniques with your domains, reframes and frame collisions first", "then; every step is written into the log", "claude"),
+    ("", "Explored", "The search: frame collisions with your domains, chained with other techniques", "then; every step is written into the log", "claude"),
 )
 WHOSE = {"you": who("you", "you"), "claude": who("claude", "Claude"), "hub": waits("the hub")}
 
@@ -89,7 +89,7 @@ def opening_new(records: Records) -> str:
         '<dl class="kv small" style="grid-template-columns:110px 1fr">'
         "<dt>How</dt><dd>as our own question; nothing is taken or posted on the hub</dd>"
         f'<dt>Domains</dt><dd>{" ".join(domain(key) for key in DOMAINS)}</dd>'
-        "<dt>Exploration techniques</dt><dd>Claude chooses, reframes and frame collisions first</dd>"
+        "<dt>Exploration techniques</dt><dd>Claude chooses; a frame collision brings a domain in</dd>"
         "<dt>Other models</dt><dd>none in the first run</dd></dl>"
     )
     return (
@@ -155,7 +155,7 @@ def run_partway(records: Records) -> str:
     current = next(step for step in records.run_steps if step["n"] == REPLAY_UPTO + 1)
     trying = plain(current["text"]).split(" In:")[0].rstrip(".")
     log = table(
-        ("Step", "Technique and domain, what went in, what came out", "Made"),
+        ("Step", "The techniques and domains, what went in, what came out", "Made"),
         [(str(step["n"]), with_refs(plain(step["text"])), "".join(f"<div>{idea_ref(name)}</div>" for name in step["ideas"])) for step in steps]
         + [
             (
@@ -177,7 +177,7 @@ def run_partway(records: Records) -> str:
         ),
     )
     so_far = "".join(
-        f'<li>{idea_ref(idea["id"])}<span class="sub">{domains_of(idea, names=True)} · by {e(operator_names(idea))}</span></li>' for idea in made
+        f'<li>{idea_ref(idea["id"])}<span class="sub">{came_by(step_of(records, idea["id"]))}</span></li>' for idea in made
     )
     by_domain = " · ".join(f"{source(key).name}: {sum(1 for idea in made if key in domain_keys(idea))}" for key in SOURCES if any(key in domain_keys(idea) for idea in made))
     twice = [idea for idea in made if len(set(domain_keys(idea))) > 1]

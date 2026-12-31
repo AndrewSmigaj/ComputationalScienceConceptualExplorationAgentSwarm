@@ -9,13 +9,11 @@ from data import (
     TRUST_WORDS,
     Records,
     Row,
-    domain_key,
-    operator_names,
     picture,
     plain,
-    source,
 )
 from drawings import path_map
+from pages_exploration import MANY, came_by, count_boxes, many_boxes, step_of, the_count
 from parts import (
     ASKS_WHY,
     AT_ONCE,
@@ -24,17 +22,18 @@ from parts import (
     TRUST_CSS,
     act,
     acts,
+    banner,
     can,
     card,
     check_name,
     claim_ref,
-    domain,
     domains_of,
     e,
     example,
     first_sentence,
     flat,
     flat_fold,
+    fold,
     head,
     idea_ref,
     legend,
@@ -49,6 +48,7 @@ from parts import (
     waits,
     with_refs,
 )
+from search import counts, steps_of
 
 VIEWS = (("ranked", "Ranked", "ideas.html"), ("descent", "Map", "idea-map.html"), ("board", "Attempts", "idea-board.html"))
 LANE_NOTES = {
@@ -82,7 +82,7 @@ def the_idea(records: Records, idea: Row) -> str:
     return (
         f'{idea_ref(idea["id"], bare=True)} <b>{e(NAMES[idea["id"]])}</b>'
         f'<span class="sub">{reading(records.readings["ideas"][idea["id"]]["plain"], "")}</span>'
-        f'<span class="sub">{domains_of(idea, names=True)} · by {e(operator_names(idea))}</span>'
+        f'<span class="sub">{came_by(step_of(records, idea["id"]))}</span>'
     )
 
 
@@ -97,32 +97,60 @@ def place_of(records: Records, idea: Row) -> str:
     work, in_text, _ = records.ranked()
     if idea in work:
         return f"ranked {work.index(idea) + 1} of {len(work)}"
-    return "in a text, not ranked" if idea in in_text else "filed or closed, not ranked"
+    return "in a text, not ranked" if idea in in_text else "set aside, not ranked"
 
 
-def named(idea: Row) -> str:
-    """An idea in a list: its name, and under it where its picture came from and the technique that made it."""
-    return (
-        f'{idea_ref(idea["id"], bare=True)} <b>{e(NAMES[idea["id"]])}</b>'
-        f'<span class="sub">{domains_of(idea, names=True)} · by {e(operator_names(idea))}</span>'
+def named(records: Records, idea: Row) -> str:
+    """An idea in a list: its name, and under it the step that made it."""
+    return f'{idea_ref(idea["id"], bare=True)} <b>{e(NAMES[idea["id"]])}</b><span class="sub">{came_by(step_of(records, idea["id"]))}</span>'
+
+
+# Why an idea is set aside when a search makes hundreds: Claude's proposal. The numbers are made up for the example page.
+ASIDE_REASONS = (
+    ("Says the same as another idea", 96, "kept under the idea it repeats, which lists it", ""),
+    ("Could not be written as something to check", 61, "no statement came of it; it can still start a step", ""),
+    ("A known technique, with its source opened", 58, "filed in the library: a result, not a loss", "R-2"),
+    ("Ruled out by a statement already checked", 29, "the statement is named on each", ""),
+    ("A dead end after work", 7, "each with what was tried", "R-8"),
+)
+BRING_BACK = '<span class="btn small">Bring back</span>'
+START_FROM = '<a class="small nw" href="exploration.html#build">Start a step from it</a>'
+
+
+def reason_and_gain(records: Records, idea: Row) -> str:
+    return with_refs(plain(idea["rank_reason"])) + f'<span class="sub"><b>If it holds:</b> {e(records.readings["ideas"][idea["id"]]["gain"])}</span>'
+
+
+def next_check(records: Records, idea: Row) -> str:
+    return f'{cost_of(records, idea)}<span class="sub">{e(first_sentence(idea["next_check"]))}</span>'
+
+
+def became(records: Records, idea: Row, begun: dict[str, int]) -> str:
+    """What became of an idea that was set aside, and whether steps still started from it."""
+    what = (
+        stage(DEAD_END)
+        if records.stage_of(idea) == DEAD_END
+        else 'filed under <a href="techniques.html">Known techniques</a><span class="sub">the record does not name the entry</span>' + f'<span class="sub">{how_far(records, idea)}</span>'
     )
+    steps = begun.get(idea["id"], 0)
+    return what + (f'<span class="sub"><b>Still a starting point:</b> {steps} step{"" if steps == 1 else "s"} started from it</span>' if steps else "")
 
 
 def ideas(records: Records) -> str:
     work, in_text, closed = records.ranked()
-    came_from = {idea_id: step["from"] for step in records.run_steps for idea_id in step["ideas"]}
-
-    def started(idea: Row) -> str:
-        return f'started from {idea_ref(came_from[idea["id"]])}' if came_from.get(idea["id"]) else "started from the question itself"
+    numbers = counts(records)
+    begun: dict[str, int] = {}
+    for step in steps_of(records):
+        begun[step.start] = begun.get(step.start, 0) + 1
 
     to_do = table(
         ("", reading_head("The idea"), reading_head("Why it stands here, and what is gained if it holds", "the gain is Claude’s reading"), "The next check, and its cost", "How far it got", "Yours"),
         (
             (
                 f'<b class="place">{place}</b>',
-                the_idea(records, idea) + f'<span class="sub">{started(idea)}</span>',
-                with_refs(plain(idea["rank_reason"])) + f'<span class="sub"><b>If it holds:</b> {e(records.readings["ideas"][idea["id"]]["gain"])}</span>',
-                f'{cost_of(records, idea)}<span class="sub">{e(first_sentence(idea["next_check"]))}</span>',
+                the_idea(records, idea),
+                reason_and_gain(records, idea),
+                next_check(records, idea),
                 how_far(records, idea),
                 '<span class="btn small">▲</span> <span class="btn small">▼</span>',
             )
@@ -134,7 +162,7 @@ def ideas(records: Records) -> str:
         ("The idea", "Its statements", "In which text", "Still to do"),
         (
             (
-                named(idea),
+                named(records, idea),
                 how_far(records, idea),
                 '<a href="text.html">The answer, second trial</a><span class="sub">your yes, 30 Dec; waits for the hub</span>',
                 e(first_sentence(idea["next_check"])),
@@ -142,25 +170,22 @@ def ideas(records: Records) -> str:
             for idea in in_text
         ),
     )
-    kept = table(
-        ("The idea", "What became of it", "Why it is kept"),
-        (
-            (
-                named(idea),
-                stage(DEAD_END)
-                if records.stage_of(idea) == DEAD_END
-                else 'filed under <a href="techniques.html">Known techniques</a><span class="sub">the record does not name the entry</span>' + f'<span class="sub">{how_far(records, idea)}</span>',
-                with_refs(plain(idea["rank_reason"])),
-            )
-            for idea in closed
-        ),
+    aside = table(
+        ("The idea", "Why it was set aside", "What became of it", "Yours"),
+        ((named(records, idea), with_refs(plain(idea["rank_reason"])), became(records, idea, begun), f"{BRING_BACK} {START_FROM}") for idea in closed),
     )
     return (
-        head("Ideas", f"{len(records.ideas)} ideas from run 1. Number 1 is where Claude would spend the next effort; the order is yours to change.")
-        + f'<div class="tools">{view_switch("ranked")}<span class="field sel">Domain: all</span><span class="field sel">Stage reached: any</span>'
-        '<span class="field grow">Search the ideas…</span></div>'
+        head(
+            "Ideas",
+            f"{len(records.ideas)} ideas from run 1, each made by one step of the search. The candidates come first: number 1 is where Claude would spend the next effort, and the order is yours to change.",
+        )
+        + the_count(count_boxes(numbers))
+        + '<p class="small dim under">With 14 ideas there was no filter step and no line: every idea that was not set aside after work is a candidate. '
+        'A search is meant to make hundreds and keep a handful: <a href="ideas-many.html">how this page holds that size</a>.</p>'
+        + f'<div class="tools">{view_switch("ranked")}<span class="field sel">Started from: anywhere</span><span class="field sel">Domain: all</span>'
+        '<span class="field sel">Technique: any</span><span class="field sel">Stage reached: any</span><span class="field grow">Search the ideas…</span></div>'
         + flat(
-            f"To work on · {len(work)}",
+            f"Candidates to work on · {len(work)}",
             "in the order Claude would take them, each with its reason",
             to_do,
             more="The order sets what is gained if an idea holds against what its next check costs; both are on every row, so you can disagree. "
@@ -168,11 +193,109 @@ def ideas(records: Records) -> str:
             f'Only one idea has a page of its own in these sketches: {idea_ref(SKETCHED_IDEA)}.'
             '<div class="movedrow"><span class="tag sketchy">Example</span> A row you moved looks like this, at its new place, until Claude has picked the move up: '
             f'<b class="place">4</b> {idea_ref(work[4]["id"])} {waits("moved by you")} <span class="btn small quiet">Put it back</span></div>',
+            anchor="candidates",
         )
         + '<div class="gap"></div>'
-        + flat(f"In a text · {len(in_text)}", "not ranked: the work on it is done for now", resting)
+        + flat(f"Candidates in a text · {len(in_text)}", "not ranked: the work on it is done for now", resting)
         + '<div class="gap"></div>'
-        + flat(f"Filed or closed · {len(closed)}", "not ranked; kept with the reason, and a dead end is a result too", kept)
+        + flat(
+            f"Set aside · {len(closed)}",
+            "not ranked; each kept with its reason, and still a place a step can start from",
+            aside,
+            more="A dead end is a result, and so is a known technique. “Bring back” returns an idea to the candidates, at the bottom of the order. " + ON_SEND,
+            anchor="aside",
+        )
+    )
+
+
+def aside_group(records: Records, reason: str, number: int, what: str, shown: str, begun: dict[str, int]) -> str:
+    """One reason an idea is set aside, folded: the count, and behind it the ideas, 25 at a time."""
+    if shown:
+        idea = records.idea(shown)
+        rows = table(
+            ("The idea", "Why, in a line", "What became of it", "Yours"),
+            ((named(records, idea), with_refs(first_sentence(plain(idea["rank_reason"]))), became(records, idea, begun), f"{BRING_BACK} {START_FROM}"),),
+        )
+        body = rows + f'<p class="pager small dim">{number - 1} more under this reason <span class="btn small quiet">Show 25 more</span></p>'
+    else:
+        body = f'<p class="pager small dim">{number} ideas, shown 25 at a time <span class="btn small quiet">Show the first 25</span></p>'
+    return fold(f'<b class="h">{e(reason)} · {number}</b><span class="sub">{e(what)}</span>', body, open_=bool(shown), css="reason")
+
+
+def ideas_many(records: Records) -> str:
+    """The Ideas page after a search of hundreds. The figures are made up; the ideas named are the real ones."""
+    work, _, _ = records.ranked()
+    line = MANY["candidates"]
+    begun: dict[str, int] = {}
+    for step in steps_of(records):
+        begun[step.start] = begun.get(step.start, 0) + 1
+    candidates = table(
+        ("", reading_head("The idea"), reading_head("Why it stands here, and what is gained if it holds", "the gain is Claude’s reading"), "The next check, and its cost", "How far it got", "Yours"),
+        (
+            (
+                f'<b class="place">{place}</b>',
+                the_idea(records, idea),
+                reason_and_gain(records, idea),
+                next_check(records, idea),
+                how_far(records, idea),
+                '<span class="btn small">▲</span> <span class="btn small">▼</span>',
+            )
+            for place, idea in enumerate(work[:line], start=1)
+        ),
+        css="ranked",
+    )
+    below = table(
+        ("", "The idea", "Why it is below the line, in a line", "Yours"),
+        (
+            (f'<b class="place">{place}</b>', named(records, idea), with_refs(first_sentence(plain(idea["rank_reason"]))), '<span class="btn small">Make it a candidate</span>')
+            for place, idea in enumerate(work[line:], start=line + 1)
+        ),
+        css="ranked",
+    )
+    kept_below = MANY["kept"] - line
+    groups = "".join(aside_group(records, reason, number, what, shown, begun) for reason, number, what, shown in ASIDE_REASONS)
+    rules = (
+        ("Who sets an idea aside", "Claude, alone, as each step ends. No other model is asked: another model looks only at candidates."),
+        ("What is kept", "Everything. An idea set aside keeps one line that says why, and nothing is deleted."),
+        ("A known technique is a result", "It is filed in the library with its source opened. It is never dropped."),
+        ("Yours", "Bring any idea back, set one aside yourself, or move the line. Each waits with your other answers until you send them."),
+        ("Still a place to start", "An idea set aside can start a step. In run 1 that happened: two steps started from an idea that was then filed as known."),
+    )
+    return (
+        banner(
+            "Example",
+            f"The same page after the search has gone on: {MANY['ideas']} ideas from {MANY['runs']} runs. Every figure on this page is made up, to show how the page holds that many. "
+            "The ideas named are the real ones of run 1, so the lists show a few rows and say how many more there are; no made-up idea is named.",
+        )
+        + head("Ideas", "Hundreds of ideas, and the handful that are worked on. The candidates stand above a line; everything else is behind its reason and can be brought back.")
+        + the_count(many_boxes("ideas-many.html"))
+        + f'<div class="tools gap">{view_switch("ranked")}<span class="field sel">Started from: anywhere</span><span class="field sel">Domain: all</span>'
+        '<span class="field sel">Technique: any</span><span class="field sel">Run: all 3</span><span class="field grow">Search all 312 ideas…</span>'
+        '<a class="small" href="ideas.html">The page as it is today</a></div>'
+        + flat(f"Candidates · {line}", "above the line, in the order Claude would take them", candidates, anchor="candidates")
+        + '<div class="theline"><b>The line.</b> <span>Claude drew it here: below it, the next check costs more than what is gained if the idea holds. '
+        "Each row gives both, so you can disagree.</span>"
+        '<span class="btn small">Move the line up</span> <span class="btn small">Move the line down</span></div>'
+        + flat(
+            f"Kept, below the line · {kept_below}",
+            "ranked, one line each",
+            below + f'<p class="pager small dim">{kept_below - len(work[line:])} more below the line <span class="btn small quiet">Show 25 more</span></p>',
+            anchor="kept",
+        )
+        + '<div class="gap"></div>'
+        + flat(
+            f"Set aside at the filter · {MANY['aside']}",
+            "by reason; each can be brought back, and each can still start a step",
+            f'<div class="reasons">{groups}</div>',
+            anchor="aside",
+        )
+        + '<div class="gap"></div>'
+        + card(
+            "How the filter works",
+            '<dl class="kv small">' + "".join(f"<dt>{e(what)}</dt><dd>{e(how)}</dd>" for what, how in rules) + "</dl>",
+            "proposed by Claude; yours to change",
+            tag="Proposed",
+        )
     )
 
 
@@ -232,7 +355,7 @@ def idea_board(records: Records) -> str:
         + f'<div class="tools">{view_switch("board")}<span class="field sel">Domain: all</span><span class="grow"></span>{marks}</div>'
         f'<div class="board" style="grid-template-columns:{columns}">{board}</div>'
         '<div class="row c21 gap">'
-        + card(f"Filed or closed · {len(closed)}", f'<div class="row c2" style="margin:0">{shut}</div>', "each with the reason it is kept")
+        + card(f"Set aside · {len(closed)}", f'<div class="row c2" style="margin:0">{shut}</div>', "each with the reason it is kept")
         + card(
             "Reading the columns",
             '<p class="small">A column is a stage, not a verdict: an idea that was looked at can still rest on statements that are only partly checked. '
@@ -290,7 +413,7 @@ def idea(records: Records) -> str:
     steer.append(
         act(
             "Stop it",
-            "It moves to “Filed or closed” with your reason. Its statements stay, and a text that rests on it is flagged for you: the text is not withdrawn by this. Nothing is deleted.",
+            "It moves to “Set aside” with your reason. Its statements stay, and a text that rests on it is flagged for you: the text is not withdrawn by this. Nothing is deleted.",
             then=ASKS_WHY + " " + AT_ONCE,
         )
     )
@@ -298,8 +421,8 @@ def idea(records: Records) -> str:
     return (
         f'<div class="head"><h1>{e(NAMES[one["id"]])}</h1><p class="lead">{reading(records.readings["ideas"][one["id"]]["plain"])}</p>'
         f'<p class="small dim" style="margin-top:4px">Its title in the record: {e(one["title"])}</p>'
-        f'<div class="meta"><span class="ref">{e(one["id"])}</span>{domain(domain_key(frame), source(domain_key(frame)).name + ": " + picture(frame))}'
-        f'<span class="chip">by {e(operator_names(one))}</span>{stage(records.stage_of(one))}'
+        f'<div class="meta"><span class="ref">{e(one["id"])}</span>{came_by(step_of(records, one["id"]))}'
+        f'<span class="chip">picture borrowed: {e(picture(frame))}</span>{stage(records.stage_of(one))}'
         + (f'<span class="chip">{e(place_of(records, one))}</span>' if ranked else "")
         + "</div></div>"
         + card("The attempt on this idea, stage by stage", stepper(steps), f'<a href="exploration.html#step-{made_at}">step {made_at} of run 1, in the log</a>')

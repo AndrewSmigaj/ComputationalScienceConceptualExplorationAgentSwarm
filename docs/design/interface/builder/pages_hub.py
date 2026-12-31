@@ -261,7 +261,7 @@ def hub_question(records: Records) -> str:
             f'<h3>Domains for the first run</h3><p class="small dim" style="margin-bottom:6px">The three domains of your library come ticked. Untick one, or add one.</p>{domain_boxes}'
             '<p style="margin-top:6px"><span class="field" style="display:inline-flex;min-width:300px">+ another domain, in your words…</span></p>'
             "<h3>Exploration techniques</h3>"
-            '<p><span class="box radio on">•</span>Claude chooses, reframes and frame collisions first</p><p><span class="box radio"></span>I choose which techniques</p>'
+            '<p><span class="box radio on">•</span>Claude chooses; a frame collision brings a domain in</p><p><span class="box radio"></span>I choose which techniques</p>'
             "<h3>Other models</h3>"
             '<p class="dim">None in the first run. A question to another model is asked for separately, with the model and the cost.</p>'
             '<div style="margin-top:14px">'

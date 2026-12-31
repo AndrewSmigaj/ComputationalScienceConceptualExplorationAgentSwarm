@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 import pages_desk as desk
+import pages_exploration as exploration
 import pages_home as home
 import pages_hub as hub
 import pages_ideas as ideas
@@ -42,9 +43,11 @@ PAGES = (
     Page("hub-question.html", "An unheld question on the hub", "hub-board", (HUB, ("Board", "hub-board.html"), ("Question " + NEW_QUESTION, "")), hub.hub_question),
     Page("opening-new.html", "Example: an opening on its first day", "new", (("Openings", "index.html"), (NEW_TITLE, "")), states.opening_new, "summary", "new"),
     ours("opening.html", "summary", (("Summary", ""),), opening.summary, "summary"),
-    ours("exploration.html", "exploration", (("Exploration", ""),), opening.exploration, "exploration"),
+    ours("exploration.html", "exploration", (("Exploration", ""),), exploration.exploration, "exploration"),
+    ours("exploration-many.html", "exploration at the size of hundreds (example)", (("Exploration", "exploration.html"), ("At the size of hundreds", "")), exploration.exploration_many, "exploration"),
     ours("run.html", "a run part-way (replay)", (("Exploration", "exploration.html"), ("Run 1, part-way", "")), states.run_partway, "exploration"),
     ours("ideas.html", "ideas, ranked", (("Ideas", ""),), ideas.ideas, "ideas"),
+    ours("ideas-many.html", "ideas at the size of hundreds (example)", (("Ideas", "ideas.html"), ("At the size of hundreds", "")), ideas.ideas_many, "ideas"),
     ours("idea-map.html", "ideas, the map", (("Ideas", "ideas.html"), ("Map", "")), ideas.idea_descent, "ideas"),
     ours("idea-board.html", "ideas, the attempts", (("Ideas", "ideas.html"), ("Attempts", "")), ideas.idea_board, "ideas"),
     ours("idea.html", "one idea", (("Ideas", "ideas.html"), (SKETCHED_IDEA, "")), ideas.idea, "ideas"),

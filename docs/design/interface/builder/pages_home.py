@@ -54,6 +54,7 @@ def today(records: Records) -> str:
         '<p class="small dim" style="margin-top:4px">The first try, before the process was written: a finding drafted, no statements recorded</p></li>'
     )
     lately = (
+        ("31 Dec, 14:36", "Exploration and Ideas are drawn again by your account of the search: steps, a tree, and the count down to candidates. The plan follows them."),
         ("31 Dec, 13:48", "The draft plan to build the first pages is written. It waits for your approval."),
         ("31 Dec, 13:41", "The sixth version of the opening's pages is drawn from that critic's points."),
         ("31 Dec, 12:47", "One fresh critic went through the fifth version: understanding 6, use 7, worth 7 of 10, and both things that had stalled were done."),

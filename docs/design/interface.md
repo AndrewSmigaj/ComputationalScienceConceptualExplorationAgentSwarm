@@ -1,6 +1,6 @@
-# The interface: all of it, sketched (sixth version)
+# The interface: all of it, sketched (seventh version)
 
-**State: sketched; the opening's pages are in their sixth version, the others in their fourth. Nothing of the interface is built.** Every page below is a hand-made
+**State: sketched; Exploration and Ideas are in their seventh version, the opening's other pages in their sixth, the others in their fourth. Nothing of the interface is built.** Every page below is a hand-made
 sketch filled from the project's own records. The choices and the notes work in a browser; every other button
 is drawn and does nothing. It waits for the owner:
 what to change, whether critics look again, or a yes to a plan to build it (D26). Everything in it is Claude's
@@ -17,6 +17,59 @@ proposal, so every part has the status **changed (waiting for a decision)**; not
 Four UI/UX critics looked at the first version on 2026-12-31 and scored it 6.1 of 10 on average, where 8 was
 the bar set beforehand. The second version is drawn on every point taken. **No critic has seen the second
 version**, and a further round needs the owner's yes.
+
+## The seventh version: Exploration and Ideas, by the owner's account of the search (2026-12-31)
+
+The owner read the draft plan and said that the Exploration page's table of every technique against every
+domain does not fit how the search goes (D29, 14:04): a domain comes in through a frame collision, a frame
+collision can be chained with other techniques, the search goes on from the ideas it finds, and hundreds of
+ideas are filtered down to a handful. Claude's view was that the table goes; the owner said yes to drawing the
+two pages again (go-ahead of 14:11). No agent took part and no critic has seen it. **Every row below is
+changed (waiting for a decision).** Nothing is built.
+
+Before and after: the sixth version's pictures are kept in `docs/design/interface/v6/`, the seventh version's
+are in `docs/design/interface/captures/`, under the same file names.
+
+| Where | Before (sixth version) | Now (seventh version) | Why |
+|---|---|---|---|
+| What a step is | One technique with one domain | A start (the opening, or an idea already found), a chain of one or more techniques and, with a frame collision, the domains it collides | D29 |
+| Exploration (`exploration.png`): the table | Every technique against every domain: 78 places, "64 of 78 not tried" | Gone. In its place the search as a tree: the opening at the root, each idea under the step that made it, and under an idea the steps that started from it | The table drew one thin slice of the search and counted it as the whole, and had no place for a step that starts from an idea |
+| Exploration: choosing a step (`exploration-in-use.png`) | "+" in a place of the table | "Build a step of your own": 1 start from, 2 techniques in the order pressed, 3 domains, which appear only once Frame Collision is in the chain. Every place in the tree has "Start a step here" | A domain cannot be chosen without the collision that brings it in |
+| Exploration: what is untried | Pairings of a technique with a domain | The owner's domains against the owner's domains, from one start (a domain alone is set against the start itself); the starts used so far with the collisions tried from each; the techniques as a list by level | The one job of the old table that is kept |
+| Exploration: the four figures | Domains gone through, pairs met, techniques used, pairings not tried | How deep the furthest line went, how many ideas were a start, the collisions tried from the opening, the techniques used in a chain; and a line saying that none is a share of the whole | A share of a table made the search look nearly bounded |
+| Exploration and Ideas: the count | None | One strip on both pages: ideas found, kept after filtering, candidates, worked into a statement, in a text. Each opens its list | Hundreds down to a handful is the shape of the work |
+| Exploration: the question | A pair of domains not met; pairings of my choice; work down the table; a new domain; nothing | The one collision not tried from the opening; steps of my choice; go deeper (one step from each idea still to work on); a new domain; nothing | Going on from the ideas found is a choice of its own |
+| Ideas (`ideas.png`) | "To work on", "In a text", "Filed or closed"; each idea with its domain and technique | "Candidates to work on", "Candidates in a text", "Set aside"; each idea with the step that made it (start, chain, domains); an idea set aside can be brought back or be the start of a step | The owner's words; and in run 1 an idea that was set aside did start two steps |
+| One idea, a run, the first day, Domains, Exploration techniques, the key | "Technique with domain", "reframes and frame collisions first", "a pairing" | Each says the step; the key has "a step" and "a candidate" | The same words everywhere |
+| New: `exploration-many.png`, `ideas-many.png` | None | Two EXAMPLE pages at the size of hundreds (312 ideas; the figures are made up and the ideas named are real): the tree folded with what lies under a branch, "Where to start next", the candidates above a line that can be moved, the kept ideas below it, and the ideas set aside grouped by reason | To see whether the pages hold the size the search is meant to reach |
+
+**How the record is read (Claude's reading, marked with a dagger on the pages):** twelve of the fourteen ideas
+borrowed a picture from a domain; four name a frame collision and eight name only another technique. The pages
+show those eight as a frame collision chained with that technique, in italics with a dagger, and say that the
+log does not write it. The log is not changed.
+
+**Proposed with it, for the owner to change:** how the filter works at the size of hundreds (the card "How the
+filter works" on `ideas-many.png`). Claude sets an idea aside alone as each step ends, with one line of reason;
+nothing is deleted; a known technique is filed as a result; another model looks only at candidates; the owner
+can bring any idea back, set one aside, or move the line. The five reasons named there are Claude's.
+
+**Found while drawing:** (1) in the sixth version the ranked table of ideas was wider than its card, so its
+last two columns ("How far it got" and "Yours") were cut off (`v6/ideas.png`); a heading that could not wrap
+caused it, and it is mended. (2) Claude told the owner that every idea was recorded as starting from the
+opening. The run's log says three steps started from an idea already found; this is corrected in D29, and the
+tree draws it.
+
+**What Claude checked:** the builder writes all 33 pages with no broken link; the sketches' self-test passes
+in a browser on eight pages (76 checks). Nine checks are new: no domain is offered without a frame collision,
+a frame collision waits for a domain, two domains close the third, the step is said in the order pressed, a
+place in the tree becomes the start, a built step goes into the owner's choice and comes out again, and taking
+the frame collision out takes its domains out. Claude looked at reduced pictures of Exploration, Exploration
+in use, both example pages, Ideas, the techniques page, and the tops of one idea and of Domains.
+
+**Not tested:** no critic and not the owner has seen it. The drawn buttons ("Bring back", "Move the line",
+"Make it a candidate", the filters) do nothing. The example pages' figures are made up. Whether the filter's
+reasons are the right ones is untried: no run has made hundreds of ideas. The pictures of the pages whose
+words alone changed (a run, the first day, the key) were retaken and not looked at one by one.
 
 ## The sixth version: the opening's pages, after the second look (2026-12-31)
 

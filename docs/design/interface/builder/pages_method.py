@@ -6,7 +6,6 @@ import prose
 from data import (
     DOMAINS,
     ROOT,
-    SOURCES,
     STAGES,
     TRUST_WORDS,
     Records,
@@ -16,7 +15,7 @@ from data import (
     picture_name,
     plain,
 )
-from pages_opening import by_level, idea_mark, made_by, pair_words, reframing_word, search_counts, together
+from pages_exploration import idea_mark, technique_table
 from parts import (
     LOOKS,
     OPENING_STAGES,
@@ -39,6 +38,7 @@ from parts import (
     trust,
     who,
 )
+from search import collision_words, counts, steps_of, steps_with
 
 # What each step does, in plain words. Claude's wording of the two process pages; the step names are theirs.
 RUN_GLOSS = (
@@ -46,7 +46,7 @@ RUN_GLOSS = (
     "the ask, what it feeds, its children, and the whole thread",
     "one line for what is open, what is proved next to it, and why the proof stops there",
     "the domains are yours to give (your manual calls them frames); Claude does not choose them",
-    "exploration techniques from your manual, reframes and frame collisions first; every step is logged",
+    "steps from your manual: a frame collision brings a domain in, alone or chained with other techniques; an idea found can start the next step; every step is logged",
     "for each idea: is it known already, is it new against the board, can a small case test it",
     "a search in general terms; each paper is opened and read",
     "a script for each question, its results saved beside it",
@@ -143,46 +143,36 @@ def process(records: Records) -> str:
 
 
 def exploration_techniques(records: Records) -> str:
-    counts = search_counts(records)
-    rows = []
-    most: tuple[int, str] = (0, "")
-    for level, techniques in by_level(records).items():
-        unused = []
-        for code, name in techniques:
-            made = made_by(records, code)
-            if not made:
-                unused.append(name)
-                continue
-            most = max(most, (len(made), name))
-            with_ = " ".join(domain(key, "") for key in SOURCES if any(key in domain_keys(idea) for idea in made))
-            marks = "".join(idea_mark(records, idea) for idea in made)
-            rows.append(f'<tr><td class="op"><code>L{level}</code>{e(name)}{reframing_word(level)}</td><td class="num">{len(made)}</td><td>{with_}</td><td>{marks}</td></tr>')
-        if unused:
-            rows.append(f'<tr class="untried"><td colspan="4"><code>L{level}</code>not used yet: {e(", ".join(unused))}</td></tr>')
-    grid = (
-        '<table class="grid"><thead><tr><th>Exploration technique, by level of your manual</th><th class=num>Ideas</th>'
-        f'<th>With</th><th>Which, and how far each got</th></tr></thead><tbody>{"".join(rows)}</tbody></table>'
-    )
+    numbers = counts(records)
+    steps = steps_of(records)
+    most = max((len(steps_with(steps, code)), name) for code, name in records.operators)
+    chained = [step for step in steps if len(step.chain) > 1]
+    colliding = sum(1 for step in chained if step.collides)
     tiles = (
-        kpi(f"{counts['used']} of {counts['techniques']}", "techniques used so far", "on the one opening recorded in this form"),
-        kpi(f"{counts['reframing_used']} of {counts['reframing']}", "used on the reframing level", "level 3: the techniques that change the frame"),
-        kpi(str(most[0]), "ideas from the technique used most", most[1]),
-        kpi(str(counts["techniques"] - counts["used"]), "techniques not used yet", "listed under each level below"),
+        kpi(f"{numbers['used']} of {numbers['techniques']}", "techniques used in a chain so far", "on the one opening recorded in this form"),
+        kpi(
+            f"{len(chained)} of {numbers['steps']}",
+            "steps that chained two techniques or more",
+            f"a frame collision is in {colliding} of them; in {numbers['unwritten']} the log does not write it †",
+        ),
+        kpi(str(most[0]), "steps with the technique used most", most[1]),
+        kpi(str(numbers["techniques"] - numbers["used"]), "techniques not used yet", "listed under each level below"),
     )
     return (
         head(
             "Exploration techniques",
-            "The operators of your field manual: the moves that make ideas. Which have been used, with which domains, and what each gave. "
-            "The techniques of level 3 change the frame, and a domain is what they borrow from.",
+            "The operators of your field manual: the moves that make ideas. A step of the search chains one or more of them. "
+            "Frame Collision is the one that brings a domain in.",
             counted(),
         )
         + f'<div class="row c4 stretch">{"".join(tiles)}</div>'
         + flat(
             "The techniques, by level of your manual",
-            "the black tags are the domains a technique was used with",
-            grid,
+            "the steps each was in, what it was chained with, and the ideas those steps made",
+            technique_table(records),
             more='They are described in <a href="doc-conceptual-exploration-field-manual.html">your field manual</a>. '
-            'Where each was used on the opening: <a href="exploration.html">Exploration</a>.',
+            'Where each was used on the opening: <a href="exploration.html">Exploration</a>. '
+            "† A step that borrowed a picture from a domain without naming a frame collision is counted as one: Claude’s reading of your account of 31 Dec.",
         )
     )
 
@@ -198,7 +188,7 @@ def domain_card(records: Records, key: str) -> str:
     one = DOMAINS[key]
     mine = by_number([idea for idea in records.ideas if key in domain_keys(idea)])
     taken = [(picture_name(frame), idea) for idea in mine for frame in idea["frames"] if domain_key(frame) == key]
-    met = [DOMAINS[other].name.lower() for other in DOMAINS if other != key and together(records, key, other)]
+    met = [DOMAINS[other].name.lower() for other in DOMAINS if other != key and any({key, other} <= set(step.domains) for step in steps_of(records))]
     far = sum(1 for idea in mine if records.stage_of(idea) in STAGES[5:])
     pictures = "".join(f'<li>{e(name)} <span class="faint">→</span> {idea_mark(records, idea)}</li>' for name, idea in taken)
     words = e(one.owners_words) if one.owners_words != one.name.lower() else "one of your first three"
@@ -214,8 +204,8 @@ def domain_card(records: Records, key: str) -> str:
 
 
 def domains(records: Records) -> str:
-    counts = search_counts(records)
-    unmet = " · ".join(pair_words(pair) for pair in counts["unmet"])
+    numbers = counts(records)
+    untried = " · ".join(collision_words(combo) for combo in numbers["untried"])
     here = [f"{sum(1 for idea in records.ideas for frame in idea['frames'] if domain_key(frame) == key)} pictures" for key in DOMAINS]
     by_opening = table(
         ("Opening", *(domain(key) for key in DOMAINS)),
@@ -226,15 +216,19 @@ def domains(records: Records) -> str:
     )
     tiles = (
         kpi(str(len(DOMAINS)), "domains in your library", "machine learning, biology, aerodynamics"),
-        kpi(str(counts["pictures"]), "pictures borrowed so far", "on the one opening recorded in this form"),
-        kpi(f"{counts['pairs'] - len(counts['unmet'])} of {counts['pairs']}", "pairs set against each other", f"not met: {unmet}" if unmet else "every pair has met"),
-        kpi(f"{counts['pairings']} of {counts['techniques'] * len(DOMAINS)}", "pairings with a technique tried", "most of the search is still ahead"),
+        kpi(str(numbers["pictures"]), "pictures borrowed so far", "on the one opening recorded in this form"),
+        kpi(
+            f"{numbers['collisions'] - len(numbers['untried'])} of {numbers['collisions']}",
+            "collisions tried from the opening",
+            f"not tried: {untried}" if untried else "each domain alone and each pair",
+        ),
+        kpi(f"{len(numbers['starts'])} of {numbers['ideas']}", "ideas a step has started from", "from each, every collision can be tried again"),
     )
     return (
         head(
             "Domains",
-            "Your library of domains: the fields a picture is borrowed from. A domain is no technique of its own; "
-            "an exploration technique uses it, alone in a reframe or set against another in a frame collision.",
+            "Your library of domains: the fields a picture is borrowed from. A domain is no technique of its own. "
+            "It comes into the search through a frame collision: set against the starting point itself, or against another domain.",
             counted(),
         )
         + f'<div class="row c4 stretch">{"".join(tiles)}</div>'

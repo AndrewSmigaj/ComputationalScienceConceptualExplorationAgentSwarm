@@ -159,7 +159,7 @@
     answer.items = items;
     answer.own = own.value;
     if (items.length) {
-      /* Pressing a pairing takes the owner's own choice. Where that replaces another choice, the page says so. */
+      /* Pressing a step takes the owner's own choice. Where that replaces another choice, the page says so. */
       if (answer.choice && answer.choice !== own.value) answer.switched = answer.choice;
       answer.choice = own.value;
     } else if (answer.choice === own.value) {
@@ -180,7 +180,7 @@
       button.classList.toggle("on", on);
       button.textContent = on ? "✓ chosen" : "+";
     });
-    /* Beside the table the pairings are pressed in: what is chosen, and what that did to the answer above. */
+    /* Beside the place the steps are chosen in: what is chosen, and what that did to the answer above. */
     all("[data-own-status]").forEach(function (place) {
       var form = document.querySelector('form[data-ask="' + place.dataset.ownStatus + '"]');
       var answer = state.answers[place.dataset.ownStatus];
@@ -419,6 +419,7 @@
     showStands();
     all("[data-note]").forEach(showNotes);
     showAdds();
+    showBuilder();
     showRail();
   }
 
@@ -430,7 +431,7 @@
     say("EXAMPLE state: the answers and notes on this picture were filled in by the sketch");
   }
 
-  /* The page as it looks in use: every fold open, the first choice of each question taken, one pairing chosen
+  /* The page as it looks in use: every fold open, the first choice of each question taken, one step chosen
      where the page offers them, one note kept and one being written. */
   function inUse() {
     all("details").forEach(function (fold) { fold.open = true; });
@@ -441,11 +442,117 @@
     });
     var tries = all("[data-add]");
     if (tries.length) addFrom(tries[0]);
+    var box = builderOf();
+    if (box) {
+      /* One step built as an example: from the second idea, a frame collision of two domains, then one more technique. */
+      box.querySelector("[data-b-start]").selectedIndex = 2;
+      pressTech(box.querySelector("[data-b-collision]"));
+      pressTech(all("[data-b-tech]", box)[0]);
+      var lent = all("[data-b-domain]", box);
+      lent[1].classList.add("on");
+      lent[2].classList.add("on");
+      showBuilder();
+      addBuilt(box.querySelector("[data-b-add]"));
+    }
     var boxes = all("[data-note]");
     if (boxes.length > 2) state.notes.push({ where: boxes[2].dataset.note, text: "EXAMPLE note: say this in plainer words.", at: stamp() });
     show();
     if (boxes.length) openNote(boxes[Math.min(1, boxes.length - 1)]);
     say("EXAMPLE state: the sketch opened every fold, took the first choice, kept one note and began another");
+  }
+
+  /* A step built from its parts: a start, techniques in the order pressed and, once a frame collision is among
+     them, the domains it collides. A domain cannot be chosen without the collision that brings it in. */
+  function builderOf() {
+    return document.querySelector("[data-builder]");
+  }
+
+  function builtStep(box) {
+    var collision = box.dataset.collision;
+    var chain = all("[data-b-tech].on", box)
+      .sort(function (one, other) { return one.dataset.order - other.dataset.order; })
+      .map(function (chip) { return chip.dataset.bTech; });
+    var collides = chain.indexOf(collision) >= 0;
+    var domains = collides ? all("[data-b-domain].on", box).map(function (chip) { return chip.dataset.bDomain; }) : [];
+    var start = box.querySelector("[data-b-start]").value;
+    var said = chain.map(function (name) {
+      return name === collision && domains.length ? name + " (" + domains.join(" × ") + ")" : name;
+    });
+    return {
+      chain: chain,
+      collides: collides,
+      domains: domains,
+      ready: chain.length > 0 && (!collides || domains.length > 0),
+      words: "From " + start + ": " + said.join(", then "),
+      key: [start, chain.slice().sort().join("+"), domains.slice().sort().join("+")].join("|")
+    };
+  }
+
+  function showBuilder() {
+    var box = builderOf();
+    if (!box) return;
+    var step = builtStep(box);
+    box.querySelector("[data-b-domains]").hidden = !step.collides;
+    box.querySelector("[data-b-need]").hidden = step.collides;
+    if (!step.collides) all("[data-b-domain]", box).forEach(function (chip) { chip.classList.remove("on"); });
+    var lent = all("[data-b-domain].on", box).length;
+    all("[data-b-domain]", box).forEach(function (chip) { chip.disabled = lent >= 2 && !chip.classList.contains("on"); });
+    var line = box.querySelector("[data-b-line]");
+    line.textContent = "";
+    line.classList.toggle("none", !step.chain.length);
+    if (!step.chain.length) {
+      line.textContent = line.dataset.none;
+    } else {
+      line.appendChild(make("b", "", "This step: "));
+      line.appendChild(document.createTextNode(step.words));
+      var tried = JSON.parse(box.dataset.tried)[step.key];
+      if (step.collides && !step.domains.length) {
+        line.appendChild(make("span", "was", "Choose one or two domains under 3: a frame collision needs something to collide."));
+      } else if (tried) {
+        line.appendChild(make("span", "was", "Tried already: " + tried + ". It can be tried again, and another picture may give another idea."));
+      }
+    }
+    var answer = state.answers[box.dataset.builder];
+    var chosen = !!answer && !!answer.items && answer.items.indexOf(step.words) >= 0;
+    var add = box.querySelector("[data-b-add]");
+    add.disabled = !step.ready;
+    add.textContent = chosen ? "✓ Added. Take it out" : "Add this step";
+  }
+
+  function pressTech(chip) {
+    var box = chip.closest("[data-builder]");
+    if (chip.classList.toggle("on")) {
+      chip.dataset.order = all("[data-b-tech].on", box).length;
+    } else {
+      var gone = Number(chip.dataset.order);
+      delete chip.dataset.order;
+      all("[data-b-tech].on", box).forEach(function (other) {
+        if (Number(other.dataset.order) > gone) other.dataset.order = Number(other.dataset.order) - 1;
+      });
+    }
+    showBuilder();
+  }
+
+  function addBuilt(button) {
+    var box = button.closest("[data-builder]");
+    var form = document.querySelector('form[data-ask="' + box.dataset.builder + '"]');
+    var step = builtStep(box);
+    if (form && step.ready) toggleItem(form, step.words);
+  }
+
+  /* A place in the tree becomes the start of the step being built. A page without the builder leads to the one that has it. */
+  function startFrom(button) {
+    var box = builderOf();
+    if (!box) {
+      location.href = "exploration.html#build";
+      return;
+    }
+    box.querySelector("[data-b-start]").value = button.dataset.start;
+    showBuilder();
+    var card = box.closest(".card");
+    card.scrollIntoView({ block: "center" });
+    card.classList.add("flash");
+    setTimeout(function () { card.classList.remove("flash"); }, 1200);
   }
 
   function addFrom(button) {
@@ -477,12 +584,29 @@
         if (event.target.name === "note") keepAsk(form);
       });
     });
+    all("[data-b-start]").forEach(function (select) {
+      select.addEventListener("change", showBuilder);
+    });
     all("[data-filter]").forEach(function (input) {
       input.addEventListener("input", function () { filter(input); });
     });
     document.addEventListener("click", function (event) {
       var add = event.target.closest("[data-add]");
       if (add) addFrom(add);
+      var tech = event.target.closest("[data-b-tech]");
+      if (tech) pressTech(tech);
+      var lent = event.target.closest("[data-b-domain]");
+      if (lent && !lent.disabled) {
+        lent.classList.toggle("on");
+        showBuilder();
+      }
+      var built = event.target.closest("[data-b-add]");
+      if (built) addBuilt(built);
+      var from = event.target.closest("[data-start]");
+      if (from) {
+        event.preventDefault();
+        startFrom(from);
+      }
       var button = event.target.closest("[data-do]");
       if (!button) return;
       var what = button.dataset.do;

@@ -31,7 +31,7 @@ from data import (
 SKETCHED_IDEA = "R-6"
 SKETCHED_CLAIM = "S1"
 SKETCHED_DECISION = "D24"
-VERSION = 6
+VERSION = 7
 AS_OF = "31 Dec 2026"
 TRUST_CSS = {"checked": "checked", "partly checked": "partly", "by hand": "hand", "cited": "cited", "idea only": "idea"}
 OPENING_TITLE = "How slowly can a monotone formula shrink under random restrictions?"
@@ -563,11 +563,12 @@ def marks_key() -> str:
         ("An opening", "a question of the hub that we work on as our own"),
         ("A run", "one pass of exploration techniques over an opening, logged step by step"),
         ("A domain", "a field you lend to the search, such as aerodynamics; the domains are yours, and Claude adds none"),
-        ("An exploration technique", "one of the moves of your field manual that make ideas; a reframe and a frame collision are two of them"),
-        ("A picture", "what a technique borrows from a domain for one step, such as the boundary layer from aerodynamics"),
-        ("A pairing", "one exploration technique used with one domain"),
+        ("An exploration technique", "one of the moves of your field manual that make ideas; a frame collision is the one that brings a domain in"),
+        ("A picture", "what a frame collision takes from a domain for one step, such as the boundary layer from aerodynamics"),
+        ("A step", "one move of the search: where it starts (the opening, or an idea already found), a chain of one or more exploration techniques and, with a frame collision, the domains it collides"),
+        ("A candidate", "one of the few ideas kept after filtering and worked on; the others are set aside, each with its reason, and can be brought back"),
         ("A known technique", "a method from the literature or from our own work, filed in the library so that it can be looked up"),
-        ("An idea", "what a step of a run made; it has a stage, and no trust word"),
+        ("An idea", "what a step of a run made; it has a stage, and no trust word, and it can be the start of a later step"),
         ("A statement", "an idea worked out far enough to be checked: what is claimed, and its proof in numbered steps"),
         ("A check", "something a machine runs: a script whose output must come out as declared, or a Lean file that must compile"),
         ("Lean", "a proof checker: a proof written in it is checked by the machine, line by line"),

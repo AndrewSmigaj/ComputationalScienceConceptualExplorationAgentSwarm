@@ -511,3 +511,103 @@ table.docs td:nth-child(4) { width: 80px; color: var(--ink2); }
 .doc em { color: var(--ink2); }
 .doc table { margin: 4px 0 10px; }
 .doc td:first-child, .doc th:first-child { padding-left: 0; }
+
+/* ----- the search, by the owner's account of it (seventh version): the count that narrows, the tree of starting
+   points, a step built from its parts, and what is untried ----- */
+.funnel { display: flex; align-items: stretch; margin-bottom: 8px; border: 1px solid var(--line2); border-radius: 10px;
+  background: var(--surface); }
+.funnel a { flex: 1; padding: 12px 14px 12px 24px; color: var(--ink); position: relative; border-left: 1px solid var(--line); min-width: 0; }
+.funnel a:first-child { border-left: 0; padding-left: 18px; border-radius: 10px 0 0 10px; }
+.funnel a:last-child { border-radius: 0 10px 10px 0; }
+.funnel a:hover { background: var(--accent-soft); text-decoration: none; }
+.funnel a + a::before { content: "›"; position: absolute; left: -9px; top: 50%; margin-top: -11px; width: 17px; height: 22px;
+  font: 15px/20px var(--sans); text-align: center; background: var(--surface); color: var(--ink2); border: 1px solid var(--line2); border-radius: 8px; }
+.funnel b { display: block; font: 600 25px/1.1 var(--sans); letter-spacing: -.01em; }
+.funnel span { display: block; font-size: 13px; color: var(--ink2); margin-top: 3px; }
+.funnel small { display: block; font-size: 12px; color: var(--ink3); margin-top: 4px; }
+.under { margin: 0 2px 16px; }
+.row + .under { margin-top: -8px; }
+
+.searchtree { padding: 4px 18px 0; }
+.searchtree ul { margin-left: 24px; border-left: 1px solid var(--line2); }
+.searchtree ul > li { position: relative; padding-left: 16px; }
+.searchtree ul > li::before { content: ""; position: absolute; left: 0; top: 20px; width: 12px; border-top: 1px solid var(--line2); }
+.node { display: grid; grid-template-columns: 54px minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 4px 12px; align-items: center;
+  padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.node.root { font-size: 14px; }
+.stepno { font: 11px var(--mono); color: var(--ink3); white-space: nowrap; }
+.chain { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.tech { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border: 1px solid var(--line2); border-radius: 6px;
+  background: var(--surface); font-size: 12.5px; white-space: nowrap; }
+.tech.collide { background: var(--sunk); }
+.tech.unwritten { font-style: italic; color: var(--ink2); }
+.tech sup { font-size: 10px; line-height: 0; font-style: normal; margin-left: -4px; }
+.x { color: var(--ink3); }
+.then { font: normal 11px var(--sans); color: var(--ink3); }
+.made { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.arrow { font-style: normal; color: var(--ink3); }
+.nodeend { display: flex; align-items: center; gap: 10px; justify-content: flex-end; white-space: nowrap; }
+.began { font-size: 12px; color: var(--ink2); }
+.startbtn { font: 12px var(--sans); color: var(--ink2); background: var(--surface); border: 1px solid var(--line2); border-radius: 999px;
+  padding: 3px 9px; cursor: pointer; white-space: nowrap; }
+.startbtn:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.treekey { padding: 10px 18px 14px; }
+.cameby { line-height: 2.05; }
+.cameby .chain { display: inline; }
+.cameby .tech { vertical-align: middle; line-height: 1.5; }
+.cameby .then { margin: 0 5px; }
+details.branch > summary { list-style: none; cursor: pointer; display: block; }
+details.branch > summary::-webkit-details-marker { display: none; }
+details.branch > summary .stepno::before { content: "▸ "; color: var(--ink2); }
+details.branch[open] > summary .stepno::before { content: "▾ "; }
+.morehere { padding: 8px 0 8px 16px; font-size: 13px; display: flex; gap: 10px; align-items: center; }
+.tools.intree { padding: 10px 18px 0; margin-bottom: 4px; }
+
+.brow { display: grid; grid-template-columns: 24px 240px minmax(0, 1fr); gap: 4px 14px; padding: 12px 0; border-top: 1px solid var(--line); align-items: start; }
+.brow:first-child { border-top: 0; padding-top: 2px; }
+.bnum { width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff; font: 600 12px/22px var(--sans); text-align: center; }
+.brow select { font: 14px var(--sans); padding: 7px 10px; border: 1px solid var(--line2); border-radius: 7px; background: var(--surface);
+  color: var(--ink); min-width: 360px; }
+.techs .lvl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+.techs code { font: 11px var(--mono); color: var(--ink3); width: 20px; }
+.pickchip { font: 12.5px var(--sans); padding: 4px 9px; border: 1px solid var(--line2); border-radius: 999px; background: var(--surface);
+  color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.pickchip:hover { border-color: var(--accent); }
+.pickchip[data-b-collision] { border-color: var(--ink); font-weight: 600; }
+.pickchip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.pickchip.on[data-order]::before { content: attr(data-order); width: 16px; height: 16px; border-radius: 50%; background: var(--accent);
+  color: #fff; font: 600 10.5px/16px var(--sans); text-align: center; }
+.pickchip:disabled { color: var(--ink3); background: var(--sunk); cursor: default; border-color: var(--line); }
+.bneed { padding: 10px 0 10px 38px; border-top: 1px solid var(--line); }
+.bfoot { display: flex; align-items: center; gap: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.bline { flex: 1; font-size: 14px; }
+.bline.none { color: var(--ink3); }
+.bline .was { display: block; font-size: 12.5px; color: var(--ink2); margin-top: 3px; }
+button.btn { cursor: pointer; }
+button.btn:disabled { color: var(--ink3); background: var(--sunk); border-color: var(--line); cursor: default; }
+.card.flash { box-shadow: 0 0 0 3px var(--accent-line); transition: box-shadow .2s; }
+.choosing > .ownstatus { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; }
+.choosing > .ownstatus.has { border-color: var(--accent-line); }
+
+.grid.collisions th.l { width: 24%; }
+.grid.collisions td.blank { background: #fbfaf7; }
+.celllabel { display: block; font-size: 11.5px; color: var(--ink3); margin-bottom: 4px; }
+.collisions .try { color: var(--accent); border-color: var(--accent-line); font-size: 12.5px; padding: 5px 10px; }
+.collisions .try:not(.on)::after { content: " try this"; }
+.collisions .try:not(.on):hover::after { content: " try this"; }
+table.starts { border-top: 1px solid var(--line2); }
+table.starts td:first-child { width: 30%; } table.starts td:nth-child(3) { width: 14%; } table.starts td:last-child { width: 150px; text-align: right; }
+
+.theline { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 9px 18px; border-top: 2px solid var(--ink);
+  background: var(--sunk); font-size: 13px; border-radius: 0 0 10px 10px; }
+.theline > span:first-of-type { flex: 1; color: var(--ink2); }
+.pager { padding: 10px 18px 12px; display: flex; gap: 10px; align-items: center; }
+.reasons details.reason { border-top: 1px solid var(--line); }
+.reasons details.reason > summary { padding: 11px 46px 11px 18px; }
+.reasons details.reason > summary::after { right: 18px; top: 11px; }
+.reasons details.reason[open] > summary { margin-bottom: 0; }
+.reasons .h { font-size: 14px; }
+table.ranked td .cameby, td .cameby { font-size: 12.5px; }
+/* a long heading may wrap: on one line it pushed the ranked table past its card and cut the last two columns off
+   (found in the sixth version while drawing the seventh) */
+table.ranked th { white-space: normal; vertical-align: bottom; }

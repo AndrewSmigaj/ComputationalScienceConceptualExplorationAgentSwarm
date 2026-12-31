@@ -536,18 +536,23 @@ What follows from it (Claude's working-out, which carries no authority of the ow
   with two (a frame collision)" was Claude's, and by this decision it is wrong. A step is a starting point
   (the opening, or an idea already found), a chain of one or more techniques and, where the chain has a
   frame collision, the domains that are collided.
-- What the record of the opening `475edf736ec8` shows today: 14 ideas, every one recorded as starting from
-  the opening (the record has no place for an idea as a starting point). Twelve took a picture from a
-  domain; four of those name a frame collision and eight name only another technique. By this decision
-  those eight are a frame collision combined with that technique, with the collision not written down
-  (Claude's reading of the record; the log is not rewritten).
-- Proposed in words, not drawn and not built: the Exploration page as the count from ideas found down to
+- What the records of the opening `475edf736ec8` show today: 14 ideas from 14 steps. The run's log says
+  where each step started: eleven from the opening and three from an idea already found (the idea made in
+  step 2 was the start of steps 3 and 5, and the idea of step 3 the start of step 4), so the search went
+  three deep once. The record of ideas has no place for this, and the Exploration page did not draw it.
+  (Corrected 2026-12-31, 14:12: Claude first wrote here, and told the owner, that every idea was recorded
+  as starting from the opening. That was wrong; Claude had read the record of ideas and not the log.)
+  Twelve ideas took a picture from a domain; four of those name a frame collision and eight name only
+  another technique. By this decision those eight are a frame collision combined with that technique, with
+  the collision not written down (Claude's reading of the record; the log is not rewritten).
+- Proposed in words at first, then drawn the same day as the seventh version of the two pages (go-ahead
+  of 14:11); not built: the Exploration page as the count from ideas found down to
   candidates, the search as a tree of starting points, "what is tried next" as a starting point with its
   techniques and, for a frame collision, its domains, and what is untried as domains against domains and as
   lists; the Ideas page made for hundreds, with the filter as a stage that is seen and that gives its reason
   for each idea it sets aside.
-- The draft plan's steps 7 and 8, and its first choice as far as it covers Exploration and Ideas, wait on
-  this. Its steps 0 to 6 do not use the table.
+- The draft plan's steps 7 and 8, and its first choice as far as it covers Exploration and Ideas, were
+  changed to match once the pages were drawn. Its steps 0 to 6 do not use the table.
 - D8 stands: the domains are the owner's. Claude adds none.
 
 ## One-time go-aheads
@@ -578,6 +583,7 @@ A yes for one action. It does not carry over to the next one.
 | 2026-12-31, 11:38 | Claude draws a fifth version of the opening's pages from that critic's points. The owner said yes and left the choices on it to Claude: whatever Claude judges gives the best experience for the person using it. Claude's working-out: the critic's points are a starting list and no order to follow, so a point is taken, changed or left by Claude's own judgment, and Claude's own points go in as well; every change is still "changed (waiting for a decision)" and is shown before and after, since the owner looks at the result. | Any agent or critic (a further look included); a question to another model through the suite's door; building any screen; a plan to build. | Used: the fifth version is drawn and pushed (2026-12-31, 12:19). No critic has seen it. |
 | 2026-12-31, 12:31 | One fresh critic agent looks at the fifth version of the opening's pages, with the same tasks as the first look, so that the two can be set side by side. The owner said yes to Claude's question. Claude's working-out: as Opus 5.5 (a review of a design wants a strong model by the owner's standing rule); the brief is the first look's with four changes the changed pages made necessary (`docs/testing/critics/interface-sketches.md`, "A second look at the opening"); Claude's estimate before starting is about 220,000 to 280,000 tokens, an estimate and no limit of the owner's (D22). | A second agent or a further look; a question to another model through the suite's door; drawing a further version from its points; building any screen; a plan to build. | Used: one critic as Opus 5.5, 12:35 to 12:47, 266,545 tokens (Claude's estimate was 220,000 to 280,000). Understanding 6, use 7, worth 7 of 10 over 222 parts, where the first look had 5, 6 and 7; all six things were done. Claude answered each point; none is drawn. |
 | 2026-12-31, 13:10 | Claude draws a sixth version of the opening's pages from the second look's points, and then writes the plan to build the first pages, for the owner's approval. The owner said yes to Claude's question, which recommended exactly this with no further critic on still pictures. Claude's working-out: the points Claude answered "taken" are drawn, and the choices within them are Claude's as with the fifth version; every change is still "changed (waiting for a decision)" and is shown before and after; the plan is a draft until the owner approves it. | Any agent or critic (a further look included); a question to another model through the suite's door; building any screen before the plan is approved. | Done 2026-12-31, 13:48: the sixth version is drawn (13:41, commit ff2bd22) and the draft plan is `docs/plans/interface-1.md`. No agent, no question to another model, nothing built. The plan waits for the owner's approval. |
+| 2026-12-31, 14:11 | Claude draws the Exploration and Ideas pages again by D29 (a step as a starting point, a chain of techniques and, for a frame collision, its domains; the search as a tree; the count from ideas found down to candidates; what is untried as domains against domains and as lists; the Ideas page made for hundreds, with the filter as a stage that is seen), and then changes the draft plan's two steps for those pages to match. The owner said yes to Claude's question, which described exactly this. Claude's working-out: the choices within it are Claude's as with the fifth and sixth versions; every change is "changed (waiting for a decision)" and is shown before and after; the plan stays a draft until the owner approves it. | Any agent or critic; a question to another model through the suite's door; building any screen; approving the plan; a new domain (D8). | Done 2026-12-31, 14:36: the two pages are drawn as the seventh version, with two example pages at the size of hundreds, and the plan's steps 7 and 8 are changed to match. No agent, no question to another model, nothing built. The plan waits for the owner's approval. |
 
 ## Waiting for the owner
 
@@ -598,11 +604,12 @@ A yes for one action. It does not carry over to the next one.
   (2026-12-31, 13:10): the sixth version is drawn (13:41; no critic and not the owner has seen it) and the
   draft plan is `docs/plans/interface-1.md`. Before answering on the plan the owner raised the Exploration
   page (D29, 2026-12-31, 14:04) and asked for Claude's view; Claude's view is that its table of techniques
-  against domains goes, and its proposal is given in words. What the owner is still to say: whether Claude
-  draws Exploration and Ideas again by D29 and changes the plan's steps 7 and 8 to match; and whether they
-  approve the plan, with its five choices (the sixth version as what is built; the opening's pages and For
-  you first; what a press on a page counts for; their own words kept outside the repository; one fresh
-  critic on the built pages). Nothing is built. The sketches to open are in
+  against domains goes. The owner said yes to drawing Exploration and Ideas again (14:11); they are drawn
+  as the seventh version (14:36; no critic and not the owner has seen it), and the plan's steps 7 and 8 are
+  changed to match. What the owner is still to say: whether they approve the plan, with its five choices (the
+  sketches as what is built; the opening's pages and For you first; what a press on a page counts for; their
+  own words kept outside the repository; one fresh critic on the built pages). Nothing is built. The sketches
+  to open are in
   `docs/design/interface/sketches/` (start at `for-you.html`); the design is written down
   (`docs/design/interface.md`), and so are both rounds (`docs/testing/critics/interface-sketches.md`).
 - How ideas are stored, how a later question gets its yes, and the suite's name: three things left open from

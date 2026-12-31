@@ -2,31 +2,17 @@
 
 from __future__ import annotations
 
-from itertools import combinations
-
 from data import (
-    DEAD_END,
-    DOMAINS,
-    EARLIER,
     NAMES,
     POINT_KINDS,
-    REFRAMING_LEVEL,
-    SOURCES,
-    STAGES,
     TRUST_WORDS,
     Records,
     Row,
-    by_number,
-    domain_key,
-    domain_keys,
-    level_of,
     model_of,
     no_ids,
-    operator_names,
-    picture,
     plain,
-    technique_codes,
 )
+from pages_exploration import NEXT_STEP
 from pages_texts import THE_YES, points_table, stood
 from parts import (
     ON_SEND,
@@ -36,7 +22,6 @@ from parts import (
     YES_ASK,
     act,
     acts,
-    ask_card,
     banner,
     brief,
     can,
@@ -45,7 +30,6 @@ from parts import (
     chip,
     claim_ref,
     counted,
-    domain,
     done,
     e,
     example,
@@ -70,7 +54,6 @@ from parts import (
     table,
     trust,
     trust_bar,
-    untried,
     waits,
     when,
     who,
@@ -78,8 +61,6 @@ from parts import (
 )
 
 EVIDENCE_KINDS = {"lean": "Lean", "script": "a script", "by hand": "by hand", "literature": "an opened source"}
-# The page's one standing question, and the choice in it that the owner fills from the table of pairings.
-NEXT_STEP = "explore-next"
 
 
 def part_of(review: Row) -> str:
@@ -204,7 +185,7 @@ def summary(records: Records) -> str:
     )
     fresh = "all up to date" if records.up_to_date() else "some are out of date"
     tiles = (
-        kpi(str(len(records.ideas)), "ideas from run 1", f"{len(work)} to work on · {len(in_text)} in the text · {len(closed)} filed or closed", "ideas.html"),
+        kpi(str(len(records.ideas)), "ideas from run 1", f"{len(work)} to work on · {len(in_text)} in the text · {len(closed)} set aside", "ideas.html"),
         kpi(str(len(records.claims)), "statements", href="statements.html", under=f'<div class="tilebar">{trust_bar(records, "")}</div>'),
         kpi(f"{passing} of {len(records.checks)}", "checks pass, on Evidence", f"{fresh} · {lean} in Lean, {len(records.checks) - lean} by script", "checks.html"),
         kpi(
@@ -259,221 +240,6 @@ def summary(records: Records) -> str:
         + question
         + requests_card(title="Your requests on this opening")
         + "</div>"
-    )
-
-
-# ---------- exploration ----------
-
-
-def idea_mark(records: Records, idea: Row) -> str:
-    """An idea inside a grid: its number and name, and how far it got."""
-    return f'<span class="imark">{idea_ref(idea["id"])} <span class="faint">· {e(records.stage_of(idea))}</span></span>'
-
-
-def by_level(records: Records) -> dict[str, list[tuple[str, str]]]:
-    """The manual's exploration techniques, as (code, name), under the level each stands on."""
-    levels: dict[str, list[tuple[str, str]]] = {}
-    for code, name in records.operators:
-        levels.setdefault(level_of(code), []).append((code, name))
-    return levels
-
-
-def made_by(records: Records, code: str) -> list[Row]:
-    return by_number([idea for idea in records.ideas if code in technique_codes(idea)])
-
-
-def reframing_word(level: str) -> str:
-    return ' <span class="faint small">reframing</span>' if level == REFRAMING_LEVEL else ""
-
-
-def try_button(technique: str, key: str) -> str:
-    """A pairing that has not been tried, as something to press: it goes into the page's question as a pairing of the owner's choice."""
-    item = f"{technique} with {DOMAINS[key].name}"
-    return f'<button type="button" class="try" data-add="{NEXT_STEP}" data-item="{e(item)}" title="Try {e(item)}">+</button>'
-
-
-def technique_grid(records: Records) -> str:
-    """Every exploration technique of the manual against every domain: the ideas made where the two met, and each pairing not tried as something to choose."""
-    rows = []
-    for level, techniques in by_level(records).items():
-        more = ": the techniques that change the frame" if level == REFRAMING_LEVEL else ""
-        rows.append(f'<tr class="level"><td colspan="{len(SOURCES) + 1}">Level {level} of your manual{more}</td></tr>')
-        for code, name in techniques:
-            used = made_by(records, code)
-            cells = ""
-            for key in SOURCES:
-                here = "".join(f"<div>{idea_ref(idea['id'])}</div>" for idea in used if key in domain_keys(idea))
-                cells += f'<td class="cell">{here or (try_button(name, key) if key in DOMAINS else "")}</td>'
-            rows.append(f'<tr class="{"" if used else "unused"}"><td class="op">{e(name)}</td>{cells}</tr>')
-
-    def total(key: str) -> str:
-        mine = [idea for idea in records.ideas if key in domain_keys(idea)]
-        far = sum(1 for idea in mine if records.stage_of(idea) in STAGES[5:])
-        dead = sum(1 for idea in mine if records.stage_of(idea) == DEAD_END)
-        return f'<td class="cell"><b>{len(mine)} ideas</b><span class="sub">{far} reached a text' + (f", {dead} a dead end" if dead else "") + "</span></td>"
-
-    def heading(key: str) -> str:
-        apart = '<span class="sub">no domain: what our first opening lent to this one</span>' if key == EARLIER.key else ""
-        return f'<th class="l">{domain(key)}{apart}</th>'
-
-    headings = "<th>Exploration technique</th>" + "".join(heading(key) for key in SOURCES)
-    foot = (
-        '<tfoot><tr><td><b>Each column so far</b><span class="sub">an idea that borrowed from two places counts in both</span></td>'
-        + "".join(total(key) for key in SOURCES)
-        + "</tr></tfoot>"
-    )
-    return f'<table class="grid"><thead><tr>{headings}</tr></thead><tbody>{"".join(rows)}</tbody>{foot}</table>'
-
-
-def together(records: Records, left: str, right: str) -> list[Row]:
-    """The ideas whose pictures came from just these domains: one domain alone when both are the same, else the two together."""
-    return by_number([idea for idea in records.ideas if {key for key in domain_keys(idea) if key in DOMAINS} == {left, right}])
-
-
-def search_counts(records: Records) -> Row:
-    """How much of the search on this opening has been gone through. Every figure is counted from the ideas' own record."""
-    used = {code for idea in records.ideas for code in technique_codes(idea)}
-    reframing = [code for code, _ in records.operators if level_of(code) == REFRAMING_LEVEL]
-    pairs = list(combinations(DOMAINS, 2))
-    return {
-        "techniques": len(records.operators),
-        "used": len(used),
-        "reframing": len(reframing),
-        "reframing_used": sum(1 for code in reframing if code in used),
-        "gone": sum(1 for key in DOMAINS if any(key in domain_keys(idea) for idea in records.ideas)),
-        "pictures": sum(1 for idea in records.ideas for frame in idea["frames"] if domain_key(frame) in DOMAINS),
-        "pairs": len(pairs),
-        "unmet": [pair for pair in pairs if not together(records, *pair)],
-        "pairings": len({(code, key) for idea in records.ideas for code in technique_codes(idea) for key in domain_keys(idea) if key in DOMAINS}),
-    }
-
-
-def pair_words(pair: tuple[str, str]) -> str:
-    left, right = pair
-    return f"{DOMAINS[left].name.lower()} × {DOMAINS[right].name.lower()}"
-
-
-def borrowed(idea: Row) -> str:
-    """An idea in a list of where ideas came from: its name, the picture it borrowed, and the technique that took it."""
-    frames = idea["frames"]
-    pictures = " · ".join((domain(domain_key(frame), "") + " " if len(frames) > 1 else "") + e(picture(frame)) for frame in frames)
-    return f'<li>{idea_ref(idea["id"])}<span class="sub">The picture borrowed: {pictures}</span><span class="sub">Taken by {e(operator_names(idea))}</span></li>'
-
-
-def by_domain(records: Records) -> str:
-    """Where the ideas came from: each domain alone, each pair of domains set against each other, and our own earlier work."""
-    groups = [(f"{domain(key)} alone", together(records, key, key), "not used alone yet") for key in DOMAINS]
-    groups += [(f"{domain(left)} against {domain(right)}", together(records, left, right), "these two have not met yet") for left, right in combinations(DOMAINS, 2)]
-    groups.append((f'{domain(EARLIER.key)} <span class="faint small">not a domain</span>', by_number([idea for idea in records.ideas if not set(domain_keys(idea)) & set(DOMAINS)]), "nothing"))
-    out = ""
-    for title, ideas, empty in groups:
-        body = "".join(borrowed(idea) for idea in ideas) or f"<li>{untried(empty)}</li>"
-        size = f"{len(ideas)} idea{'s' if len(ideas) != 1 else ''}" if ideas else ""
-        out += f'<li><div class="spread"><span class="grouphead">{title}</span><span class="small dim">{size}</span></div><ul class="list small">{body}</ul></li>'
-    return f'<ul class="groups">{out}</ul>'
-
-
-def next_step(records: Records) -> Row:
-    """The page's one standing question, as a card the owner answers where the work is."""
-    counts = search_counts(records)
-    never = counts["techniques"] - counts["used"]
-    untried = counts["techniques"] * len(DOMAINS) - counts["pairings"]
-    options = []
-    if counts["unmet"]:
-        options.append(
-            {
-                "label": "Set " + pair_words(counts["unmet"][0]).replace(" × ", " against "),
-                "cost": "1 step",
-                "effect": f"A frame collision of the one pair of your domains that has not met here. It becomes step {len(records.run_steps) + 1} of run 1 and is written into the log below. No other model is asked.",
-                "pick": True,
-            }
-        )
-    options += [
-        {
-            "label": "Pairings of my choice",
-            "cost": "1 step for each pairing",
-            "effect": "One exploration technique with one domain, as many as you like: press + on any empty place in the table below. What you chose is listed here and above the table.",
-            "own": True,
-        },
-        {
-            "label": "Go through what is untried, in order",
-            "cost": f"up to {untried} steps",
-            "effect": f"Claude works down the table below: each domain with the reframing techniques it has not met, then the {never} techniques that no step has used yet. "
-            "One step at a time, each written into the log; you can stop after any step.",
-        },
-        {
-            "label": "A new domain first",
-            "cost": f"{counts['reframing']} steps to begin with",
-            "effect": "Name it in the note. It joins your library, and the reframing techniques are tried with it on this opening before anything else.",
-        },
-        {"label": "Nothing for now", "cost": "no steps", "effect": "The opening rests and the work stays on the suite, as you decided on 29 Dec.", "pick": not counts["unmet"]},
-    ]
-    return {
-        "id": NEXT_STEP,
-        "topic": "This opening",
-        "question": "What is tried next on this opening?",
-        "about": f"The search here has gone through {counts['gone']} of your {len(DOMAINS)} domains and used {counts['used']} of the manual's {counts['techniques']} exploration techniques. "
-        f"Nothing runs until you choose. A step is one technique with one domain, written into the log: run 1 took {len(records.run_steps)} of them in one day. "
-        "Its log holds no time for a single step, so each choice gives its cost in steps.",
-        "options": options,
-        "why": "It is the one pair that has not met, and it costs one step." if counts["unmet"] else "Every pair has met; what is next is yours to say.",
-        "more": [["D13", ""], ["D28", ""]],
-    }
-
-
-def exploration(records: Records) -> str:
-    counts = search_counts(records)
-    unmet = " · ".join(pair_words(pair) for pair in counts["unmet"])
-    all_pairings = counts["techniques"] * len(DOMAINS)
-    steps = table(
-        ("Step", "Technique and domain, what went in, what came out", "Made"),
-        (
-            (f'<span id="step-{step["n"]}">{step["n"]}</span>', with_refs(plain(step["text"])), "".join(f"<div>{idea_ref(idea)}</div>" for idea in step["ideas"]))
-            for step in records.run_steps
-        ),
-        css="runlog",
-    )
-    tiles = (
-        kpi(f"{counts['gone']} of {len(DOMAINS)}", "domains of your library gone through", ", ".join(one.name.lower() for one in DOMAINS.values())),
-        kpi(f"{counts['pairs'] - len(counts['unmet'])} of {counts['pairs']}", "pairs of domains set against each other", f"not met: {unmet}" if unmet else "every pair has met"),
-        kpi(f"{counts['used']} of {counts['techniques']}", "exploration techniques used", f"{counts['reframing_used']} of the {counts['reframing']} that change the frame"),
-        kpi(
-            f"{all_pairings - counts['pairings']} of {all_pairings}",
-            "pairings of a technique with a domain not tried yet",
-            f"{counts['pairings']} tried; a tried one can be tried again with another picture",
-        ),
-    )
-    return (
-        head(
-            "Exploration",
-            "How far the search on this opening has gone: the domains gone through, the pairs of domains that met, "
-            "the exploration techniques used, and what is untried.",
-            counted(),
-            asks=f'what is tried next, in <a href="#ask-{NEXT_STEP}">the question below</a>. Nobody is asking now, and nothing runs until you choose.',
-        )
-        + '<div class="tools"><span class="field sel" style="min-width:210px">Run 1 · 29 Dec</span>'
-        f'<span class="dim small">{len(records.run_steps)} steps · {len(records.ideas)} ideas · no other model took part</span>'
-        '<span class="grow"></span><a class="small" href="run.html">How a run looks while it is going</a></div>'
-        f'<div class="row c4 stretch">{"".join(tiles)}</div>'
-        + ask_card(next_step(records), {}, folded=False, mark="yours to choose, any time")
-        + '<div class="gap"></div>'
-        + flat(
-            "Every exploration technique with every domain",
-            f"{counts['pairings']} of {all_pairings} pairings tried; an empty place is a pairing not tried",
-            f'<p class="ownstatus" data-own-status="{NEXT_STEP}" data-none="Press + on an empty place to choose that pairing. It goes into the question above, under “Pairings of my choice”."></p>'
-            + technique_grid(records),
-            anchor="pairings",
-        )
-        + '<div class="gap"></div>'
-        + flat_fold(
-            "Where the ideas came from",
-            "each domain alone, then each pair of domains, with the picture each idea borrowed",
-            by_domain(records),
-            more='A domain lends a picture to an exploration technique. Your library: <a href="domains.html">Domains</a> · '
-            '<a href="exploration-techniques.html">Exploration techniques</a>',
-        )
-        + '<div class="gap"></div>'
-        + flat_fold("Run 1, step by step", f"{len(records.run_steps)} steps, from the opening's log", steps, anchor="log")
     )
 
 
