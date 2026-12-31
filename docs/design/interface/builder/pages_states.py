@@ -4,11 +4,14 @@ from __future__ import annotations
 
 from itertools import combinations
 
-from data import DOMAINS, SOURCES, Records, domain_keys, no_ids, operator_names, plain, source
+from data import DOMAINS, NAMES, SOURCES, Records, domain_keys, operator_names, plain, source
 from pages_home import MODELS, YES_WORDS
 from pages_hub import can_take, question_of
 from parts import (
+    ASKS_WHY,
+    AT_ONCE,
     NEW_QUESTION,
+    ON_SEND,
     OPENING_STAGES,
     act,
     acts,
@@ -29,8 +32,10 @@ from parts import (
     head,
     hub_box,
     idea_ref,
+    in_hand,
     marks_key,
     note_act,
+    reading,
     requests_card,
     stage,
     stepper,
@@ -61,7 +66,7 @@ def nothing_yet(title: str, text: str) -> str:
 FIRST_DAY = (
     ("done mine", "Chosen", "You picked the question and named your domains", "done when you handed it over", "you"),
     ("now", "Read", "The question itself is read", "in hand; from the board saved on 28 Dec", "claude"),
-    ("hold", "Read", "Its thread, and what its lead declined", "waits: the hub is switched off", "hub"),
+    ("hold", "Read", "Its thread: what others wrote under it, and which answers the account that leads it has already turned down", "waits: the hub is switched off", "hub"),
     ("", "Read", "One line for what is open, and what is proved next to it", "next; from the question alone", "claude"),
     ("", "Explored", "Exploration techniques with your domains, reframes and frame collisions first", "then; every step is written into the log", "claude"),
 )
@@ -78,7 +83,7 @@ def opening_new(records: Records) -> str:
         for state, stage_name, what, more, whose in FIRST_DAY
     )
     touching = "".join(
-        f'<li>{idea_ref(name, bare=True)} <b>{e(records.idea(name)["title"])}</b> {stage(records.stage_of(records.idea(name)))}</li>' for name in ("R-11", "R-13")
+        f'<li>{idea_ref(name)} {stage(records.stage_of(records.idea(name)))}<span class="sub">{reading(why, "")}</span></li>' for name, why in records.readings["touches"].items()
     )
     chosen = (
         '<dl class="kv small" style="grid-template-columns:110px 1fr">'
@@ -97,34 +102,46 @@ def opening_new(records: Records) -> str:
         + card(
             "What Claude is doing now",
             "<p><b>Stage 2 of 8: Read.</b> The question itself is read, from the board saved on 28 Dec. "
-            "Its thread, and what its lead declined, cannot be read: the hub is switched off.</p>"
+            "Its thread cannot be read: the hub is switched off. The thread is what others wrote under the question, and it would say "
+            "which answers the account that leads the question has already turned down.</p>"
             "<p>Claude does not wait for the hub. It goes on with what needs none of it: one line for what is open, then the exploration techniques "
-            f'with your domains. Everything made before the thread is read carries the mark {waits("thread not read")} and is looked at again when the hub is back.</p>'
+            f'with your domains. Every idea and statement made before the thread is read carries the mark {waits("thread not read")}. '
+            "When the hub is back Claude reads the thread, goes through each marked thing once, and takes the mark off or says what the thread changes.</p>"
             f'<h3>Inside the first three stages</h3><ol class="vsteps">{steps}</ol>',
         )
         + card(
             "The question, as the hub put it",
-            hub_box(row["ask"])
-            + f'<p class="small dim" style="margin-top:8px">{e(can_take(row))} · nobody holds it · {row["dead_ends"]} dead ends recorded</p>'
+            f'<p style="margin-bottom:8px">{reading(records.readings["hub"][NEW_QUESTION])}</p>'
+            + hub_box(row["ask"])
+            + f'<p class="small dim" style="margin-top:8px">On the hub: {e(can_take(row))} · no account has taken it · {row["dead_ends"]} dead ends recorded under it</p>'
             '<p class="small dim">A tier is the hub\'s rank of an account. It matters only for taking a question on the hub, and we take none: we work on it as our own.</p>',
         )
         + "</div><div class=\"stack\">"
-        + requests_card((("picked up", "Start an opening on this question", "31 Dec, 10:12", "Claude began reading. The opening is in the side bar and on Today."),), "Your requests on this opening")
+        + requests_card((("picked up", "Start an opening on this question", "31 Dec, 10:12", "Claude began reading. The opening is in the side bar and on Today."),), "Your requests on this opening", explain=False)
         + card("What you chose when you handed it over", chosen)
         + can(
             "Change your mind",
             acts(
-                act("Change the domains", "Before the stage “Explored” starts, the run uses the new set. After that it is a steer: it changes the steps still to come."),
-                act("Stop this opening", "It is closed with your reason and kept. Nothing was taken or posted, so nothing has to be undone on the hub."),
+                act(
+                    "Change the domains",
+                    "Before the stage “Explored” starts, the run uses the new set. After that it is a steer: it changes the steps still to come.",
+                    then="After the press: your library of domains opens with the three ticked; tick or untick, then “Use these”. " + ON_SEND,
+                ),
+                act(
+                    "Stop this opening",
+                    "It is closed with your reason and kept. Nothing was taken or posted, so nothing has to be undone on the hub.",
+                    then=ASKS_WHY + " " + AT_ONCE,
+                ),
             ),
         )
-        + card("What we already hold that touches it", f'<ul class="list small">{touching}</ul>', "from the monotone-formula opening")
+        + card("What we already hold that touches it", f'<ul class="list small">{touching}</ul>', "from the monotone-formula opening; why each touches it is Claude’s reading")
         + "</div></div>"
-        '<div class="row c4 stretch">'
+        '<div class="row c5 stretch">'
         + nothing_yet("Ideas · 0", 'None yet. An idea appears here as the run makes it, with the step that made it. <a href="run.html">A run part-way</a>')
         + nothing_yet("Statements · 0", "None yet. A statement is written when an idea is worked out far enough to be checked.")
         + nothing_yet("Evidence · 0", "No checks and no sources yet. The first small exact cases come in the stage “Checked”.")
         + nothing_yet("Feedback · 0", "Nothing yet. No other model is asked in the first run.")
+        + nothing_yet("Text · 0", "None yet. A text is written once statements are checked and looked at, and it goes only with your yes.")
         + "</div>"
     )
 
@@ -135,16 +152,16 @@ def opening_new(records: Records) -> str:
 def run_partway(records: Records) -> str:
     steps = [step for step in records.run_steps if step["n"] <= REPLAY_UPTO]
     made = [records.idea(name) for step in steps for name in step["ideas"]]
-    in_hand = next(step for step in records.run_steps if step["n"] == REPLAY_UPTO + 1)
-    trying = plain(in_hand["text"]).split(" In:")[0].rstrip(".")
+    current = next(step for step in records.run_steps if step["n"] == REPLAY_UPTO + 1)
+    trying = plain(current["text"]).split(" In:")[0].rstrip(".")
     log = table(
         ("Step", "Technique and domain, what went in, what came out", "Made"),
         [(str(step["n"]), with_refs(plain(step["text"])), "".join(f"<div>{idea_ref(name)}</div>" for name in step["ideas"])) for step in steps]
         + [
             (
-                str(in_hand["n"]),
+                str(current["n"]),
                 f'<b>In hand: {e(trying)}.</b> <span class="dim">What went in and what came out are written when the step ends, not before.</span>',
-                waits("going"),
+                in_hand(),
             )
         ],
         css="runlog",
@@ -160,7 +177,7 @@ def run_partway(records: Records) -> str:
         ),
     )
     so_far = "".join(
-        f'<li>{idea_ref(idea["id"], bare=True)} <b>{e(idea["title"])}</b><span class="sub">{domains_of(idea, names=True)} · by {e(operator_names(idea))}</span></li>' for idea in made
+        f'<li>{idea_ref(idea["id"])}<span class="sub">{domains_of(idea, names=True)} · by {e(operator_names(idea))}</span></li>' for idea in made
     )
     by_domain = " · ".join(f"{source(key).name}: {sum(1 for idea in made if key in domain_keys(idea))}" for key in SOURCES if any(key in domain_keys(idea) for idea in made))
     twice = [idea for idea in made if len(set(domain_keys(idea))) > 1]
@@ -170,19 +187,19 @@ def run_partway(records: Records) -> str:
     return (
         banner("Replay", f"Run 1 as it stood after step {REPLAY_UPTO}, on 29 Dec. The steps and the ideas are real, read from the log; the controls are drawn. "
                "How far each idea had got at that moment is not recorded, so no stage is drawn.")
-        + head("Exploration", "A run that is going. Each step is written into the log when it ends; the ideas appear as they are made.")
+        + head("Run 1, going", "Each step is written into the log when it ends; the ideas appear as they are made. A run has no list of steps to come: it goes on while the techniques give something new.")
         + '<div class="tools"><span class="field sel" style="min-width:210px">Run 1 · going</span>'
         f'<span class="dim small">{len(steps)} steps written · {len(made)} ideas so far</span><span class="grow"></span>'
         f'<a class="small" href="exploration.html">The run as it ended: {len(records.run_steps)} steps, {len(records.ideas)} ideas</a></div>'
         '<div class="row c21"><div class="stack">'
-        + flat("The log so far", "from the opening's log, word for word", log)
+        + flat("The log so far", "from the opening's log", log)
         + "</div><div class=\"stack\">"
         + can(
             "While a run is going",
             acts(
                 note_act("Run 1 of the opening, part-way", "Read before the next step starts. A steer changes the steps still to come, never one that is written."),
-                act("Pause after this step", "The run stops when the step in hand ends, and waits for you. Nothing is lost."),
-                act("Stop the run", "The log is closed at the step in hand. The ideas made so far are kept and ranked."),
+                act("Pause after this step", "The run stops when the step in hand ends, and waits for you. Nothing is lost.", then="In force from the press, and “Go on” undoes it."),
+                act("Stop the run", "The log is closed at the step in hand. The ideas made so far are kept and ranked.", then=ASKS_WHY + " " + AT_ONCE),
             )
             + '<p class="small dim" style="margin-top:10px">A run asks no other model and posts nothing. A run has no fixed length: it ends when the exploration techniques stop giving anything new, or when you stop it.</p>',
         )
@@ -264,15 +281,15 @@ def hub_reply(records: Records) -> str:
         + card("The thread, in order", f'<ul class="feed">{feed}</ul>', example())
         + card(
             "The hub's verdict",
-            '<p class="small">Whether the hub accepted the answer, and any change to our tier or points, shows here when the hub says it.</p>'
+            '<p class="small">Whether the hub accepted the answer, and any change to our tier or to our score on the hub, shows here when the hub says it.</p>'
             f'<p class="small dim" style="margin-top:6px">{waits("no verdict yet")}</p>',
         )
         + can(
             "Round two",
             acts(
-                act("Start run 2 on this opening", "A new run with its own log, starting from what the reply opened. Your domains come ticked."),
-                act("Answer on the thread…", "Claude drafts a reply; it goes through the same path as any text and waits for your yes."),
-                act("Close the opening", "It is kept as it stands, with the thread. It leaves the side bar's list of open work."),
+                act("Start run 2 on this opening", "A new run with its own log, starting from what the reply opened. Your domains come ticked.", then="After the press: the choices of a new run open, as on the hub’s board. " + ON_SEND),
+                act("Answer on the thread…", "Claude drafts a reply; it goes through the same path as any text and waits for your yes.", then="After the press: a box asks what the reply should say. " + ON_SEND),
+                act("Close the opening", "It is kept as it stands, with the thread. It leaves the side bar's list of open work.", then=ASKS_WHY + " " + AT_ONCE),
             ),
         )
         + card("Where the reply also shows", '<ul class="list small"><li><a href="feedback.html">Feedback</a><span class="sub">under “From the hub”, with each point and what became of it</span></li>'
@@ -302,7 +319,7 @@ def trouble(records: Records) -> str:
         (
             (
                 claim_ref(claim["id"], True, bare=True),
-                f'{e(no_ids(claim["title"]))}<span class="sub">{bad("1 objection open")} A look says step 4 does not follow. Claude has not answered it yet.</span>',
+                f'{e(NAMES[claim["id"]])}<span class="sub">{bad("1 point open")} A look says step 4 does not follow. Claude has not answered it yet.</span>',
                 trust(records.trust_of(claim["id"])),
                 '<span class="small">looked at; <b>1 point open</b></span>',
             ),
@@ -317,7 +334,7 @@ def trouble(records: Records) -> str:
         ((check_name(check["id"]), e(check["what"]), bad("fail") + '<span class="sub">the value it must produce did not come out</span>', '<span class="small nw">just now</span>'),),
     )
     attention = (
-        '<ul class="list"><li><b>An objection is open on a statement the text uses</b>'
+        '<ul class="list"><li><b>A point is open on a statement the text uses</b>'
         f'<p class="small" style="margin:4px 0">{bad("the text cannot go")}</p>'
         '<p class="small dim">Claude tests the point next. If it stands, the sentence is narrowed and the text comes back to you.</p></li>'
         '<li><b>A check fails</b>'
@@ -341,8 +358,8 @@ def trouble(records: Records) -> str:
             "<li><b>Never</b><span class=\"sub\">asks a failed question again by itself, rewords one to get past a refusal, or waits in a loop</span></li></ul>",
         )
         + "</div>"
-        + flat("1 · A statement with an open objection", example(f"Example: {claim['id']} has no open objection"), objection,
-               "On the opening's summary the count “objections open” turns red, and “Ready when” fails at “every point is tested”.")
+        + flat("1 · A statement with an open point", example(f"Example: {claim['id']} has no open point"), objection,
+               "On the opening's summary the count “points still open” turns red, and “Ready when” fails at “every point is tested”.")
         + '<div class="gap"></div><div class="row c2">'
         + flat("2 · A check that is out of date", example(), stale,
                "Not red: nothing is known to be wrong. Every statement the check holds up shows “checks out of date” until it is run again.")

@@ -8,30 +8,36 @@ from data import (
     DEAD_END,
     DOMAINS,
     EARLIER,
+    NAMES,
+    POINT_KINDS,
     REFRAMING_LEVEL,
     SOURCES,
     STAGES,
+    TRUST_WORDS,
     Records,
     Row,
     by_number,
     domain_key,
     domain_keys,
     level_of,
+    model_of,
     no_ids,
     operator_names,
     picture,
     plain,
     technique_codes,
 )
-from pages_ideas import the_idea
-from pages_texts import THE_YES, hand_count, points_table, stood
+from pages_texts import THE_YES, points_table, stood
 from parts import (
+    ON_SEND,
     OPENING_STAGES,
     OPENING_TITLE,
     SKETCHED_CLAIM,
+    YES_ASK,
     act,
     acts,
     ask_card,
+    banner,
     brief,
     can,
     card,
@@ -42,6 +48,8 @@ from parts import (
     domain,
     done,
     e,
+    example,
+    first_sentence,
     flat,
     flat_fold,
     fold,
@@ -55,9 +63,9 @@ from parts import (
     note,
     raised_table,
     reading,
+    reading_head,
     requests_card,
     same,
-    stage,
     stepper,
     table,
     trust,
@@ -69,7 +77,6 @@ from parts import (
     with_refs,
 )
 
-POINT_KINDS = {"try": "something to try", "weak": "a weak spot", "known": "a known result"}
 EVIDENCE_KINDS = {"lean": "Lean", "script": "a script", "by hand": "by hand", "literature": "an opened source"}
 # The page's one standing question, and the choice in it that the owner fills from the table of pairings.
 NEXT_STEP = "explore-next"
@@ -89,25 +96,51 @@ def found_of(review: Row) -> str:
 
 
 def looked(words: str) -> str:
-    """Whether another model has looked at a statement, in the words the pages use."""
-    return words.replace("attacked", "looked at").replace("untested", "not looked at")
+    """Whether another model has looked at a statement, said in full: a look at one part says so."""
+    if words == "untested":
+        return "not looked at"
+    how, _, left = words.partition(", ")
+    said = "a part of it was looked at" if "in part" in how else "looked at"
+    return said + ("; " + left.replace("nothing open", "no point open") if left else "")
 
 
 def known_words(row: Row) -> str:
-    """Whether a statement is known already, in the words the pages use: "not looked" is about the literature, not about a look."""
-    return "not looked up yet" if row["known"] == "not looked" else str(row["known"])
+    """Whether a statement is known already, said in full: "not looked" is about the literature, and a part is a part of the statement."""
+    words = str(row["known"])
+    whole = words.removesuffix(" (a part only)")
+    said = {"not looked": "not looked up yet", "known, with the source opened": "known, and the source is opened"}.get(whole, whole)
+    return said if whole == words else f"a part of it is {said}"
 
 
-def support_of(row: Row) -> str:
-    """What holds a statement, in a line; one that reports a source rests on the source alone."""
-    return "an opened source says it; nothing of ours to check" if row["in_a_word"] == "idea only" and row["known"].startswith("known") else str(row["support"])
+# What a piece of evidence covers, widest first, in the words of a running line.
+COVERS = {"the whole statement": "the whole statement", "a part": "a part", "instances only": "instances"}
+BY_MACHINE = {"lean": "Lean for {}", "script": "a script for {}"}
 
 
-def point_label(point: str) -> str:
-    """A colleague's point, named by who made it and what kind it is."""
+def holds_line(claim: Row, row: Row) -> str:
+    """What holds a statement, the machine's share first: which kind of evidence covers the whole of it, a part, or instances."""
+    if row["in_a_word"] == "idea only" and row["known"].startswith("known"):
+        return "An opened source says it; there is nothing of ours to check."
+    covered: dict[str, list[str]] = {}
+    for item in claim["evidence"]:
+        covered.setdefault(item["kind"], []).append(item["covers"])
+
+    def of(kind: str) -> str:
+        return " and ".join(COVERS[word] for word in COVERS if word in covered.get(kind, []))
+
+    machine = "; ".join(words.format(of(kind)) for kind, words in BY_MACHINE.items() if kind in covered)
+    line = f"<b>By machine:</b> {e(machine or 'nothing')}."
+    if "by hand" in covered:
+        line += f" <b>By hand:</b> {e(of('by hand'))}."
+    if "literature" in covered:
+        line += f" <b>An opened source:</b> {e(of('literature'))}."
+    return line
+
+
+def point_label(point: str, totals: dict[tuple[str, str], int]) -> str:
+    """A colleague's point, named by who made it, what kind it is, and which of that kind."""
     model, kind, number = point.split("/")
-    name = {"opus-5-5": "Opus 5.5", "fable": "Fable 5.2"}.get(model, model)
-    return who("model", name) + f'<span class="sub nw">{e(POINT_KINDS.get(kind, kind))}, {e(number)}</span>'
+    return who("model", model_of(model)) + f'<span class="sub nw">{e(POINT_KINDS.get(kind, kind))} {e(number)} of {totals[(model, kind)]}</span>'
 
 
 def looks_split(records: Records) -> tuple[int, int, int]:
@@ -157,22 +190,26 @@ def summary(records: Records) -> str:
         "waits: the hub is off",
     )
     steps = tuple(("hold" if name == OPENING_STAGES[-1] else "done", name, words) for name, words in zip(OPENING_STAGES, notes, strict=True))
-    asserting, by_hand = hand_count(records)
+    rests = [records.trust_of(name) for name in records.in_the_text()]
+    split = ", ".join(f"{rests.count(word)} {word}" for word in TRUST_WORDS if rests.count(word))
     found = card(
         "What it found so far",
-        f'<p class="big">{reading(records.readings["opening"]["found"])}</p>'
-        f'<p class="small dim" style="margin-top:10px"><b>How far to trust it.</b> The rule for one level is proved in Lean for one gate. {by_hand} of the {asserting} sentences of the text '
-        f"that assert something are argued by hand only; another model has read each argument. The run made {len(records.ideas) - len(in_text)} more ideas, and none of them is in a text yet.</p>",
-        '<a href="text.html">the text, sentence by sentence</a>',
+        f'<p class="big">{reading(records.readings["opening"]["plain"])}</p>'
+        f'<p style="margin-top:8px">{reading(records.readings["opening"]["found"], "")}</p>'
+        f'<p class="small dim" style="margin-top:10px"><b>How far to trust it.</b> The text rests on {len(rests)} <a href="statements.html">statements</a>: {split}. '
+        "Partly checked means a machine covers a part and the rest is argued by hand; the one rule proved in Lean is proved for a single gate. "
+        f"Other models looked at statements {len(records.reviews)} times and raised {len(records.points)} points on the text; every point was tested. "
+        f"The run made {len(records.ideas) - len(in_text)} more ideas, and none of them is in a text yet.</p>",
+        '<a href="text.html#sentences">the text, line by line</a>',
     )
     fresh = "all up to date" if records.up_to_date() else "some are out of date"
     tiles = (
         kpi(str(len(records.ideas)), "ideas from run 1", f"{len(work)} to work on · {len(in_text)} in the text · {len(closed)} filed or closed", "ideas.html"),
         kpi(str(len(records.claims)), "statements", href="statements.html", under=f'<div class="tilebar">{trust_bar(records, "")}</div>'),
-        kpi(f"{passing} of {len(records.checks)}", "checks pass", f"{fresh} · {lean} in Lean, {len(records.checks) - lean} by script", "checks.html"),
+        kpi(f"{passing} of {len(records.checks)}", "checks pass, on Evidence", f"{fresh} · {lean} in Lean, {len(records.checks) - lean} by script", "checks.html"),
         kpi(
             str(records.open_objections()),
-            "objections open",
+            "points still open",
             f"{len(records.reviews)} looks: {critics} by a critic, {colleagues} by a colleague · {raised} points raised, {answered(records)}",
             "feedback.html",
         ),
@@ -180,23 +217,32 @@ def summary(records: Records) -> str:
     next_up = card(
         "Next",
         '<dl class="kv next">'
-        f'<dt>Now</dt><dd><b>Post the answer when the hub is back.</b> <a href="text.html">The answer, second trial</a> {waits("text approved · waits for the hub")}'
-        f'<span class="sub">Nothing is needed from you: you said yes to the exact text on {THE_YES}. Two earlier texts are kept and not posted.</span></dd>'
-        f'<dt>Yours, any time</dt><dd><a href="exploration.html#ask-{NEXT_STEP}"><b>What is tried next in the search</b></a>'
+        f'<dt>Waiting<span class="whose">{waits("for the hub")}</span></dt><dd><b>Post the answer when the hub is back.</b> <a href="text.html">The answer, second trial</a>'
+        f'<span class="sub" data-force-hide="{YES_ASK}">Nothing is needed from you: you said yes to the exact text on {THE_YES}. Two earlier texts are kept and not posted.</span>'
+        f'<span class="sub" data-force-show="{YES_ASK}" hidden><b>Your yes does not stand: nothing will be posted.</b> It is yours to say again, on <a href="text.html">the text’s page</a>.</span>'
+        '<span class="sub"><b>When the hub is back,</b> Claude reads its question once more. Unchanged: Claude posts this exact text and tells you. '
+        "Changed: nothing is posted, and Claude reports. Claude looks at the hub once at the start of a working session, never in a loop.</span></dd>"
+        f'<dt>Yours, any time<span class="whose">{who("you", "you choose")}</span></dt><dd><a href="exploration.html#ask-{NEXT_STEP}"><b>What is tried next in the search</b></a>'
         '<span class="sub">Nobody is asking now: the work is on the suite itself, by your decision of 29 Dec.</span></dd>'
-        "<dt>After that</dt><dd><b>The ideas, from the top of the list below.</b> Nothing is running on them now."
+        f'<dt>After that<span class="whose">{who("claude", "Claude works")}</span></dt><dd><b>The ideas, from the top of the list below.</b> Nothing is running on them now.'
         f'<span class="sub">When work comes back to this opening, Claude starts with {idea_ref(first["id"])}, unless you change the order.</span></dd></dl>',
     )
     top = table(
-        ("", "The idea", "Why it stands here", "How far it got"),
-        ((f'<b class="place">{place}</b>', the_idea(records, idea), with_refs(plain(idea["rank_reason"])), stage(records.stage_of(idea))) for place, idea in enumerate(work[:3], start=1)),
+        ("", "The idea", "Why it stands here, in a line"),
+        ((f'<b class="place">{place}</b>', idea_ref(idea["id"]), with_refs(first_sentence(idea["rank_reason"]))) for place, idea in enumerate(work[:3], start=1)),
         css="top3",
     )
     ours = records.hub["ours"]
+    asked = records.readings["hub"]
     question = card(
         "The question our text answers, as the hub put it",
-        hub_box(ours["b8327bb1efd7"])
-        + fold('<span class="small">It hangs under a wider question of the hub, which gave this opening its name</span>', hub_box(ours["475edf736ec8"], "From the hub: the wider question"), css="plainfold"),
+        f'<p style="margin-bottom:8px">{reading(asked["b8327bb1efd7"])}</p>'
+        + hub_box(ours["b8327bb1efd7"])
+        + fold(
+            '<span class="small">It hangs under a wider question of the hub, which gave this opening its name</span>',
+            f'<p style="margin:8px 0">{reading(asked["475edf736ec8"])}</p>' + hub_box(ours["475edf736ec8"], "From the hub: the wider question"),
+            css="plainfold",
+        ),
     )
     return (
         head("Where this opening stands")
@@ -208,7 +254,7 @@ def summary(records: Records) -> str:
         + card("Lately on this opening", lately(records), '<a href="feedback.html">all feedback</a>')
         + "</div>"
         + f'<div class="row c4 stretch">{"".join(tiles)}</div>'
-        + flat("To work on next, in order", f"the first 3 of {len(work)}", top, f'<a href="ideas.html">all {len(records.ideas)} ideas, with the reason for each place</a>')
+        + flat("To work on next, in order", f"the first 3 of {len(work)}", top, f'<a href="ideas.html">all {len(records.ideas)} ideas, each with its reason in full, its next check and its cost</a>')
         + '<div class="row c2 gap">'
         + question
         + requests_card(title="Your requests on this opening")
@@ -243,7 +289,7 @@ def reframing_word(level: str) -> str:
 def try_button(technique: str, key: str) -> str:
     """A pairing that has not been tried, as something to press: it goes into the page's question as a pairing of the owner's choice."""
     item = f"{technique} with {DOMAINS[key].name}"
-    return f'<button type="button" class="try" data-add="{NEXT_STEP}" data-item="{e(item)}" title="Try {e(item)}">+ try</button>'
+    return f'<button type="button" class="try" data-add="{NEXT_STEP}" data-item="{e(item)}" title="Try {e(item)}">+</button>'
 
 
 def technique_grid(records: Records) -> str:
@@ -267,7 +313,7 @@ def technique_grid(records: Records) -> str:
         return f'<td class="cell"><b>{len(mine)} ideas</b><span class="sub">{far} reached a text' + (f", {dead} a dead end" if dead else "") + "</span></td>"
 
     def heading(key: str) -> str:
-        apart = '<span class="sub">not a domain; nothing to choose</span>' if key == EARLIER.key else ""
+        apart = '<span class="sub">no domain: what our first opening lent to this one</span>' if key == EARLIER.key else ""
         return f'<th class="l">{domain(key)}{apart}</th>'
 
     headings = "<th>Exploration technique</th>" + "".join(heading(key) for key in SOURCES)
@@ -331,11 +377,13 @@ def next_step(records: Records) -> Row:
     """The page's one standing question, as a card the owner answers where the work is."""
     counts = search_counts(records)
     never = counts["techniques"] - counts["used"]
+    untried = counts["techniques"] * len(DOMAINS) - counts["pairings"]
     options = []
     if counts["unmet"]:
         options.append(
             {
                 "label": "Set " + pair_words(counts["unmet"][0]).replace(" × ", " against "),
+                "cost": "1 step",
                 "effect": f"A frame collision of the one pair of your domains that has not met here. It becomes step {len(records.run_steps) + 1} of run 1 and is written into the log below. No other model is asked.",
                 "pick": True,
             }
@@ -343,21 +391,30 @@ def next_step(records: Records) -> Row:
     options += [
         {
             "label": "Pairings of my choice",
-            "effect": "One exploration technique with one domain, as many as you like: press “+ try” on any empty place in the table below. Each one becomes a step of the run.",
+            "cost": "1 step for each pairing",
+            "effect": "One exploration technique with one domain, as many as you like: press + on any empty place in the table below. What you chose is listed here and above the table.",
             "own": True,
         },
         {
             "label": "Go through what is untried, in order",
-            "effect": f"Claude works down the table below: each domain with the reframing techniques it has not met, then the {never} techniques not used at all. One step at a time, each written into the log.",
+            "cost": f"up to {untried} steps",
+            "effect": f"Claude works down the table below: each domain with the reframing techniques it has not met, then the {never} techniques that no step has used yet. "
+            "One step at a time, each written into the log; you can stop after any step.",
         },
-        {"label": "A new domain first", "effect": "Name it in the note. It joins your library and is gone through on this opening before anything else."},
-        {"label": "Nothing for now", "effect": "The opening rests and the work stays on the suite, as you decided on 29 Dec.", "pick": not counts["unmet"]},
+        {
+            "label": "A new domain first",
+            "cost": f"{counts['reframing']} steps to begin with",
+            "effect": "Name it in the note. It joins your library, and the reframing techniques are tried with it on this opening before anything else.",
+        },
+        {"label": "Nothing for now", "cost": "no steps", "effect": "The opening rests and the work stays on the suite, as you decided on 29 Dec.", "pick": not counts["unmet"]},
     ]
     return {
         "id": NEXT_STEP,
         "topic": "This opening",
         "question": "What is tried next on this opening?",
-        "about": f"The search here has gone through {counts['gone']} of your {len(DOMAINS)} domains and used {counts['used']} of the manual's {counts['techniques']} exploration techniques. Nothing runs until you choose.",
+        "about": f"The search here has gone through {counts['gone']} of your {len(DOMAINS)} domains and used {counts['used']} of the manual's {counts['techniques']} exploration techniques. "
+        f"Nothing runs until you choose. A step is one technique with one domain, written into the log: run 1 took {len(records.run_steps)} of them in one day. "
+        "Its log holds no time for a single step, so each choice gives its cost in steps.",
         "options": options,
         "why": "It is the one pair that has not met, and it costs one step." if counts["unmet"] else "Every pair has met; what is next is yours to say.",
         "more": [["D13", ""], ["D28", ""]],
@@ -370,11 +427,14 @@ def exploration(records: Records) -> str:
     all_pairings = counts["techniques"] * len(DOMAINS)
     steps = table(
         ("Step", "Technique and domain, what went in, what came out", "Made"),
-        ((str(step["n"]), with_refs(plain(step["text"])), "".join(f"<div>{idea_ref(idea)}</div>" for idea in step["ideas"])) for step in records.run_steps),
+        (
+            (f'<span id="step-{step["n"]}">{step["n"]}</span>', with_refs(plain(step["text"])), "".join(f"<div>{idea_ref(idea)}</div>" for idea in step["ideas"]))
+            for step in records.run_steps
+        ),
         css="runlog",
     )
     tiles = (
-        kpi(f"{counts['gone']} of {len(DOMAINS)}", "domains of your library gone through", f"{counts['pictures']} pictures borrowed from them"),
+        kpi(f"{counts['gone']} of {len(DOMAINS)}", "domains of your library gone through", ", ".join(one.name.lower() for one in DOMAINS.values())),
         kpi(f"{counts['pairs'] - len(counts['unmet'])} of {counts['pairs']}", "pairs of domains set against each other", f"not met: {unmet}" if unmet else "every pair has met"),
         kpi(f"{counts['used']} of {counts['techniques']}", "exploration techniques used", f"{counts['reframing_used']} of the {counts['reframing']} that change the frame"),
         kpi(
@@ -389,30 +449,31 @@ def exploration(records: Records) -> str:
             "How far the search on this opening has gone: the domains gone through, the pairs of domains that met, "
             "the exploration techniques used, and what is untried.",
             counted(),
+            asks=f'what is tried next, in <a href="#ask-{NEXT_STEP}">the question below</a>. Nobody is asking now, and nothing runs until you choose.',
         )
         + '<div class="tools"><span class="field sel" style="min-width:210px">Run 1 · 29 Dec</span>'
         f'<span class="dim small">{len(records.run_steps)} steps · {len(records.ideas)} ideas · no other model took part</span>'
         '<span class="grow"></span><a class="small" href="run.html">How a run looks while it is going</a></div>'
         f'<div class="row c4 stretch">{"".join(tiles)}</div>'
-        '<div class="row c32">'
+        + ask_card(next_step(records), {}, folded=False, mark="yours to choose, any time")
+        + '<div class="gap"></div>'
         + flat(
+            "Every exploration technique with every domain",
+            f"{counts['pairings']} of {all_pairings} pairings tried; an empty place is a pairing not tried",
+            f'<p class="ownstatus" data-own-status="{NEXT_STEP}" data-none="Press + on an empty place to choose that pairing. It goes into the question above, under “Pairings of my choice”."></p>'
+            + technique_grid(records),
+            anchor="pairings",
+        )
+        + '<div class="gap"></div>'
+        + flat_fold(
             "Where the ideas came from",
-            "each domain alone, then each pair of domains",
+            "each domain alone, then each pair of domains, with the picture each idea borrowed",
             by_domain(records),
             more='A domain lends a picture to an exploration technique. Your library: <a href="domains.html">Domains</a> · '
             '<a href="exploration-techniques.html">Exploration techniques</a>',
         )
-        + ask_card(next_step(records), {}, folded=False, mark="yours to choose, any time")
-        + "</div>"
-        + flat(
-            "Every exploration technique with every domain",
-            f"{counts['pairings']} of {all_pairings} pairings tried. An empty place is a pairing not tried: press “+ try” and it goes into "
-            f'<a href="#ask-{NEXT_STEP}">the question above</a> <span data-own-count="{NEXT_STEP}"></span>',
-            technique_grid(records),
-            anchor="pairings",
-        )
         + '<div class="gap"></div>'
-        + flat_fold("Run 1, step by step", f"{len(records.run_steps)} steps, from the opening's log, word for word", steps)
+        + flat_fold("Run 1, step by step", f"{len(records.run_steps)} steps, from the opening's log", steps, anchor="log")
     )
 
 
@@ -427,9 +488,8 @@ def statements(records: Records) -> str:
         rows.append(
             (
                 claim_ref(claim["id"], claim["id"] in in_text, bare=True),
-                f'<b>{e(no_ids(claim["title"]))}</b><span class="sub">{reading(records.readings["claims"][claim["id"]])}</span>'
-                f'<span class="sub">What holds it: {e(support_of(row))}</span>',
-                trust(records.trust_of(claim["id"])),
+                f'<b>{e(NAMES[claim["id"]])}</b><span class="sub">{reading(records.readings["claims"][claim["id"]], "")}</span>',
+                trust(records.trust_of(claim["id"])) + f'<span class="sub">{holds_line(claim, row)}</span>',
                 f'<span class="small">{e(looked(row["attack"]))}</span>',
                 f'<span class="small">{e(known_words(row))}</span>',
                 "".join(f"<div>{idea_ref(i)}</div>" for i in (claim.get("ideas") or [])) or '<span class="faint">a source</span>',
@@ -438,6 +498,11 @@ def statements(records: Records) -> str:
     fresh = sum(1 for row in records.status.values() if row["freshness"] == "fresh")
     return (
         head("Statements", "What the ideas were worked into: each statement with what holds it, how far it is trusted, and whether another model has looked.")
+        + banner(
+            "Found while drawing",
+            "The second trial’s five looks at S13 to S16 (30 Dec) are written in the trial’s log, and not in the record of looks these pages read. "
+            "So those four say “not looked at” below, though each was looked at and no point was raised. The record is to be completed before this page is built.",
+        )
         + '<div class="row c21">'
         + card("How far the statements are trusted", trust_bar(records)
                + '<p class="small dim" style="margin-top:8px">Strongest first. The word is worked out from the checks and the evidence each time; nobody types it. '
@@ -449,8 +514,8 @@ def statements(records: Records) -> str:
         + flat(
             f"{len(records.claims)} statements",
             '<a href="states.html#wrong">how a statement looks when something is wrong</a>',
-            same(f"the checks of {fresh} statements are up to date and the other {len(records.claims) - fresh} have no check to run; no objection is open.", "Checks")
-            + table(("", "Statement", "How far trusted", "Looked at?", "Known already?", "From the idea"), rows, css="claims"),
+            same(f"the checks of {fresh} statements are up to date and the other {len(records.claims) - fresh} have no check to run; no point is open.", "Checks")
+            + table(("", reading_head("Statement"), "How far trusted, and what holds it", "Looked at by another model?", "Known already?", "From the idea"), rows, css="claims"),
         )
     )
 
@@ -467,22 +532,21 @@ def statement(records: Records) -> str:
     def held(item: Row) -> str:
         proved = ""
         if item["kind"] == "lean":
-            names = ", ".join(name.split(".")[-1] for name in lean["theorems"])
             proved = (
-                f'<span class="sub">The theorems <span class="mono">{e(names)}</span> compile here, with an audit of the axioms they use. '
-                "They cover one gate; the step from one gate to the family is by hand.</span>"
+                f'<span class="sub">{len(lean["theorems"])} theorems of the Lean file compile here, one for each rule of the statement, '
+                "together with a check of the axioms they rest on. They cover one gate; the step from one gate to the family is by hand.</span>"
             )
         return (
             f'<li><b>{e(EVIDENCE_KINDS.get(item["kind"], item["kind"]))}</b> {chip("covers " + item["covers"])}'
-            + (f'<span class="sub">{e(item["what"])}</span>' if item.get("what") else "")
+            + (f'<span class="sub">{e(plain(item["what"]))}</span>' if item.get("what") else "")
             + proved
             + (f'<span class="sub">The check: {check_name(item["check"])}</span>' if item.get("check") else "")
-            + (f'<span class="sub">{e(item["source"])}</span>' if item.get("source") else "")
+            + (f'<span class="sub">{e(plain(item["source"]))}</span>' if item.get("source") else "")
             + "</li>"
         )
 
     ours = "".join(held(item) for item in claim["evidence"] if item["kind"] != "hub")
-    outside = "".join(f'<li>{hub_line(item.get("source", "a note on the hub"))}</li>' for item in claim["evidence"] if item["kind"] == "hub")
+    outside = "".join(f'<li>{hub_line(plain(item.get("source", "")) or "a note on the hub")}</li>' for item in claim["evidence"] if item["kind"] == "hub")
     checks = "".join(
         f'<li class="spread"><span>{check_name(name)}</span><span class="nw">{done(outcome)} '
         f'<span class="small dim">{e(when(records.results[name]["at"]))}</span></span></li>'
@@ -505,8 +569,8 @@ def statement(records: Records) -> str:
     )
     ringed = '<span class="small dim">the ring: the text that waits rests on it</span>' if in_text else ""
     return (
-        '<div class="head"><p class="back"><a href="statements.html">Statements</a> › one statement</p>'
-        f'<h1>{e(no_ids(claim["title"]))}</h1><p class="lead">{reading(records.readings["claims"][claim["id"]])}</p>'
+        f'<div class="head"><h1>{e(NAMES[claim["id"]])}</h1><p class="lead">{reading(records.readings["claims"][claim["id"]])}</p>'
+        f'<p class="small dim" style="margin-top:4px">Its title in the record: {e(no_ids(claim["title"]))}</p>'
         f'<div class="meta">{claim_ref(claim["id"], in_text, bare=True)}{ringed}{trust(records.trust_of(claim["id"]))}'
         f'{done("checks up to date")}{chip(looked(row["attack"]))}{chip("known already: " + known_words(row))}'
         f'<span>from the idea {idea_ref(claim["ideas"][0])}</span></div></div>'
@@ -514,10 +578,10 @@ def statement(records: Records) -> str:
         + card("The statement, as recorded", f'<p class="quote">{e(claim["statement"])}</p>')
         + card("The proof, in numbered steps", f'<ol class="proof">{proof}</ol>', "a critic points at a step by its number")
         + "</div><div class=\"stack\">"
-        + card("What holds it, part by part", f'<ul class="list small">{ours}</ul><h3>In one line</h3><p class="small">{e(row["support"])}</p>')
+        + card("What holds it", f'<p class="small">{holds_line(claim, row)}</p><h3>Part by part</h3><ul class="list small">{ours}</ul>')
         + said_too
         + card("Its checks", f'<ul class="list small">{checks}</ul>', '<a href="checks.html">Evidence: all checks</a>')
-        + card("Who looked", f'<ul class="feed">{looks}</ul>', f"{len(reviews)} looks, {len(row['objections'])} objections open")
+        + card("Who looked", f'<ul class="feed">{looks}</ul>', f"{len(reviews)} looks, {len(row['objections'])} points open")
         + "</div></div>"
     )
 
@@ -536,9 +600,9 @@ def evidence(records: Records) -> str:
         result = records.results[check["id"]]
         rows.append(
             (
-                check_name(check["id"]),
+                check_name(check["id"]) + '<span class="sub"><span class="ref off" title="its page is not sketched">its file and its last output</span></span>',
                 "Lean" if check["kind"].startswith("lean") else "script",
-                e(check["what"]),
+                brief(check["what"]),
                 " ".join(claim_ref(i, bare=True) for i in uses.get(check["id"], [])) or '<span class="faint">a table others read</span>',
                 f'<span class="small nw">{e(when(result["at"]))}</span>',
                 minutes(result["verdict"].get("seconds", 0)),
@@ -561,7 +625,7 @@ def evidence(records: Records) -> str:
     passing = records.checks_passing() == len(records.checks) and records.up_to_date()
     stale = act("Run what is out of date", "Nothing is out of date, so there is nothing to run. When a file a check read changes, this button wakes.", "dis")
     if not records.up_to_date():
-        stale = act("Run what is out of date", "Claude runs it at its next turn and the result shows here.")
+        stale = act("Run what is out of date", "Claude runs it at its next turn and the result shows here.", then=ON_SEND)
     return (
         head("Evidence", "The checks a machine runs and the sources that were opened. A statement is trusted as far as these carry it.")
         + '<div class="row c4 stretch">'
@@ -570,14 +634,14 @@ def evidence(records: Records) -> str:
         + kpi(minutes(seconds), "to run them all again")
         + kpi(str(len(records.references)), "sources opened", "nothing in the text is cited from memory")
         + "</div>"
-        + can("Run the checks again", acts(stale, act("Run all again", f"About {minutes(seconds)} on this computer. Claude starts it at its next turn; no model is asked.")))
+        + can("Run the checks again", acts(stale, act("Run all again", f"About {minutes(seconds)} on this computer. Claude starts it at its next turn; no model is asked.", then=ON_SEND)))
         + '<div class="gap"></div>'
         + flat(
             "Checks",
             '<a href="states.html#wrong">how a failing or out-of-date check looks</a>',
             (same("the result is “pass”, and the check is up to date.") if passing else "")
-            + table(("Check", "Kind", "What it settles", "Holds up", "Last run", "Took"), rows, frozenset({5}), css="checks"),
-            more="A statement’s number says its name to a pointer. The grey word under a check is the name of its file.",
+            + table(("Check", "Kind", "What it settles", "Statements it supports", "Last run", "Took"), rows, frozenset({5}), css="checks"),
+            more="Point at a statement’s number to see its name.",
             anchor="checks",
         )
         + '<div class="gap"></div>'
@@ -598,6 +662,10 @@ def feedback(records: Records) -> str:
     responses = records.colleagues["responses"]
     declined = [row for row in responses if row["taken"] != "taken"]
     accepted = [row for row in responses if row["taken"] == "taken"]
+    totals: dict[tuple[str, str], int] = {}
+    for row in responses:
+        model, kind, _ = row["point"].split("/")
+        totals[(model, kind)] = totals.get((model, kind), 0) + 1
     critics, colleagues, _ = looks_split(records)
     reviews = sorted(records.reviews, key=lambda review: review["run"], reverse=True)
     raised = [(review, point) for review in reviews for point in review.get("objections") or []]
@@ -605,37 +673,48 @@ def feedback(records: Records) -> str:
     for review in reviews:
         if not review.get("objections"):
             quiet.setdefault(review["claim"], []).append(review)
+    by_colleague = sum(1 for found in quiet.values() for review in found if review["by"] != "critic")
+    whose = () if not by_colleague else ("By whom",)
     nothing = table(
-        ("Statement", "Looks that found nothing", "By whom", "Latest"),
+        ("Statement", "Looks that found nothing", *whose, "Latest"),
         (
             (
                 claim_ref(claim_id),
                 str(len(found)),
-                f'{sum(1 for review in found if review["by"] == "critic")} by a critic, {sum(1 for review in found if review["by"] != "critic")} by a colleague',
+                *((f'{sum(1 for review in found if review["by"] == "critic")} by a critic, {sum(1 for review in found if review["by"] != "critic")} by a colleague',) if whose else ()),
                 f'<span class="small nw">{looker(found[0]["run"])[0]}</span>',
             )
             for claim_id, found in sorted(quiet.items(), key=lambda pair: int(pair[0][1:]))
         ),
         frozenset({1}),
     )
-    shown = declined + accepted[:5]
     suggestions = table(
-        ("Who, and what kind", "Taken?", "New?", "Claude's answer"),
+        ("Who, and which of their points", "Taken?", "New?", "Claude's answer"),
         (
             (
-                point_label(row["point"]),
+                point_label(row["point"], totals),
                 done("taken") if row["taken"] == "taken" else "<b>not taken</b>",
                 f'<span class="small">{e(row.get("novelty", ""))}</span>',
                 brief(row["why"]),
             )
-            for row in shown
+            for row in declined + accepted
         ),
+    )
+    yours = card(
+        "From you",
+        '<ul class="list small"><li><div class="spread"><b>A note of yours on this opening, in your words</b>' + done("answered") + "</div>"
+        '<span class="sub"><span class="nw">31 Dec, 09:31</span> · Claude’s answer shows here in a few lines, with the statement or the check it rests on.</span></li></ul>'
+        '<p class="small dim" style="margin:10px 0 8px">A note you leave here is listed in this card, goes to Claude with your answers, and is answered here. '
+        "Notes you left on a single idea, statement or line are listed on that thing’s own page.</p>"
+        + note("The opening “" + OPENING_TITLE + "”: my own feedback", "Add a note about this opening"),
+        example("Example row"),
+        anchor="yours",
     )
     return (
         head(
             "Feedback",
             "Everything anyone said about this opening's work: looks at statements, looks at the text, what colleagues suggested, the hub, and you.",
-            counted() + note("The opening “" + OPENING_TITLE + "”: my own feedback", "Add your own feedback"),
+            counted(),
         )
         + '<div class="row c5 stretch">'
         + kpi(str(len(reviews)), "looks at statements", f"{critics} by a critic, who sees only the statement; {colleagues} by a colleague, who saw the log too")
@@ -648,19 +727,23 @@ def feedback(records: Records) -> str:
         '<span class="field sel">Statement: any</span><span class="grow"></span>'
         '<span class="small dim">Each row starts with one line; “more” opens what follows it</span></div>'
         + flat("Points raised on statements", f"{len(raised)} points; every one was tested before anything changed", raised_table(raised),
-               "A point is Claude's record of what the model said. What became of it leads with the outcome; the rest of Claude's account is one press away.")
+               "A point is Claude's record of what the model said.")
         + '<div class="gap"></div>'
-        + flat("Points raised on the text", f"{len(records.points)} points; {stood(records.points)}", points_table(records.points[:4]),
-               f'{len(records.points) - 4} more, each in full, on <a href="text.html#points">the text\'s page</a>')
+        + flat("Points raised on the text", f"{len(records.points)} points; {stood(records.points)}", points_table(records, records.points[:4]),
+               f'<a href="text.html#points">{len(records.points) - 4} more, each in full, on the text\'s page</a>')
         + '<div class="row c2 gap">'
-        + flat_fold("Looks that found nothing", f"{sum(len(found) for found in quiet.values())} looks. Open to see which statements they were.", nothing)
+        + flat_fold(
+            "Looks that found nothing",
+            f"{sum(len(found) for found in quiet.values())} looks" + ("" if by_colleague else ", every one by a critic") + ". Open to see which statements they were.",
+            nothing,
+        )
         + '<div class="stack">'
+        + yours
         + card("From the hub", '<p class="dim">Nothing yet: the text is not posted. <a href="hub-reply.html">How a reply would look</a></p>')
         + "</div></div>"
         + flat_fold(
             "Colleague round 1: what they suggested",
             f"{len(responses)} suggestions by Fable 5.2 and Opus 5.5, who were shown the log and the ideas. The {len(declined)} that Claude did not take come first.",
             suggestions,
-            f'<span class="off">{len(responses) - len(shown)} more suggestions, all taken</span>',
         )
     )

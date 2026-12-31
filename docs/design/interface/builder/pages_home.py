@@ -54,6 +54,7 @@ def today(records: Records) -> str:
         '<p class="small dim" style="margin-top:4px">The first try, before the process was written: a finding drafted, no statements recorded</p></li>'
     )
     lately = (
+        ("31 Dec, 13:38", "The sixth version of the opening's pages is drawn from that critic's points."),
         ("31 Dec, 12:47", "One fresh critic went through the fifth version: understanding 6, use 7, worth 7 of 10, and both things that had stalled were done."),
         ("31 Dec, 12:19", "The fifth version of the opening's pages is drawn from that critic's points."),
         ("31 Dec, 11:22", "One critic went through the opening's pages part by part: understanding 5, use 6, worth 7 of 10."),
@@ -88,7 +89,7 @@ def today(records: Records) -> str:
                f'<p class="small dim" style="margin-top:8px">Written by hand for the sketch; the built page reads it from the records. '
                f'{questions} questions have been put to other models so far: <a href="lab.html">the whole list</a>.</p>')
         + "</div></div>"
-        + requests_card()
+        + requests_card(explain=False)
     )
 
 

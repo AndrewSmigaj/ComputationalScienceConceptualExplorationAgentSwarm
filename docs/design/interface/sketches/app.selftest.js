@@ -63,7 +63,30 @@
       check("clearing unchecks every choice", !document.querySelector("form[data-ask] input:checked"));
     }
 
-    if (forms.length && !tray) {
+    if (forms.length && !tray && forms[0].hasAttribute("data-force")) {
+      /* A choice that stops something: in force from the press, never among what waits to be sent, undone by the choice that says how things stand. */
+      var force = forms[0];
+      var card = force.closest(".ask");
+      var title = card.querySelector("[data-head]");
+      var rest = title.textContent;
+      var standing = force.querySelector("input[data-stands]");
+      check("with nothing chosen, the choice that says how things stand is the one taken", standing.checked);
+      force.querySelector("input[type=radio]:not([data-stands])").click();
+      check("a choice that stops something is in force from the press", /in force since/.test(card.querySelector("[data-state]").textContent));
+      check("its card says so in its heading", title.textContent !== rest && /nothing/i.test(title.textContent));
+      check("it is not among what waits to be sent", !/answer/.test(words("[data-unsent]")));
+      check("its line says it does not wait", /In force from the press/.test(force.querySelector("[data-send]").textContent));
+      var follows = Array.prototype.slice.call(document.querySelectorAll("[data-force-hide], [data-force-show]"));
+      var stopped = function (yes) {
+        return follows.every(function (place) { return place.hidden === (place.hasAttribute("data-force-hide") ? yes : !yes); });
+      };
+      check("everything on the page that says how the yes stands now says it is stopped", follows.length > 3 && stopped(true));
+      standing.click();
+      check("and says it stands again once that is undone", stopped(false));
+      check("the choice that says how things stand undoes it", card.querySelector("[data-state]").textContent === card.querySelector("[data-state]").dataset.rest && title.textContent === rest);
+    }
+
+    if (forms.length && !tray && !forms[0].hasAttribute("data-force")) {
       /* A question on a page of the work, away from the desk: the choice is kept and counted in the bar. */
       var stands = forms[0].closest(".ask").querySelector("[data-state]");
       check("a question nobody has answered says how it stands", stands.textContent === stands.dataset.rest);
@@ -84,6 +107,8 @@
       check("a pairing pressed is taken into the choice the owner fills",
         own.checked && filled.querySelector("[data-own-list]").textContent.indexOf(tries[0].dataset.item) >= 0);
       check("a pairing pressed says it is chosen", /chosen/.test(tries[0].textContent));
+      var status = document.querySelector("[data-own-status]");
+      check("the table says what is chosen and that the answer changed", status.textContent.indexOf(tries[0].dataset.item) >= 0 && /where it was/.test(status.textContent));
       tries[0].click();
       check("a pairing pressed again is taken out", !own.checked && !/chosen/.test(tries[0].textContent));
     }
@@ -118,9 +143,12 @@
     var place = document.querySelector(".top [data-note]");
     var before = notesInBar();
     place.querySelector("[data-do=note]").click();
-    place.querySelector(".entry textarea").value = "selftest page note";
-    place.querySelector(".entry .go").click();
+    var strip = document.querySelector("[data-pagenote]");
+    check("a note on the page is written under the bar", !!strip.querySelector(".entry textarea") && !place.querySelector(".entry"));
+    strip.querySelector(".entry textarea").value = "selftest page note";
+    strip.querySelector(".entry .go").click();
     check("a note on the page is counted in the bar", notesInBar() === before + 1);
+    check("the strip under the bar closes when the note is kept", !strip.querySelector(".entry"));
   } catch (err) {
     problems.push("the test itself stopped: " + err.message);
   }

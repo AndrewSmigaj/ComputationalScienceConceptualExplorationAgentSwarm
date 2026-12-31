@@ -1,6 +1,15 @@
 {
-  "what": "Claude's readings for the sketches of the interface, in plain words: each idea and what is gained if it holds, each statement, a few words to name each idea, statement and check by, what the opening found, what each part of the waiting text says, the ten conditions of a text in plain words, and where each sentence of the trace begins in the text. Written by Claude from the records. Nobody has checked these lines; they are not part of the opening's records.",
+  "what": "Claude's readings for the sketches of the interface, in plain words: each idea and what is gained if it holds, each statement, a few words to name each idea, statement and check by, what the opening found, what each of the hub's questions asks, why two earlier ideas touch the example question, what the waiting text says in one line and part by part, the ten conditions of a text in plain words, and where each sentence of the trace begins in the text. Written by Claude from the records. Nobody has checked these lines; they are not part of the opening's records.",
   "written": "2026-12-31",
+  "hub": {
+    "b8327bb1efd7": "It asks three things about the hub's family of formulas: the rule that carries it from one depth to the next, how fast it shrinks in the limit, and how that sits beside two known cases, the tree that reads each input once and the general value 2. Any known value is to come with its source.",
+    "475edf736ec8": "It asks for the exact average size left of the family at depths 2 and 3 after a random restriction, and for the smallest exponent that bounds it over one fixed range of p with a fixed constant. That fixed range is what these pages call the lead's measure.",
+    "002a3b14235f": "It is about restrictions that lean: an input that is fixed becomes 1 more often than 0, or the other way. For one small class of formulas (pairs of inputs joined by AND, laid round a ring so that each input is read twice) it asks at which lean the formula with no negation stops being the extreme case for the chance that a decision tree of a given depth is still needed, or else for a proof that one bound holds at every lean."
+  },
+  "touches": {
+    "R-11": "It is about the same kind of lean: what a bias in the fixed values does to our family. The new question asks about a lean directly.",
+    "R-13": "It looks at the spread of what is left, not only at its average. The new question asks for the chance of a rare, deep case, which an average does not show."
+  },
   "cost": {
     "none": "nothing to do",
     "small": "under an hour of Claude's work, no other model",
@@ -9,6 +18,7 @@
   },
   "cost_note": "The records hold only the word (small, medium, large). The unit beside it is proposed here.",
   "opening": {
+    "plain": "The hub's question is answered, in a text that waits to be posted. Most of the answer is argued by hand; one rule in it is proved by machine, for a single gate.",
     "found": "The hub asked how fast its family of formulas shrinks in the limit, and how that sits beside the known values. Our text answers: about 3.97 for the family as it is written, and still at least 3.42 against its smallest formula; about 2.71 for the simpler tree that reads each input once, which is a known number about noise turned over; and no conflict with the known general value 2, which is a worst case."
   },
   "names": {
@@ -80,6 +90,7 @@
     "S17": "Noise is the same as fixing inputs at random and filling the free ones twice. So the family's sensitivity to noise at rate d is at most half its chance of being left not constant at p = 2d."
   },
   "text": {
+    "lead": "In one line: the hub's family shrinks faster than a formula has to, and that agrees with every source we opened.",
     "parts": [
       "Part 1: the rule that carries the family one level up. It is the same as a note already on the hub.",
       "Part 2: the family's limiting rate of shrinking is about 3.97, on the scale where the share of inputs kept falls by 1.5 with each level.",
@@ -113,7 +124,7 @@
   "ready": [
     "Every sentence that claims something rests on a statement and says how it is known: proved, computed, argued, observed or cited.",
     "Every number comes from a check that passes and is up to date.",
-    "No statement the text uses has an open objection.",
+    "No statement the text uses has an open point.",
     "Each statement the text uses has been looked at by another model, in its present wording.",
     "Every sentence about the literature has its source opened.",
     "Another model read this exact text as a reader would, and found nothing a reader would wrongly conclude.",

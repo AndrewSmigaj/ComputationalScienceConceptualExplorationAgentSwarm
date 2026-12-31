@@ -1,6 +1,6 @@
-# The interface: all of it, sketched (fifth version)
+# The interface: all of it, sketched (sixth version)
 
-**State: sketched; the opening's pages are in their fifth version, the others in their fourth. Nothing of the interface is built.** Every page below is a hand-made
+**State: sketched; the opening's pages are in their sixth version, the others in their fourth. Nothing of the interface is built.** Every page below is a hand-made
 sketch filled from the project's own records. The choices and the notes work in a browser; every other button
 is drawn and does nothing. It waits for the owner:
 what to change, whether critics look again, or a yes to a plan to build it (D26). Everything in it is Claude's
@@ -17,6 +17,50 @@ proposal, so every part has the status **changed (waiting for a decision)**; not
 Four UI/UX critics looked at the first version on 2026-12-31 and scored it 6.1 of 10 on average, where 8 was
 the bar set beforehand. The second version is drawn on every point taken. **No critic has seen the second
 version**, and a further round needs the owner's yes.
+
+## The sixth version: the opening's pages, after the second look (2026-12-31)
+
+The owner said yes to a sixth version drawn from the second look's points, and then a plan to build the first
+pages (go-ahead of 2026-12-31, 13:10). No agent took part and no critic has seen it. **Every row below is
+changed (waiting for a decision).** Nothing is built.
+
+Before and after: the fifth version's pictures are kept in `docs/design/interface/v5/`, the sixth version's are
+in `docs/design/interface/captures/`, under the same file names.
+
+| Where | Before (fifth version) | Now (sixth version) | Why |
+|---|---|---|---|
+| The text (`text-in-use.png`) | Taking the yes back was kept in the browser until sent; the heading still said the yes stands | A choice that stops the post is in force from the press. The heading, the bar, the list of texts, "Ready when", the side bar and the Summary all say the yes does not stand; "My yes stands" undoes it | The critic's first point: a safeguard must not wait to be sent |
+| Every page | Two names for an idea or a statement, sometimes on one screen | The short name everywhere; the record's title once, on the thing's own page | One name to learn |
+| Every page | Run ids, file names and answer labels in running text | Said in words ("the look of 30 Dec, 09:19", "the check ..."); 0 such tokens are left in what the pages show | Ids of the suite are not the owner's words |
+| Every page | A note box opened over the page and could run past its edge or cover what it was about | A note is written under the thing it is about, inside its card; a note on the page opens in a strip under the bar | A fault of the sketch, seen in use |
+| Every page | The crumb wrapped to two lines; the hub's chip did not look like a link; the tab said "Texts" | One line; the chip ends in an arrow; the tab says "Text" | Small faults |
+| Drawn buttons (`run.png`, `idea.png`, `opening-new.png`) | A button with a consequence did not say what follows the press | Each says it under its label: whether a reason is asked, when it is in force, how it is undone | The critic could not tell what a press would do |
+| Summary (`opening.png`) | A finding that began with a number; "Now" on something that waits; who acts left to infer | One plain sentence first; "Waiting", "Yours, any time", "After that", each with a mark for who acts; a line on what happens by itself when the hub is back; trust counted in one unit | Understanding |
+| Exploration (`exploration-in-use.png`) | No cost on a choice; the chosen pairings far from the question; "+ try" 64 times; a press changed the answer without saying so | A cost in steps on each choice; a line above the table that stays in view and says what is chosen and what that did to the answer; a quiet "+" | The critic's eighth point |
+| A run (`run.png`) | Titled as Exploration; the step in hand dashed | "Run 1, going"; the step in hand carries the violet mark of the key | The key and the page disagreed |
+| Ideas (`ideas.png`, `idea-map.png`, `idea-board.png`, `idea.png`) | A filter named "How far"; no moved row to see; the map without a key to its colours; cards that looked draggable; a second crumb and a card "Limits" on one idea | "Stage reached"; one EXAMPLE of a moved row with "Put it back"; a key; a line saying cards do not move; one crumb, and the limits folded into "The idea, as recorded" | Points on single parts |
+| Statements (`statements.png`, `statement.png`) | "Partly checked" on 12 of 17 with nothing beside it | Beside the word, what holds the statement: by machine, by hand, an opened source | The word alone did not say enough |
+| Evidence (`checks.png`) | File names as the names of checks; long accounts | A short account of each; the file and its output as a link marked as having no page | For the built page: open the file and the output |
+| Feedback (`feedback.png`) | Nothing of the owner's; a column that was 0 in every row; "20 more" led nowhere | A card "From you"; the column goes when it is empty; all suggestions in the fold | The critic's tenth point |
+| The text (`text.png`, `text-before.png`) | Rows numbered by the record (4, 5, 4, 6); a sentence number did not jump | Lines in reading order, 1 to 19; a line's number jumps to it; a way to jump to the question | The numbering was the record's, not the reader's |
+| The hub's questions | Shown raw | A line of Claude's reading above each | Three questions had no plain line |
+| The key (`states.png`) | No words of the mathematics; no "in hand" mark | A table "Words of the mathematics on this opening", marked as Claude's reading; the marks and words the pages use | Words that recur were nowhere explained |
+| After posting (`hub-reply.png`) | The bar still said the hub is switched off | The bar says the hub is back | A fault in the example |
+
+**Found while drawing, and not a matter of design:** the second trial's five looks at S13 to S16 are written in
+that trial's log and not in the record of looks the pages read (`tasks/475edf736ec8/reviews.json`), so those
+four statements show as "not looked at". The Statements page says so in a note. The record is to be completed
+before that page is built; it is in the plan.
+
+**Not taken, as answered before:** a list of the steps to come in a run (a run has none); search across the
+whole opening (for the build). **For the built page, not drawn:** opening a check's file and its last output;
+the key beside the page; lighting one idea's lines on the map.
+
+**What Claude checked:** the builder writes all 31 pages with no broken link; the sketches' self-test presses
+the controls on eight pages in a browser and passes (67 checks), with new checks that a choice which stops the
+post is in force from the press, is not counted with what waits to be sent, changes everything on the page that
+says how the yes stands, and is undone by "My yes stands". Claude looked at ten of the pictures at reduced
+size. **Not tested:** no critic and not the owner has seen it; the drawn buttons still do nothing.
 
 ## The fifth version: the opening's pages, after one critic's look (2026-12-31)
 

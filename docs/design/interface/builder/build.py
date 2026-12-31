@@ -29,8 +29,9 @@ RECORD = ("The record", "decisions.html")
 LINK = re.compile(r'href="([^"#]*)(?:#([^"]*))?"')
 
 
-def ours(file: str, title: str, crumb: tuple[tuple[str, str], ...], body, tab: str) -> Page:  # noqa: ANN001
-    return Page(file, "Opening: " + title, "opening", (OURS, *crumb), body, tab, "main")
+def ours(file: str, title: str, crumb: tuple[tuple[str, str], ...], body, tab: str, state: str = "main") -> Page:  # noqa: ANN001
+    """A page of our opening. Its state says which bar the page carries: as things are, or the example after posting."""
+    return Page(file, "Opening: " + title, "opening", (OURS, *crumb), body, tab, state)
 
 
 PAGES = (
@@ -51,9 +52,9 @@ PAGES = (
     ours("statement.html", "one statement", (("Statements", "statements.html"), (SKETCHED_CLAIM, "")), opening.statement, "statements"),
     ours("checks.html", "evidence", (("Evidence", ""),), opening.evidence, "evidence"),
     ours("feedback.html", "feedback", (("Feedback", ""),), opening.feedback, "feedback"),
-    ours("text-before.html", "a text before your yes (replay)", (("Texts", "text.html"), ("Before your yes", "")), texts.text_before, "texts"),
-    ours("text.html", "the text that waits", (("Texts", ""),), texts.text, "texts"),
-    ours("hub-reply.html", "after posting (example)", (("Texts", "text.html"), ("After posting", "")), states.hub_reply, "texts"),
+    ours("text-before.html", "a text before your yes (replay)", (("Text", "text.html"), ("Before your yes", "")), texts.text_before, "texts"),
+    ours("text.html", "the text that waits", (("Text", ""),), texts.text, "texts"),
+    ours("hub-reply.html", "after posting (example)", (("Text", "text.html"), ("After posting", "")), states.hub_reply, "texts", "posted"),
     Page("process.html", "Process", "process", (METHOD, ("Process", "")), method.process),
     Page("exploration-techniques.html", "Exploration techniques", "exploration-techniques", (METHOD, ("Exploration techniques", "")), method.exploration_techniques),
     Page("domains.html", "Domains", "domains", (METHOD, ("Domains", "")), method.domains),

@@ -707,7 +707,7 @@ contradicts the key.
 
 ### The points of the second look, and the answer to each
 
-Nothing below is drawn. Taken means Claude agrees and would draw it in a sixth version.
+Written before anything was drawn. Taken means Claude agreed to draw it in a sixth version; what was drawn is in the section after these tables.
 
 The critic's ten changes, in its order:
 
@@ -760,6 +760,44 @@ Points on single parts, where the tables above do not already answer them:
 What the critic said it could not judge: what the drawn buttons and lists do when pressed, what pointing at a
 thing shows, whether a number without a page would open, whether the key opens as a panel, the keyboard,
 narrow screens, and whether the mathematics is right.
+
+### What the sixth version did with the points of the second look (2026-12-31, finished 13:41)
+
+The owner said yes at 13:10 to a sixth version from these points and then a plan to build. No agent took part.
+Each row is **changed (waiting for a decision)**. Before and after, page by page: `docs/design/interface.md`,
+"The sixth version", with the fifth version's pictures in `docs/design/interface/v5/`.
+
+| | The point | What was drawn |
+|---|---|---|
+| 1 | Taking back the yes | Drawn. In force from the press; the heading, the bar, the list of texts, "Ready when", the side bar and the Summary follow it; "My yes stands" undoes it. The sketch can only keep it in the browser, and says so in a note |
+| 2 | Two names | Drawn. The short name everywhere, the record's title on the thing's own page |
+| 3 | "Partly checked" | Drawn in part, as answered. One unit on the Summary; what holds a statement beside the word |
+| 4 | The same material repeats | Drawn in part. The reading tag once in a heading; the account of requests once; the top three ideas on the Summary; "Limits" folded in. A run still lists its ideas beside its log |
+| 5 | Note boxes; the step in hand | Drawn. Notes open in the flow of the page; the step in hand has the key's violet mark |
+| 6 | Ids of the suite; words the key lacks | Drawn. A check found 0 such ids left in what the pages show; the key has the words |
+| 7 | What comes after a press | Drawn, on every drawn button with a consequence |
+| 8 | Exploration | Drawn in part, as answered. Cost in steps (the log holds no times); the chosen pairings in a line that stays in view, saying what changed; a quiet "+" |
+| 9 | A finding starts with a number; the hub's questions raw | Drawn |
+| 10 | Feedback | Drawn. "From you"; the note button named as a note; a link opens the fold it lands in; a key to the map's colours |
+
+Of what was missing altogether: the line on what a page asks is drawn on the two pages that ask something
+(Exploration, the text before the yes); each request has a way to take it back; the words of the mathematics
+are in the key; what happens by itself when the hub is back is on the Summary; a check's file and output is a
+link marked as having no page. Not taken, as answered: the steps to come in a run; search across the opening.
+
+Of the points on single parts, every one answered "Taken" is drawn. Left for the built page, as answered: the
+key beside the page; lighting one idea's lines on the map; a mark at a proof step for what holds it.
+
+**Found while drawing:** five looks of the second trial (at S13 to S16) are in the trial's log and not in the
+record of looks, so the Statements page shows those four as not looked at; a note on the page says so.
+
+### Not tested in the sixth version
+
+- No critic and not the owner has seen it. Nothing says these changes mend what the second look found.
+- Claude looked at ten pictures at reduced size, six of them in use.
+- The self-test presses the controls that work (choices, notes, the pairings, the yes); the drawn buttons do
+  nothing, so what follows a press is still only said, not shown.
+- The pages outside the opening are in their fourth version.
 
 ### Not tested in the second look
 

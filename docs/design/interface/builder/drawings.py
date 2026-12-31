@@ -54,7 +54,7 @@ def idea_box(records: Records, idea: Row, y: float, page: str) -> str:
     dead = word == DEAD_END
     ink = DIM if dead else INK
     box = (
-        f'<g><title>{e(idea["id"] + ": " + idea["title"] + ". " + word + ".")}</title>'
+        f'<g><title>{e(idea["id"] + ": " + NAMES[idea["id"]] + ". " + word + ".")}</title>'
         f'<rect x="{IDEA_X}" y="{y - IDEA_H / 2:.0f}" width="{IDEA_W}" height="{IDEA_H}" rx="6" fill="{"#f1eee7" if dead else "#fff"}" stroke="{LINE}"/>'
         f'<text x="{IDEA_X + 10}" y="{y + 4:.0f}" font-size="11.5" font-weight="700" fill="{ink}" {MONO}>{e(idea["id"])}</text>'
         f'<text x="{IDEA_X + 50}" y="{y + 4:.0f}" font-size="12.5" font-weight="600" fill="{ink}"{" text-decoration=underline" if page else ""}>{e(NAMES[idea["id"]])}</text>'

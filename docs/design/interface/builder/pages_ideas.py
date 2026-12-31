@@ -2,9 +2,24 @@
 
 from __future__ import annotations
 
-from data import DEAD_END, STAGES, Records, Row, domain_key, no_ids, operator_names, picture, plain, source
+from data import (
+    DEAD_END,
+    NAMES,
+    STAGES,
+    TRUST_WORDS,
+    Records,
+    Row,
+    domain_key,
+    operator_names,
+    picture,
+    plain,
+    source,
+)
 from drawings import path_map
 from parts import (
+    ASKS_WHY,
+    AT_ONCE,
+    ON_SEND,
     SKETCHED_IDEA,
     TRUST_CSS,
     act,
@@ -26,10 +41,12 @@ from parts import (
     note_act,
     raised_table,
     reading,
+    reading_head,
     stage,
     stepper,
     table,
     trust,
+    waits,
     with_refs,
 )
 
@@ -61,10 +78,10 @@ def claim_chip(records: Records, claim_id: str) -> str:
 
 
 def the_idea(records: Records, idea: Row) -> str:
-    """An idea as the subject of a row: its title, what it says in plain words, and where it came from."""
+    """An idea as the subject of a row: its name, what it says in plain words, and where it came from."""
     return (
-        f'{idea_ref(idea["id"], bare=True)} <b>{e(idea["title"])}</b>'
-        f'<span class="sub">{reading(records.readings["ideas"][idea["id"]]["plain"])}</span>'
+        f'{idea_ref(idea["id"], bare=True)} <b>{e(NAMES[idea["id"]])}</b>'
+        f'<span class="sub">{reading(records.readings["ideas"][idea["id"]]["plain"], "")}</span>'
         f'<span class="sub">{domains_of(idea, names=True)} · by {e(operator_names(idea))}</span>'
     )
 
@@ -84,9 +101,9 @@ def place_of(records: Records, idea: Row) -> str:
 
 
 def named(idea: Row) -> str:
-    """An idea in a list: its title, and under it where its picture came from and the technique that made it."""
+    """An idea in a list: its name, and under it where its picture came from and the technique that made it."""
     return (
-        f'{idea_ref(idea["id"], bare=True)} <b>{e(idea["title"])}</b>'
+        f'{idea_ref(idea["id"], bare=True)} <b>{e(NAMES[idea["id"]])}</b>'
         f'<span class="sub">{domains_of(idea, names=True)} · by {e(operator_names(idea))}</span>'
     )
 
@@ -99,12 +116,12 @@ def ideas(records: Records) -> str:
         return f'started from {idea_ref(came_from[idea["id"]])}' if came_from.get(idea["id"]) else "started from the question itself"
 
     to_do = table(
-        ("", "The idea", "Why it stands here", "The next check, and its cost", "How far it got", "Yours"),
+        ("", reading_head("The idea"), reading_head("Why it stands here, and what is gained if it holds", "the gain is Claude’s reading"), "The next check, and its cost", "How far it got", "Yours"),
         (
             (
                 f'<b class="place">{place}</b>',
                 the_idea(records, idea) + f'<span class="sub">{started(idea)}</span>',
-                with_refs(plain(idea["rank_reason"])) + f'<span class="sub">{reading(records.readings["ideas"][idea["id"]]["gain"], "If it holds · Claude’s reading")}</span>',
+                with_refs(plain(idea["rank_reason"])) + f'<span class="sub"><b>If it holds:</b> {e(records.readings["ideas"][idea["id"]]["gain"])}</span>',
                 f'{cost_of(records, idea)}<span class="sub">{e(first_sentence(idea["next_check"]))}</span>',
                 how_far(records, idea),
                 '<span class="btn small">▲</span> <span class="btn small">▼</span>',
@@ -140,15 +157,17 @@ def ideas(records: Records) -> str:
     )
     return (
         head("Ideas", f"{len(records.ideas)} ideas from run 1. Number 1 is where Claude would spend the next effort; the order is yours to change.")
-        + f'<div class="tools">{view_switch("ranked")}<span class="field sel">Domain: all</span><span class="field sel">How far: any</span>'
+        + f'<div class="tools">{view_switch("ranked")}<span class="field sel">Domain: all</span><span class="field sel">Stage reached: any</span>'
         '<span class="field grow">Search the ideas…</span></div>'
         + flat(
             f"To work on · {len(work)}",
             "in the order Claude would take them, each with its reason",
             to_do,
             more="The order sets what is gained if an idea holds against what its next check costs; both are on every row, so you can disagree. "
-            "Move a row with the arrows and the order is yours: the row is marked “moved by you”, and Claude works from the top. "
-            f'Only one idea has a page of its own in these sketches: {idea_ref(SKETCHED_IDEA)}.',
+            "Move a row with the arrows and the order is yours: Claude works from the top. " + ON_SEND + " "
+            f'Only one idea has a page of its own in these sketches: {idea_ref(SKETCHED_IDEA)}.'
+            '<div class="movedrow"><span class="tag sketchy">Example</span> A row you moved looks like this, at its new place, until Claude has picked the move up: '
+            f'<b class="place">4</b> {idea_ref(work[4]["id"])} {waits("moved by you")} <span class="btn small quiet">Put it back</span></div>',
         )
         + '<div class="gap"></div>'
         + flat(f"In a text · {len(in_text)}", "not ranked: the work on it is done for now", resting)
@@ -168,8 +187,9 @@ def idea_descent(records: Records) -> str:
         '<section class="card">'
         f'<p class="small" style="margin-bottom:12px"><b>{len(records.ideas)} ideas, {len(with_statement)} with a statement, {len(reached)} in the text.</b> '
         "A line that stops is work that stopped there. An idea between two domains borrowed from both. A grey box is a dead end. "
-        "The dot on a statement says how far it is trusted, and a dark outline means the text rests on it. "
-        "Each idea carries its short name; point at it for its title.</p>"
+        "The dot on a statement says how far it is trusted, and a dark outline means the text rests on it.</p>"
+        + legend((f"f-{TRUST_CSS[word]}", word) for word in TRUST_WORDS if any(records.trust_of(claim["id"]) == word for claim in records.claims))
+        + '<div style="height:12px"></div>'
         + path_map(records, {SKETCHED_IDEA: "idea.html"})
         + "</section>"
     )
@@ -186,7 +206,7 @@ def tile(records: Records, idea: Row, reason: bool = False) -> str:
     foot = with_refs(plain(idea["rank_reason"])) if reason else f"{e(place_of(records, idea))} · {looks} looks{untouched}"
     return (
         f'<{tag} class="tile"{href}><div class="spread"><span class="ref">{e(idea["id"])}</span><span>{domains_of(idea)}</span></div>'
-        f'<b>{e(idea["title"])}</b><div class="flex">{marks}</div>'
+        f'<b>{e(NAMES[idea["id"]])}</b><div class="flex">{marks}</div>'
         f'<div class="foot">{foot}</div></{tag}>'
     )
 
@@ -207,7 +227,8 @@ def idea_board(records: Records) -> str:
     marks = legend((f"f-{css}", word) for word, css in TRUST_CSS.items() if any(records.trust_of(claim["id"]) == word for claim in records.claims))
     shut = "".join(f"<div>{tile(records, idea, reason=True)}</div>" for idea in closed)
     return (
-        head("Ideas", "The attempts: how far the work on each idea got. A card sits in the furthest column any of its statements has reached; the dots say how far each statement is trusted.")
+        head("Ideas", "The attempts: how far the work on each idea got. A card sits in the furthest column any of its statements has reached; the dots say how far each statement is trusted. "
+             "The work places a card, so a card cannot be dragged; an underlined one opens.")
         + f'<div class="tools">{view_switch("board")}<span class="field sel">Domain: all</span><span class="grow"></span>{marks}</div>'
         f'<div class="board" style="grid-template-columns:{columns}">{board}</div>'
         '<div class="row c21 gap">'
@@ -244,7 +265,7 @@ def idea(records: Records) -> str:
         (
             (
                 claim_ref(claim["id"], claim["id"] in in_text, bare=True),
-                e(no_ids(claim["title"])),
+                e(NAMES[claim["id"]]),
                 trust(records.trust_of(claim["id"])),
                 str(len(records.reviews_of({claim["id"]}))),
                 "".join(f"<div>{check_name(name)}</div>" for name in records.status[claim["id"]]["checks"]) or '<span class="faint">none</span>',
@@ -265,17 +286,23 @@ def idea(records: Records) -> str:
     ranked = one in work
     steer = [note_act("Idea " + SKETCHED_IDEA, "A question or a steer about this idea. It goes to Claude with your answers and is answered on this page.")]
     if ranked:
-        steer.append(act("Move it in the ranking", "Up or down. The order becomes yours and Claude works from the top."))
-    steer.append(act("Stop it", "It moves to “Filed or closed” with your reason. Its statements stay, and a text that rests on it is flagged for you. Nothing is deleted."))
+        steer.append(act("Move it in the ranking", "Up or down. The order becomes yours and Claude works from the top.", then=ON_SEND))
+    steer.append(
+        act(
+            "Stop it",
+            "It moves to “Filed or closed” with your reason. Its statements stay, and a text that rests on it is flagged for you: the text is not withdrawn by this. Nothing is deleted.",
+            then=ASKS_WHY + " " + AT_ONCE,
+        )
+    )
     notes = [line for line in one["trust"] if not line.startswith("typed ")]
     return (
-        '<div class="head"><p class="back"><a href="ideas.html">Ideas</a> › one idea</p>'
-        f'<h1>{e(one["title"])}</h1><p class="lead">{reading(records.readings["ideas"][one["id"]]["plain"])}</p>'
-        f'<div class="meta">{idea_ref(one["id"], bare=True)}{domain(domain_key(frame), source(domain_key(frame)).name + ": " + picture(frame))}'
+        f'<div class="head"><h1>{e(NAMES[one["id"]])}</h1><p class="lead">{reading(records.readings["ideas"][one["id"]]["plain"])}</p>'
+        f'<p class="small dim" style="margin-top:4px">Its title in the record: {e(one["title"])}</p>'
+        f'<div class="meta"><span class="ref">{e(one["id"])}</span>{domain(domain_key(frame), source(domain_key(frame)).name + ": " + picture(frame))}'
         f'<span class="chip">by {e(operator_names(one))}</span>{stage(records.stage_of(one))}'
         + (f'<span class="chip">{e(place_of(records, one))}</span>' if ranked else "")
         + "</div></div>"
-        + card("The attempt on this idea, stage by stage", stepper(steps))
+        + card("The attempt on this idea, stage by stage", stepper(steps), f'<a href="exploration.html#step-{made_at}">step {made_at} of run 1, in the log</a>')
         + '<div class="row c21 gap"><div class="stack">'
         + flat("Its statements", "a ring marks a statement the text uses", statements)
         + flat(
@@ -286,8 +313,10 @@ def idea(records: Records) -> str:
         )
         + flat_fold(
             "The idea, as recorded",
-            "its statement and what it gave, word for word from the record of ideas",
-            f'<div style="padding:14px 18px"><p class="quote">{e(one["statement"])}</p><h3>What it gave</h3><p class="quote">{e(one["result"])}</p></div>',
+            "its statement, what it gave and its limits, from the record of ideas",
+            f'<div style="padding:14px 18px"><p class="quote">{e(plain(one["statement"]))}</p><h3>What it gave</h3><p class="quote">{e(plain(one["result"]))}</p>'
+            '<h3>Its limits, as the record notes them</h3><ul class="bul small">' + "".join(f"<li>{e(plain(line))}</li>" for line in notes) + "</ul>"
+            '<p class="small dim" style="margin-top:8px">These are notes. How far each statement is trusted is the word beside it under “Its statements”, which is worked out from the checks.</p></div>',
         )
         + "</div><div class=\"stack\">"
         + can("Steer this idea", acts(*steer))
@@ -303,10 +332,5 @@ def idea(records: Records) -> str:
             f'<h3>Next check</h3><p>{e(plain(one["next_check"]))}</p><p class="small dim">Cost: {cost_of(records, one)}</p>',
         )
         + card("Known already?", f'<p class="small">{e(plain(one["known"]))}</p>{filed}')
-        + card(
-            "Limits, as the idea's record notes them",
-            '<ul class="bul small">' + "".join(f"<li>{e(plain(line))}</li>" for line in notes) + "</ul>"
-            '<p class="small dim" style="margin-top:8px">These are notes. How far each statement is trusted is the word beside it under “Its statements”, which is worked out from the checks.</p>',
-        )
         + "</div></div>"
     )

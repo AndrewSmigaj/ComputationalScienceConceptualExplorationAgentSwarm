@@ -6,6 +6,7 @@ written by other accounts and is carried as plain text only.
 
 from __future__ import annotations
 
+import functools
 import json
 import re
 import subprocess
@@ -31,6 +32,19 @@ FILE_ASIDE = re.compile(r"\s*\([^()]*(?:/|\.md\b|\.json\b|\.txt\b|\.toml\b)[^()]
 # it goes, together with a bracket that ends in it ("(answers child <id>)"); inside a path it stays.
 _ID = r"(?<![/\w])(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{12}(?![/\w])"
 HUB_ID = re.compile(r"\s*(?:\([^()]*?" + _ID + r"\)|" + _ID + ")")
+# Names the suite gives its own things, which a person cannot read. In running text each is said by what it is.
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+MODEL_MARKS = (("opus-5-5", "Opus 5.5"), ("fable", "Fable 5.2"), ("opus", "Opus 5.6"), ("sonnet", "Sonnet 5.6"))
+POINT_KINDS = {"try": "thing to try", "weak": "weak spot", "known": "known result"}
+RUN_ID = re.compile(r"\b(?:run )?(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)\d\d-(?:critic|colleague)-[a-z0-9-]+")
+ANSWER_LABEL = re.compile(r"\b(fable|opus-5-5)/(try|weak|known)/(\d+)\b")
+FILE_NAME = re.compile(r"(?:[\w.-]+/)*([\w-]+)\.(?:py|lean|jsonl|json|md|txt|toml)\b")
+NAMED = re.compile(r"`([^`]+)`")
+# A technique's number in the owner's manual, in brackets after its name. The name says it already.
+TECHNIQUE_CODE = re.compile(r"\s*\(L\d-\d\d\)")
+# A file whose name is not the name of its check, and the files that are records and no checks.
+FILE_KEYS = {"maj3level": "maj3-level"}
+FILE_WORDS = {"reviews": "the record of looks", "atlas": "the script that builds the size tables", "ideas": "the record of ideas", "claims": "the record of statements"}
 
 
 @dataclass(frozen=True)
@@ -105,9 +119,53 @@ def picture_name(frame: str) -> str:
     return picture(frame).split(":", 1)[0]
 
 
+def model_of(run_id: str) -> str:
+    """Which model a look was by, read from the name of its record."""
+    return next((name for mark, name in MODEL_MARKS if mark in run_id), "another model")
+
+
+def _the_look(found: re.Match[str]) -> str:
+    return f"the look of {int(found.group(3))} {MONTHS[int(found.group(2)) - 1]}, {found.group(4)}:{found.group(5)}"
+
+
+def _the_answer(found: re.Match[str]) -> str:
+    return f"{model_of(found.group(1))}’s {POINT_KINDS[found.group(2)]} {found.group(3)}"
+
+
+def _the_file(found: re.Match[str]) -> str:
+    """A file of the suite by what it is: a check by the few words it is called by, a record by its plain name."""
+    stem = found.group(1).lower().replace("_", "-")
+    for key in (stem, "round-1-" + stem, FILE_KEYS.get(stem, "")):
+        if key in NAMES:
+            return f"the check “{NAMES[key]}”"
+    return FILE_WORDS.get(stem, "a file of the record")
+
+
+def _the_name(found: re.Match[str]) -> str:
+    """A name the records put between marks: a check or a source by the few words it is called by, anything else as it is."""
+    name = found.group(1)
+    return f"“{NAMES[name]}”" if name in NAMES else name
+
+
+@functools.cache
+def _by_id() -> re.Pattern[str]:
+    """A check or a source named in running text by the suite's own id for it, with or without quotation marks."""
+    ids = sorted((key for key in NAMES if "-" in key and not re.fullmatch(r"[A-Z]-?\d+", key)), key=len, reverse=True)
+    return re.compile(r"['‘]?(?<![\w/-])(" + "|".join(map(re.escape, ids)) + r")(?![\w/-])['’]?")
+
+
 def plain(text: str) -> str:
-    """A record's entry as running text: no marks, no aside that only names a file, and none of the hub's long ids."""
-    return HUB_ID.sub("", FILE_ASIDE.sub("", " ".join(str(text).replace("**", "").replace("`", "").split())))
+    """A record's entry in the words of the pages.
+
+    No marks, no aside that only names a file, and none of the hub's long ids. A name the suite gives its own
+    files, runs and answers is said by what the thing is: a person cannot read "merges.py" or "fable/try/4".
+    The record itself is not changed; it stays word for word in its file.
+    """
+    flat = " ".join(str(text).replace("**", "").split())
+    flat = HUB_ID.sub("", FILE_ASIDE.sub("", NAMED.sub(_the_name, flat).replace("`", "")))
+    flat = TECHNIQUE_CODE.sub("", FILE_NAME.sub(_the_file, ANSWER_LABEL.sub(_the_answer, RUN_ID.sub(_the_look, flat))))
+    flat = _by_id().sub(lambda found: f"“{NAMES[found.group(1)]}”", flat)
+    return flat.replace("the owner's yes", "your yes").replace("the owner’s yes", "your yes")
 
 
 def no_ids(text: str) -> str:
@@ -387,6 +445,10 @@ def names() -> dict[str, str]:
     """A few words to call a thing by, beside its number: Claude's wording for an idea, a statement and a check, and a decision's own title."""
     found = dict(read_json(FROZEN / "readings.json")["names"])
     found.update({number: title for number, title, _ in decisions_of((ROOT / "docs/DECISIONS.md").read_text(encoding="utf-8"))})
+    # An opened source is called by its authors and its title, never by the name of its folder.
+    for ref in read_json(TASK / "references.json")["references"]:
+        titled = re.match(r"(.*?, '.*?')[.,]? ", ref["work"] + " ")
+        found[ref["id"]] = titled.group(1) if titled else ref["work"]
     return found
 
 

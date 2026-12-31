@@ -6,7 +6,9 @@
    A page opened with #demo at the end of its address shows an EXAMPLE state, which is not kept.
    A page opened with #used shows itself in use, for a picture: its folds open, a choice taken, a note being
    written. That is an EXAMPLE state too, and is not kept.
-   A page opened with #selftest presses its own controls (app.selftest.js) and keeps nothing. */
+   A page opened with #selftest presses its own controls (app.selftest.js) and keeps nothing.
+   A choice that stops something (a yes taken back, a hold) is in force from the press: its card says so at once
+   and it is not counted with what waits to be sent. Nothing is built, so the sketch still keeps it here. */
 (function () {
   "use strict";
 
@@ -65,7 +67,7 @@
   function answers() {
     return Object.keys(state.answers).map(function (id) {
       var answer = state.answers[id];
-      return { id: id, q: answer.q, choice: answer.choice, note: answer.note, items: itemsOf(answer) };
+      return { id: id, q: answer.q, choice: answer.choice, note: answer.note, items: itemsOf(answer), force: !!answer.force, at: answer.at };
     });
   }
 
@@ -85,19 +87,35 @@
   function showAsk(form) {
     var answer = state.answers[form.dataset.ask];
     var chosen = !!answer && !!answer.choice;
+    var force = chosen && !!answer.force;
     all("input[type=radio]", form).forEach(function (input) {
-      input.checked = chosen && answer.choice === input.value;
+      /* With nothing chosen, the choice that says how things stand is the one that shows as taken. */
+      input.checked = chosen ? answer.choice === input.value : input.hasAttribute("data-stands");
     });
     var note = form.querySelector("textarea[name=note]");
     if (document.activeElement !== note) note.value = answer && answer.note ? answer.note : "";
     var card = form.closest(".ask");
     card.classList.toggle("answered", chosen);
+    card.classList.toggle("inforce", force);
     var label = card.querySelector("[data-state]");
-    if (label) label.textContent = chosen ? "answered · not sent" : answer ? "a note only · not sent" : label.dataset.rest;
+    if (label) label.textContent = force ? "in force since " + answer.at : chosen ? "answered · not sent" : answer ? "a note only · not sent" : label.dataset.rest;
+    var head = card.querySelector("[data-head]");
+    if (head) {
+      if (!head.dataset.rest) head.dataset.rest = head.textContent;
+      var taken = force ? form.querySelector("input[type=radio]:checked") : null;
+      head.textContent = taken && taken.dataset.head ? taken.dataset.head : head.dataset.rest;
+    }
     var line = form.querySelector("[data-send]");
     line.textContent = "";
     line.hidden = !answer;
-    if (answer) {
+    if (force) {
+      var stands = form.querySelector("input[data-stands]");
+      line.appendChild(make("b", "", "In force from the press. "));
+      line.appendChild(document.createTextNode("It does not wait to be sent" + (stands ? ", and “" + stands.value + "” undoes it. " : ". ")));
+      line.appendChild(make("span", "tag sketchy", "Sketch"));
+      line.appendChild(document.createTextNode(" Nothing is built, so this is kept in the browser and reaches Claude with what you send: "));
+      line.appendChild(sendLink());
+    } else if (answer) {
       line.appendChild(document.createTextNode("Kept in this browser. Nothing reaches Claude until you send it: "));
       line.appendChild(sendLink());
     }
@@ -112,21 +130,24 @@
     var items = answer && answer.items ? answer.items : [];
     list.textContent = "";
     if (!items.length) {
-      if (own.checked) list.appendChild(make("em", "", "None chosen yet: press “+ try” in the table below."));
+      if (own.checked) list.appendChild(make("em", "", "None chosen yet: press + on an empty place in the table below."));
       return;
     }
-    items.forEach(function (item) {
-      var one = make("span", "ownitem", item);
-      var drop = make("button", "", "×");
-      drop.type = "button";
-      drop.title = "Take this one out";
-      drop.addEventListener("click", function (event) {
-        event.preventDefault();
-        toggleItem(form, item);
-      });
-      one.appendChild(drop);
-      list.appendChild(one);
+    items.forEach(function (item) { list.appendChild(ownItem(form, item)); });
+  }
+
+  /* One thing the owner pressed into a choice of their own, with the way to take it out again. */
+  function ownItem(form, item) {
+    var one = make("span", "ownitem", item);
+    var drop = make("button", "", "×");
+    drop.type = "button";
+    drop.title = "Take this one out";
+    drop.addEventListener("click", function (event) {
+      event.preventDefault();
+      toggleItem(form, item);
     });
+    one.appendChild(drop);
+    return one;
   }
 
   function toggleItem(form, item) {
@@ -137,8 +158,14 @@
     if (items.length === before.length) items.push(item);
     answer.items = items;
     answer.own = own.value;
-    if (items.length) answer.choice = own.value;
-    else if (answer.choice === own.value) answer.choice = "";
+    if (items.length) {
+      /* Pressing a pairing takes the owner's own choice. Where that replaces another choice, the page says so. */
+      if (answer.choice && answer.choice !== own.value) answer.switched = answer.choice;
+      answer.choice = own.value;
+    } else if (answer.choice === own.value) {
+      answer.choice = "";
+      delete answer.switched;
+    }
     if (!answer.choice && !answer.note) delete state.answers[form.dataset.ask];
     else state.answers[form.dataset.ask] = answer;
     save();
@@ -151,22 +178,41 @@
       var answer = state.answers[button.dataset.add];
       var on = !!answer && !!answer.items && answer.items.indexOf(button.dataset.item) >= 0;
       button.classList.toggle("on", on);
-      button.textContent = on ? "✓ chosen" : "+ try";
+      button.textContent = on ? "✓ chosen" : "+";
     });
-    all("[data-own-count]").forEach(function (place) {
-      var answer = state.answers[place.dataset.ownCount];
-      var number = answer && answer.items ? answer.items.length : 0;
-      place.textContent = number ? "· " + number + " chosen" : "";
+    /* Beside the table the pairings are pressed in: what is chosen, and what that did to the answer above. */
+    all("[data-own-status]").forEach(function (place) {
+      var form = document.querySelector('form[data-ask="' + place.dataset.ownStatus + '"]');
+      var answer = state.answers[place.dataset.ownStatus];
+      var items = answer && answer.items ? answer.items : [];
+      place.textContent = "";
+      place.classList.toggle("has", items.length > 0);
+      if (!items.length || !form) {
+        place.textContent = place.dataset.none;
+        return;
+      }
+      place.appendChild(make("b", "", "Chosen: "));
+      items.forEach(function (item) { place.appendChild(ownItem(form, item)); });
+      var said = answer.choice !== answer.own
+        ? "Kept, but your answer above is “" + answer.choice + "”. These count only under “" + answer.own + "”."
+        : "Your answer above is now “" + answer.own + "”" + (answer.switched ? ", where it was “" + answer.switched + "”." : ".");
+      place.appendChild(make("span", "said", said));
     });
   }
 
   function keepAsk(form) {
     var chosen = form.querySelector("input[type=radio]:checked");
+    /* The choice that says how things stand is no answer: taking it undoes the others. */
+    if (chosen && chosen.hasAttribute("data-stands")) chosen = null;
     var note = form.querySelector("textarea[name=note]").value.trim();
     var before = state.answers[form.dataset.ask];
     if (!chosen && !note) delete state.answers[form.dataset.ask];
     else {
       var answer = { q: form.dataset.q, choice: chosen ? chosen.value : "", note: note };
+      if (chosen && form.hasAttribute("data-force")) {
+        answer.force = true;
+        answer.at = before && before.force && before.choice === answer.choice ? before.at : stamp();
+      }
       if (before && before.items && before.items.length) {
         answer.items = before.items;
         answer.own = before.own;
@@ -210,8 +256,11 @@
   }
 
   function openNote(box) {
-    if (box.querySelector(".entry")) {
-      box.querySelector(".entry textarea").focus();
+    /* A note on the whole page is written in a strip under the bar, so that it covers no heading. */
+    var slot = box.closest(".top") ? document.querySelector("[data-pagenote]") : null;
+    var home = slot || box;
+    if (home.querySelector(".entry")) {
+      home.querySelector(".entry textarea").focus();
       return;
     }
     var entry = make("div", "entry");
@@ -236,10 +285,12 @@
     var buttons = make("div", "railacts");
     buttons.appendChild(keep);
     buttons.appendChild(drop);
+    if (slot) entry.appendChild(make("b", "", "A note on this page"));
     entry.appendChild(area);
     entry.appendChild(buttons);
     entry.appendChild(make("small", "hint", "It is kept in this browser and listed on For you, ready to send with your answers."));
-    box.insertBefore(entry, box.querySelector(".mynote"));
+    if (slot) slot.appendChild(entry);
+    else box.insertBefore(entry, box.querySelector(".mynote"));
     box.classList.add("open");
     area.focus();
   }
@@ -252,12 +303,13 @@
     var pill = document.querySelector("[data-unsent]");
     if (pill) {
       var parts = [];
-      if (given.length) parts.push(counted(given.length, "answer"));
+      var waiting = given.filter(function (answer) { return !!answer.choice && !answer.force; }).length;
+      if (waiting) parts.push(counted(waiting, "answer"));
       var noted = state.notes.length + given.filter(function (answer) { return !!answer.note; }).length;
       if (noted) parts.push(counted(noted, "note"));
-      pill.textContent = "◌ Not sent yet: " + parts.join(", ") + " · send";
+      pill.textContent = "◌ Not sent: " + parts.join(", ") + " · send";
       pill.title = "Kept in this browser. Open the place it is sent from.";
-      pill.hidden = total === 0;
+      pill.hidden = parts.length === 0;
     }
     var list = document.querySelector("[data-mine]");
     if (!list) return;
@@ -265,7 +317,7 @@
     given.forEach(function (answer) {
       var row = make("li");
       row.appendChild(make("b", "", answer.q));
-      if (answer.choice) row.appendChild(make("span", "", "→ " + answer.choice));
+      if (answer.choice) row.appendChild(make("span", "", "→ " + answer.choice + (answer.force ? " (in force since " + answer.at + ")" : "")));
       if (answer.items.length) row.appendChild(make("span", "", answer.items.join("; ")));
       if (answer.note) row.appendChild(make("em", "", "Note: " + answer.note));
       list.appendChild(row);
@@ -285,7 +337,7 @@
     answers().forEach(function (answer) {
       number += 1;
       lines.push(number + ". [" + answer.id + "] " + answer.q);
-      if (answer.choice) lines.push("   My choice: " + answer.choice);
+      if (answer.choice) lines.push("   My choice: " + answer.choice + (answer.force ? " (in force since " + answer.at + ")" : ""));
       answer.items.forEach(function (item) { lines.push("   - " + item); });
       if (answer.note) lines.push("   My note: " + answer.note);
     });
@@ -353,8 +405,18 @@
 
   /* ---------- wiring ---------- */
 
+  /* Wherever a page says how a yes stands, it is drawn in two wordings; the one that fits is the one that shows. */
+  function showStands() {
+    all("[data-force-hide], [data-force-show]").forEach(function (place) {
+      var answer = state.answers[place.dataset.forceHide || place.dataset.forceShow];
+      var stopped = !!answer && !!answer.force && !!answer.choice;
+      place.hidden = place.hasAttribute("data-force-hide") ? stopped : !stopped;
+    });
+  }
+
   function show() {
     all("form[data-ask]").forEach(showAsk);
+    showStands();
     all("[data-note]").forEach(showNotes);
     showAdds();
     showRail();
@@ -373,7 +435,7 @@
   function inUse() {
     all("details").forEach(function (fold) { fold.open = true; });
     all("form[data-ask]").forEach(function (form) {
-      var first = form.querySelector("input[type=radio]");
+      var first = form.querySelector("input[type=radio]:not([data-stands])");
       if (first) first.checked = true;
       keepAsk(form);
     });
@@ -389,6 +451,17 @@
   function addFrom(button) {
     var form = document.querySelector('form[data-ask="' + button.dataset.add + '"]');
     if (form) toggleItem(form, button.dataset.item);
+  }
+
+  /* A link to something folded away opens every fold round it, so that it never lands on a closed line. */
+  function openTarget() {
+    if (demo || used || selftest || location.hash.length < 2) return;
+    var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!target) return;
+    for (var node = target; node; node = node.parentElement) {
+      if (node.tagName === "DETAILS") node.open = true;
+    }
+    target.scrollIntoView();
   }
 
   function say(words) {
@@ -419,6 +492,8 @@
       else if (what === "clear") clear();
     });
     show();
+    openTarget();
+    window.addEventListener("hashchange", openTarget);
     if (demo) example();
     if (used) inUse();
     if (selftest) {
