@@ -142,8 +142,8 @@ taken unless the answer says otherwise.
 | 7 | Six pages lead nowhere, and the links the work needs are missing: a sentence to its statement, a decision to its content, a line of attack to its questions, a technique to the ideas that used it, a yes named on the questions page to its row in Decisions | hands, map, eye, partner | fault | Taken. The links are added; a page for one decision is sketched. Not taken in one part: the page of a decision does not show the owner's message, because their words are not kept in the repository; it shows the decision as recorded and what it touches |
 | 8 | The map of ideas: the curves cross into a knot and say only what the lens column says; where an idea came from (which idea, by which operator) is in the run's log and not drawn | all four | structural | Taken. Redrawn as a line of descent: the target, then ideas, an arrow from the idea a step started from, the operator on the arrow, each idea filled by how far it got and tagged with its lens. Not taken: deleting the drawing (`partner`'s first choice); the owner asked for it |
 | 9 | The grid of operators against lenses is very tall for 14 marks, half its rows empty, and it cannot show which pairing paid off | eye, partner, hands, map | structural | Taken. Untried operators fold to one line for each level; each idea's mark is filled by how far it got and carries its title; a small table of lens pairs (which have met, and what came of it) sits beside the suggestion that rests on it. Not taken: replacing the grid by the plain list of operators (`eye`); the crossing of operator and lens is the owner's method |
-| 10 | The hub's map is a table of counts: lines named by an id or a cut-off ask, our place a badge, bars that do not add up to their parent, no way from a line to its questions | all four | structural | Taken in part. Our openings are drawn as marks on the tree, the remainder ("other directions") gets its row so the bars add up, a line opens the board filtered to it. What a line is about in plain words cannot come from the saved board; it needs a line written by Claude for each (marked as Claude's reading), or the hub's threads read. Proposed as Claude's reading for the twelve largest |
-| 11 | Colour has no single meaning: amber is "partly checked" and also waiting, hub off, paused and EXAMPLE; green is checked, pass, can be taken, taken, answered; the dark-to-pale ramp is kind of task, whether we can take it, and which model; lens orange and green sit beside trust amber and green; a mark's pill and its bar segment differ | eye, hands, map, partner | fault | Taken. Trust colours for trust only; waiting and blocked shown with a dashed outline and no colour; lens colours moved away from the trust colours and checked with the palette validator; one neutral ramp for plain counts, said in each legend; pill and bar segment made the same |
+| 10 | The hub's map is a table of counts: lines named by an id or a cut-off ask, our place a badge, bars that do not add up to their parent, no way from a line to its questions | all four | structural | Taken in part. Our openings are drawn as marks on the tree, the remainder ("other directions") gets its row so the bars add up, a line opens the board filtered to it. What a line is about in plain words cannot come from the saved board; it needs a line written by Claude for each (marked as Claude's reading), or the hub's threads read. Version 2 shows each line's first ask in full, in the hub's words, and says on the page that the plain-words line is not written yet (corrected 2026-12-31: this answer first said such lines were proposed for the twelve largest; none was written) |
+| 11 | Colour has no single meaning: amber is "partly checked" and also waiting, hub off, paused and EXAMPLE; green is checked, pass, can be taken, taken, answered; the dark-to-pale ramp is kind of task, whether we can take it, and which model; lens orange and green sit beside trust amber and green; a mark's pill and its bar segment differ | eye, hands, map, partner | fault | Taken. Trust colours for trust only; waiting and blocked shown with a dashed outline and no colour; a lens has no colour at all in version 2, it is a black tag with its name (corrected 2026-12-31: this answer first said the lens colours were moved and checked; taking them away was simpler and leaves colour to trust alone); the three trust colours were checked with the palette validator; one neutral ramp for plain counts, said in each legend; pill and bar segment made the same |
 | 12 | On an opening's pages a tall repeated header comes before the page's subject; on the pages of one idea and one statement the subject's title is smaller than the opening's; on Today the biggest number is the token total | eye | polish | Taken. A compact bar for the opening; the subject as the page's title; the token total leaves Today for the questions page |
 | 13 | Columns whose value never changes (3,000 points, "fresh", "pass", "Stood", "answered") fill the tables, while what must be judged is cut off mid-word | eye, hands, map, partner | fault | Taken. A column that is the same in every row becomes one line above the table, and only exceptions are marked; nothing the owner judges by is cut: it wraps or opens in place |
 | 14 | No rule says why one idea outranks another, and the list mixes work to do with what is finished or filed | hands, partner | structural | Taken. The list is split in three (to work on, in a text, filed or closed), and each idea to work on shows the same few lines: what is gained if it holds, the cost with a unit, and Claude's reason. "What is gained" is not in the records today; it is new content, written by Claude and marked so |
@@ -166,6 +166,39 @@ the line under a button saying what it does; the rows of steps on the Summary an
 when" and the sentence-by-sentence table on the text's page; what holds a statement, part by part; numbered
 proof steps; the marks for you, Claude and another model; Today's order; the request card with model,
 reason and cost; one frame on all pages.
+
+### What the second version did, set against these answers (2026-12-31)
+
+The second version is drawn: 26 pages, in `docs/design/interface/sketches/`, with the first kept in
+`docs/design/interface/v1/`. Every point marked taken was drawn. Where the drawing differs from the answer
+above, it is said here and not changed silently in the table (the two cells marked "corrected" excepted):
+
+- **Point 5.** "Attempt" is kept as the name for the work on an idea, on the view "How far each got" and on
+  an idea's own page. The tab is called Ideas.
+- **Point 7.** A technique's "where we used it" is the text of the entry's own page, not links to ideas: the
+  library does not record which idea used an entry. The idea sketched (R-6) links to its entry.
+- **Point 8.** The operator is written inside each idea's box ("by …"), not on the arrow; the arrows were too
+  short to carry words.
+- **Point 20.** A model's point is shown as **Claude's record of it**, and labelled so, not as the model's own
+  words: the opening's records hold Claude's wording, and a model's own answer is kept on this computer and
+  is not in the repository. The answer above said "shown as its words"; that was wrong.
+- **Point 23.** The sentences are not numbered inside the text. The trace records each sentence in short, not
+  word for word, so a number cannot be placed from the records. The page says so. The summary above the text
+  and the state before the yes are drawn.
+- **Point 24.** The titles in the decision log were not reworded. A row now shows the decision's first
+  sentence under its title, which carries it. For the two decisions written as running text (D25, D26) the
+  row shows the opening of the entry.
+- **Point 26.** The hub question's page keeps the next five steps, not three.
+
+Also changed, beyond the points: seven entries of the waiting list in `docs/DECISIONS.md` were reworded in
+plain words with their file names in brackets, because that list is shown to the owner as it is written; the
+frozen summary of the hub's board now holds each line's first ask in full.
+
+**Not tested.** No critic has seen the second version. Claude looked at the picture of every page once at
+reduced size, mended what it saw (a style name used for two things, which squeezed the step lists; titles
+cut short in the drawing; lens labels doubled; a narrow column in the feedback tables; two decisions with no
+first sentence) and looked again at the pages that changed. Nobody has clicked through the pages in a
+browser; the builder checks that every link leads to a page and a place that exist.
 
 ### What this round says about the loop
 

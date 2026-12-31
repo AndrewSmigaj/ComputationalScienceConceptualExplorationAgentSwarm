@@ -473,42 +473,46 @@ A yes for one action. It does not carry over to the next one.
 
 ## Waiting for the owner
 
-- **The design of the interface** (D26): all of it is sketched, 20 pages filled from the project's own
-  records, and four UI/UX critics look at the sketches. The owner then says what to change, or says yes to
-  a plan to build it. The sketches open from `docs/design/interface/sketches/index.html`, the design is
-  written down in `docs/design/interface.md`, and the critics' round is in
-  `docs/testing/critics/interface-sketches.md`. Nothing is built. The first plan for the screens
+- **The design of the interface** (D26): all of it is sketched, and four UI/UX critics have looked at the
+  sketches (round 0, 2026-12-31: 6.1 of 10 on average, where 8 was the bar set beforehand). Claude answered
+  each of their 27 points and drew a second version, 26 pages, on every point it took. No critic has seen
+  the second version. The owner says what to change, whether critics look again, or yes to a plan to build
+  it. Nothing is built. The second version is the one to open
+  (`docs/design/interface/sketches/index.html`); the first is kept beside it (`docs/design/interface/v1/`);
+  the design is written down (`docs/design/interface.md`), and so is the critics' round
+  (`docs/testing/critics/interface-sketches.md`). The first plan for the screens
   (`docs/plans/screens-1.md`, five sketches) is set aside.
-- Left from the first plan and not needed for the screens: the shape of `tasks/<id>/ideas.json` (a draft,
-  read unchanged for now); how a question to another model gets its yes later (each one by the owner, or a
-  standing one); the suite's name.
+- How ideas are stored, how a later question gets its yes, and the suite's name: three things left open from
+  the first plan, none of them needed for the screens. The shape of the ideas record is a draft and is read
+  unchanged for now (`tasks/<id>/ideas.json`). A question to another model gets its yes from the owner each
+  time, unless they give a standing one. The suite has no name yet.
 - Whether another model looks at the statement S17 (noise and restrictions, checked by Claude alone on
   2026-12-30): Claude's view is that it needs a look only before it goes into a text for the hub, and it is
   in none.
 - Which model explores: settled when an exploration is planned (D23). One model or two for a look is
   answered (D24, 2026-12-30: Opus 5.5 alone, at Claude's own thinking setting).
-- Handing in (D19, D21, D24, D25): two trials are finished (2026-12-30; reports
+- A model of another maker for the last look (D19, D21, D24, D25): whether one is ever tried is the one
+  thing about handing in that still waits. Two trials are finished (2026-12-30; reports
   `docs/testing/reports/hand-in-trial-1.md` and `hand-in-trial-2.md`). Nothing was posted. The second opened
   the sources the hub's question asks for and tried a look that is shown that question. The three questions
   of its page are no longer put to the owner; Claude's own answers are in D25. What is done next is answered
-  (the go-aheads of 2026-12-30, 22:28). What waits: whether a model of another maker is ever tried for the
-  last look.
-- A suggestion of Claude's, waiting for a decision: a status word "cited" for a claim that only reports what
-  an opened source says. The suite now words such a claim "idea only; known, with the source opened (a part
-  only)", which is true to its rules and reads badly. Not built.
-- What becomes of a colleague's suggestion that is taken: round 1's are recorded with Claude's answers in
-  `tasks/475edf736ec8/colleagues/round-1.json` and are in no list of ideas (the shape of `ideas.json` waits,
-  above).
-- The sources round 1 named: six works are opened and their passages kept (2026-12-30,
-  `tasks/475edf736ec8/references.json`), by direct download, with no helper. Not opened, because no open copy
+  (the go-aheads of 2026-12-30, 22:28).
+- The word "cited" for a statement that only reports what an opened source says: a suggestion of Claude's,
+  waiting for a decision. The suite now words such a claim "idea only; known, with the source opened (a part
+  only)", which is true to its rules and reads badly. Not built; the sketches of the interface use the word.
+- What becomes of a colleague's suggestion that is taken: round 1's are recorded with Claude's answers
+  (`tasks/475edf736ec8/colleagues/round-1.json`) and are in no list of ideas; how ideas are stored waits,
+  above.
+- The sources round 1 named that Claude could not open: six works are opened and their passages kept
+  (2026-12-30, `tasks/475edf736ec8/references.json`), by direct download, with no helper. Not opened, because no open copy
   could be had that way: Boppana 1989, Dubiner and Zwick's two papers, one paper on formulas with few
   negations, and the two works the noise paper points to. A page-reading agent for them would need the
   owner's yes each time (the cheapest model would do); Claude has not asked for one.
-- The two hub texts, on hold (D13): the approved note for `184b0b566a05`, and the draft finding for
-  `b8327bb1efd7` in `tasks/475edf736ec8/draft-hub-finding.txt`, which was never approved.
-  The second trial's text for the same question (`tasks/475edf736ec8/hand-in/trial-2/text.txt`, with its
-  sources) is the one that goes: the owner said yes to posting it once the hub is back (the go-ahead of
-  2026-12-30, 22:28). The first trial's text is not posted.
+- The two hub texts on hold (D13): the approved note for the slice-of-clique question
+  (`tasks/184b0b566a05/`), and an early draft finding for the monotone-formula question, which was never
+  approved (`tasks/475edf736ec8/draft-hub-finding.txt`). The second trial's text for that question, with its
+  sources, is the one that goes (`tasks/475edf736ec8/hand-in/trial-2/text.txt`): the owner said yes to
+  posting it once the hub is back (the go-ahead of 2026-12-30, 22:28). The first trial's text is not posted.
 - Which tasks to try next, and how many at a time, once the pause ends.
 - og's settings: updating itself between tasks (off now), hiding the GitHub login (shown now), og's news hook (not
   installed).

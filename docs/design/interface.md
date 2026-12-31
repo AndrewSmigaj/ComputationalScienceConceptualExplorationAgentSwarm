@@ -1,13 +1,21 @@
-# The interface: all of it, sketched
+# The interface: all of it, sketched (second version)
 
-**State: sketched. Nothing of the interface is built.** Every page below is a hand-made sketch filled from the
-project's own records; the buttons are drawn and do nothing. It waits for the owner: what to change, or a yes
-to a plan to build it (D26). Everything in it is Claude's proposal unless a line says the owner decided it.
+**State: sketched, in its second version. Nothing of the interface is built.** Every page below is a hand-made
+sketch filled from the project's own records; the buttons are drawn and do nothing. It waits for the owner:
+what to change, whether critics look again, or a yes to a plan to build it (D26). Everything in it is Claude's
+proposal, so every part has the status **changed (waiting for a decision)**; nothing here is approved.
 
 - Open the sketches: `docs/design/interface/sketches/index.html` (in a browser; the side bar and the links
   work).
 - Pictures of every page: `docs/design/interface/captures/`.
-- The critics' round: `docs/testing/critics/interface-sketches.md`.
+- The first version, kept to set beside the second: `docs/design/interface/v1/sketches/index.html` and
+  `docs/design/interface/v1/captures/`.
+- The critics' round on the first version, with the answer to each point:
+  `docs/testing/critics/interface-sketches.md`.
+
+Four UI/UX critics looked at the first version on 2026-12-31 and scored it 6.1 of 10 on average, where 8 was
+the bar set beforehand. The second version is drawn on every point taken. **No critic has seen the second
+version**, and a further round needs the owner's yes.
 
 ## Who it is for, and what for
 
@@ -20,154 +28,213 @@ hub", through the owner's own method (lenses and operators), with every claim's 
 
 ## The pages
 
-Twenty pages, in the order of a walk through them. An opening has nine tabs; the rest are reached from the
-side bar.
+Twenty-six pages, in the order of a walk through them. An opening has seven tabs; the rest are reached from
+the side bar. A page marked EXAMPLE shows a state that has not happened, with invented or placeholder content
+that says so on the page; a page marked REPLAY shows a real earlier moment, read from the records.
 
-| # | Page | The question it answers |
-|---|---|---|
-| 1 | Today | What needs my word, what is moving without me, where does each opening stand? |
-| 2 | The hub: board | Which open questions are there, and which fit what we hold? |
-| 3 | The hub: map of directions | What lines of attack does the hub pursue, how much is open on each, where are we? |
-| 4 | The hub: one question | What does it ask, what do we already hold that touches it, and how do I start on it? |
-| 5 | Opening: summary | Where does this opening stand, and what is next? |
-| 6 | Opening: lenses | Which operator through which lens gave which idea, and what is the next step through them? |
-| 7 | Opening: ideas, ranked | Which idea comes first, and why? |
-| 8 | Opening: ideas, the map | Which lens fed which idea, and what came of it? |
-| 9 | Opening: attempts | How far has each idea got: worked out, checked, attacked, in a text, on the hub? |
-| 10 | Opening: one attempt | The path of one idea, its statements, and all the feedback on it |
-| 11 | Opening: statements | How far is each statement trusted, and on what? |
-| 12 | Opening: one statement | Its exact words, its proof step by step, what holds it, who looked |
-| 13 | Opening: checks and sources | Does every check pass and is it up to date; which sources were opened? |
-| 14 | Opening: feedback | What did critics, colleagues and the hub say, and what became of each point? |
-| 15 | Opening: texts | The exact text that would be posted, how each sentence is known, and my yes |
-| 16 | The method: process and steps | What does a piece of work go through, and who acts at each step? |
-| 17 | The method: lenses and operators | What has each lens and each operator given so far? |
-| 18 | The method: techniques | Which known techniques and moves of our own do we hold, and when to reach for each? |
-| 19 | Checking: critics and questions | What was asked of other models, under which yes, at what cost? |
-| 20 | The record: decisions | What did I decide, what did I allow once, what waits for me? |
+| # | Page | The question it answers | From |
+|---|---|---|---|
+| 1 | Today | What waits for me, what did I ask for, what is moving without me, where does each opening stand? | records; the requests are example rows |
+| 2 | The hub: board | Which unheld questions are there, which fit what we hold, what do the hub's words mean? | the board saved on 2026-12-28 |
+| 3 | The hub: directions | Where are the open tasks, which lines of attack are largest, where do our openings sit? | the same |
+| 4 | The hub: one question | What does it ask, what do we hold that touches it, and how do I start on it? | the same |
+| 5 | An opening on its first day | What do I see right after handing a question over, when nearly everything is empty? | EXAMPLE |
+| 6 | Opening: summary | Where does this opening stand, and what is next? | records |
+| 7 | Opening: lenses | Which operator through which lens gave which idea, which lenses have met, what is the next step? | records |
+| 8 | A run part-way | What does a run look like while it is going, and how do I steer it? | REPLAY of run 1 after step 6 |
+| 9 | Ideas: ranked | Which idea comes first, what is gained if it holds, what does the next check cost? | records; the plain lines are Claude's |
+| 10 | Ideas: where they came from | Which idea grew from which, by which operator, through which lens? | the run's log |
+| 11 | Ideas: how far each got | The attempts: how far has the work on each idea got? | records |
+| 12 | One idea | Its path, its statements, all feedback on it, and how I steer it | records |
+| 13 | Statements | How far is each statement trusted, and on what? | records |
+| 14 | One statement | Its exact words, its proof step by step, what holds it, who looked | records |
+| 15 | Evidence | Does every check pass and is it up to date; which sources were opened? | records |
+| 16 | Feedback | What did looks, colleagues and the hub say, and what became of each point? | records |
+| 17 | A text before my yes | What am I asked, what does the text claim, what changed since the one I read? | REPLAY of 2026-12-30, about 22:20 |
+| 18 | The text that waits | The exact text, how each sentence is known, what the looks found, my yes | records |
+| 19 | After posting | What does a reply from the hub look like, and a correction that needs my yes? | EXAMPLE, placeholders only |
+| 20 | When something is wrong | How do an open objection, a check out of date and a failing check look, and where? | three EXAMPLES, two real cases |
+| 21 | The method: process | What does a piece of work go through, who acts at each step, what do the trust words mean? | the two process pages |
+| 22 | The method: lenses and operators | What has each lens and each operator given so far? | records |
+| 23 | The method: techniques | Which techniques do we hold, how far is each trusted, where did we use it? | the technique library |
+| 24 | The record: decisions | What waits for me, what did I decide, what did I allow once? | the decision log |
+| 25 | The record: one decision | What exactly was decided, where does it come from, what does it bind? | the decision log |
+| 26 | The record: asked of other models | What was asked of other models, under which yes, at what cost? | the run records |
 
-Sketched once each, as the others of their kind would look: one opening (of three), one attempt (of 14), one
-statement (of 17), one hub question. A dotted underline marks a thing whose page is not sketched.
+Sketched once each, as the others of their kind would look: one opening (of three), one idea (of 14), one
+statement (of 17), one hub question, one decision (of 26). A dotted underline marks a thing whose page is not
+sketched.
 
 ## What the owner asked to be able to do, and where
 
 | The task | Pages |
 |---|---|
-| Get a new problem | 2, then 4 (pick lenses, hand it to Claude) |
-| Go through the lenses | 6 (the grid, the next step, the run step by step), 17 across openings |
-| Look at the ideas, as a ranked list and as a drawing | 7 and 8 |
+| Get a new problem | 2, then 4 (pick lenses, hand it to Claude), then 5 (what comes back) |
+| Go through the lenses | 7 (which lenses met, the next step, the grid, the run step by step), 8 (a run while it is going), 22 across openings |
+| Look at the ideas, as ranked lists and as a drawing | 9 and 10 |
 | Look at the hub's strategies, with drawings | 3, and 2 |
-| Look at the processes and steps | 16; the same steps appear on 4 and 5 for the case in hand |
-| The attempts from the lenses: where each stands, and its feedback | 9, 10, 14 |
-| Decide about a text | 15 |
-| What waits for me, and what was decided | 1, 20 |
+| Look at the processes and steps | 21; the same steps appear on 4, 5 and 6 for the case in hand |
+| The attempts from the lenses: where each stands, and its feedback | 11, 12, 16 |
+| Decide about a text | 17 (before the yes), 18 (after it), 19 (after posting) |
+| What waits for me, and what was decided | 1, 24, 25 |
+
+## What changed from the first version, and why
+
+Each row is a change Claude proposes. The number is the critics' point it answers
+(`docs/testing/critics/interface-sketches.md`).
+
+| In the first version | In the second | Point |
+|---|---|---|
+| A button left a request "for the conversation"; no page showed what became of it | One list of the owner's requests to Claude with three states (sent, picked up, answered), and a line under every button saying what pressing it does | 1, 21 |
+| What waits for the owner was counted three ways (1, 4, 12) | One list, one count (1 now, 11 when you like), the same on Today, in the bar at the top and on Decisions | 2 |
+| The violet card marked both "act now" and controls that are always there | Violet only for what waits; standing controls sit in a plain card tagged "You can" | 2 |
+| Only finished, clean states | An opening's first day, a run part-way, a text before the yes, a text after posting, and trouble are drawn | 3 |
+| Six marks used for ideas and statements alike | A statement has one of five trust words; an idea has a stage (five boxes) and never a trust word; one table ties the trust words to the six words a text may use | 4 |
+| Nine tabs, three of them showing the same 14 ideas | Seven tabs; Ideas has three views (ranked, where they came from, how far each got) | 6 |
+| The map of ideas: curves from lens to idea to outcome, crossing | A line of descent read from the run's log: the question, then each idea joined to the idea its step started from | 8 |
+| The operator grid: every operator a row, half of them empty | Tried operators only, the untried folded to one line a level; beside it a small table of which lenses have met | 9 |
+| The hub's map: bars that did not add up, lines named by a cut-off ask | A tree whose rows add up, with our openings marked on it; each line named by its first ask in full, in the hub's words | 10 |
+| Lens colours beside trust colours; amber for five things | Colour for trust only (green, amber, blue); a lens is a black tag; waiting is a dashed outline; red only where something is wrong | 11 |
+| A tall header for the opening on every page | One compact line for the opening; the page's own subject is the title | 12 |
+| Columns that say the same in every row; judged text cut mid-word | The constant is said once above the table; nothing the owner judges by is cut | 13 |
+| One ranked list mixing work to do with what is finished | Three lists (to work on, in a text, filed or closed); each idea to work on shows what is gained, the next check and its cost, and why it ranks there | 14 |
+| An idea shown by its title and its formulas | One line in plain words on every idea, written by Claude and marked as Claude's, unchecked | 15 |
+| Counts that did not reconcile | Each count says what it counts; the tree has its remainder row | 16 |
+| "Hub switched off" and "taking part is paused" told as one thing | Said apart wherever either shows: the approved post waits for the hub only; the pause holds everything else | 18 |
+| Hub terms, look names, step names and a yes's internal name unexplained | The hub's words explained on the board; each look, each step and each yes said in plain words | 19 |
+| A model's point shown with no word on whose wording it is | Marked as Claude's record of the point; the model's own answer is kept with the run | 20 |
+| The text: no plain word above it on what is by hand | A summary above the text of what is proved, computed, argued and cited | 23 |
+| Decisions named a topic and opened nothing | Each row shows the decision's first sentence; one decision's page is sketched | 7, 24 |
+| Techniques promised "where we used it" and had no such column | The column is there, read from each entry's own page | 25 |
+
+The same pages in both versions, side by side (first version left, second right):
+
+| Page | First version | Second version |
+|---|---|---|
+| Today | ![Today, first version](interface/v1/captures/index.png) | ![Today, second version](interface/captures/index.png) |
+| Ideas, ranked | ![Ideas, first version](interface/v1/captures/ideas.png) | ![Ideas, second version](interface/captures/ideas.png) |
+| Ideas, the drawing | ![Map of ideas, first version](interface/v1/captures/idea-map.png) | ![Where the ideas came from, second version](interface/captures/idea-map.png) |
+| Lenses | ![Lenses, first version](interface/v1/captures/lenses.png) | ![Lenses, second version](interface/captures/lenses.png) |
+| The hub's directions | ![Map of directions, first version](interface/v1/captures/hub-map.png) | ![Directions, second version](interface/captures/hub-map.png) |
+| The text | ![The text, first version](interface/v1/captures/text.png) | ![The text, second version](interface/captures/text.png) |
 
 ## The design choices in it (each is proposed, waiting for a decision)
 
-1. **Organised round the opening.** One open question is one workspace with the same nine tabs each time. The
-   hub, the method, the checking and the record sit beside it in the side bar.
-2. **The owner can act from a page; nothing runs by itself.** Drawn on the pages: pick a question and its
-   lenses, choose the next step through the lenses, move an idea up or down, leave a note, stop an attempt,
-   give or take back a yes. Each act would become a line that Claude reads at the start of its next turn and
-   answers on the page; no button starts a model, posts or takes a task. *This is a change from the first
-   draft (`docs/plans/screens-1.md`), where the pages only showed.* Why: steering by typing a paragraph into
-   the conversation loses the place the owner was looking at; a note left beside the idea keeps it.
-3. **A yes is asked for on a card that says who, which model, why that model, and about how much.** One
-   example is drawn on Today and tagged EXAMPLE.
-4. **How far a thing is trusted is always one of six words, with one mark and one colour each**: checked,
-   partly checked, by hand, cited, idea only, dead end. It is worked out from the checks and the looks, never
-   typed. "Cited" is new: a statement that only reports what an opened source says. (The suite today words it
-   "idea only; known, with the source opened".)
-5. **A lens has one colour and one short tag everywhere** (machine learning blue, biology orange,
-   aerodynamics green, our earlier work grey). Those colours are used for nothing else; the colours of trust
-   are used for nothing else.
-6. **Words from outside are always in a marked box**: the hub's asks, and later a reply from the hub.
-7. **An idea is followed as an attempt across six columns**: no statement yet, worked out by hand, checked by
-   machine, attacked by a critic, in a text, on the hub. A dead end is kept, with its reason.
-8. **Claude's own reading is labelled as Claude's and as unchecked** where it appears (the shortlist on the
-   board, the suggested next step).
-9. **The pages for following the development (D20) begin with two**: the decisions page and the page of
-   questions asked of other models.
+1. **Organised round the opening.** One open question is one workspace with the same seven tabs each time:
+   Summary, Lenses, Ideas, Statements, Evidence, Feedback, Texts. The hub, the method and the record sit
+   beside it in the side bar.
+2. **The owner can act from a page; nothing runs by itself.** Every drawn button says under it what pressing
+   it does. Each press leaves a request that Claude reads at the start of its next turn; the request shows as
+   sent, picked up or answered, with what came back. No button starts a model, posts or takes a task.
+3. **One list of what waits for the owner**, read from the decision log, with one count shown everywhere. An
+   item is either wanted now or can wait.
+4. **A statement is trusted as one of five words** (checked, partly checked, by hand, cited, idea only),
+   worked out from its evidence and never typed. **An idea has a stage, not a trust word**: no statement yet,
+   worked out by hand, checked by machine, looked at, in a text, on the hub; or a dead end, kept with its
+   reason. The owner's word "attempt" is used for the work done on an idea.
+5. **Colour means one thing.** Green, amber and blue are for trust and nothing else, and each comes with its
+   word. Waiting or blocked is a dashed outline. Violet is what is the owner's. Red appears only where
+   something is wrong. A lens is a black tag with its name.
+6. **Words from outside are always marked**: the hub's asks and names, and later a reply from the hub.
+7. **Claude's reading is labelled as Claude's and as unchecked** wherever it appears: the plain line on each
+   idea, what is gained if it holds, the shortlist on the board, the suggested next step. These lines are new
+   content. They are kept apart from the opening's records (`docs/design/interface/data/readings.json`).
+8. **The ranking is Claude's proposal and the order is the owner's to change.** The cost of a next check has a
+   unit, proposed here: small is under an hour of Claude's work with no other model, medium is one working
+   session, large is several sessions or a tool we do not have yet.
+9. **Trouble shows in three places at once**: on the row, on the opening's summary, and on Today above
+   everything else.
+10. **The pages for following the development (D20) begin with three**: the decisions, one decision, and the
+    questions asked of other models.
 
 ## How the sketches are made
 
 `docs/design/interface/builder/build.py` reads the records and writes the pages; it asks no model, reads no
-hub and runs no check. What it reads: the opening `tasks/475edf736ec8/` (ideas, statements, checks and their
-results, looks, the colleague round, sources, the text and its trace), the run records `runs/`, the decision
-log, the two process pages, the technique library, the field manual's list of operators, and two frozen
-files in `docs/design/interface/data/` (a summary of the hub's board as saved on 2026-12-28, and the suite's
-own `status` output). `capture.py` takes the pictures with this computer's Edge. The builder is a sketching
-tool under `docs/`, not part of the suite; it has no tests.
+hub and runs no check. It refuses to write if a link leads to a page or a place that is not there. What it
+reads: the opening `tasks/475edf736ec8/` (ideas, statements, checks and their results, looks, the colleague
+round, sources, both trial texts and the second one's trace), the run records `runs/`, the decision log, the
+two process pages, the technique library, the field manual's list of operators, and three files in
+`docs/design/interface/data/` (a summary of the hub's board as saved on 2026-12-28, the suite's own `status`
+output, and Claude's plain-words lines). `capture.py` takes the pictures with this computer's Edge. The
+builder is a sketching tool under `docs/`, not part of the suite; it has no tests.
 
-Three things on the pages are not from a record and say so: the example request on Today (tagged EXAMPLE),
-Claude's first read of six hub questions (labelled as read from the asks alone, nothing checked), and the
-"Lately" list on Today (written by hand from the run logs).
+What on the pages is not from a record, and says so where it stands: the example rows of requests; the pages
+and cards tagged EXAMPLE (the first day, the reply from the hub, the three cases of trouble); Claude's
+plain-words lines and first read of six hub questions; the plain wording under each process step, each look
+and each yes; and the "Lately" list on Today (written by hand from the run logs).
 
-## Claude's own look
+## Claude's own look at the first version
 
-Written on 2026-12-31 while the critics looked, before reading their reports. The question the owner put:
-is this useful, organised software that lets the two of us work through these openings?
+Written on 2026-12-31 while the critics looked, before reading their reports. The question the owner put: is
+this useful, organised software that lets the two of us work through these openings?
 
-**Short answer.** Organised: mostly yes. Useful for seeing and judging the work: yes. Useful for working
-through an opening together: only half. The half where Claude works and the owner looks is there. The
-owner's half (steering) is a handful of drawn buttons, and the sketches show the end of a run, not the
-middle of one.
+Organised: mostly yes. Useful for seeing and judging the work: yes. Useful for working through an opening
+together: only half. Seven things fell short: it was a reading room more than a workbench (steering was a
+handful of buttons with no way back); a run in progress and an opening's first day were not drawn; the owner
+could not follow the mathematics from the pages; nine tabs were too many and three showed the same ideas; the
+hub side was thin; the page could not tell what Claude was doing; there was no account of time and cost for
+one opening. The critics found the first four as well, independently.
 
-What it does that the logs cannot:
+## Claude's own look at the second version
 
-- One look tells where an opening stands and what is next, without reading a log.
-- The owner's method is on the page. The grid of operators against lenses shows at a glance which ideas
-  came from where, that half of the manual's operators have not been tried on this opening, and which two
-  lenses have not met. That is what choosing the next step needs.
-- Nothing looks more certain than it is. Every idea and statement carries one of six words, worked out and
-  not typed.
-- The text page puts the exact words, how each sentence is known, what the looks found and the owner's yes
-  in one place, which is what reading a text before it goes needs.
-- Feedback is kept point by point with what became of each.
+Written on 2026-12-31 after looking at the picture of every page. The same question.
 
-Where it falls short:
+**Short answer.** Organised: yes, and clearly more than before. Useful for seeing and judging the work: yes.
+Useful for working through an opening together: the whole path is now drawn, from picking a question to a
+reply from the hub and a second round, and every steer has a place where its answer comes back. Whether that
+loop works cannot be known from pictures; it is known when one page is built and used.
 
-1. **It is a reading room more than a workbench.** Most pages show what was done. The moments where the
-   owner steers (pick a problem, give a lens, push or stop an idea) are drawn, but how a pick reaches Claude
-   and how the answer comes back to the page is not designed. If that stays undesigned, the steering goes
-   on in the conversation and the interface is a report.
-2. **A run in progress is not drawn.** The lenses page is the record of a finished run with one card for
-   "the next step". Going through the lenses is a loop (a step is proposed, the owner changes it or not, it
-   runs, an idea appears, it is ranked), and that loop is the work the owner cares most about. Nor is an
-   opening on its first day drawn, when most tabs would be empty.
-3. **The owner cannot follow the mathematics from these pages.** Titles such as "The lead's fixed-window
-   yardstick on this family" say little to anyone who did not write them, and a statement's page is a wall
-   of formulas. What the owner can judge (is this idea interesting, what did the lens add, is it worth more
-   effort) needs a line in plain words on each idea: what it says, why it would matter, what the lens
-   contributed. The best material for this is in the run's step list and appears on one page only. Those
-   lines would be written by Claude and marked as Claude's.
-4. **Nine tabs is too many, and three of them show the same 14 ideas** (ranked list, map, board of
-   attempts). They answer different questions, but nobody will know which to open. They could be three
-   views of one tab, which leaves seven.
-5. **The hub side is thin.** The board is a shortlist of six that Claude wrote from the asks; the map is
-   counts from one saved file. What others tried on a question, and why they gave up, is a number and not
-   yet something to read.
-6. **The page cannot tell what Claude is doing now.** The interface and the conversation are two windows
-   with nothing joining them: no line saying "working on step 6", "waiting for you" or "idle".
-7. **No account of time and cost for one opening**, and "Lately" on Today is written by hand.
+What the second version does that the first did not:
 
-What I would do in the next version, whatever the critics say: draw a run in progress and an opening on its
-first day; settle how the owner's acts reach Claude and come back; add the plain-words lines; fold the three
-views of the ideas into one tab.
+- One place says what waits for the owner, with one count.
+- An idea can be read without the mathematics: one plain line on each, and what is gained if it holds.
+- The drawing says something true that the first did not: run 1 went wide, with one chain of three ideas, and
+  the idea ranked first sits at the end of that chain.
+- The table of lens pairs shows the one pair of the owner's lenses that has not met on this opening, which is
+  a next step the owner can take or leave.
+- A text before the yes, a reply from the hub, an open objection and a failing check have a shape.
+
+Where it still falls short:
+
+1. **The requests list is invented.** The suite keeps no record of what the owner asked from a page. How a
+   press reaches Claude is one sentence on the page (Claude reads the requests at the start of its next turn)
+   and is not designed. This is the part that decides whether the interface is a workbench or a reading room.
+2. **The records still speak in their own words.** "Known already?", "How far to trust it", a decision's
+   "what it binds" and a technique's "where we used it" are shown as recorded, and the records name files and
+   checks. That is honest and not plain. Styling cannot mend it; the records would have to be written in plain
+   words to begin with.
+3. **The plain lines are mine and unchecked.** The owner would judge an idea by Claude's paraphrase of it. Each
+   line says so, and that is as far as a sketch can go.
+4. **Nothing is cut any more, and the price is length.** The text's page is about four screens, Decisions and
+   Feedback more. The built pages need rows that open in place, which a still picture cannot show.
+5. **The hub side is still thin**: a shortlist of six read from the asks alone, and lines of attack named by
+   a long ask nobody can judge at a glance. Both need the hub back.
+6. **The line of descent is nearly flat**, because run 1 was. It will earn its place when a later run builds
+   on earlier ideas.
+7. **Still missing**: an account of time and cost for one opening, and a line on real pages saying what
+   Claude is doing now (it is drawn only on the two example pages).
+
+Would I use it as it is drawn? For reading a text before a yes, for seeing where an opening stands and for
+choosing the next step through the lenses: yes. For following the mathematics: only through the plain lines,
+and those need the owner to try them.
 
 ## Certainty
 
 | What | How sure | It rests on | What would raise it |
 |---|---|---|---|
-| The pages cover the owner's six tasks | 80% | Each task walked by hand on the sketches | The two critics of function walking them |
-| The organisation (opening with nine tabs, four side areas) is right | 65% | It mirrors how the records are already kept; nine tabs is many | The critic of organisation; the owner using the sketches |
-| The owner wants to act from a page, not only look | 55% | The tasks they listed are things to do, not only to see; they have not said so | Their answer |
-| The drawings carry what the work needs | 60% | The grid and the board are read at a glance by me; the hub map is plain bars | The critics; a second opening's data |
-| The mathematical content can be followed by the owner | 45% | The statements are shown in their own words, which are dense | Plain-words lines for each idea, written and tried on the owner |
-| It can be built as sketched from the records we have | 85% | The sketches are already filled from those records by a 2,100-line builder | A plan with its own certainty table |
+| The pages cover the owner's tasks | 85% | Each of the eight tasks the critics tried has its pages now, with the states that were missing; the links between them are checked by the builder | Critics trying the tasks on the second version |
+| The organisation (an opening with seven tabs, three side groups) is right | 75% | Three critics asked for fewer tabs and one laid out this grouping; the owner has not used it | The owner clicking through the sketches |
+| The owner wants to act from a page, not only look | 60% | The tasks they listed are things to do; the critics judged steering the largest gap; the owner has not said so | Their answer |
+| The drawings carry what the work needs | 65% | The line of descent and the lens pairs are read from the log; the run went wide, so the descent is mostly one level deep | A second round of critics; a second run's data |
+| The owner can follow what an idea says | 60% | One plain line on each idea, written by Claude and checked by nobody; not tried on the owner | The owner reading five of them |
+| The second version would meet the critics' bar of 8 | 50% | Every point taken was drawn; no critic has seen it | A second round, which needs the owner's yes |
+| It can be built as sketched from the records we have | 80% | The pages are filled from the records by the builder; four things on them are records the suite does not keep yet (the requests, the plain lines, each sentence's exact words in a trace, the cost unit) | A plan to build, with its own certainty table |
 
 ## Not in the sketches
 
-A page listing all openings (three fit in the side bar; twenty would not); pages for the other two openings,
-whose ideas are still in their logs; a second run on one opening; a reply from the hub; a question to
-another model as it is being asked; narrow screens. None of the controls is designed beyond its label.
+A view across openings and a time line (the critics' point 27; three openings fit on Today); pages for the
+other two openings, whose ideas are still in their logs; each sentence lighting up in the text beside its row
+(the trace records sentences in short, not word for word); what each of the hub's lines of attack is about in
+plain words (it needs the hub's threads); a question to another model as it is being asked; a model's own
+words in the feedback tables (they are kept on this computer and are not in the repository); what a filter or
+a search shows; narrow screens.

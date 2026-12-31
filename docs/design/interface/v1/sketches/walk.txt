@@ -1,0 +1,62 @@
+The sketched pages, in the order of a walk through them. Every page also has the side bar, which leads to:
+Today, Board, Map of directions, the opening, Process and steps, Lenses and operators, Techniques,
+Critics and questions, Decisions. The pages of the opening share one row of tabs.
+
+1. index.html: Today
+    'The text' leads to text.html (Opening: texts)
+    'find a new problem' leads to hub-board.html (The hub's board)
+    'How slowly can a monotone formula shrink under random restrictions?' leads to opening.html (Opening: summary)
+    'The whole list' leads to lab.html (Critics and questions)
+    'all of it' leads to decisions.html (Decisions)
+2. hub-board.html: The hub's board
+    'Open this question' leads to hub-question.html (A question on the hub)
+3. hub-map.html: Map of directions
+    'How slowly can a monotone formula shrink?' leads to opening.html (Opening: summary)
+4. hub-question.html: A question on the hub
+    'exact-small-case-search' leads to techniques.html (Techniques)
+    'random-restriction-shrinkage' leads to techniques.html (Techniques)
+    'the process' leads to process.html (Process and steps)
+5. opening.html: Opening: summary
+    'The answer, second trial' leads to text.html (Opening: texts)
+    'all 14 ideas' leads to ideas.html (Opening: ideas)
+    'R-6' leads to attempt.html (Opening: one attempt)
+    'all feedback' leads to feedback.html (Opening: feedback)
+6. lenses.html: Opening: lenses
+    'R-6' leads to attempt.html (Opening: one attempt)
+7. ideas.html: Opening: ideas
+    'Ranked list' leads to ideas.html (Opening: ideas)
+    'Map' leads to idea-map.html (Opening: map of ideas)
+    'R-6' leads to attempt.html (Opening: one attempt)
+    'S1' leads to statement.html (Opening: one statement)
+8. idea-map.html: Opening: map of ideas
+    'Ranked list' leads to ideas.html (Opening: ideas)
+    'Map' leads to idea-map.html (Opening: map of ideas)
+    'R-6' leads to attempt.html (Opening: one attempt)
+9. attempts.html: Opening: attempts
+    'R-6 Aero One similarity variable: p times influence ◐ partly checked S1 S3 S11 S12 S16 S17 16 looks · 0 open · rank 3' leads to attempt.html (Opening: one attempt)
+10. attempt.html: Opening: one attempt
+    'Attempts' leads to attempts.html (Opening: attempts)
+    'S1' leads to statement.html (Opening: one statement)
+    'similarity-variable' leads to techniques.html (Techniques)
+11. statements.html: Opening: statements
+    'S1' leads to statement.html (Opening: one statement)
+    'R-6' leads to attempt.html (Opening: one attempt)
+12. statement.html: Opening: one statement
+    'Statements' leads to statements.html (Opening: statements)
+    'R-6' leads to attempt.html (Opening: one attempt)
+13. checks.html: Opening: checks and sources
+    'S1' leads to statement.html (Opening: one statement)
+14. feedback.html: Opening: feedback
+    no links of its own
+15. text.html: Opening: texts
+    no links of its own
+16. process.html: Process and steps
+    no links of its own
+17. lenses-operators.html: Lenses and operators
+    'R-6' leads to attempt.html (Opening: one attempt)
+18. techniques.html: Techniques
+    no links of its own
+19. lab.html: Critics and questions
+    no links of its own
+20. decisions.html: Decisions
+    no links of its own

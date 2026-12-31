@@ -10,64 +10,86 @@ import re
 import sys
 from pathlib import Path
 
-import pages_global as outer
-import pages_opening as inner
+import pages_home as home
+import pages_hub as hub
+import pages_ideas as ideas
+import pages_method as method
+import pages_opening as opening
+import pages_states as states
+import pages_texts as texts
 from data import load
-from parts import Page, frame
+from parts import NEW_QUESTION, SKETCHED_CLAIM, SKETCHED_DECISION, SKETCHED_IDEA, Page, frame
 
 OUT = Path(__file__).resolve().parents[1] / "sketches"
-OPENING = ("How slowly can a monotone formula shrink?", "opening.html")
+OURS = ("How slowly can a monotone formula shrink?", "opening.html")
+HUB = ("The hub", "hub-board.html")
+METHOD = ("The method", "process.html")
+RECORD = ("The record", "decisions.html")
+LINK = re.compile(r'href="([^"#]*)(?:#([^"]*))?"')
+
+
+def ours(file: str, title: str, crumb: tuple[tuple[str, str], ...], body, tab: str) -> Page:  # noqa: ANN001
+    return Page(file, "Opening: " + title, "opening", (OURS, *crumb), body, tab, "main")
+
 
 PAGES = (
-    Page("index.html", "Today", "today", (("Today", ""),), outer.today),
-    Page("hub-board.html", "The hub's board", "hub-board", (("The hub", "hub-board.html"), ("Board", "")), outer.hub_board),
-    Page("hub-map.html", "Map of directions", "hub-map", (("The hub", "hub-board.html"), ("Map of directions", "")), outer.hub_map),
-    Page(
-        "hub-question.html",
-        "A question on the hub",
-        "hub-board",
-        (("The hub", "hub-board.html"), ("Board", "hub-board.html"), ("Question 002a3b14235f", "")),
-        outer.hub_question,
-    ),
-    Page("opening.html", "Opening: summary", "opening", (OPENING, ("Summary", "")), inner.summary, "summary"),
-    Page("lenses.html", "Opening: lenses", "opening", (OPENING, ("Lenses", "")), inner.lenses, "lenses"),
-    Page("ideas.html", "Opening: ideas", "opening", (OPENING, ("Ideas", "")), inner.ideas, "ideas"),
-    Page("idea-map.html", "Opening: map of ideas", "opening", (OPENING, ("Map", "")), inner.idea_map_page, "map"),
-    Page("attempts.html", "Opening: attempts", "opening", (OPENING, ("Attempts", "")), inner.attempts, "attempts"),
-    Page("attempt.html", "Opening: one attempt", "opening", (OPENING, ("Attempts", "attempts.html"), ("R-6", "")), inner.attempt, "attempts"),
-    Page("statements.html", "Opening: statements", "opening", (OPENING, ("Statements", "")), inner.statements, "statements"),
-    Page("statement.html", "Opening: one statement", "opening", (OPENING, ("Statements", "statements.html"), ("S1", "")), inner.statement, "statements"),
-    Page("checks.html", "Opening: checks and sources", "opening", (OPENING, ("Checks and sources", "")), inner.checks, "checks"),
-    Page("feedback.html", "Opening: feedback", "opening", (OPENING, ("Feedback", "")), inner.feedback, "feedback"),
-    Page("text.html", "Opening: texts", "opening", (OPENING, ("Texts", "")), inner.text, "texts"),
-    Page("process.html", "Process and steps", "process", (("The method", ""), ("Process and steps", "")), outer.process),
-    Page("lenses-operators.html", "Lenses and operators", "lenses-operators", (("The method", ""), ("Lenses and operators", "")), outer.lenses_operators),
-    Page("techniques.html", "Techniques", "techniques", (("The method", ""), ("Techniques", "")), outer.techniques),
-    Page("lab.html", "Critics and questions", "lab", (("Checking", ""), ("Critics and questions", "")), outer.lab),
-    Page("decisions.html", "Decisions", "decisions", (("The record", ""), ("Decisions", "")), outer.decisions),
+    Page("index.html", "Today", "today", (("Today", ""),), home.today),
+    Page("hub-board.html", "The hub's board", "hub-board", (HUB, ("Board", "")), hub.hub_board),
+    Page("hub-map.html", "Directions on the hub", "hub-map", (HUB, ("Directions", "")), hub.hub_map),
+    Page("hub-question.html", "An unheld question on the hub", "hub-board", (HUB, ("Board", "hub-board.html"), ("Question " + NEW_QUESTION, "")), hub.hub_question),
+    Page("opening-new.html", "Example: an opening on its first day", "new", (("Openings", ""), ("Question " + NEW_QUESTION, "")), states.opening_new, "summary", "new"),
+    ours("opening.html", "summary", (("Summary", ""),), opening.summary, "summary"),
+    ours("lenses.html", "lenses", (("Lenses", ""),), opening.lenses, "lenses"),
+    ours("run.html", "a run part-way (replay)", (("Lenses", "lenses.html"), ("Run 1, part-way", "")), states.run_partway, "lenses"),
+    ours("ideas.html", "ideas, ranked", (("Ideas", ""),), ideas.ideas, "ideas"),
+    ours("idea-map.html", "ideas, where they came from", (("Ideas", "ideas.html"), ("Where they came from", "")), ideas.idea_descent, "ideas"),
+    ours("idea-board.html", "ideas, how far each got", (("Ideas", "ideas.html"), ("How far each got", "")), ideas.idea_board, "ideas"),
+    ours("idea.html", "one idea", (("Ideas", "ideas.html"), (SKETCHED_IDEA, "")), ideas.idea, "ideas"),
+    ours("statements.html", "statements", (("Statements", ""),), opening.statements, "statements"),
+    ours("statement.html", "one statement", (("Statements", "statements.html"), (SKETCHED_CLAIM, "")), opening.statement, "statements"),
+    ours("checks.html", "evidence", (("Evidence", ""),), opening.evidence, "evidence"),
+    ours("feedback.html", "feedback", (("Feedback", ""),), opening.feedback, "feedback"),
+    ours("text-before.html", "a text before your yes (replay)", (("Texts", "text.html"), ("Before your yes", "")), texts.text_before, "texts"),
+    ours("text.html", "the text that waits", (("Texts", ""),), texts.text, "texts"),
+    ours("hub-reply.html", "after posting (example)", (("Texts", "text.html"), ("After posting", "")), states.hub_reply, "texts"),
+    ours("states.html", "when something is wrong", (("When something is wrong", ""),), states.trouble, ""),
+    Page("process.html", "Process", "process", (METHOD, ("Process", "")), method.process),
+    Page("lenses-operators.html", "Lenses and operators", "lenses-operators", (METHOD, ("Lenses and operators", "")), method.lenses_operators),
+    Page("techniques.html", "Techniques", "techniques", (METHOD, ("Techniques", "")), method.techniques),
+    Page("decisions.html", "Decisions", "decisions", (RECORD, ("Decisions", "")), home.decisions),
+    Page("decision.html", "One decision", "decisions", (RECORD, ("Decisions", "decisions.html"), (SKETCHED_DECISION, "")), home.decision),
+    Page("lab.html", "Asked of other models", "lab", (RECORD, ("Asked of other models", "")), home.lab),
 )
 
 
 def broken_links(pages: dict[str, str]) -> list[str]:
-    """Links between the sketches that lead nowhere."""
+    """Links between the sketches that lead nowhere: a page that is not sketched, or a place on a page that is not there."""
     problems = []
     for name, text in pages.items():
-        for target in sorted(set(re.findall(r'href="([^"#]+\.html)"', text))):
-            if target not in pages:
-                problems.append(f"{name} links to {target}, which is not a sketch")
+        for target, place in sorted(set(LINK.findall(text))):
+            if target == "app.css":
+                continue
+            page = target or name
+            if page not in pages:
+                problems.append(f"{name} links to {page}, which is not a sketch")
+            elif place and f'id="{place}"' not in pages[page]:
+                problems.append(f"{name} links to {page}#{place}, and that page has no such place")
     return problems
 
 
 def walk(pages: dict[str, str]) -> str:
     """The pages in the order of a walk through them, and where each page's own links lead."""
     titles = {page.file: page.title for page in PAGES}
-    lines = ["The sketched pages, in the order of a walk through them. Every page also has the side bar, which leads to:",
-             "Today, Board, Map of directions, the opening, Process and steps, Lenses and operators, Techniques,",
-             "Critics and questions, Decisions. The pages of the opening share one row of tabs.", ""]
+    lines = [
+        "The sketched pages, in the order of a walk through them. Every page also has the side bar, which leads to:",
+        "Today, the opening, the hub's board (also as 'Start one from the hub'), Directions, Process, Lenses and operators,",
+        "Techniques, Decisions, Asked of other models. The pages of the opening share one row of seven tabs.",
+        "",
+    ]
     for number, page in enumerate(PAGES, start=1):
         body = pages[page.file].split('<main class="page">', 1)[1]
         links = []
-        for target, inside in re.findall(r'<a [^>]*href="([^"#]+\.html)"[^>]*>(.*?)</a>', body, flags=re.S):
+        for target, inside in re.findall(r'<a [^>]*href="([^"#]+\.html)(?:#[^"]*)?"[^>]*>(.*?)</a>', body, flags=re.S):
             words = " ".join(re.sub(r"<[^>]+>", " ", inside).split())
             line = f"    '{words}' leads to {target} ({titles[target]})"
             if words and line not in links:
@@ -85,6 +107,9 @@ def main() -> int:
         print("\n".join(problems))
         return 1
     OUT.mkdir(parents=True, exist_ok=True)
+    for old in OUT.glob("*.html"):
+        if old.name not in built:
+            old.unlink()
     for name, text in built.items():
         (OUT / name).write_text(text, encoding="utf-8", newline="\n")
     (OUT / "walk.txt").write_text(walk(built), encoding="utf-8", newline="\n")

@@ -19,12 +19,19 @@ FROZEN = Path(__file__).resolve().parents[1] / "data"
 
 Row = dict[str, Any]
 
+# How far a statement is trusted, strongest first. An idea carries no such word: it has a stage.
+TRUST_WORDS = ("checked", "partly checked", "by hand", "cited", "idea only")
+# How far an idea has got. The board of ideas has one column for each stage from the second on.
+STAGES = ("not worked on", "no statement yet", "worked out by hand", "checked by machine", "looked at", "in a text", "on the hub")
+DEAD_END = "dead end"
+FILE_ASIDE = re.compile(r"\s*\([^()]*(?:/|\.md\b|\.json\b|\.txt\b|\.toml\b)[^()]*\)")
+
 
 @dataclass(frozen=True)
 class Lens:
     key: str
     name: str
-    letter: str
+    tag: str
     owners_words: str
 
 
@@ -34,6 +41,7 @@ LENSES = {
     "aero": Lens("aero", "Aerodynamics", "Aero", "aerodynamics"),
     "own": Lens("own", "Our earlier work", "Own", "a technique or a dial from our first opening"),
 }
+OWNERS_LENSES = ("ml", "bio", "aero")
 
 
 def lens_key(frame: str) -> str:
@@ -44,10 +52,31 @@ def lens_key(frame: str) -> str:
     return "own"
 
 
+def lens_keys(idea: Row) -> list[str]:
+    return list(dict.fromkeys(lens_key(frame) for frame in idea["frames"]))
+
+
+def operator_names(idea: Row) -> str:
+    """The operators that made an idea, by name, without their codes."""
+    return " + ".join(name.split(" ", 1)[1] for name in idea["operators"])
+
+
 def frame_detail(frame: str) -> str:
     """The words in brackets after a lens's name: the picture the lens lent."""
     match = re.search(r"\((.+)\)\s*$", frame)
     return match.group(1) if match else frame
+
+
+def plain(text: str) -> str:
+    """A record's entry as running text: no marks, and no aside that only names a file."""
+    return FILE_ASIDE.sub("", " ".join(str(text).replace("**", "").replace("`", "").split()))
+
+
+def word_of(status: Row) -> str:
+    """The one word shown for a statement. A statement that only reports an opened source shows as cited."""
+    if status["in_a_word"] == "idea only" and status["known"].startswith("known"):
+        return "cited"
+    return str(status["in_a_word"])
 
 
 @dataclass(frozen=True)
@@ -64,20 +93,28 @@ class Records:
     references: list[Row]
     hub: Row
     decisions: list[tuple[str, str, str]]
+    decision_notes: dict[str, Row]
     go_aheads: list[Row]
     waiting: list[str]
     techniques: list[Row]
+    used: dict[str, str]
     operators: list[tuple[str, str]]
     run_steps: list[Row]
     run_titles: list[str]
     hand_in_titles: list[str]
     ready_when: list[str]
     text: str
+    first_text: str
+    first_claims: list[str]
     question: str
     sentences: list[Row]
     points: list[Row]
     asked: list[Row]
     experiments: list[Row]
+    readings: Row
+
+    def idea(self, idea_id: str) -> Row:
+        return next(one for one in self.ideas if one["id"] == idea_id)
 
     def claims_of(self, idea_id: str) -> list[Row]:
         return [claim for claim in self.claims if idea_id in (claim.get("ideas") or [])]
@@ -90,6 +127,57 @@ class Records:
 
     def reviews_of(self, claim_ids: set[str]) -> list[Row]:
         return [review for review in self.reviews if review["claim"] in claim_ids]
+
+    def trust_of(self, claim_id: str) -> str:
+        return word_of(self.status[claim_id])
+
+    def stage_of(self, idea: Row) -> str:
+        """How far an idea has got: the furthest stage any of its statements has reached."""
+        if idea["status"] == DEAD_END:
+            return DEAD_END
+        claims = self.claims_of(idea["id"])
+        if not claims:
+            return STAGES[0] if idea["status"] == "idea only" else STAGES[1]
+        rows = [self.status[claim["id"]] for claim in claims]
+        if any(claim["id"] in self.in_the_text() for claim in claims):
+            return STAGES[5]
+        if any(row["attack"].startswith("attacked") for row in rows):
+            return STAGES[4]
+        if any(word_of(row) in ("checked", "partly checked") for row in rows):
+            return STAGES[3]
+        return STAGES[2]
+
+    def ranked(self) -> tuple[list[Row], list[Row], list[Row]]:
+        """The ideas in three lists, each by rank: still to work on, in a text, and filed or closed."""
+        work: list[Row] = []
+        in_text: list[Row] = []
+        closed: list[Row] = []
+        for idea in self.ideas:
+            stage = self.stage_of(idea)
+            if stage == DEAD_END or idea["next_cost"] == "none":
+                closed.append(idea)
+            elif stage == STAGES[5]:
+                in_text.append(idea)
+            else:
+                work.append(idea)
+        return work, in_text, closed
+
+    def queue(self) -> list[Row]:
+        """Everything that waits for the owner, as one list. Only the first entry of the log's list is asked for now."""
+        items = []
+        for index, text in enumerate(self.waiting):
+            lead, _, rest = plain(text).partition(": ")
+            items.append({"lead": re.sub(r"\s*\([^()]*\)", "", lead), "detail": rest[:1].upper() + rest[1:], "now": index == 0})
+        return items
+
+    def checks_passing(self) -> int:
+        return sum(1 for check in self.checks if self.results[check["id"]]["verdict"]["outcome"] == "pass")
+
+    def up_to_date(self) -> bool:
+        return all(row["freshness"] in ("fresh", "nothing to run") for row in self.status.values())
+
+    def open_objections(self) -> int:
+        return sum(len(row["objections"]) for row in self.status.values())
 
 
 def read_json(path: Path) -> Any:
@@ -117,11 +205,6 @@ def numbered(text: str) -> list[str]:
     return [match.group(2).rstrip(".:") for match in re.finditer(r"(?m)^(\d+)\. \*\*(.+?)\*\*", text)]
 
 
-def decisions_of(text: str) -> list[tuple[str, str, str]]:
-    found = re.findall(r"(?m)^### (D\d+) — (.+?) \((\d{4}-\d\d-\d\d)[^)]*\)\s*$", text)
-    return [(number, title, day) for number, title, day in found]
-
-
 def bullets(text: str) -> list[str]:
     items: list[str] = []
     for line in text.splitlines():
@@ -132,14 +215,44 @@ def bullets(text: str) -> list[str]:
     return items
 
 
+def decisions_of(text: str) -> list[tuple[str, str, str]]:
+    found = re.findall(r"(?m)^### (D\d+) — (.+?) \((\d{4}-\d\d-\d\d)[^)]*\)\s*$", text)
+    return [(number, title, day) for number, title, day in found]
+
+
+def decision_notes_of(text: str) -> dict[str, Row]:
+    """Each decision's labelled lines: the decision, where it comes from, what it binds."""
+    notes: dict[str, Row] = {}
+    for block in re.split(r"(?m)^### ", text)[1:]:
+        head, _, body = block.partition("\n")
+        number = re.match(r"(D\d+) — ", head)
+        if not number:
+            continue
+        fields: Row = {}
+        for item in bullets(body.split("\n## ", 1)[0]):
+            label = re.match(r"\*\*(.+?)\*\*\s*(.*)", item, flags=re.S)
+            if label:
+                fields[label.group(1).rstrip(".").lower()] = label.group(2)
+        if not fields:  # a decision written as running text: its opening paragraph, with the list it leads into
+            blocks = body.split("\n## ", 1)[0].strip().split("\n\n")
+            opening = " ".join(blocks[0].split())
+            if opening.endswith(":") and len(blocks) > 1:
+                opening += " " + " ".join(bullets(blocks[1]))
+            fields = {"as recorded": opening}
+        notes[number.group(1)] = fields
+    return notes
+
+
 def run_steps_of(log: str) -> list[Row]:
+    """The steps of a run: the operator and lens, what went in, what came out, and the idea a step started from."""
     body = section(log, "The steps (step 5)")
     parts = re.split(r"(?m)^(\d+)\. ", body)[1:]
     steps = []
     for number, words in zip(parts[0::2], parts[1::2], strict=False):
         flat = " ".join(words.split())
         made = re.findall(r"R-\d+", flat.split("→", 1)[1]) if "→" in flat else []
-        steps.append({"n": int(number), "text": flat.replace("**", ""), "ideas": made})
+        came = re.search(r"In: (R-\d+)", flat)
+        steps.append({"n": int(number), "text": flat.replace("**", ""), "ideas": made, "from": came.group(1) if came else ""})
     return steps
 
 
@@ -160,6 +273,23 @@ def asked_of(runs_dir: Path) -> list[Row]:
     return sorted(table.values(), key=lambda row: (row["first"], row["yes"], row["model"]))
 
 
+def used_of(folder: Path) -> dict[str, str]:
+    """Where each technique of the library was used, from its own page."""
+    found = {}
+    for path in sorted(folder.glob("*.md")):
+        under = re.search(r"(?ms)^## Used[^\n]*\n(.+?)(?=^## |\Z)", path.read_text(encoding="utf-8"))
+        if under and under.group(1).strip():
+            found[path.stem] = plain(" ".join(under.group(1).replace("- ", " ").split()))
+    return found
+
+
+def trace_of(path: Path) -> tuple[list[list[str]], list[list[str]]]:
+    """A text's trace: its sentences, then the points the looks raised."""
+    rows = table_rows(path.read_text(encoding="utf-8"))
+    second = next((index for index, row in enumerate(rows) if len(row) > 1 and row[1] == "The point"), len(rows))
+    return rows[1:second], rows[second + 1 :]
+
+
 def load() -> Records:
     ideas_file = read_json(TASK / "ideas.json")
     status = read_json(FROZEN / "status.json")["claim_sets"]
@@ -167,8 +297,8 @@ def load() -> Records:
     manual = (ROOT / "docs/conceptual_exploration_field_manual.md").read_text(encoding="utf-8")
     run_page = (ROOT / "docs/process/exploration-run.md").read_text(encoding="utf-8")
     hand_in_page = (ROOT / "docs/process/handing-in.md").read_text(encoding="utf-8")
-    trace = table_rows((TASK / "hand-in/trial-2/trace.md").read_text(encoding="utf-8"))
-    second = next(index for index, row in enumerate(trace) if row[1] == "The point")
+    sentences, points = trace_of(TASK / "hand-in/trial-2/trace.md")
+    first_sentences, _ = trace_of(TASK / "hand-in/trial-1/trace.md")
     results: dict[str, Row] = {}
     for line in (TASK / "checks/results.jsonl").read_text(encoding="utf-8").splitlines():
         result = json.loads(line)
@@ -186,6 +316,7 @@ def load() -> Records:
     operators = sorted(
         {(code, name) for name, code in re.findall(r"\d\.\d\.\d ([^\n(]+?) \((CEO-L\d-\d\d)\)", manual)}
     )
+    first_claims = sorted({found for row in first_sentences if len(row) > 2 for found in re.findall(r"S\d+", row[2])}, key=lambda name: int(name[1:]))
     return Records(
         ideas_meta={key: value for key, value in ideas_file.items() if key != "ideas"},
         ideas=sorted(ideas_file["ideas"], key=lambda idea: idea["rank"]),
@@ -199,9 +330,11 @@ def load() -> Records:
         references=read_json(TASK / "references.json")["references"],
         hub=read_json(FROZEN / "hub.json"),
         decisions=decisions_of(decisions_text),
+        decision_notes=decision_notes_of(decisions_text),
         go_aheads=go_aheads,
         waiting=bullets(section(decisions_text, "Waiting for the owner")),
         techniques=techniques,
+        used=used_of(ROOT / "docs/techniques"),
         operators=operators,
         run_steps=run_steps_of((TASK / "exploration-log.md").read_text(encoding="utf-8")),
         run_titles=numbered(section(run_page, "The steps")),
@@ -210,16 +343,19 @@ def load() -> Records:
             match.group(1) for match in re.finditer(r"(?m)^\d+\. (.+)$", section(hand_in_page, "Ready when"))
         ],
         text=(TASK / "hand-in/trial-2/text.txt").read_text(encoding="utf-8").strip(),
+        first_text=(TASK / "hand-in/trial-1/text.txt").read_text(encoding="utf-8").strip(),
+        first_claims=first_claims,
         question=(TASK / "hand-in/question.txt").read_text(encoding="utf-8").strip(),
         sentences=[
             {"n": row[0], "sentence": row[1], "claim": row[2], "word": row[3], "holds": row[4] if len(row) > 4 else ""}
-            for row in trace[1:second]
+            for row in sentences
         ],
         points=[
-            {"point": row[1], "look": row[2], "tested": row[3], "stood": row[4], "changed": row[5]}
-            for row in trace[second + 1 :]
+            {"point": row[1], "look": row[2].replace("`", ""), "tested": row[3], "stood": row[4], "changed": row[5]}
+            for row in points
             if len(row) >= 6
         ],
         asked=asked_of(ROOT / "runs"),
         experiments=[read_json(path) for path in sorted((ROOT / "critic-lab/experiments").glob("*.json"))],
+        readings=read_json(FROZEN / "readings.json"),
     )

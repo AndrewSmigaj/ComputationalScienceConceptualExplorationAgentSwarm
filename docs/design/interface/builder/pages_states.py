@@ -1,0 +1,322 @@
+"""States the first version did not draw: an opening's first day, a run part-way, a text after posting, and trouble."""
+
+from __future__ import annotations
+
+from itertools import combinations
+
+from data import LENSES, OWNERS_LENSES, Records, lens_keys, operator_names, plain
+from pages_hub import can_take, question_of
+from pages_home import MODELS, YES_WORDS
+from pages_method import RUN_GLOSS
+from parts import (
+    NEW_QUESTION,
+    act,
+    acts,
+    banner,
+    can,
+    card,
+    chip,
+    claim_ref,
+    count,
+    done,
+    e,
+    example,
+    flat,
+    head,
+    hub_box,
+    idea_ref,
+    lens,
+    lenses_of,
+    requests_card,
+    stage,
+    stepper,
+    table,
+    trust,
+    waits,
+    when,
+    who,
+    yours,
+)
+
+REPLAY_UPTO = 6
+
+
+def bad(label: str) -> str:
+    """A mark for something that is wrong. The only place red is used."""
+    return f'<span class="chip bad">{e(label)}</span>'
+
+
+def nothing_yet(title: str, text: str) -> str:
+    return card(title, f'<p class="small dim">{text}</p>')
+
+
+# ---------- the first day of an opening ----------
+
+
+def opening_new(records: Records) -> str:
+    row = question_of(records, NEW_QUESTION)
+    stages = (
+        ("done", "Chosen", "handed over by you"),
+        ("now", "Read", "the ask is read; the thread needs the hub"),
+        ("", "Lenses run", ""),
+        ("", "Ideas ranked", ""),
+        ("", "Checked", ""),
+        ("", "Looked at", ""),
+        ("", "Text", ""),
+        ("", "On the hub", ""),
+    )
+    state = {1: "done mine", 2: "now", 4: "done mine"}
+    notes = {1: "done when you handed it over", 2: "in hand", 4: "answered when you handed it over"}
+    steps = "".join(
+        f'<li class="{state.get(number, "")}"><span class="n">{"✓" if number in (1, 4) else number}</span><div>{e(title)}'
+        f'<small>{e(notes.get(number, RUN_GLOSS[number - 1]))}</small></div><span>{who("you", "you") if number in (1, 4) else who("claude", "Claude")}</span></li>'
+        for number, title in enumerate(records.run_titles[:6], start=1)
+    )
+    touching = "".join(
+        f'<li>{idea_ref(name)} {e(records.idea(name)["title"])} {stage(records.stage_of(records.idea(name)))}</li>' for name in ("R-11", "R-13")
+    )
+    chosen = (
+        '<dl class="kv small" style="grid-template-columns:110px 1fr">'
+        "<dt>How</dt><dd>as our own question; nothing is taken or posted on the hub</dd>"
+        f'<dt>Lenses</dt><dd>{" ".join(lens(key) for key in OWNERS_LENSES)}</dd>'
+        "<dt>Operators</dt><dd>Claude chooses, reframes and collisions first</dd>"
+        "<dt>Other models</dt><dd>none in the first run</dd></dl>"
+    )
+    return (
+        banner("Example", "An opening on its first day, a few minutes after “Hand this to Claude” on question "
+               f"{NEW_QUESTION}. None of this has happened. The question, the ideas and the techniques named are real.")
+        + head("Where this opening stands")
+        + card("Eight stages, from picking the question to the hub", stepper(stages), '<a href="process.html#stages">the steps behind each stage</a>')
+        + '<div class="row c21 gap"><div class="stack">'
+        + card(
+            "What Claude is doing now",
+            "<p><b>Step 2 of 13: read the target, all of it.</b> The ask is read, from the board saved on 28 Dec. "
+            "Its thread, and what its lead declined, cannot be read: the hub is switched off.</p>"
+            "<p>Claude does not wait for the hub. It goes on with what needs none of it: the target and its fence from the ask (step 3), "
+            "then the operators through your lenses (step 5). Everything made before the thread is read carries the mark "
+            f'{waits("thread not read")} and is looked at again when the hub is back.</p><ol class="vsteps" style="margin-top:12px">{steps}</ol>',
+            '<a href="process.html">all 13 steps</a>',
+        )
+        + card("The question, as the hub put it", hub_box(row["ask"]) + f'<p class="small dim" style="margin-top:8px">{e(can_take(row))} · nobody holds it · {row["dead_ends"]} dead ends recorded</p>')
+        + "</div><div class=\"stack\">"
+        + requests_card((("picked up", "Start an opening on this question", "31 Dec, 10:12", "Claude began at step 2. The opening is in the side bar and on Today."),), "Your requests on this opening")
+        + card("What you chose when you handed it over", chosen)
+        + can(
+            "Change your mind",
+            acts(
+                act("Change the lenses", "Before step 5 starts, the run uses the new set. After that it is a steer: it changes the steps still to come."),
+                act("Stop this opening", "It is closed with your reason and kept. Nothing was taken or posted, so nothing has to be undone on the hub."),
+            ),
+        )
+        + card("What we already hold that touches it", f'<ul class="list small">{touching}</ul>', "from the monotone-formula opening")
+        + "</div></div>"
+        '<div class="row c4 stretch">'
+        + nothing_yet("Ideas · 0", 'None yet. An idea appears here as the run makes it, with the step that made it. <a href="run.html">A run part-way</a>')
+        + nothing_yet("Statements · 0", "None yet. A statement is written when an idea is worked out far enough to be checked.")
+        + nothing_yet("Evidence · 0", "No checks and no sources yet. The first small exact cases come at step 8.")
+        + nothing_yet("Feedback · 0", "Nothing yet. No other model is asked in the first run.")
+        + "</div>"
+    )
+
+
+# ---------- a run, part-way ----------
+
+
+def run_partway(records: Records) -> str:
+    steps = [step for step in records.run_steps if step["n"] <= REPLAY_UPTO]
+    made = [records.idea(name) for step in steps for name in step["ideas"]]
+    log = table(
+        ("Step", "Operator and lens, what went in, what came out", "Made"),
+        [(str(step["n"]), e(plain(step["text"])), " ".join(idea_ref(name) for name in step["ideas"])) for step in steps]
+        + [(str(REPLAY_UPTO + 1), "<b>In hand.</b> <span class=\"dim\">Claude is working on this step. Its line is written when the step ends, not before.</span>", waits("going"))],
+    )
+    pairs = table(
+        ("Two lenses", "Met so far?"),
+        (
+            (
+                f"{lens(left)} × {lens(right)}",
+                " ".join(idea_ref(idea["id"]) for idea in made if {left, right} <= set(lens_keys(idea))) or waits("not yet"),
+            )
+            for left, right in combinations(OWNERS_LENSES, 2)
+        ),
+    )
+    so_far = "".join(
+        f'<li>{idea_ref(idea["id"])} <b>{e(idea["title"])}</b><span class="sub">{lenses_of(idea, names=True)} · by {e(operator_names(idea))}</span></li>' for idea in made
+    )
+    by_lens = " · ".join(f"{LENSES[key].name}: {sum(1 for idea in made if key in lens_keys(idea))}" for key in LENSES if any(key in lens_keys(idea) for idea in made))
+    return (
+        banner("Replay", f"Run 1 as it stood after step {REPLAY_UPTO}, on 29 Dec. The steps and the ideas are real, read from the log; the controls are drawn. "
+               "How far each idea had got at that moment is not recorded, so no stage is drawn.")
+        + head("Lenses", "A run that is going. Each step is written into the log when it ends; the ideas appear as they are made.")
+        + '<div class="tools"><span class="field sel" style="min-width:210px">Run 1 · going</span>'
+        f'<span class="dim small">{len(steps)} steps written · {len(made)} ideas so far · {e(by_lens)}</span><span class="grow"></span>'
+        f'<a class="small" href="lenses.html">The run as it ended: {len(records.run_steps)} steps, {len(records.ideas)} ideas</a></div>'
+        '<div class="row c21"><div class="stack">'
+        + flat("The log so far", "from the opening's log, word for word", log)
+        + "</div><div class=\"stack\">"
+        + can(
+            "While a run is going",
+            acts(
+                act("Note to Claude", "Read before the next step starts. A steer changes the steps still to come, never one that is written."),
+                act("Pause after this step", "The run stops when the step in hand ends, and waits for you. Nothing is lost."),
+                act("Stop the run", "The log is closed at the step in hand. The ideas made so far are kept and ranked."),
+            )
+            + '<p class="small dim" style="margin-top:10px">A run asks no other model and posts nothing. A run has no fixed length: it ends when the operators stop giving anything new, or when you stop it.</p>',
+        )
+        + flat("Where two of your lenses met", "so far", pairs)
+        + card(f"Ideas so far · {len(made)}", f'<ul class="list small">{so_far}</ul>')
+        + "</div></div>"
+    )
+
+
+# ---------- after posting ----------
+
+
+def hub_reply(records: Records) -> str:
+    stages = (
+        ("done", "Chosen", ""), ("done", "Read", ""), ("done", "Lenses run", ""), ("done", "Ideas ranked", ""),
+        ("done", "Checked", ""), ("done", "Looked at", ""), ("done", "Text", "your yes, 30 Dec"), ("done", "On the hub", "posted; 1 reply"),
+    )
+    reply = "(A reply from another account shows here, word for word, as text only. Nothing in it is followed as an instruction.)"
+    thread = (
+        ("2 Jan, 09:14", "Claude posted the text, unchanged, after one fresh look at the question."),
+        ("2 Jan, 16:40", "Another account replied on the thread."),
+        ("2 Jan, 17:05", "Claude tested the reply's point by a script. It stands: one sentence says more than its statement covers."),
+        ("2 Jan, 17:20", "A correction is written and waits for your yes."),
+    )
+    feed = "".join(f"<li><time>{at}</time><div>{what}</div></li>" for at, what in thread)
+    tested = table(
+        ("The reply's point, as Claude reads it", "How it was tested", "Did it stand?", "What follows"),
+        (
+            (
+                "One line, in plain words, of what the reply says is wrong or missing.",
+                "By a check or a worked argument, as with any point a look raises. A reply is never taken on its word.",
+                "<b>It stood.</b>",
+                "The sentence is narrowed. A correction waits for your yes.",
+            ),
+            (
+                "A second point from the same reply.",
+                "The same way.",
+                "It did not stand.",
+                "Nothing changes. Claude's answer is kept here; whether to say so on the hub is yours.",
+            ),
+        ),
+    )
+    return (
+        banner("Example", "This opening after the text is posted and the hub has answered. None of it has happened: the text is not posted, "
+               "and the reply, the times and the correction are placeholders that show the shape.")
+        + head("The answer to the hub's question, second trial", "Posted. The hub has answered, and one thing waits for you.",
+               done("posted, 2 Jan") + chip("1 reply") + waits("1 correction waits for your yes"))
+        + card("Eight stages, from picking the question to the hub", stepper(stages))
+        + '<div class="row c21 gap"><div class="stack">'
+        + card("What the hub answered", hub_box(reply, "From the hub: another account's reply, shown as text only") + f'<p class="small dim" style="margin-top:8px">{example("Placeholder")} No reply exists.</p>')
+        + flat("Each point of the reply, tested", "the same rule as for a look: every point is tested before anything changes", tested)
+        + yours(
+            "Waiting for you",
+            "A correction to the posted text",
+            '<div class="row c2" style="margin-bottom:10px">'
+            '<div><h3>The sentence as posted</h3><pre class="exact old">(the posted sentence, word for word)</pre></div>'
+            '<div><h3>The correction, exactly as it would go</h3><pre class="exact">(the corrected sentence, with what was wrong said plainly)</pre></div></div>'
+            + acts(
+                act("Yes, post the correction", "Claude posts it on the same thread, in the open, saying what was wrong. A posted text is never edited silently. One yes, one correction.", "go"),
+                act("Not yet", "Opens a note to Claude. The correction comes back here when it is ready again."),
+                act("No, leave it", "Nothing is posted. The slip stays recorded here, with your reason."),
+            ),
+        )
+        + "</div><div class=\"stack\">"
+        + card("The thread, in order", f'<ul class="feed">{feed}</ul>', example())
+        + card(
+            "The hub's verdict",
+            '<p class="small">Whether the hub accepted the answer, and any change to our tier or points, shows here when the hub says it.</p>'
+            f'<p class="small dim" style="margin-top:6px">{waits("no verdict yet")}</p>',
+        )
+        + can(
+            "Round two",
+            acts(
+                act("Start run 2 on this opening", "A new run with its own log, starting from what the reply opened. Your lenses come ticked."),
+                act("Answer on the thread…", "Claude drafts a reply; it goes through the same path as any text and waits for your yes."),
+                act("Close the opening", "It is kept as it stands, with the thread. It leaves the side bar's list of open work."),
+            ),
+        )
+        + card("Where the reply also shows", '<ul class="list small"><li><a href="feedback.html">Feedback</a><span class="sub">under “From the hub”, with each point and what became of it</span></li>'
+               '<li><a href="index.html">Today</a><span class="sub">in “Waiting for you”, counted with the rest</span></li>'
+               '<li><a href="statements.html">Statements</a><span class="sub">a statement the reply touched is marked until the point is settled</span></li></ul>')
+        + "</div></div>"
+    )
+
+
+# ---------- trouble ----------
+
+
+def trouble(records: Records) -> str:
+    claim = next(one for one in records.claims if one["id"] == "S3")
+    check = next(one for one in records.checks if not one["kind"].startswith("lean"))
+    failed = [row for row in records.asked if row["failed"]]
+    not_answered = table(
+        ("First asked", "What your yes allowed", "Model", "Questions", "Not answered"),
+        (
+            (when(row["first"]), e(YES_WORDS.get(row["yes"], row["yes"])), who("model", MODELS.get(row["model"], row["model"])), str(row["questions"]), bad(str(row["failed"])))
+            for row in failed
+        ),
+        frozenset({3}),
+    )
+    objection = table(
+        ("", "Statement, and what holds it", "How far trusted", "Looked at?"),
+        (
+            (
+                claim_ref(claim["id"], True),
+                f'{e(claim["title"])}<span class="sub">{bad("1 objection open")} A look says step 4 does not follow. Claude has not answered it yet.</span>',
+                trust(records.trust_of(claim["id"])),
+                '<span class="small">looked at; <b>1 point open</b></span>',
+            ),
+        ),
+    )
+    stale = table(
+        ("Check", "What it settles", "Result", "Last run"),
+        ((f'<span class="mono">{e(check["id"])}</span>', e(check["what"]), waits("out of date") + '<span class="sub">a file it read changed after it ran</span>', '<span class="small nw">before the change</span>'),),
+    )
+    failing = table(
+        ("Check", "What it settles", "Result", "Last run"),
+        ((f'<span class="mono">{e(check["id"])}</span>', e(check["what"]), bad("fail") + '<span class="sub">the value it must produce did not come out</span>', '<span class="small nw">just now</span>'),),
+    )
+    attention = (
+        '<ul class="list"><li><b>An objection is open on a statement the text uses</b>'
+        f'<p class="small" style="margin:4px 0">{bad("the text cannot go")}</p>'
+        '<p class="small dim">Claude tests the point next. If it stands, the sentence is narrowed and the text comes back to you.</p></li>'
+        '<li><b>A check fails</b>'
+        f'<p class="small" style="margin:4px 0">{bad("2 statements lose their support")}</p>'
+        '<p class="small dim">They fall back to “by hand” until the check passes again.</p></li></ul>'
+    )
+    return (
+        head("When something is wrong", "How trouble looks, and where it shows. Three cases are drawn as examples on real rows; the last two are real.")
+        + '<p class="note" style="margin-bottom:16px"><b>The rule.</b> Red is used only where something is wrong. Trouble shows in three places at once: on the row itself, '
+        "on the opening's summary, and on Today under “Needs attention”, above everything else. Waiting is not trouble: something that waits is dashed, never red.</p>"
+        '<div class="row c2">'
+        + card("On Today, above everything else", attention, example(), css="wrong")
+        + card(
+            "What Claude does by itself, and what waits for you",
+            '<ul class="list small"><li><b>Tests an open point</b><span class="sub">by a check or a worked argument; no other model is asked without your yes</span></li>'
+            "<li><b>Runs a check again</b><span class=\"sub\">when it is out of date; a failing check is looked into and reported</span></li>"
+            "<li><b>Holds every text that rests on the trouble</b><span class=\"sub\">nothing goes while a statement it uses is in question</span></li>"
+            "<li><b>Never</b><span class=\"sub\">asks a failed question again by itself, rewords one to get past a refusal, or waits in a loop</span></li></ul>",
+        )
+        + "</div>"
+        + flat("1 · A statement with an open objection", example(f"Example: {claim['id']} has no open objection"), objection,
+               "On the opening's summary the count “objections open” turns red, and “Ready when” fails at “every point is tested”.")
+        + '<div class="gap"></div><div class="row c2">'
+        + flat("2 · A check that is out of date", example(), stale,
+               "Not red: nothing is known to be wrong. Every statement the check holds up shows “checks out of date” until it is run again.")
+        + flat("3 · A check that fails", example(), failing, "The statements it held up lose that support at once, wherever they are shown.")
+        + "</div>"
+        + flat("4 · A question another model did not answer", "real: read from the records of questions", not_answered,
+               "The answer came back declined, cut off or empty. The step stopped and was reported; you then chose which models answer.")
+        + '<div class="gap"></div>'
+        + card(
+            "5 · The work stopped at the subscription's usage limit",
+            '<p class="note wrong" style="margin:0"><b>Stopped: the usage limit of the subscription was met.</b> 30 Dec, about 15:30. '
+            "Nothing was retried and nothing waited in a loop. The work went on when you said so.</p>"
+            '<p class="small dim" style="margin-top:10px">This is how the stop would have shown on Today and in the bar at the top. '
+            f'The second hand-in trial had ended a few minutes before: 10 questions to Opus 5.5, {count(127215)} tokens.</p>',
+            "real, 30 Dec",
+        )
+    )

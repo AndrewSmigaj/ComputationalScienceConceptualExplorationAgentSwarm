@@ -1,4 +1,9 @@
-"""The pieces every sketch is made of: marks, tables, the frame round a page, and the drawn map of ideas."""
+"""The pieces every sketch is made of: marks, tables, cards, drawn controls, and the frame round a page.
+
+The rules the marks keep: a trust colour is used for trust and nothing else; anything that waits or is blocked has
+a dashed outline and no colour; a lens is an ink tag; words from the hub, and a reading of Claude's, each have
+their own mark; a hatched tag is the sketch speaking (EXAMPLE, REPLAY) and is not part of the product.
+"""
 
 from __future__ import annotations
 
@@ -7,22 +12,25 @@ import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
-from data import LENSES, Records, Row, lens_key
+from data import DEAD_END, LENSES, STAGES, TRUST_WORDS, Records, Row, lens_keys, plain
 
 SKETCHED_IDEA = "R-6"
 SKETCHED_CLAIM = "S1"
+SKETCHED_DECISION = "D24"
+VERSION = 2
 AS_OF = "31 Dec 2026"
-
-# how far a statement can be trusted, in a word: (css class, mark)
-STANDING = {
-    "checked": ("checked", "✓"),
-    "partly checked": ("partly", "◐"),
-    "by hand": ("hand", "✎"),
-    "cited": ("cited", "❝"),
-    "idea only": ("idea", "○"),
-    "dead end": ("dead", "✕"),
-}
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+TRUST_CSS = {"checked": "checked", "partly checked": "partly", "by hand": "hand", "cited": "cited", "idea only": "idea"}
+OPENING_TITLE = "How slowly can a monotone formula shrink under random restrictions?"
+NEW_QUESTION = "002a3b14235f"
+# The looks another model can take, and what each is shown.
+LOOKS = {
+    "attack": "one statement with its proof: argue against it, step by step",
+    "scope": "a statement beside what its evidence covers: does it say more?",
+    "reader": "the text alone: what would a reader take it to claim?",
+    "asker": "the text beside the hub's question, word for word: what is missing?",
+    "blind forecast": "the question only: the model works out its own answer",
+}
 
 
 def e(value: object) -> str:
@@ -38,68 +46,115 @@ def count(number: int) -> str:
     return f"{number:,}"
 
 
-FILE_ASIDE = re.compile(r"\s*\([^()]*(?:/|\.md\b|\.json\b|\.txt\b|\.toml\b)[^()]*\)")
+def first_sentence(text: str) -> str:
+    """The first sentence of a record's entry, whole."""
+    return re.split(r"(?<=[^A-Z0-9])\. ", plain(text), maxsplit=1)[0].rstrip(".") + "."
 
 
-def plain(text: str) -> str:
-    """A record's entry as running text: no marks, and no aside that only names a file."""
-    return FILE_ASIDE.sub("", " ".join(str(text).replace("**", "").replace("`", "").split()))
+def when(stamp: str) -> str:
+    """Every date on the pages in one form: 30 Dec, or 30 Dec, 22:28."""
+    match = re.match(r"(\d{4})-(\d\d)-(\d\d)(?:[T, ]+(\d\d):(\d\d))?", stamp)
+    if not match:
+        return stamp
+    text = f"{int(match.group(3))} {MONTHS[int(match.group(2)) - 1]}"
+    return text + (f", {match.group(4)}:{match.group(5)}" if match.group(4) else "")
 
 
-def first_sentence(text: str, width: int) -> str:
-    return cut(re.split(r"(?<=[^A-Z0-9])\. ", plain(text), maxsplit=1)[0], width)
+def looker(run_id: str) -> tuple[str, str]:
+    """When a look was taken and by which model, read from the name of its record."""
+    stamp = f"{int(run_id[6:8])} {MONTHS[int(run_id[4:6]) - 1]}, {run_id[9:11]}:{run_id[11:13]}"
+    for mark, name in (("opus-5-5", "Opus 5.5"), ("fable", "Fable 5.2"), ("opus", "Opus 5.6"), ("sonnet", "Sonnet 5.6")):
+        if mark in run_id:
+            return stamp, name
+    return stamp, "another model"
 
 
-def waiting_item(text: str, width: int) -> str:
-    """One thing that waits: what it is about in bold, then how it stands."""
-    lead, _, rest = plain(text).partition(": ")
-    lead = re.sub(r"\s*\([^()]*\)", "", lead)
-    return f'<li><b>{e(cut(lead, 96))}</b><span class="sub dim">{e(cut(rest[:1].upper() + rest[1:], width))}</span></li>'
+def raised_table(raised: Iterable[tuple[Row, Row]]) -> str:
+    """The points that looks raised on statements, each with what became of it. A row is (the look, the point)."""
+    return table(
+        ("The look", "The point, as Claude recorded it", "What became of it"),
+        (
+            (
+                f'{claim_ref(review["claim"])} <span class="small nw">{looker(review["run"])[0]}</span>'
+                f'<span class="sub">{who("model", looker(review["run"])[1] + ", as a " + review["by"])}</span>',
+                e(plain(point["text"])),
+                f'<b>{e(point["state"])}</b><span class="sub">{e(plain(point["answer"]))}</span>',
+            )
+            for review, point in raised
+        ),
+        css="raised",
+    )
 
 
-def day(iso: str) -> str:
-    """2026-12-30 as 30 Dec."""
-    return f"{int(iso[8:10])} {MONTHS[int(iso[5:7]) - 1]}"
+# ---------- marks ----------
 
 
-def chip(css: str, mark: str, label: str) -> str:
-    return f'<span class="chip {css}"><i>{mark}</i>{e(label)}</span>'
+def chip(label: str, css: str = "", mark: str = "") -> str:
+    lead = f"<i>{mark}</i>" if mark else ""
+    return f'<span class="chip {css}">{lead}{e(label)}</span>'
 
 
-def standing(word: str) -> str:
-    css, mark = STANDING.get(word, ("wait", "·"))
-    return chip(css, mark, word)
+def trust(word: str) -> str:
+    """How far a statement is trusted: a square of the trust colour and the word, always both."""
+    return f'<span class="chip trust"><i class="f-{TRUST_CSS.get(word, "idea")}"></i>{e(word)}</span>'
 
 
-def word_of(status: Row) -> str:
-    """The one word shown for a statement. A statement that only reports an opened source shows as cited."""
-    if status["in_a_word"] == "idea only" and status["known"].startswith("known"):
-        return "cited"
-    return str(status["in_a_word"])
+def stage(word: str) -> str:
+    """How far an idea has got: five boxes, filled up to the stage reached, and the word."""
+    if word == DEAD_END:
+        return '<span class="chip stage dead"><i>✕</i>dead end</span>'
+    reached = max(STAGES.index(word) - 1, 0)
+    meter = "".join(f'<i class="{"on" if step < reached else ""}"></i>' for step in range(5))
+    return f'<span class="chip stage"><span class="meter">{meter}</span>{e(word)}</span>'
 
 
-def lens(key: str, label: str | None = None) -> str:
+def waits(label: str) -> str:
+    return chip(label, "dashed", "◌")
+
+
+def done(label: str) -> str:
+    return f'<span class="okmark">✓ {e(label)}</span>'
+
+
+def lens(key: str, words: str | None = None) -> str:
     one = LENSES[key]
-    words = one.name if label is None else label
-    return f'<span class="lens {key}" title="{e(one.owners_words)}"><i>{one.letter}</i>{e(words)}</span>'
+    label = one.name if words is None else words
+    return f'<span class="lens" title="{e(one.owners_words)}"><i>{one.tag}</i>{e(label)}</span>'
+
+
+def standing_lens(key: str) -> str:
+    """One of the owner's lenses, with their own words for it where those say more than its name."""
+    one = LENSES[key]
+    more = "" if one.owners_words == one.name.lower() else f' <span class="faint small">{e(one.owners_words)}</span>'
+    return lens(key) + more
 
 
 def lenses_of(idea: Row, names: bool = False) -> str:
-    keys = list(dict.fromkeys(lens_key(frame) for frame in idea["frames"]))
-    return " ".join(lens(key, None if names else "") for key in keys)
+    return " ".join(lens(key, None if names else "") for key in lens_keys(idea))
 
 
 def idea_ref(idea_id: str) -> str:
     if idea_id == SKETCHED_IDEA:
-        return f'<a class="ref" href="attempt.html">{e(idea_id)}</a>'
-    return f'<span class="ref" title="its page is not sketched">{e(idea_id)}</span>'
+        return f'<a class="ref" href="idea.html">{e(idea_id)}</a>'
+    return f'<span class="ref off" title="its page is not sketched">{e(idea_id)}</span>'
 
 
 def claim_ref(claim_id: str, in_text: bool = False) -> str:
     css = "ref in-text" if in_text else "ref"
     if claim_id == SKETCHED_CLAIM:
         return f'<a class="{css}" href="statement.html">{e(claim_id)}</a>'
-    return f'<span class="{css}" title="its page is not sketched">{e(claim_id)}</span>'
+    return f'<span class="{css} off" title="its page is not sketched">{e(claim_id)}</span>'
+
+
+def with_claims(text: str) -> str:
+    """Running text in which every statement's name opens the statement."""
+    return re.sub(r"S\d+", lambda found: claim_ref(found.group(0)), e(text))
+
+
+def decision_ref(number: str) -> str:
+    if number == SKETCHED_DECISION:
+        return f'<a class="ref" href="decision.html">{e(number)}</a>'
+    return f'<span class="ref off" title="its page is not sketched">{e(number)}</span>'
 
 
 def who(kind: str, label: str) -> str:
@@ -107,13 +162,59 @@ def who(kind: str, label: str) -> str:
     return f'<span class="who {kind}"><i>{letter}</i>{e(label)}</span>'
 
 
-def outside(label: str, text: str) -> str:
+def hub_box(text: str, label: str = "From the hub: another account's words, shown as text only") -> str:
     return f'<div class="outside"><b>{e(label)}</b><pre>{e(text)}</pre></div>'
 
 
-def card(title: str, body: str, aside: str = "", css: str = "") -> str:
-    head = f'<div class="spread"><h2>{title}</h2><span class="small dim">{aside}</span></div>' if aside else f"<h2>{title}</h2>"
-    return f'<section class="card {css}">{head if title else ""}{body}</section>'
+def hub_line(text: str) -> str:
+    """Words of the hub inside a table or a list."""
+    return f'<span class="hubw"><i>hub</i>{e(text)}</span>'
+
+
+def hub_name(text: str) -> str:
+    """A name the hub gave, inside a line of our own words."""
+    return f'<span class="hubn"><i>hub</i>{e(text)}</span>'
+
+
+def reading(text: str, label: str = "Claude's reading") -> str:
+    """A line Claude wrote to explain something; not a record, and checked by nobody."""
+    return f'<span class="reading"><i>{e(label)}</i>{e(text)}</span>'
+
+
+def example(words: str = "Example") -> str:
+    return f'<span class="tag sketchy">{e(words)}</span>'
+
+
+def banner(kind: str, text: str) -> str:
+    return f'<p class="banner sketchy"><b>{e(kind)}</b>{text}</p>'
+
+
+# ---------- cards, tables, bars, controls ----------
+
+
+def card(title: str, body: str, aside: str = "", css: str = "", tag: str = "", anchor: str = "") -> str:
+    top = f'<span class="tag {"" if "yours" in css else "grey"}">{tag}</span>' if tag else ""
+    head = ""
+    if title:
+        head = f'<div class="spread"><h2>{title}</h2><span class="small dim">{aside}</span></div>' if aside else f"<h2>{title}</h2>"
+    mark = f' id="{anchor}"' if anchor else ""
+    return f'<section class="card {css}"{mark}>{top}{head}{body}</section>'
+
+
+def yours(tag: str, title: str, body: str, anchor: str = "") -> str:
+    """Something that waits for the owner. Only such a card has the coloured rule."""
+    return card(title, body, css="yours", tag=tag, anchor=anchor)
+
+
+def can(title: str, body: str) -> str:
+    """Controls that are always there. Nothing in such a card waits."""
+    return card(title, body, css="can", tag="You can")
+
+
+def flat(title: str, aside: str, body: str, more: str = "", anchor: str = "") -> str:
+    foot = f'<div class="more">{more}</div>' if more else ""
+    mark = f' id="{anchor}"' if anchor else ""
+    return f'<section class="card flat"{mark}><div class="spread"><h2>{title}</h2><span class="small dim">{aside}</span></div>{body}{foot}</section>'
 
 
 def table(head: Iterable[str], rows: Iterable[Iterable[str]], numeric: frozenset[int] = frozenset(), css: str = "") -> str:
@@ -124,6 +225,11 @@ def table(head: Iterable[str], rows: Iterable[Iterable[str]], numeric: frozenset
 
     body = "".join(f"<tr>{cells('td', row)}</tr>" for row in rows)
     return f'<table class="{css}"><thead><tr>{cells("th", head)}</tr></thead><tbody>{body}</tbody></table>'
+
+
+def same(text: str, label: str = "The same in every row") -> str:
+    """What every row of the table below has in common, said once in place of a column."""
+    return f'<p class="same"><b>{e(label)}:</b> {text}</p>'
 
 
 def bar(parts: Iterable[tuple[str, float, str]], css: str = "") -> str:
@@ -138,15 +244,62 @@ def legend(items: Iterable[tuple[str, str]]) -> str:
     return '<div class="legend">' + "".join(f'<span><i class="{fill}"></i>{e(label)}</span>' for fill, label in items) + "</div>"
 
 
-def standing_counts(records: Records) -> list[tuple[str, int]]:
-    words = [word_of(records.status[claim["id"]]) for claim in records.claims]
-    return [(word, words.count(word)) for word in STANDING if words.count(word)]
+def trust_counts(records: Records) -> list[tuple[str, int]]:
+    words = [records.trust_of(claim["id"]) for claim in records.claims]
+    return [(word, words.count(word)) for word in TRUST_WORDS if words.count(word)]
 
 
-def standing_bar(records: Records, css: str = "thick") -> str:
-    counts = standing_counts(records)
-    drawn = bar(((f"f-{STANDING[word][0]}", number, f"{number} {word}") for word, number in counts), css)
-    return drawn + legend((f"f-{STANDING[word][0]}", f"{number} {word}") for word, number in counts)
+def trust_bar(records: Records, css: str = "thick") -> str:
+    counts = trust_counts(records)
+    drawn = bar(((f"f-{TRUST_CSS[word]}", number, f"{number} {word}") for word, number in counts), css)
+    return drawn + legend((f"f-{TRUST_CSS[word]}", f"{number} {word}") for word, number in counts)
+
+
+def stepper(steps: Iterable[tuple[str, str, str]]) -> str:
+    """A row of stages. Each: done, now, hold or empty; its name; a note."""
+    return '<ol class="steps">' + "".join(f'<li class="{css}"><b>{e(name)}</b><span>{e(note)}</span></li>' for css, name, note in steps) + "</ol>"
+
+
+def act(label: str, effect: str, css: str = "") -> str:
+    """A drawn button with what pressing it would do. The effect is HTML."""
+    return f'<div class="act"><span class="btn {css}">{e(label)}</span><span>{effect}</span></div>'
+
+
+def acts(*items: str) -> str:
+    return '<div class="acts">' + "".join(items) + "</div>"
+
+
+def head(title: str, lead: str = "", meta: str = "") -> str:
+    return (
+        f'<div class="head"><h1>{title}</h1>'
+        + (f'<p class="lead">{lead}</p>' if lead else "")
+        + (f'<div class="meta">{meta}</div>' if meta else "")
+        + "</div>"
+    )
+
+
+# ---------- the owner's requests to Claude, and what came back ----------
+
+# Invented, to show the three states a request goes through. No page is built, so no request exists yet.
+REQUESTS = (
+    ("answered", "A note on R-4: what would a counterexample look like, in plain words?", "31 Dec, 09:40", "Answered on the idea's page in two lines. Nothing else changed."),
+    ("picked up", "R-7 moved above R-1 in the ranking", "31 Dec, 09:52", "Claude works from your order from its next step on."),
+    ("sent", "Run this next: machine learning against aerodynamics", "31 Dec, 10:05", "Not picked up yet. Claude reads requests at the start of its next turn."),
+)
+REQUEST_MARK = {"answered": done("answered"), "picked up": chip("picked up", "", "●"), "sent": waits("sent")}
+
+
+def requests_card(rows: Iterable[tuple[str, str, str, str]] = REQUESTS, title: str = "Your requests to Claude") -> str:
+    body = table(
+        ("Asked", "What you asked for", "Where it is", "What came back"),
+        ((f'<span class="nw small">{e(at)}</span>', e(what), REQUEST_MARK[state], f'<span class="small dim">{e(back)}</span>') for state, what, at, back in rows),
+    )
+    note = (
+        '<p class="small dim" style="padding:10px 18px 14px">Every button on these pages leaves a request here. '
+        "It shows when Claude picked it up and what came back, so a press never has to be chased in the conversation. "
+        "Nothing runs by itself: Claude acts on a request at the start of its next turn.</p>"
+    )
+    return f'<section class="card flat"><div class="spread"><h2>{e(title)}</h2>{example("Example rows")}</div>{body}{note}</section>'
 
 
 # ---------- the frame round every page ----------
@@ -160,82 +313,77 @@ class Page:
     crumb: tuple[tuple[str, str], ...]
     body: Callable[[Records], str]
     tab: str = ""
+    opening: str = ""
 
 
-OPENING_TITLE = "How slowly can a monotone formula shrink under random restrictions?"
 TABS = (
     ("summary", "Summary", "opening.html"),
     ("lenses", "Lenses", "lenses.html"),
     ("ideas", "Ideas", "ideas.html"),
-    ("map", "Map", "idea-map.html"),
-    ("attempts", "Attempts", "attempts.html"),
     ("statements", "Statements", "statements.html"),
-    ("checks", "Checks and sources", "checks.html"),
+    ("evidence", "Evidence", "checks.html"),
     ("feedback", "Feedback", "feedback.html"),
     ("texts", "Texts", "text.html"),
 )
 
 
-def side_bar(current: str) -> str:
+def side_bar(current: str, waiting_now: int) -> str:
     def item(key: str, label: str, href: str, extra: str = "") -> str:
         return f'<a class="{"on" if key == current else ""}" href="{href}">{e(label)}{extra}</a>'
 
-    def opening(key: str, label: str, state: str, dot: str, href: str = "") -> str:
+    def opening(key: str, label: str, state: str, href: str = "") -> str:
         css = ("on " if key == current else "") + ("op" if href else "op off")
         target = f' href="{href}"' if href else ' title="not sketched"'
-        return f'<a class="{css}"{target}><span class="dot {dot}"></span><span>{e(label)}<small>{e(state)}</small></span></a>'
+        return f'<a class="{css}"{target}><span>{e(label)}<small>{e(state)}</small></span></a>'
 
     return (
         '<nav class="side">'
         '<div class="brand"><i></i><div><b>Research suite</b><span>P ≠ NP · the hub “pnp”</span></div></div>'
-        + item("today", "Today", "index.html", '<span class="count">1</span>')
+        + item("today", "Today", "index.html", f'<span class="count" title="waiting for you now">{waiting_now}</span>')
+        + "<h4>Openings</h4>"
+        + opening("opening", "How slowly can a monotone formula shrink?", "Text approved · waits for the hub", "opening.html")
+        + opening("", "A floor on one slice of clique", "Note written · on hold")
+        + opening("", "Kernel pairs of rank-four Hessians", "First try · a finding drafted")
+        + item("new", "+ Start one from the hub", "hub-board.html")
         + "<h4>The hub</h4>"
         + item("hub-board", "Board", "hub-board.html")
-        + item("hub-map", "Map of directions", "hub-map.html")
-        + "<h4>Openings</h4>"
-        + opening("opening", "How slowly can a monotone formula shrink?", "Text approved · waits for the hub", "wait", "opening.html")
-        + opening("", "A floor on one slice of clique", "Note written · on hold", "rest")
-        + opening("", "Kernel pairs of rank-four Hessians", "Early trial · a finding drafted", "rest")
-        + item("new", "+ Find a new problem", "hub-board.html")
+        + item("hub-map", "Directions", "hub-map.html")
         + "<h4>The method</h4>"
-        + item("process", "Process and steps", "process.html")
+        + item("process", "Process", "process.html")
         + item("lenses-operators", "Lenses and operators", "lenses-operators.html")
         + item("techniques", "Techniques", "techniques.html")
-        + "<h4>Checking</h4>"
-        + item("lab", "Critics and questions", "lab.html")
         + "<h4>The record</h4>"
         + item("decisions", "Decisions", "decisions.html")
-        + '<div class="foot"><span class="dot wait"></span> Hub switched off since 30 Dec<br>'
+        + item("lab", "Asked of other models", "lab.html")
+        + '<div class="foot"><span class="dot off"></span> The hub is switched off, on its side, since 30 Dec<br>'
         "Last looked: 31 Dec, 07:09</div></nav>"
     )
 
 
-def opening_head(records: Records, tab: str) -> str:
-    numbers = {
-        "ideas": len(records.ideas),
-        "statements": len(records.claims),
-        "checks": len(records.checks),
-        "feedback": len(records.reviews) + len(records.colleagues["responses"]),
-        "texts": 3,
-    }
+def opening_bar(records: Records, which: str, tab: str) -> str:
+    """One line that says which opening the page belongs to, and its tabs. The page's own subject comes below."""
+    if which == "new":
+        tabs = "".join(f'<span class="{"on" if key == tab else ""}">{label}</span>' for key, label, _ in TABS)
+        return (
+            f'<header class="obar"><div class="line"><span class="label">Opening</span><b>Question {NEW_QUESTION}: no title yet</b>'
+            f'{chip("handed to Claude · day 1", "", "●")}{example()}</div><div class="tabs">{tabs}</div></header>'
+        )
+    numbers = {"ideas": len(records.ideas), "statements": len(records.claims), "texts": 3}
     tabs = "".join(
         f'<a class="{"on" if key == tab else ""}" href="{href}">{label}'
         + (f"<small>{numbers[key]}</small>" if key in numbers else "")
         + "</a>"
         for key, label, href in TABS
     )
-    lens_tags = " ".join(lens(key) for key in ("ml", "bio", "aero"))
     return (
-        f'<header class="ohead"><h1>{e(OPENING_TITLE)}</h1>'
-        f'<div class="meta"><span class="ref">{e(records.ideas_meta["opening"])}</span>'
-        '<span>a question on the hub, Not-equal side</span><span class="faint">·</span>'
-        f"<span>lenses:</span> {lens_tags}<span class=\"faint\">·</span>"
-        f'{chip("wait", "◌", "text approved, waits for the hub")}</div>'
-        f'<div class="tabs">{tabs}</div></header>'
+        f'<header class="obar"><div class="line"><span class="label">Opening</span><b>{e(OPENING_TITLE)}</b>'
+        f'{waits("text approved · waits for the hub")}</div><div class="tabs">{tabs}</div></header>'
     )
 
 
 def frame(page: Page, number: int, total: int, records: Records) -> str:
+    queue = records.queue()
+    now = sum(1 for item in queue if item["now"])
     crumbs = " <span class=faint>›</span> ".join(
         f'<a href="{href}">{e(label)}</a>' if href else f"<b>{e(label)}</b>" for label, href in page.crumb
     )
@@ -244,94 +392,14 @@ def frame(page: Page, number: int, total: int, records: Records) -> str:
         f"<title>{e(page.title)} · sketch</title>"
         '<meta name=viewport content="width=device-width, initial-scale=1">'
         '<link rel=stylesheet href="app.css"></head><body>'
-        + side_bar(page.nav)
+        + side_bar(page.nav, now)
         + '<div class="main">'
-        f'<div class="sketch"><b>Sketch {number} of {total}</b><span>Real records as of {AS_OF}, unless tagged '
-        "EXAMPLE</span><span>Nothing here is built; buttons are drawn and do nothing</span>"
-        "<span>Dotted = not sketched</span></div>"
+        f'<div class="sketch sketchy"><b>Sketch {number} of {total}, version {VERSION}</b><span>Real records as of {AS_OF}, unless tagged '
+        "EXAMPLE or REPLAY</span><span>Nothing is built; buttons are drawn and do nothing</span>"
+        "<span>Dotted underline = no page of its own in the sketches</span></div>"
         f'<div class="top"><div class="crumb">{crumbs}</div><div class="right">'
-        '<span class="pill"><span class="dot wait"></span>Hub switched off</span>'
-        '<a class="pill you" href="index.html">1 needs your word</a></div></div>'
-        + (opening_head(records, page.tab) if page.tab else "")
+        '<span class="pill dashed">◌ The hub is switched off, on its side</span>'
+        f'<a class="pill you" href="index.html#waiting">Waiting for you: {now} now · {len(queue) - now} when you like</a></div></div>'
+        + (opening_bar(records, page.opening, page.tab) if page.opening else "")
         + f'<main class="page">{page.body(records)}</main></div></body></html>\n'
     )
-
-
-# ---------- the map of ideas, drawn ----------
-
-FILL = {
-    "checked": ("#e7f5e9", "#0aac23"),
-    "partly checked": ("#fdf3d6", "#d79a00"),
-    "by hand": ("#ffffff", "#8a857b"),
-    "cited": ("#eaeef3", "#8fa3bd"),
-    "idea only": ("#efece5", "#cfc9bc"),
-}
-LENS_INK = {"ml": "#257de0", "bio": "#f47230", "aero": "#00b894", "own": "#8a857b"}
-
-
-def idea_map(records: Records) -> str:
-    """Lenses on the left, ideas by rank in the middle, what came of each on the right."""
-    row_height, top, width = 46, 50, 1100
-    height = top + len(records.ideas) * row_height + 8
-    in_text = records.in_the_text()
-    lens_at: dict[str, float] = {}
-    out = [f'<svg class="map" viewBox="0 0 {width} {height}" role="img" aria-label="Map of the ideas of this opening">']
-    for x, words in ((16, "LENS"), (300, "IDEA, BY RANK"), (724, "WHAT CAME OF IT")):
-        out.append(f'<text x="{x}" y="22" font-size="10.5" font-weight="600" letter-spacing="1" fill="#8a857b">{words}</text>')
-    span = len(records.ideas) * row_height / len(LENSES)
-    for index, (key, one) in enumerate(LENSES.items()):
-        y = top + (index + 0.5) * span
-        lens_at[key] = y
-        made = sum(1 for idea in records.ideas if key in {lens_key(frame) for frame in idea["frames"]})
-        out.append(
-            f'<g><title>{e(one.owners_words)}</title>'
-            f'<rect x="16" y="{y - 24:.0f}" width="176" height="48" rx="9" fill="#fff" stroke="{LENS_INK[key]}" stroke-width="2"/>'
-            f'<rect x="26" y="{y - 9:.0f}" width="34" height="18" rx="5" fill="{LENS_INK[key]}"/>'
-            f'<text x="43" y="{y + 4:.0f}" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">{one.letter}</text>'
-            f'<text x="68" y="{y - 1:.0f}" font-size="13" font-weight="600" fill="#1d1c1a">{e(one.name)}</text>'
-            f'<text x="68" y="{y + 14:.0f}" font-size="11" fill="#5d5952">{made} ideas</text></g>'
-        )
-    edges, nodes = [], []
-    for index, idea in enumerate(records.ideas):
-        y = top + index * row_height + row_height / 2
-        for key in dict.fromkeys(lens_key(frame) for frame in idea["frames"]):
-            edges.append(
-                f'<path d="M192 {lens_at[key]:.0f} C262 {lens_at[key]:.0f}, 236 {y:.0f}, 300 {y:.0f}" fill="none" '
-                f'stroke="{LENS_INK[key]}" stroke-width="2" opacity=".62"/>'
-            )
-        quiet = idea["status"] in ("idea only", "dead end")
-        mark = STANDING.get(idea["status"], ("", "·"))[1]
-        nodes.append(
-            f'<g><title>{e(idea["id"] + ": " + idea["title"] + " — " + idea["rank_reason"])}</title>'
-            f'<rect x="300" y="{y - 17:.0f}" width="400" height="34" rx="7" fill="{"#f7f5f0" if quiet else "#fff"}" '
-            f'stroke="#cfc9bc"/>'
-            f'<text x="314" y="{y + 5:.0f}" font-size="13" font-weight="600" fill="#8a857b" text-anchor="middle">{idea["rank"]}</text>'
-            f'<text x="330" y="{y + 4:.0f}" font-size="11.5" font-weight="600" font-family="Consolas, monospace" fill="#1d1c1a">{e(idea["id"])}</text>'
-            f'<text x="372" y="{y + 4:.0f}" font-size="12.5" fill="{"#5d5952" if quiet else "#1d1c1a"}">{e(cut(idea["title"], 44))}</text>'
-            f'<text x="686" y="{y + 4:.0f}" font-size="12" fill="#5d5952" text-anchor="middle">{mark}</text></g>'
-        )
-        nodes.append(f'<path d="M700 {y:.0f} H720" stroke="#cfc9bc"/>')
-        x = 724.0
-        for claim in records.claims_of(idea["id"]):
-            word = word_of(records.status[claim["id"]])
-            fill, stroke = FILL.get(word, FILL["idea only"])
-            ring = claim["id"] in in_text
-            nodes.append(
-                f'<g><title>{e(claim["id"] + ": " + claim["title"] + " — " + word)}{" — used in the text" if ring else ""}</title>'
-                f'<rect x="{x:.0f}" y="{y - 12:.0f}" width="40" height="24" rx="5" fill="{fill}" '
-                f'stroke="{"#1d1c1a" if ring else stroke}" stroke-width="{2 if ring else 1.2}"/>'
-                f'<text x="{x + 20:.0f}" y="{y + 4:.0f}" font-size="11" font-weight="600" font-family="Consolas, monospace" '
-                f'fill="#1d1c1a" text-anchor="middle">{e(claim["id"])}</text></g>'
-            )
-            x += 46
-        closing = {"dead end": "dead end, kept for what it explains", "idea only": "not worked on yet"}.get(idea["status"], "")
-        if not closing and not records.claims_of(idea["id"]):
-            closing = "tried in the run; no statement written yet"
-        if idea["id"] == "R-2":
-            closing = "a known result; the tool the others use"
-        if closing:
-            nodes.append(f'<text x="{x + 4:.0f}" y="{y + 4:.0f}" font-size="12" fill="#5d5952">{e(closing)}</text>')
-    out.extend(edges)
-    out.extend(nodes)
-    out.append("</svg>")
-    return "".join(out)

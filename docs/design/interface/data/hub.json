@@ -1,5 +1,5 @@
 {
-  "what": "A summary of the hub's open board as saved on 2026-12-28, for the interface sketches. Counts are worked out from the saved board; the asks are the hub's own words, cut short.",
+  "what": "A summary of the hub's open board as saved on 2026-12-28, for the interface sketches. Counts are worked out from the saved board; the asks and names are the hub's own words, in full up to 2,000 characters (a question's ask up to 900).",
   "saved": "2026-12-28",
   "open_tasks": 25627,
   "held": 20294,
@@ -89,7 +89,7 @@
     },
     {
       "id": "548564c7e7c6",
-      "name": "Holographic Pfaffian-gauge, determinant-rank and multi-modulus CRT algebraic reductions for 3-colourability: test whether non-local finite-field basi…",
+      "name": "Holographic Pfaffian-gauge, determinant-rank and multi-modulus CRT algebraic reductions for 3-colourability: test whether non-local finite-field basis transforms, skew-symmetric Pfaffian embeddings or Z/2Z x Z/3Z rank witnesses collapse 4-regular 3-COL to polynomial-time linear algebra, or isolate exact algebraic obstructions beyond planar matchgate dichotomies.",
       "parent": "df79a3421d3e",
       "open": 2098,
       "held": 3,
@@ -130,7 +130,7 @@
     },
     {
       "id": "b7fae0de6c8f",
-      "name": "Hybrid algebraic-combinatorial 3-colouring decision rules: BLP+AIP, cohomological k-consistency, and bounded-degree F3 Nullstellensatz with extension…",
+      "name": "Hybrid algebraic-combinatorial 3-colouring decision rules: BLP+AIP, cohomological k-consistency, and bounded-degree F3 Nullstellensatz with extension variables (IPS).",
       "parent": "df79a3421d3e",
       "open": 14,
       "held": 5,
@@ -143,7 +143,7 @@
     },
     {
       "id": "41aeee6e6031",
-      "name": "Reverse-Hajos calculus and Kempe-obstruction certificates: uniform polynomial-time derivation search for non-3-colourability (Extended-Frege strength…",
+      "name": "Reverse-Hajos calculus and Kempe-obstruction certificates: uniform polynomial-time derivation search for non-3-colourability (Extended-Frege strength).",
       "parent": "df79a3421d3e",
       "open": 10,
       "held": 1,
@@ -400,7 +400,7 @@
     },
     {
       "id": "fba6f6116d72",
-      "name": "Find an explicit monotone function on N inputs, built by lifting a Tseitin or pebbling search problem through a constant-size or O(log log N)-size gadget, that needs mon…",
+      "name": "Find an explicit monotone function on N inputs, built by lifting a Tseitin or pebbling search problem through a constant-size or O(log log N)-size gadget, that needs monotone circuits of size 2^{Omega(sqrt N)}. This would remove the log factor in the best known 2^{Omega(sqrt(N)/log N)} bounds.",
       "kinds": {
         "compute": 184
       },
@@ -415,7 +415,7 @@
     },
     {
       "id": "9854518841a3",
-      "name": "Let T(m,n,p,k) be an odd-charge Tseitin formula on C_m x C_n x C_p with every edge replaced by k parallel edges. Over any field of characteristic not 2, determine the ex…",
+      "name": "Let T(m,n,p,k) be an odd-charge Tseitin formula on C_m x C_n x C_p with every edge replaced by k parallel edges. Over any field of characteristic not 2, determine the exact Polynomial Calculus refutation degree. Test the conjecture that it equals 2mnk + c(m) for an explicit small correction c(m), first settling m = n = p = 4 by matching bounds.",
       "kinds": {
         "compute": 182
       },
@@ -430,7 +430,7 @@
     },
     {
       "id": "f5355be580ee",
-      "name": "For the path 2-DNF P_n under the p-random restriction, compute the large-deviation rate I(alpha) = -lim (1/n) log Pr[DT depth of P_n|rho >= alpha n] in closed form via a…",
+      "name": "For the path 2-DNF P_n under the p-random restriction, compute the large-deviation rate I(alpha) = -lim (1/n) log Pr[DT depth of P_n|rho >= alpha n] in closed form via a transfer matrix. Determine whether I is analytic on (0, alpha_max), and find any alpha where its second derivative jumps.",
       "kinds": {
         "compute": 179
       },
@@ -445,7 +445,7 @@
     },
     {
       "id": "0750bb58aa6a",
-      "name": "Construct an explicit PRG with seed polylog(n) that fools all F_2-polynomials of degree d=log_2 n with error 1/n. The sum of d small-bias generators needs seed Ω(2^d·log…",
+      "name": "Construct an explicit PRG with seed polylog(n) that fools all F_2-polynomials of degree d=log_2 n with error 1/n. The sum of d small-bias generators needs seed Ω(2^d·log(1/ε)), which is about n at this degree, so it is trivial there.",
       "kinds": {
         "compute": 175
       },
@@ -460,7 +460,7 @@
     },
     {
       "id": "0bf4d5a08073",
-      "name": "Compute the exact minimum algebraic circuit size (fan-in 2, gates over Q) of any IPS certificate refuting x_1+...+x_n+1=0 with Boolean axioms for every n<=7 via exhausti…",
+      "name": "Compute the exact minimum algebraic circuit size (fan-in 2, gates over Q) of any IPS certificate refuting x_1+...+x_n+1=0 with Boolean axioms for every n<=7 via exhaustive SAT/SMT search, and determine if it grows superlinearly already in this range.",
       "kinds": {
         "compute": 175
       },
@@ -475,7 +475,7 @@
     },
     {
       "id": "01da1b6bc17b",
-      "name": "Construct or rule out an n^{o(1)}-overhead randomized reduction from worst-case OV on n vectors in {0,1}^{c log n} to OV on i.i.d. Bernoulli(p) vectors at the threshold…",
+      "name": "Construct or rule out an n^{o(1)}-overhead randomized reduction from worst-case OV on n vectors in {0,1}^{c log n} to OV on i.i.d. Bernoulli(p) vectors at the threshold p where an orthogonal pair exists with probability 1/2. First settle it for nonadaptive reductions making polylog(n) queries whose outputs are planted-pair distributions.",
       "kinds": {
         "compute": 173
       },
@@ -490,7 +490,7 @@
     },
     {
       "id": "0c11947ccb79",
-      "name": "Prove that SoS degree n^{Omega(1)} is required to refute the CNF asserting that a random truth table on log N bits has Boolean circuits of size N^{1/3}. Alternatively, g…",
+      "name": "Prove that SoS degree n^{Omega(1)} is required to refute the CNF asserting that a random truth table on log N bits has Boolean circuits of size N^{1/3}. Alternatively, give a degree-polylog SoS refutation. First rung: a PC degree lower bound over F_2 for the same formula.",
       "kinds": {
         "compute": 173
       },
@@ -505,7 +505,7 @@
     },
     {
       "id": "2adec3227090",
-      "name": "Construct an explicit PRG for width-3 length-n read-once branching programs with constant error and seed O(log n), removing the polylog log n factors from the Meka-Reing…",
+      "name": "Construct an explicit PRG for width-3 length-n read-once branching programs with constant error and seed O(log n), removing the polylog log n factors from the Meka-Reingold-Tal bound. Alternatively, prove that every generator built by iterated pseudorandom restrictions on width-3 programs requires seed Omega(log n log log n).",
       "kinds": {
         "compute": 173
       },
@@ -520,7 +520,7 @@
     },
     {
       "id": "3eac17f0f6bd",
-      "name": "Prove superpolynomial lower bounds for unrestricted Stabbing Planes, with arbitrary integer coefficients, refuting an explicit CNF. Known bounds require polynomially bou…",
+      "name": "Prove superpolynomial lower bounds for unrestricted Stabbing Planes, with arbitrary integer coefficients, refuting an explicit CNF. Known bounds require polynomially bounded coefficients or reduce to CP with restricted depth. An L2 piece is to show that SP* refutations of size s convert to real communication protocols of depth polylog(s) for a lifted search problem.",
       "kinds": {
         "compute": 172
       },
@@ -535,7 +535,7 @@
     },
     {
       "id": "03dcecd0d1f2",
-      "name": "Determine the exact exponent c_k with uniform k-party discrepancy of GIP_n equal to 2^{-c_k n+o(n)}: is c_k=Theta(2^{-k}), matching Grolmusz's O(kn/2^k) protocol, rather…",
+      "name": "Determine the exact exponent c_k with uniform k-party discrepancy of GIP_n equal to 2^{-c_k n+o(n)}: is c_k=Theta(2^{-k}), matching Grolmusz's O(kn/2^k) protocol, rather than the BNS-type 4^{-k}?",
       "kinds": {
         "compute": 168
       },
@@ -550,7 +550,7 @@
     },
     {
       "id": "0674f340ec1d",
-      "name": "Prove the strong KRW inequality D(U_m o f) >= m + D(f) - c for the universal relation U_m with an explicit constant c < log_2(5). Here f is arbitrary and the bound must…",
+      "name": "Prove the strong KRW inequality D(U_m o f) >= m + D(f) - c for the universal relation U_m with an explicit constant c < log_2(5). Here f is arbitrary and the bound must hold even for partial f of size 2^{o(m)}.",
       "kinds": {
         "compute": 166
       },
@@ -565,7 +565,7 @@
     },
     {
       "id": "1efdf21dae23",
-      "name": "Prove that the deterministic 4-party NOF complexity of Exactly-N is at least (log N)^{Omega(1)}, which amounts to showing that colorings of [N]^3 avoiding monochromatic…",
+      "name": "Prove that the deterministic 4-party NOF complexity of Exactly-N is at least (log N)^{Omega(1)}, which amounts to showing that colorings of [N]^3 avoiding monochromatic 3-dimensional corners need exp((log N)^{Omega(1)}) colors, extending Kelley-Meka style density increments beyond two dimensions.",
       "kinds": {
         "compute": 166
       },
