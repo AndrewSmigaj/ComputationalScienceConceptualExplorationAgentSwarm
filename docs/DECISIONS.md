@@ -512,6 +512,44 @@ What follows from it (Claude's working-out, which carries no authority of the ow
   recommendation and what that choice's line on the page said would follow (Claude's reading of the order;
   the owner can stop it). No critic and no other agent starts, and nothing is built.
 
+### D29 — Domains come in through frame collisions; the search is recursive; hundreds of ideas are filtered down to a handful (2026-12-31)
+
+The owner read the draft plan `docs/plans/interface-1.md` and, before answering on it, raised the
+Exploration page (their message of 2026-12-31, 14:04):
+
+- the page sets every exploration technique against every domain in one table. The domains were really only
+  used in frame collisions;
+- a frame collision can be combined with other techniques;
+- one way the search goes is recursive: the ideas that are found are used as new starting points;
+- the search ends with hundreds of ideas, which are then filtered down to a handful of candidates;
+- they asked for Claude's view: set the page up differently, or argue for keeping it.
+
+This narrows D28, which named reframes and frame collisions together as where domains are used.
+
+What follows from it (Claude's working-out, which carries no authority of the owner's):
+
+- Claude's view, given to the owner the same day: the table of techniques against domains is not kept. It
+  draws one thin slice of the search (the opening as the only starting point, one domain, one technique) and
+  counts that slice as the whole ("64 of 78 pairings not tried"). What it did well, showing what is untried
+  and letting the owner choose from it, is kept in another form.
+- The line in D28's working-out that a step is "an exploration technique used with one domain (a reframe) or
+  with two (a frame collision)" was Claude's, and by this decision it is wrong. A step is a starting point
+  (the opening, or an idea already found), a chain of one or more techniques and, where the chain has a
+  frame collision, the domains that are collided.
+- What the record of the opening `475edf736ec8` shows today: 14 ideas, every one recorded as starting from
+  the opening (the record has no place for an idea as a starting point). Twelve took a picture from a
+  domain; four of those name a frame collision and eight name only another technique. By this decision
+  those eight are a frame collision combined with that technique, with the collision not written down
+  (Claude's reading of the record; the log is not rewritten).
+- Proposed in words, not drawn and not built: the Exploration page as the count from ideas found down to
+  candidates, the search as a tree of starting points, "what is tried next" as a starting point with its
+  techniques and, for a frame collision, its domains, and what is untried as domains against domains and as
+  lists; the Ideas page made for hundreds, with the filter as a stage that is seen and that gives its reason
+  for each idea it sets aside.
+- The draft plan's steps 7 and 8, and its first choice as far as it covers Exploration and Ideas, wait on
+  this. Its steps 0 to 6 do not use the table.
+- D8 stands: the domains are the owner's. Claude adds none.
+
 ## One-time go-aheads
 
 A yes for one action. It does not carry over to the next one.
@@ -558,10 +596,13 @@ A yes for one action. It does not carry over to the next one.
   worth 7 of 10 over 222 parts, and both things that had stalled were done. Claude answered each point; none
   was drawn then. The owner said yes to a sixth version from these points and then a plan to build
   (2026-12-31, 13:10): the sixth version is drawn (13:41; no critic and not the owner has seen it) and the
-  draft plan is `docs/plans/interface-1.md`. What the owner is still to say: whether they approve that
-  plan, with its five choices (the sixth version as what is built; the opening's pages and For you first;
-  what a press on a page counts for; their own words kept outside the repository; one fresh critic on the
-  built pages). Nothing is built. The sketches to open are in
+  draft plan is `docs/plans/interface-1.md`. Before answering on the plan the owner raised the Exploration
+  page (D29, 2026-12-31, 14:04) and asked for Claude's view; Claude's view is that its table of techniques
+  against domains goes, and its proposal is given in words. What the owner is still to say: whether Claude
+  draws Exploration and Ideas again by D29 and changes the plan's steps 7 and 8 to match; and whether they
+  approve the plan, with its five choices (the sixth version as what is built; the opening's pages and For
+  you first; what a press on a page counts for; their own words kept outside the repository; one fresh
+  critic on the built pages). Nothing is built. The sketches to open are in
   `docs/design/interface/sketches/` (start at `for-you.html`); the design is written down
   (`docs/design/interface.md`), and so are both rounds (`docs/testing/critics/interface-sketches.md`).
 - How ideas are stored, how a later question gets its yes, and the suite's name: three things left open from

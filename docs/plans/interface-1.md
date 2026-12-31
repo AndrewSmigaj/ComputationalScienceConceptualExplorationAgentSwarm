@@ -3,6 +3,12 @@
 Status: **a draft, waiting for the owner's approval.** Nothing in it is built. Written 2026-12-31 under the
 go-ahead of 13:10 (a sixth version, then this plan). On approval the run log is `docs/interface-1.md`.
 
+**Open since 2026-12-31, 14:04 (D29):** the owner raised the Exploration page before answering on this plan.
+Its table of every technique against every domain does not fit how the search goes (domains come in through
+frame collisions, the search is recursive, hundreds of ideas are filtered down to a handful). Steps 7 and 8,
+and choice 1 as far as it covers Exploration and Ideas, wait on that and are not yet rewritten. Steps 0 to 6
+do not use the table.
+
 ## In a few lines
 
 - **What gets built:** the pages of one opening as the sixth version draws them (Summary, Exploration, Ideas,
