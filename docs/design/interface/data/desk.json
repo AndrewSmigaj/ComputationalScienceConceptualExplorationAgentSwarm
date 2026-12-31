@@ -7,15 +7,15 @@
       "now": true,
       "topic": "The interface",
       "from": "The design of the interface",
-      "question": "What happens next with the interface?",
-      "about": "One fresh critic went through the fifth version of the opening's pages with the first look's tasks. Understanding 6, use 7, worth 7 of 10, where the fourth version had 5, 6 and 7, and both things that had stalled were done. Its first point: taking back a yes should be in force when pressed. Claude answered each point; none is drawn. Nothing is built.",
+      "question": "Do you approve the plan to build the first pages?",
+      "about": "The sixth version of the opening's pages is drawn from the second look's points; no critic and not you have seen it. The plan builds those pages and For you, served by the suite on this computer, so that a choice, a note and a stop reach Claude. A page can never post, start an agent or ask another model. Nothing is built until you approve.",
       "options": [
-        {"label": "A sixth version from these points, then the plan to build", "effect": "Claude draws what it took from this look, shows it before and after, and then writes the plan to build the first pages. No further critic on pictures. Nothing is built until you approve that plan.", "pick": true},
-        {"label": "A sixth version, then one more fresh critic", "effect": "As above, and one agent as Opus 5.5 looks again before any plan. The two looks used about 220,000 and 270,000 tokens; that is an estimate for a third, not a limit."},
-        {"label": "I look at it myself first", "effect": "Say in the note what to change. Claude draws it."},
-        {"label": "Plan the build now", "effect": "Claude writes the plan from the fifth version as it is, and mends this look's points while building. Nothing is built until you approve that plan."}
+        {"label": "Approve the plan as written", "effect": "Claude builds in eleven steps. The first thing you can use comes after step 5: the page of the text that waits, and For you. One fresh critic as Opus 5.5 presses through the built pages at the end; Claude's estimate for it is 300,000 to 600,000 tokens, an estimate and not a limit.", "pick": true},
+        {"label": "Approve, with no critic at the end", "effect": "The same build. You are the first to try the pages."},
+        {"label": "Decisions and Documents first", "effect": "Claude rewrites the plan in that order: the pages for decisions and documents first, the opening's pages after."},
+        {"label": "I look at the sixth version first", "effect": "Say in the note what to change. Claude draws it before any plan is approved."}
       ],
-      "why": "What this look still found is mostly what a still picture shows worst: what a press does, and where a note box opens. A built page tests that better than one more picture.",
+      "why": "What the last look still found is what a still picture shows worst: what a press does. For you already carries every question that waits for you, so the opening's pages are the larger gain.",
       "more": [["D26", ""], ["D27", ""], ["D28", ""], ["The documents on it", "documents.html"]]
     },
     {
@@ -211,8 +211,9 @@
     {"group": "How we work", "path": "docs/process/exploration-run.md", "name": "The process for an exploration run", "line": "The steps of one run on an open question, and what each step leaves behind.", "state": "approved, 29 Dec"},
     {"group": "How we work", "path": "docs/process/handing-in.md", "name": "The process for handing a text in", "line": "The steps a text goes through before it is posted on the hub, and when it counts as ready.", "state": "draft, in use"},
     {"group": "How we work", "path": "docs/testing.md", "name": "The map of the software's checks", "line": "Which checks the software has, where each lives and how to run it.", "state": "kept current"},
-    {"group": "Design", "path": "docs/design/interface.md", "name": "The design of these pages", "line": "What each page shows, what changed between the versions, and why.", "state": "waits for you", "ask": "interface-next"},
+    {"group": "Design", "path": "docs/design/interface.md", "name": "The design of these pages", "line": "What each page shows, what changed between the versions, and why.", "state": "sixth version"},
     {"group": "Design", "path": "docs/design/hand-in-and-review.md", "name": "Handing in without errors", "line": "When a text is ready and how much review it gets, with your nine answers.", "state": "decided, 29 Dec"},
+    {"group": "Plans", "path": "docs/plans/interface-1.md", "name": "The plan to build the first pages", "line": "The opening's pages and For you, built, with what you press reaching Claude. A draft.", "state": "waits for you", "ask": "interface-next"},
     {"group": "Plans", "path": "docs/plans/research-suite.md", "name": "The whole suite, in outline", "line": "The shape of the whole suite. Each later part gets a plan of its own.", "state": "outline"},
     {"group": "Plans", "path": "docs/plans/research-suite-1.md", "name": "The suite, part 1", "line": "Records, checks, the one door to other models, the first critics and colleagues.", "state": "finished"},
     {"group": "Plans", "path": "docs/plans/hand-in-trial-1.md", "name": "The first hand-in trial", "line": "One text walked through the whole path by hand. Nothing posted.", "state": "finished"},
