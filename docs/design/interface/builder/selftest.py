@@ -13,7 +13,7 @@ import sys
 
 from capture import EDGE, SKETCHES, windows
 
-PAGES = ("for-you.html", "documents.html", "decisions.html")
+PAGES = ("for-you.html", "documents.html", "decisions.html", "exploration.html", "domains.html")
 
 
 def result(page: str) -> str:

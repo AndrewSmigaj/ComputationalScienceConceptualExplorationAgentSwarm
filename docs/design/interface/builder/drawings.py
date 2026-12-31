@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from textwrap import wrap
 
-from data import DEAD_END, LENSES, STAGES, Records, Row, lens_keys, operator_names
+from data import DEAD_END, STAGES, Records, Row, domain_keys, operator_names, source
 from parts import cut, e
 
 NODE_W, NODE_H, PITCH, GAP, LEFT, TOP = 300, 74, 86, 44, 176, 14
@@ -13,7 +13,7 @@ MONO = 'style="font-family:Consolas,monospace"'
 
 
 def node(records: Records, idea: Row, x: float, y: float) -> str:
-    """One idea: its name, the operator that made it, its lenses, and how far it got."""
+    """One idea: its name, the exploration technique that made it, its domains, and how far it got."""
     word = records.stage_of(idea)
     dead = word == DEAD_END
     reached = 0 if dead else max(STAGES.index(word) - 1, 0)
@@ -25,8 +25,8 @@ def node(records: Records, idea: Row, x: float, y: float) -> str:
     top = y - NODE_H / 2 + (0 if len(lines) == 2 else 7)
     by = top + 17 + 15 * len(lines)  # the line that names the operator; the tags and the meter sit under it
     tags, tag_x = "", x + 12
-    for key in lens_keys(idea):
-        label = LENSES[key].tag
+    for key in domain_keys(idea):
+        label = source(key).tag
         width = 8 + 6.2 * len(label)
         tags += (
             f'<rect x="{tag_x:.0f}" y="{by + 8:.0f}" width="{width:.0f}" height="14" rx="3" fill="{INK}"/>'

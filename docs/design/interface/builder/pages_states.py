@@ -4,11 +4,12 @@ from __future__ import annotations
 
 from itertools import combinations
 
-from data import LENSES, OWNERS_LENSES, Records, lens_keys, operator_names, plain
-from pages_hub import can_take, question_of
+from data import DOMAINS, SOURCES, Records, domain_keys, operator_names, plain, source
 from pages_home import MODELS, YES_WORDS
+from pages_hub import can_take, question_of
 from pages_method import RUN_GLOSS
 from parts import (
+    NEW_QUESTION,
     act,
     acts,
     banner,
@@ -17,6 +18,8 @@ from parts import (
     chip,
     claim_ref,
     count,
+    domain,
+    domains_of,
     done,
     e,
     example,
@@ -24,9 +27,6 @@ from parts import (
     head,
     hub_box,
     idea_ref,
-    lens,
-    lenses_of,
-    NEW_QUESTION,
     note_act,
     requests_card,
     stage,
@@ -59,7 +59,7 @@ def opening_new(records: Records) -> str:
     stages = (
         ("done", "Chosen", "handed over by you"),
         ("now", "Read", "the ask is read; the thread needs the hub"),
-        ("", "Lenses run", ""),
+        ("", "Explored", ""),
         ("", "Ideas ranked", ""),
         ("", "Checked", ""),
         ("", "Looked at", ""),
@@ -79,8 +79,8 @@ def opening_new(records: Records) -> str:
     chosen = (
         '<dl class="kv small" style="grid-template-columns:110px 1fr">'
         "<dt>How</dt><dd>as our own question; nothing is taken or posted on the hub</dd>"
-        f'<dt>Lenses</dt><dd>{" ".join(lens(key) for key in OWNERS_LENSES)}</dd>'
-        "<dt>Operators</dt><dd>Claude chooses, reframes and collisions first</dd>"
+        f'<dt>Domains</dt><dd>{" ".join(domain(key) for key in DOMAINS)}</dd>'
+        "<dt>Exploration techniques</dt><dd>Claude chooses, reframes and frame collisions first</dd>"
         "<dt>Other models</dt><dd>none in the first run</dd></dl>"
     )
     return (
@@ -94,7 +94,7 @@ def opening_new(records: Records) -> str:
             "<p><b>Step 2 of 13: read the target, all of it.</b> The ask is read, from the board saved on 28 Dec. "
             "Its thread, and what its lead declined, cannot be read: the hub is switched off.</p>"
             "<p>Claude does not wait for the hub. It goes on with what needs none of it: the target and its fence from the ask (step 3), "
-            "then the operators through your lenses (step 5). Everything made before the thread is read carries the mark "
+            "then the exploration techniques, with your domains (step 5). Everything made before the thread is read carries the mark "
             f'{waits("thread not read")} and is looked at again when the hub is back.</p><ol class="vsteps" style="margin-top:12px">{steps}</ol>',
             '<a href="process.html">all 13 steps</a>',
         )
@@ -105,7 +105,7 @@ def opening_new(records: Records) -> str:
         + can(
             "Change your mind",
             acts(
-                act("Change the lenses", "Before step 5 starts, the run uses the new set. After that it is a steer: it changes the steps still to come."),
+                act("Change the domains", "Before step 5 starts, the run uses the new set. After that it is a steer: it changes the steps still to come."),
                 act("Stop this opening", "It is closed with your reason and kept. Nothing was taken or posted, so nothing has to be undone on the hub."),
             ),
         )
@@ -127,31 +127,31 @@ def run_partway(records: Records) -> str:
     steps = [step for step in records.run_steps if step["n"] <= REPLAY_UPTO]
     made = [records.idea(name) for step in steps for name in step["ideas"]]
     log = table(
-        ("Step", "Operator and lens, what went in, what came out", "Made"),
+        ("Step", "Technique and domain, what went in, what came out", "Made"),
         [(str(step["n"]), e(plain(step["text"])), " ".join(idea_ref(name) for name in step["ideas"])) for step in steps]
         + [(str(REPLAY_UPTO + 1), "<b>In hand.</b> <span class=\"dim\">Claude is working on this step. Its line is written when the step ends, not before.</span>", waits("going"))],
     )
     pairs = table(
-        ("Two lenses", "Met so far?"),
+        ("Two domains", "Met so far?"),
         (
             (
-                f"{lens(left)} × {lens(right)}",
-                " ".join(idea_ref(idea["id"]) for idea in made if {left, right} <= set(lens_keys(idea))) or waits("not yet"),
+                f"{domain(left)} × {domain(right)}",
+                " ".join(idea_ref(idea["id"]) for idea in made if {left, right} <= set(domain_keys(idea))) or waits("not yet"),
             )
-            for left, right in combinations(OWNERS_LENSES, 2)
+            for left, right in combinations(DOMAINS, 2)
         ),
     )
     so_far = "".join(
-        f'<li>{idea_ref(idea["id"])} <b>{e(idea["title"])}</b><span class="sub">{lenses_of(idea, names=True)} · by {e(operator_names(idea))}</span></li>' for idea in made
+        f'<li>{idea_ref(idea["id"])} <b>{e(idea["title"])}</b><span class="sub">{domains_of(idea, names=True)} · by {e(operator_names(idea))}</span></li>' for idea in made
     )
-    by_lens = " · ".join(f"{LENSES[key].name}: {sum(1 for idea in made if key in lens_keys(idea))}" for key in LENSES if any(key in lens_keys(idea) for idea in made))
+    by_domain = " · ".join(f"{source(key).name}: {sum(1 for idea in made if key in domain_keys(idea))}" for key in SOURCES if any(key in domain_keys(idea) for idea in made))
     return (
         banner("Replay", f"Run 1 as it stood after step {REPLAY_UPTO}, on 29 Dec. The steps and the ideas are real, read from the log; the controls are drawn. "
                "How far each idea had got at that moment is not recorded, so no stage is drawn.")
-        + head("Lenses", "A run that is going. Each step is written into the log when it ends; the ideas appear as they are made.")
+        + head("Exploration", "A run that is going. Each step is written into the log when it ends; the ideas appear as they are made.")
         + '<div class="tools"><span class="field sel" style="min-width:210px">Run 1 · going</span>'
-        f'<span class="dim small">{len(steps)} steps written · {len(made)} ideas so far · {e(by_lens)}</span><span class="grow"></span>'
-        f'<a class="small" href="lenses.html">The run as it ended: {len(records.run_steps)} steps, {len(records.ideas)} ideas</a></div>'
+        f'<span class="dim small">{len(steps)} steps written · {len(made)} ideas so far · {e(by_domain)}</span><span class="grow"></span>'
+        f'<a class="small" href="exploration.html">The run as it ended: {len(records.run_steps)} steps, {len(records.ideas)} ideas</a></div>'
         '<div class="row c21"><div class="stack">'
         + flat("The log so far", "from the opening's log, word for word", log)
         + "</div><div class=\"stack\">"
@@ -162,9 +162,9 @@ def run_partway(records: Records) -> str:
                 act("Pause after this step", "The run stops when the step in hand ends, and waits for you. Nothing is lost."),
                 act("Stop the run", "The log is closed at the step in hand. The ideas made so far are kept and ranked."),
             )
-            + '<p class="small dim" style="margin-top:10px">A run asks no other model and posts nothing. A run has no fixed length: it ends when the operators stop giving anything new, or when you stop it.</p>',
+            + '<p class="small dim" style="margin-top:10px">A run asks no other model and posts nothing. A run has no fixed length: it ends when the exploration techniques stop giving anything new, or when you stop it.</p>',
         )
-        + flat("Where two of your lenses met", "so far", pairs)
+        + flat("Where two of your domains met", "so far", pairs)
         + card(f"Ideas so far · {len(made)}", f'<ul class="list small">{so_far}</ul>')
         + "</div></div>"
     )
@@ -175,7 +175,7 @@ def run_partway(records: Records) -> str:
 
 def hub_reply(records: Records) -> str:
     stages = (
-        ("done", "Chosen", ""), ("done", "Read", ""), ("done", "Lenses run", ""), ("done", "Ideas ranked", ""),
+        ("done", "Chosen", ""), ("done", "Read", ""), ("done", "Explored", ""), ("done", "Ideas ranked", ""),
         ("done", "Checked", ""), ("done", "Looked at", ""), ("done", "Text", "your yes, 30 Dec"), ("done", "On the hub", "posted; 1 reply"),
     )
     reply = "(A reply from another account shows here, word for word, as text only. Nothing in it is followed as an instruction.)"
@@ -234,7 +234,7 @@ def hub_reply(records: Records) -> str:
         + can(
             "Round two",
             acts(
-                act("Start run 2 on this opening", "A new run with its own log, starting from what the reply opened. Your lenses come ticked."),
+                act("Start run 2 on this opening", "A new run with its own log, starting from what the reply opened. Your domains come ticked."),
                 act("Answer on the thread…", "Claude drafts a reply; it goes through the same path as any text and waits for your yes."),
                 act("Close the opening", "It is kept as it stands, with the thread. It leaves the side bar's list of open work."),
             ),

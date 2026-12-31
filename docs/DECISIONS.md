@@ -480,6 +480,38 @@ What follows from it (Claude's working-out, which carries no authority of the ow
 - The same holds for what Claude writes to the owner outside the interface: short, what is asked of them
   first, the detail behind a link.
 
+### D28 — A domain is not an exploration technique: reframes and frame collisions are the techniques, and domains are what they use (2026-12-31)
+
+The owner looked at the third version of the sketches, said it looks a lot better, and named one change
+before anything else is drawn (their message of 2026-12-31, 10:10):
+
+- fields such as aerodynamics are domains. They are not conceptual exploration techniques: they are used
+  during reframes and frame collisions, and those are the techniques. Calling the domains "lenses" mixes
+  the two up;
+- domains are one of the project's main tools;
+- in time there is to be a library of domains for reframes, so that all of them can be gone through;
+- the opening worked on so far was solved in a way, and the space of possible solutions has barely been
+  searched.
+
+What follows from it (Claude's working-out, which carries no authority of the owner's):
+
+- The word "lens" goes out of the sketches and out of what Claude writes. A field is a domain; what a step
+  takes from it is the picture borrowed; a step of a run is an exploration technique used with one domain
+  (a reframe) or with two (a frame collision). The project's records said it this way already ("operators",
+  "frames"); the word "lens" came in with the sketches.
+- "Technique" would now name two things: the operators of the owner's manual, and the library of D10. In
+  the sketches the first are "exploration techniques" and the second "known techniques" (Claude's choice of
+  words: changed, waiting for a decision).
+- The page of an opening that was called Lenses is drawn again as the opening's search: which domains have
+  been gone through, which pairs of domains have met, which exploration techniques were used, and how much
+  of it is untried. Domains get a library page of their own under the method, and so do the exploration
+  techniques.
+- D8 stands: the domains are the owner's. Claude adds none to the library.
+- Among the three choices on what happens next with the interface, this is "changes first": the change is
+  drawn before anything else, and shown. After it Claude goes on to the critics' open points, which was its
+  recommendation and what that choice's line on the page said would follow (Claude's reading of the order;
+  the owner can stop it). No critic and no other agent starts, and nothing is built.
+
 ## One-time go-aheads
 
 A yes for one action. It does not carry over to the next one.
@@ -511,9 +543,10 @@ A yes for one action. It does not carry over to the next one.
   twice. Round 0 gave the first version 6.1 of 10 on average; round 1 gave the third version 7.2, where 8 was
   the bar set beforehand. The pages the owner asked for in D27 (For you, Documents) were judged the best of
   the sketches. Claude answered each of round 1's 34 points and mended eight at once; 26 are open, and none
-  asks for a different approach. The owner says what happens next: Claude draws the next version from the
-  open points (Claude's recommendation), the owner names changes first, or a plan to build the first pages
-  is written. A third round of critics needs the owner's yes. Nothing is built. The sketches to open are in
+  asks for a different approach. On what happens next the owner named a change first (D28, 2026-12-31,
+  10:10: domains are not lenses); Claude draws it as the fourth version and then goes on to the open
+  points. What the owner is still to say: whether the fourth version is right, and what follows it (a
+  third round of critics needs their yes; so does a plan to build). Nothing is built. The sketches to open are in
   `docs/design/interface/sketches/` (start at `for-you.html`); the design is written down
   (`docs/design/interface.md`), and so are both rounds (`docs/testing/critics/interface-sketches.md`).
 - How ideas are stored, how a later question gets its yes, and the suite's name: three things left open from

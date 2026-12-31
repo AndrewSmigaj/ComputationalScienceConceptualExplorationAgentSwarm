@@ -18,6 +18,10 @@
     var element = document.querySelector(selector);
     return element ? element.textContent : "";
   }
+  function notesInBar() {
+    var found = /(\d+) notes?/.exec(words("[data-unsent]"));
+    return found ? Number(found[1]) : 0;
+  }
   function type(area, text) {
     area.value = text;
     area.dispatchEvent(new Event("input", { bubbles: true }));
@@ -59,6 +63,14 @@
       check("clearing unchecks every choice", !document.querySelector("form[data-ask] input:checked"));
     }
 
+    if (forms.length && !tray) {
+      /* A question on a page of the work, away from the desk: the choice is kept and counted in the bar. */
+      forms[0].querySelector("input[type=radio]").click();
+      check("a choice on a page of the work marks its card answered", /answered/.test(forms[0].closest(".ask").querySelector("[data-state]").textContent));
+      type(forms[0].querySelector("textarea[name=note]"), "selftest note");
+      check("the bar counts 1 answer, 1 note", /1 answer, 1 note/.test(words("[data-unsent]")));
+    }
+
     var search = document.querySelector("[data-filter]");
     if (search) {
       var rows = all("[data-row], table.docs tbody tr");
@@ -71,10 +83,11 @@
     }
 
     var place = document.querySelector(".top [data-note]");
+    var before = notesInBar();
     place.querySelector("[data-do=note]").click();
     place.querySelector(".entry textarea").value = "selftest page note";
     place.querySelector(".entry .go").click();
-    check("a note on the page is counted in the bar", /1 note/.test(words("[data-unsent]")));
+    check("a note on the page is counted in the bar", notesInBar() === before + 1);
   } catch (err) {
     problems.push("the test itself stopped: " + err.message);
   }

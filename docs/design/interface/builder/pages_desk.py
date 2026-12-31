@@ -14,6 +14,7 @@ import prose
 from data import ROOT, Records, Row, plain
 from parts import (
     SKETCHED_DECISION,
+    ask_card,
     can,
     card,
     chip,
@@ -31,7 +32,6 @@ from parts import (
     table,
     waits,
     when,
-    who,
 )
 
 WORDS_A_MINUTE = 220
@@ -48,49 +48,6 @@ def facts(records: Records) -> dict[str, str]:
         "opus_questions": str(opus_questions),
         "opus_average": count(int(round(sum(row["tokens"] for row in opus) / opus_questions, -3))),
     }
-
-
-# ---------- one question, with its choices and a note ----------
-
-
-def option(ask: Row, one: Row, numbers: dict[str, str]) -> str:
-    picked = bool(one.get("pick"))
-    pick = f'<span class="pick">{who("claude", "Claude would pick this")}</span>' if picked else ""
-    why = f'<small class="why">Why: {e(ask["why"])}</small>' if picked else ""
-    return (
-        f'<label class="opt"><input type="radio" name="{e(ask["id"])}" value="{e(one["label"])}"{" data-pick" if picked else ""}>'
-        f'<span><b>{e(one["label"])}</b>{pick}<small>{e(one["effect"].format(**numbers))}</small>{why}</span></label>'
-    )
-
-
-def ask_form(ask: Row, numbers: dict[str, str]) -> str:
-    links = " ".join(f'<a href="{e(href)}">{e(label)}</a>' if href else decision_ref(label) for label, href in ask.get("more", []))
-    return (
-        f'<form data-ask="{e(ask["id"])}" data-q="{e(ask["question"])}"><p class="about">{e(ask["about"].format(**numbers))}</p>'
-        f'<div class="opts">{"".join(option(ask, one, numbers) for one in ask["options"])}</div>'
-        '<label class="notefield"><span>Note, if you like</span><textarea name="note" rows="1" placeholder="In your own words"></textarea></label>'
-        + (f'<p class="askfoot small dim">More on this: {links}</p>' if links else "")
-        + "</form>"
-    )
-
-
-def ask_card(ask: Row, numbers: dict[str, str], folded: bool) -> str:
-    """One thing that needs the owner's word. Folded, it is one line: the question and what Claude would pick."""
-    state = '<span class="askstate" data-state>not answered</span>'
-    topic = f'<span class="tag">{e(ask["topic"])}</span>'
-    if not folded:
-        return (
-            f'<section class="card ask" id="ask-{e(ask["id"])}"><div class="askhead">{topic}{chip("asked for now", "nowchip", "●")}{state}</div>'
-            f'<h2>{e(ask["question"])}</h2>{ask_form(ask, numbers)}</section>'
-        )
-    pick = next(one["label"] for one in ask["options"] if one.get("pick"))
-    return fold(
-        f'<span class="askhead">{topic}{state}</span><b class="q">{e(ask["question"])}</b>'
-        f'<span class="sub">{who("claude", "would pick:")} {e(pick)}</span>',
-        ask_form(ask, numbers),
-        anchor="ask-" + ask["id"],
-        css="card ask",
-    )
 
 
 def rail() -> str:

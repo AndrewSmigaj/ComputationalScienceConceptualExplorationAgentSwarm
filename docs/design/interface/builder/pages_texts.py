@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from data import Records, Row
 from parts import (
+    LOOKS,
     act,
     acts,
     banner,
@@ -17,7 +18,6 @@ from parts import (
     flat_fold,
     head,
     hub_box,
-    LOOKS,
     note_act,
     table,
     waits,

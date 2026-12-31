@@ -2,31 +2,31 @@
 
 from __future__ import annotations
 
-from data import DEAD_END, LENSES, STAGES, Records, Row, frame_detail, lens_key, operator_names, plain
+from data import DEAD_END, STAGES, Records, Row, domain_key, operator_names, picture, plain, source
 from drawings import descent
 from parts import (
+    SKETCHED_IDEA,
+    TRUST_CSS,
     act,
     acts,
     can,
     card,
     claim_ref,
+    domain,
+    domains_of,
     e,
     example,
     flat,
     head,
     idea_ref,
     legend,
-    lens,
-    lenses_of,
     note_act,
     raised_table,
     reading,
-    SKETCHED_IDEA,
     stage,
     stepper,
     table,
     trust,
-    TRUST_CSS,
 )
 
 VIEWS = (("ranked", "Ranked", "ideas.html"), ("descent", "Where they came from", "idea-map.html"), ("board", "How far each got", "idea-board.html"))
@@ -60,7 +60,7 @@ def the_idea(records: Records, idea: Row) -> str:
     return (
         f'{idea_ref(idea["id"])} <b>{e(idea["title"])}</b>'
         f'<span class="sub">{reading(records.readings["ideas"][idea["id"]]["plain"])}</span>'
-        f'<span class="sub">{lenses_of(idea, names=True)} · by {e(operator_names(idea))}</span>'
+        f'<span class="sub">{domains_of(idea, names=True)} · by {e(operator_names(idea))}</span>'
     )
 
 
@@ -116,7 +116,7 @@ def ideas(records: Records) -> str:
     scale = records.readings["cost"]
     return (
         head("Ideas", f"{len(records.ideas)} ideas from run 1. Rank 1 is where Claude would spend the next effort; the order is yours to change.")
-        + f'<div class="tools">{view_switch("ranked")}<span class="field sel">Lens: all</span><span class="field sel">How far: any</span>'
+        + f'<div class="tools">{view_switch("ranked")}<span class="field sel">Domain: all</span><span class="field sel">How far: any</span>'
         '<span class="field grow">Search the ideas…</span></div>'
         '<div class="row c21"><p class="note"><b>How the order is made.</b> Claude sets what is gained if an idea holds against what its next check costs. '
         "Both are written on every row, so you can disagree. Move a row with the arrows and the order is yours: the row is marked “moved by you”, "
@@ -139,7 +139,7 @@ def idea_descent(records: Records) -> str:
         '<span class="small dim">Pointing at an idea shows its full name; pressing it opens the idea</span></div>'
         f'<section class="card">{descent(records)}'
         f'<p class="small dim" style="margin-top:12px">{METER_KEY} A dashed box is a dead end. '
-        "The black tags are the lenses an idea came through; the line under its name is the operator that made it.</p>"
+        "The black tags are the domains an idea borrowed a picture from; the line under its name is the exploration technique that made it.</p>"
         '<p class="small" style="margin-top:6px">One chain is three steps long: R-2, then R-3, then R-4, the idea ranked first. '
         "Everything else came straight from the question, so the run went wide more than deep. The run's log records what each step started from; "
         "nothing in this drawing is added by hand.</p></section>"
@@ -154,7 +154,7 @@ def tile(records: Records, idea: Row) -> str:
     marks = " ".join(claim_chip(records, claim["id"]) for claim in claims)
     untouched = " · not worked on" if records.stage_of(idea) == STAGES[0] else ""
     return (
-        f'<{tag} class="tile"{href}><div class="spread"><span class="ref">{e(idea["id"])}</span><span>{lenses_of(idea)}</span></div>'
+        f'<{tag} class="tile"{href}><div class="spread"><span class="ref">{e(idea["id"])}</span><span>{domains_of(idea)}</span></div>'
         f'<b>{e(idea["title"])}</b><div class="flex">{marks}</div>'
         f'<div class="foot">rank {idea["rank"]} · {looks} looks{untouched}</div></{tag}>'
     )
@@ -178,7 +178,7 @@ def idea_board(records: Records) -> str:
     marks = legend((f"f-{css}", word) for word, css in TRUST_CSS.items())
     return (
         head("Ideas", "The attempts: how far the work on each idea got. A card sits in the furthest column any of its statements has reached; the squares say how far each statement is trusted.")
-        + f'<div class="tools">{view_switch("board")}<span class="field sel">Lens: all</span><span class="grow"></span>{marks}</div>'
+        + f'<div class="tools">{view_switch("board")}<span class="field sel">Domain: all</span><span class="grow"></span>{marks}</div>'
         f'<div class="board" style="grid-template-columns:{columns}">{board}</div>'
         '<div class="row c12 gap">'
         + card("Closed", "".join(closed) + '<p class="small dim">A dead end is kept with its reason.</p>')
@@ -235,7 +235,7 @@ def idea(records: Records) -> str:
     return (
         '<div class="head"><p class="back"><a href="ideas.html">Ideas</a> › one idea</p>'
         f'<h1>{e(one["title"])}</h1><p class="lead">{reading(records.readings["ideas"][one["id"]]["plain"])}</p>'
-        f'<div class="meta"><span class="ref">{e(one["id"])}</span>{lens(lens_key(frame), LENSES[lens_key(frame)].name + ": " + frame_detail(frame))}'
+        f'<div class="meta"><span class="ref">{e(one["id"])}</span>{domain(domain_key(frame), source(domain_key(frame)).name + ": " + picture(frame))}'
         f'<span class="chip">by {e(operator_names(one))}</span>{stage(records.stage_of(one))}<span class="chip">rank {one["rank"]} of {len(records.ideas)}</span></div></div>'
         + card("The attempt on this idea, stage by stage", stepper(steps))
         + '<div class="row c21 gap"><div class="stack">'

@@ -45,7 +45,7 @@ def today(records: Records) -> str:
     openings = (
         '<li><div class="spread"><a href="opening.html"><b>How slowly can a monotone formula shrink under random restrictions?</b></a></div>'
         f'<p class="small" style="margin:4px 0 8px">{waits("text approved · waits for the hub")}</p>'
-        f'<p class="small dim" style="margin:3px 0 8px">{len(records.ideas)} ideas from 3 lenses · {len(records.claims)} statements · '
+        f'<p class="small dim" style="margin:3px 0 8px">{len(records.ideas)} ideas · 3 domains gone through · {len(records.claims)} statements · '
         f'{records.checks_passing()} of {len(records.checks)} checks pass · {len(records.reviews)} looks at statements</p>{trust_bar(records, "")}</li>'
         '<li><span class="off"><b>A floor on one slice of clique</b></span>'
         f'<p class="small" style="margin:4px 0">{waits("note written · held by your pause")}</p>'

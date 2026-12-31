@@ -1,18 +1,45 @@
-"""The method: the two paths a piece of work takes, the lenses and operators, and the technique library."""
+"""The method: the two paths a piece of work takes, the exploration techniques, the domains, and the library of known techniques."""
 
 from __future__ import annotations
 
-from data import DEAD_END, LENSES, OWNERS_LENSES, STAGES, TRUST_WORDS, Records, lens_keys, plain
-from pages_opening import idea_mark, pairs_table
-from parts import LOOKS, act, acts, can, card, e, first_sentence, flat, head, lens, standing_lens, table, trust, waits, who
+from data import (
+    DOMAINS,
+    SOURCES,
+    STAGES,
+    TRUST_WORDS,
+    Records,
+    by_number,
+    domain_key,
+    domain_keys,
+    picture_name,
+    plain,
+)
+from pages_opening import by_level, idea_mark, made_by, pair_words, reframing_word, search_counts, together
+from parts import (
+    LOOKS,
+    OPENING_TITLE,
+    can,
+    card,
+    domain,
+    e,
+    first_sentence,
+    flat,
+    head,
+    kpi,
+    note,
+    table,
+    trust,
+    waits,
+    who,
+)
 
 # What each step does, in plain words. Claude's wording of the two process pages; the step names are theirs.
 RUN_GLOSS = (
     "you pick the question, or approve a pick",
     "the ask, what it feeds, its children, and the whole thread",
     "one line for what is open, what is proved next to it, and why the proof stops there",
-    "the lenses are yours to give (your manual calls them frames); Claude does not choose them",
-    "operators from your manual, reframes and collisions first; every step is logged",
+    "the domains are yours to give (your manual calls them frames); Claude does not choose them",
+    "exploration techniques from your manual, reframes and frame collisions first; every step is logged",
     "for each idea: is it known already, is it new against the board, can a small case test it",
     "a search in general terms; each paper is opened and read",
     "a script for each question, its results saved beside it",
@@ -35,12 +62,12 @@ HAND_GLOSS = (
     "you read one page and say yes to the exact text",
     "the thread is watched; a slip is corrected in the open, with your yes each time",
 )
-RUN_SHOWS = {5: "lenses.html", 6: "ideas.html", 8: "checks.html", 9: "statement.html", 10: "statements.html", 12: "techniques.html"}
+RUN_SHOWS = {5: "exploration.html", 6: "ideas.html", 8: "checks.html", 9: "statement.html", 10: "statements.html", 12: "techniques.html"}
 HAND_SHOWS = {2: "text.html", 5: "feedback.html", 10: "text-before.html", 11: "hub-reply.html"}
 STAGE_STEPS = (
     ("Chosen", "run, step 1"),
     ("Read", "run, steps 2 and 3"),
-    ("Lenses run", "run, steps 4 and 5"),
+    ("Explored", "run, steps 4 and 5"),
     ("Ideas ranked", "run, steps 6 and 7"),
     ("Checked", "run, steps 8 to 10"),
     ("Looked at", "handing in, steps 5 to 7"),
@@ -72,7 +99,7 @@ def step_list(titles: list[str], gloss: tuple[str, ...], shows: dict[int, str], 
 def process(records: Records) -> str:
     ready = "".join(f"<li>{e(item)}</li>" for item in records.ready_when)
     yes_list = (
-        ("Which opening, and which lenses", "they are yours to choose"),
+        ("Which opening, and which domains", "they are yours to choose"),
         ("What is worked on next", "Claude recommends; you say"),
         ("Taking a task on the hub", "public, on your account, and it holds the task from others"),
         ("Posting, and any correction after it", "public, and it cannot be taken back"),
@@ -108,52 +135,111 @@ def process(records: Records) -> str:
     )
 
 
-def lenses_operators(records: Records) -> str:
-    cards = ""
-    for key, one in LENSES.items():
-        mine = [idea for idea in records.ideas if key in lens_keys(idea)]
-        stages = [records.stage_of(idea) for idea in mine]
-        reached = [(word, sum(1 for stage in stages if stage != DEAD_END and STAGES.index(stage) >= STAGES.index(word))) for word in STAGES[2:6]]
-        cards += (
-            f'<div class="card"><div class="spread">{lens(key)}<span class="kpi"><b style="font-size:22px">{len(mine)} <span style="display:inline;font-weight:400">ideas</span></b></span></div>'
-            f'<p class="small dim" style="margin:2px 0 10px">{e(one.owners_words) if one.owners_words != one.name.lower() else "one of your three lenses"}</p>'
-            '<dl class="kv small" style="grid-template-columns:1fr auto">'
-            + "".join(f"<dt>{e(word)}, or further</dt><dd>{number}</dd>" for word, number in reached)
-            + f"<dt>dead ends</dt><dd>{stages.count(DEAD_END)}</dd></dl></div>"
-        )
-    by_level: dict[str, list[tuple[str, str]]] = {}
-    for code, name in records.operators:
-        by_level.setdefault(code[5], []).append((code, name))
-    rows, used = [], 0
-    for level, operators in by_level.items():
-        untried = []
-        for code, name in operators:
-            made = [idea for idea in records.ideas if any(text.startswith(code) for text in idea["operators"])]
+def exploration_techniques(records: Records) -> str:
+    counts = search_counts(records)
+    rows = []
+    most: tuple[int, str] = (0, "")
+    for level, techniques in by_level(records).items():
+        unused = []
+        for code, name in techniques:
+            made = made_by(records, code)
             if not made:
-                untried.append(name)
+                unused.append(name)
                 continue
-            used += 1
-            rows.append(f'<tr><td class="op"><code>L{level}</code>{e(name)}</td><td class="num">{len(made)}</td><td>{"".join(idea_mark(records, idea) for idea in made)}</td></tr>')
-        if untried:
-            rows.append(f'<tr class="untried"><td colspan="3"><code>L{level}</code>not tried yet: {e(", ".join(untried))}</td></tr>')
-    operators_table = f'<table class="grid"><thead><tr><th>Operator, by level of your manual</th><th class=num>Ideas</th><th>Which, and how far each got</th></tr></thead><tbody>{"".join(rows)}</tbody></table>'
-    standing = "".join(f"<p>{standing_lens(key)}</p>" for key in OWNERS_LENSES)
+            most = max(most, (len(made), name))
+            with_ = " ".join(domain(key, "") for key in SOURCES if any(key in domain_keys(idea) for idea in made))
+            marks = "".join(idea_mark(records, idea) for idea in made)
+            rows.append(f'<tr><td class="op"><code>L{level}</code>{e(name)}{reframing_word(level)}</td><td class="num">{len(made)}</td><td>{with_}</td><td>{marks}</td></tr>')
+        if unused:
+            rows.append(f'<tr class="untried"><td colspan="4"><code>L{level}</code>not used yet: {e(", ".join(unused))}</td></tr>')
+    grid = (
+        '<table class="grid"><thead><tr><th>Exploration technique, by level of your manual</th><th class=num>Ideas</th>'
+        f'<th>With</th><th>Which, and how far each got</th></tr></thead><tbody>{"".join(rows)}</tbody></table>'
+    )
+    tiles = (
+        kpi(f"{counts['used']} of {counts['techniques']}", "techniques used so far", "on the one opening recorded in this form"),
+        kpi(f"{counts['reframing_used']} of {counts['reframing']}", "used on the reframing level", "level 3: the techniques that change the frame"),
+        kpi(str(most[0]), "ideas from the technique used most", most[1]),
+        kpi(str(counts["techniques"] - counts["used"]), "techniques not used yet", "listed under each level below"),
+    )
     return (
-        head("Lenses and operators", "Your exploration method at work: what each lens and each operator has given so far, and how far its ideas got. "
-             "One opening is recorded in this form; the first opening's ideas (W, S, T) are still in its log.")
-        + f'<div class="row c4 stretch">{cards}</div>'
-        '<div class="row c32">'
-        + flat("Operators, from your field manual", f"{used} of {len(records.operators)} tried so far; an idea in bold reached a text", operators_table)
-        + '<div class="stack">'
-        + flat("Where two of your lenses met", "on the monotone-formula opening", pairs_table(records))
-        + can(
-            "Your standing lenses",
-            standing
-            + '<div style="margin-top:12px">'
-            + acts(act("+ Add a lens", "It joins your standing lenses: offered, already ticked, whenever you start an opening. No run that was made changes."))
-            + "</div>",
+        head(
+            "Exploration techniques",
+            "The operators of your field manual: the moves that make ideas. Which have been used, with which domains, and what each gave. "
+            "The techniques of level 3 change the frame, and a domain is what they borrow from.",
         )
-        + "</div></div>"
+        + f'<div class="row c4 stretch">{"".join(tiles)}</div>'
+        + flat(
+            "The techniques, by level of your manual",
+            "the black tags are the domains a technique was used with; an idea in bold reached a text",
+            grid,
+            more='They are described in <a href="doc-conceptual-exploration-field-manual.html">your field manual</a>. '
+            'Where each was used on the opening: <a href="exploration.html">Exploration</a>.',
+        )
+    )
+
+
+# The openings in the side bar, and what the records hold of each one's exploration. Read from the three task folders.
+OTHER_OPENINGS = (
+    ("A floor on one slice of clique", "used · in its log, not yet in this form"),
+    ("Kernel pairs of rank-four Hessians", "no exploration run"),
+)
+
+
+def domain_card(records: Records, key: str) -> str:
+    one = DOMAINS[key]
+    mine = by_number([idea for idea in records.ideas if key in domain_keys(idea)])
+    taken = [(picture_name(frame), idea) for idea in mine for frame in idea["frames"] if domain_key(frame) == key]
+    met = [DOMAINS[other].name.lower() for other in DOMAINS if other != key and together(records, key, other)]
+    far = sum(1 for idea in mine if records.stage_of(idea) in STAGES[5:])
+    pictures = "".join(f'<li>{e(name)} <span class="faint">→</span> {idea_mark(records, idea)}</li>' for name, idea in taken)
+    words = e(one.owners_words) if one.owners_words != one.name.lower() else "one of your first three"
+    return (
+        f'<div class="card"><div class="spread">{domain(key)}<span class="small dim">{len(taken)} pictures · {len(mine)} ideas</span></div>'
+        f'<p class="small dim" style="margin:2px 0 10px">{words}</p>'
+        f'<h3>Pictures borrowed so far</h3><ul class="bul small">{pictures}</ul>'
+        '<dl class="kv small" style="margin-top:10px">'
+        f'<dt>Set against</dt><dd>{e(", ".join(met)) if met else "no other domain yet"}</dd>'
+        f"<dt>Reached a text</dt><dd>{far} of its {len(mine)} ideas</dd></dl>"
+        f'<div style="margin-top:10px">{note("The domain " + one.name, "Note on this domain")}</div></div>'
+    )
+
+
+def domains(records: Records) -> str:
+    counts = search_counts(records)
+    unmet = " · ".join(pair_words(pair) for pair in counts["unmet"])
+    here = [f"{sum(1 for idea in records.ideas for frame in idea['frames'] if domain_key(frame) == key)} pictures" for key in DOMAINS]
+    by_opening = table(
+        ("Opening", *(domain(key) for key in DOMAINS)),
+        (
+            (f'<a href="exploration.html">{e(OPENING_TITLE)}</a>', *here),
+            *((e(title), *(f'<span class="dim">{e(state)}</span>' for _ in DOMAINS)) for title, state in OTHER_OPENINGS),
+        ),
+    )
+    tiles = (
+        kpi(str(len(DOMAINS)), "domains in your library", "machine learning, biology, aerodynamics"),
+        kpi(str(counts["pictures"]), "pictures borrowed so far", "on the one opening recorded in this form"),
+        kpi(f"{counts['pairs'] - len(counts['unmet'])} of {counts['pairs']}", "pairs set against each other", f"not met: {unmet}" if unmet else "every pair has met"),
+        kpi(f"{counts['pairings']} of {counts['techniques'] * len(DOMAINS)}", "pairings with a technique tried", "most of the search is still ahead"),
+    )
+    return (
+        head(
+            "Domains",
+            "Your library of domains: the fields a picture is borrowed from. A domain is no technique of its own; "
+            "an exploration technique uses it, alone in a reframe or set against another in a frame collision.",
+        )
+        + f'<div class="row c4 stretch">{"".join(tiles)}</div>'
+        + f'<div class="row c3 stretch">{"".join(domain_card(records, key) for key in DOMAINS)}</div>'
+        + '<div class="row c32">'
+        + flat("Opening by domain", "which openings each domain has been gone through on", by_opening)
+        + can(
+            "The library is yours",
+            '<p class="small" style="margin-bottom:10px">Claude adds no domain (your decision of 28 Dec). A domain you add is offered, already ticked, '
+            "whenever an opening starts, and stands here as not gone through until a run uses it. As the library grows, the domains "
+            "least used come first, so that all of them are gone through.</p>"
+            + note("Domains: a domain to add to the library", "Add a domain"),
+        )
+        + "</div>"
     )
 
 
@@ -184,7 +270,7 @@ def techniques(records: Records) -> str:
         for row in records.techniques
     )
     return (
-        head("Techniques", "The library: known techniques and moves of our own, each with where it comes from, how far it is trusted and where we used it. "
+        head("Known techniques", "The library: known techniques and moves of our own, each with where it comes from, how far it is trusted and where we used it. "
              "A known technique is a result: it is filed, with where we used it that it had not been used.")
         + '<div class="row c4 stretch">'
         f'<div class="card kpi"><b>{len(records.techniques)}</b><span>entries</span></div>'

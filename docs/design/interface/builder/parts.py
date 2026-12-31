@@ -1,7 +1,7 @@
 """The pieces every sketch is made of: marks, tables, cards, drawn controls, and the frame round a page.
 
 The rules the marks keep: a trust colour is used for trust and nothing else; anything that waits or is blocked has
-a dashed outline and no colour; a lens is an ink tag; words from the hub, and a reading of Claude's, each have
+a dashed outline and no colour; a domain is an ink tag (our earlier work, which is no domain, a hollow one); words from the hub, and a reading of Claude's, each have
 their own mark; a hatched tag is the sketch speaking (EXAMPLE, REPLAY) and is not part of the product.
 """
 
@@ -13,12 +13,12 @@ import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
-from data import DEAD_END, LENSES, STAGES, TRUST_WORDS, Records, Row, lens_keys, plain
+from data import DEAD_END, EARLIER, STAGES, TRUST_WORDS, Records, Row, domain_keys, plain, source
 
 SKETCHED_IDEA = "R-6"
 SKETCHED_CLAIM = "S1"
 SKETCHED_DECISION = "D24"
-VERSION = 3
+VERSION = 4
 AS_OF = "31 Dec 2026"
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 TRUST_CSS = {"checked": "checked", "partly checked": "partly", "by hand": "hand", "cited": "cited", "idea only": "idea"}
@@ -117,21 +117,23 @@ def done(label: str) -> str:
     return f'<span class="okmark">✓ {e(label)}</span>'
 
 
-def lens(key: str, words: str | None = None) -> str:
-    one = LENSES[key]
+def domain(key: str, words: str | None = None) -> str:
+    """A domain as an ink tag with its name. Our earlier work, which is no domain, gets a hollow tag."""
+    one = source(key)
     label = one.name if words is None else words
-    return f'<span class="lens" title="{e(one.owners_words)}"><i>{one.tag}</i>{e(label)}</span>'
+    css = "domain earlier" if one is EARLIER else "domain"
+    return f'<span class="{css}" title="{e(one.owners_words)}"><i>{one.tag}</i>{e(label)}</span>'
 
 
-def standing_lens(key: str) -> str:
-    """One of the owner's lenses, with their own words for it where those say more than its name."""
-    one = LENSES[key]
+def standing_domain(key: str) -> str:
+    """One of the owner's domains, with their own words for it where those say more than its name."""
+    one = source(key)
     more = "" if one.owners_words == one.name.lower() else f' <span class="faint small">{e(one.owners_words)}</span>'
-    return lens(key) + more
+    return domain(key) + more
 
 
-def lenses_of(idea: Row, names: bool = False) -> str:
-    return " ".join(lens(key, None if names else "") for key in lens_keys(idea))
+def domains_of(idea: Row, names: bool = False) -> str:
+    return " ".join(domain(key, None if names else "") for key in domain_keys(idea))
 
 
 def idea_ref(idea_id: str) -> str:
@@ -301,6 +303,58 @@ def head(title: str, lead: str = "", meta: str = "") -> str:
     )
 
 
+def kpi(number: str, label: str, small: str = "") -> str:
+    """One figure with what it counts, and a line under it."""
+    under = f"<small>{e(small)}</small>" if small else ""
+    return f'<div class="card kpi"><b>{e(number)}</b><span>{e(label)}</span>{under}</div>'
+
+
+# ---------- one question, with its choices and a note ----------
+
+
+def option(ask: Row, one: Row, numbers: dict[str, str]) -> str:
+    picked = bool(one.get("pick"))
+    pick = f'<span class="pick">{who("claude", "Claude would pick this")}</span>' if picked else ""
+    why = f'<small class="why">Why: {e(ask["why"])}</small>' if picked else ""
+    return (
+        f'<label class="opt"><input type="radio" name="{e(ask["id"])}" value="{e(one["label"])}"{" data-pick" if picked else ""}>'
+        f'<span><b>{e(one["label"])}</b>{pick}<small>{e(one["effect"].format(**numbers))}</small>{why}</span></label>'
+    )
+
+
+def ask_form(ask: Row, numbers: dict[str, str]) -> str:
+    links = " ".join(f'<a href="{e(href)}">{e(label)}</a>' if href else decision_ref(label) for label, href in ask.get("more", []))
+    return (
+        f'<form data-ask="{e(ask["id"])}" data-q="{e(ask["question"])}"><p class="about">{e(ask["about"].format(**numbers))}</p>'
+        f'<div class="opts">{"".join(option(ask, one, numbers) for one in ask["options"])}</div>'
+        '<label class="notefield"><span>Note, if you like</span><textarea name="note" rows="1" placeholder="In your own words"></textarea></label>'
+        + (f'<p class="askfoot small dim">More on this: {links}</p>' if links else "")
+        + "</form>"
+    )
+
+
+def ask_card(ask: Row, numbers: dict[str, str], folded: bool, mark: str = "asked for now") -> str:
+    """A question with its choices and a note. Folded, it is one line: the question and what Claude would pick.
+
+    The mark says how it stands: asked for now on the owner's desk, or a standing choice on a page of the work.
+    """
+    state = '<span class="askstate" data-state>not answered</span>'
+    topic = f'<span class="tag">{e(ask["topic"])}</span>'
+    if not folded:
+        return (
+            f'<section class="card ask" id="ask-{e(ask["id"])}"><div class="askhead">{topic}{chip(mark, "nowchip", "●")}{state}</div>'
+            f'<h2>{e(ask["question"])}</h2>{ask_form(ask, numbers)}</section>'
+        )
+    pick = next(one["label"] for one in ask["options"] if one.get("pick"))
+    return fold(
+        f'<span class="askhead">{topic}{state}</span><b class="q">{e(ask["question"])}</b>'
+        f'<span class="sub">{who("claude", "would pick:")} {e(pick)}</span>',
+        ask_form(ask, numbers),
+        anchor="ask-" + ask["id"],
+        css="card ask",
+    )
+
+
 # ---------- the owner's requests to Claude, and what came back ----------
 
 # Invented, to show the three states a request goes through. No page is built, so no request exists yet.
@@ -341,7 +395,7 @@ class Page:
 
 TABS = (
     ("summary", "Summary", "opening.html"),
-    ("lenses", "Lenses", "lenses.html"),
+    ("exploration", "Exploration", "exploration.html"),
     ("ideas", "Ideas", "ideas.html"),
     ("statements", "Statements", "statements.html"),
     ("evidence", "Evidence", "checks.html"),
@@ -374,8 +428,9 @@ def side_bar(current: str, waiting_now: int) -> str:
         + item("hub-map", "Directions", "hub-map.html")
         + "<h4>The method</h4>"
         + item("process", "Process", "process.html")
-        + item("lenses-operators", "Lenses and operators", "lenses-operators.html")
-        + item("techniques", "Techniques", "techniques.html")
+        + item("exploration-techniques", "Exploration techniques", "exploration-techniques.html")
+        + item("domains", "Domains", "domains.html")
+        + item("techniques", "Known techniques", "techniques.html")
         + "<h4>The record</h4>"
         + item("decisions", "Decisions", "decisions.html")
         + item("documents", "Documents", "documents.html")

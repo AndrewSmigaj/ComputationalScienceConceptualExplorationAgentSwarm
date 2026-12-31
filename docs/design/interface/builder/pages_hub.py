@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from data import OWNERS_LENSES, Records, Row
+from data import DOMAINS, Records, Row
 from pages_method import RUN_GLOSS
 from parts import (
     NEW_QUESTION,
@@ -23,7 +23,7 @@ from parts import (
     reading,
     same,
     stage,
-    standing_lens,
+    standing_domain,
     table,
     waits,
     who,
@@ -35,7 +35,7 @@ FIRST_READ = {
     "002a3b14235f": "Closest to what we hold: our idea R-11 already asks what a lean in the fixed values does. Small exact cases first.",
     "f5355be580ee": "Our idea R-13 (moments, not only the mean) is this question on a simpler formula. The ask itself names a small exact computation.",
     "251432baba49": "Two rounds of restriction, one after the other: the cascade picture of R-13. Larger than the two above.",
-    "32a63f60a923": "A finite table: every choice can be listed. Fits the exact-small-case technique; little room for a lens.",
+    "32a63f60a923": "A finite table: every choice can be listed. Fits the exact-small-case technique; little room for a domain.",
     "71115341336c": "Very broad: several results in one ask. Not for a first run.",
     "2b21d63e4a8d": "Proof complexity. None of our techniques touches it yet.",
 }
@@ -220,7 +220,7 @@ def hub_question(records: Records) -> str:
         f'<span>{who("you", "you") if number in (1, 4) else who("claude", "Claude")}</span></li>'
         for number, title in enumerate(records.run_titles[:5], start=1)
     )
-    lens_boxes = "".join(f'<p><span class="box on">✓</span>{standing_lens(key)}</p>' for key in OWNERS_LENSES)
+    domain_boxes = "".join(f'<p><span class="box on">✓</span>{standing_domain(key)}</p>' for key in DOMAINS)
     return (
         head("An unheld question on the hub", "", f'<span class="ref">{NEW_QUESTION}</span>{chip("a question, asked directly under “Not equal”")}{chip("nobody holds it")}'
              f'{waits(can_take(row))}{chip(str(row["dead_ends"]) + " dead ends recorded")}')
@@ -237,10 +237,10 @@ def hub_question(records: Records) -> str:
             "<h3>How</h3>"
             '<p><span class="box radio on">•</span><b>Work on it as our own question.</b> <span class="dim">Nothing is taken or posted on the hub.</span></p>'
             '<p class="faint"><span class="box radio"></span>Take it on the hub. <span class="small">Not possible now: taking part is paused, and the question is locked for us by tier.</span></p>'
-            f'<h3>Lenses for the first run</h3><p class="small dim" style="margin-bottom:6px">Your three standing lenses come ticked. Untick one or add another.</p>{lens_boxes}'
-            '<p style="margin-top:6px"><span class="field" style="display:inline-flex;min-width:300px">+ another lens, in your words…</span></p>'
-            "<h3>Operators</h3>"
-            '<p><span class="box radio on">•</span>Claude chooses, reframes and collisions first</p><p><span class="box radio"></span>I choose which kinds of operator</p>'
+            f'<h3>Domains for the first run</h3><p class="small dim" style="margin-bottom:6px">The three domains of your library come ticked. Untick one, or add one.</p>{domain_boxes}'
+            '<p style="margin-top:6px"><span class="field" style="display:inline-flex;min-width:300px">+ another domain, in your words…</span></p>'
+            "<h3>Exploration techniques</h3>"
+            '<p><span class="box radio on">•</span>Claude chooses, reframes and frame collisions first</p><p><span class="box radio"></span>I choose which techniques</p>'
             "<h3>Other models</h3>"
             '<p class="dim">None in the first run. A question to another model is asked for separately, with the model and the cost.</p>'
             '<div style="margin-top:14px">'

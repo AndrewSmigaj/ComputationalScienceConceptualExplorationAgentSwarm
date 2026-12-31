@@ -199,14 +199,14 @@
   ],
   "topics": {
     "The hub": ["D1", "D3", "D13"],
-    "The method": ["D4", "D5", "D6", "D7", "D8", "D10", "D11"],
+    "The method": ["D4", "D5", "D6", "D7", "D8", "D10", "D11", "D28"],
     "The software": ["D2", "D9", "D12", "D20", "D26", "D27"],
     "Other models": ["D14", "D15", "D16", "D17", "D18", "D22", "D23", "D24"],
     "Handing in": ["D19", "D21"],
     "Working together": ["D25"]
   },
   "documents": [
-    {"group": "How we work", "path": "docs/conceptual_exploration_field_manual.md", "name": "The exploration manual", "line": "Your manual of operators and frames. Every exploration run follows it.", "state": "yours", "copied": false},
+    {"group": "How we work", "path": "docs/conceptual_exploration_field_manual.md", "name": "The exploration manual", "line": "Your manual of exploration techniques, which it calls operators. Every exploration run follows it.", "state": "yours", "copied": false},
     {"group": "How we work", "path": "docs/process/exploration-run.md", "name": "The process for an exploration run", "line": "The steps of one run on an open question, and what each step leaves behind.", "state": "approved, 29 Dec"},
     {"group": "How we work", "path": "docs/process/handing-in.md", "name": "The process for handing a text in", "line": "The steps a text goes through before it is posted on the hub, and when it counts as ready.", "state": "draft, in use"},
     {"group": "How we work", "path": "docs/testing.md", "name": "The map of the software's checks", "line": "Which checks the software has, where each lives and how to run it.", "state": "kept current"},
@@ -226,7 +226,7 @@
     {"group": "Logs of the work", "path": "docs/hand-in-trial-2.md", "name": "Log: the second hand-in trial", "line": "What was done at each step, with the time.", "state": "closed"},
     {"group": "Logs of the work", "path": "docs/testing/critics/interface-sketches.md", "name": "The critics' looks at these pages", "line": "What the critics were asked, their scores, each point they made and Claude's answer to it.", "state": "open"},
     {"group": "The records behind other pages", "path": "docs/DECISIONS.md", "name": "The decision log", "line": "The pages For you and Decisions are read from it.", "state": "kept current", "page": "decisions.html"},
-    {"group": "The records behind other pages", "path": "docs/techniques/README.md", "name": "The index of the technique library", "line": "The page Techniques is read from it.", "state": "kept current", "page": "techniques.html"}
+    {"group": "The records behind other pages", "path": "docs/techniques/README.md", "name": "The index of the technique library", "line": "The page Known techniques is read from it.", "state": "kept current", "page": "techniques.html"}
   ],
   "groups": {
     "How we work": "What Claude follows when it works",

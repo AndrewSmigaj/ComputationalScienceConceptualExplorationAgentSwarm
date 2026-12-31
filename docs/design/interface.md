@@ -1,6 +1,6 @@
-# The interface: all of it, sketched (third version)
+# The interface: all of it, sketched (fourth version)
 
-**State: sketched, in its third version. Nothing of the interface is built.** Every page below is a hand-made
+**State: sketched, in its fourth version. Nothing of the interface is built.** Every page below is a hand-made
 sketch filled from the project's own records. The choices and the notes work in a browser; every other button
 is drawn and does nothing. It waits for the owner:
 what to change, whether critics look again, or a yes to a plan to build it (D26). Everything in it is Claude's
@@ -17,6 +17,48 @@ proposal, so every part has the status **changed (waiting for a decision)**; not
 Four UI/UX critics looked at the first version on 2026-12-31 and scored it 6.1 of 10 on average, where 8 was
 the bar set beforehand. The second version is drawn on every point taken. **No critic has seen the second
 version**, and a further round needs the owner's yes.
+
+## The fourth version: domains are not lenses (D28, 2026-12-31)
+
+The owner looked at the third version, said it looks a lot better, and named one change before anything else.
+A field such as aerodynamics is a **domain**. It is not an exploration technique: reframes and frame
+collisions are the techniques, and a domain is what they borrow from. Domains are one of the project's main
+tools, a library of them is to come so that all can be gone through, and the search on the first opening has
+barely begun.
+
+The fourth version is the third with that change. Each row is **changed (waiting for a decision)**.
+
+| Before, in the third version | Now, in the fourth | Why |
+|---|---|---|
+| The word "lens" for a domain | "Domain" wherever it stood. What a step takes from a domain is "the picture borrowed" | The owner's correction (D28) |
+| "Operator" | "Exploration technique"; "the operators of your field manual" is said once where it helps | The owner's word for them, and one name for one thing |
+| The library page "Techniques" | "Known techniques" | So that "technique" does not name two things. Claude's choice of words |
+| An opening's tab "Lenses": which lenses met, a grid, and drawn buttons for the next step | The tab "Exploration": four counts of how far the search has gone, a table domain by domain, a grid technique by domain, the pictures borrowed, and the next step as a question with choices and a note, which works | The owner: the space of solutions has barely been searched. The page now shows what is untried |
+| One method page, "Lenses and operators" | Two. "Exploration techniques": the manual's 26 by level, used or not, with which domains. "Domains": the library, with the pictures borrowed from each domain, what it met, and the openings it was gone through on | Domains get a library page of their own |
+| "Our earlier work" stood as a fourth lens | It stands apart, with a hollow tag and the words "not a domain" | It is not a domain |
+| "Lenses run" as a stage of an opening | "Explored" | The word |
+
+| | Third version | Fourth version |
+|---|---|---|
+| The opening's search | ![Lenses, third version](interface/v3/lenses.png) | ![Exploration, fourth version](interface/captures/exploration.png) |
+| The method: techniques | ![Lenses and operators, third version](interface/v3/lenses-operators.png) | ![Exploration techniques, fourth version](interface/captures/exploration-techniques.png) |
+| The method: domains | the same page as above | ![Domains, fourth version](interface/captures/domains.png) |
+
+The four counts on the Exploration page are counted from the ideas' own record: domains gone through (3 of
+3), pairs of domains set against each other (2 of 3), exploration techniques used (13 of 26), and pairings
+of a technique with a domain tried (14 of 78). The last understates what is untried: a pairing can be tried
+again with another picture, and chains of techniques are not counted.
+
+Claude's choices in it, for the owner to overrule:
+
+- The techniques on level 3 of the manual carry the word "reframing": it is the level a domain is lent to
+  first. The record pairs a domain with techniques of other levels too, and the grid shows that as recorded.
+- The domains are the owner's (D8). The Domains page has a place to add one; Claude adds none.
+- The record of ideas keeps its shape. It said "operators" and "frames" all along; the word "lens" came in
+  with the sketches.
+
+Not tested: no test presses the next-step question on the Exploration page, and no critic has seen any of the
+fourth version.
 
 ## The third version: a desk for decisions and documents (D27, 2026-12-31)
 
@@ -72,7 +114,7 @@ without reading logs, steers it, and gives a yes where one is needed. The conver
 done.
 
 It has to let the two of us take one open question of the hub from "found on the board" to "answered on the
-hub", through the owner's own method (lenses and operators), with every claim's trust in view on the way.
+hub", through the owner's own method (exploration techniques and the domains they use), with every claim's trust in view on the way.
 
 ## The pages
 
@@ -88,10 +130,10 @@ that says so on the page; a page marked REPLAY shows a real earlier moment, read
 | 4 | The hub: one question | What does it ask, what do we hold that touches it, and how do I start on it? | the same |
 | 5 | An opening on its first day | What do I see right after handing a question over, when nearly everything is empty? | EXAMPLE |
 | 6 | Opening: summary | Where does this opening stand, and what is next? | records |
-| 7 | Opening: lenses | Which operator through which lens gave which idea, which lenses have met, what is the next step? | records |
+| 7 | Opening: exploration | How far has the search gone: which domains were gone through, which met, which exploration techniques were used, what is untried, what is next? | records |
 | 8 | A run part-way | What does a run look like while it is going, and how do I steer it? | REPLAY of run 1 after step 6 |
 | 9 | Ideas: ranked | Which idea comes first, what is gained if it holds, what does the next check cost? | records; the plain lines are Claude's |
-| 10 | Ideas: where they came from | Which idea grew from which, by which operator, through which lens? | the run's log |
+| 10 | Ideas: where they came from | Which idea grew from which, by which exploration technique, with which domain? | the run's log |
 | 11 | Ideas: how far each got | The attempts: how far has the work on each idea got? | records |
 | 12 | One idea | Its path, its statements, all feedback on it, and how I steer it | records |
 | 13 | Statements | How far is each statement trusted, and on what? | records |
@@ -103,8 +145,9 @@ that says so on the page; a page marked REPLAY shows a real earlier moment, read
 | 19 | After posting | What does a reply from the hub look like, and a correction that needs my yes? | EXAMPLE, placeholders only |
 | 20 | When something is wrong | How do an open objection, a check out of date and a failing check look, and where? | three EXAMPLES, two real cases |
 | 21 | The method: process | What does a piece of work go through, who acts at each step, what do the trust words mean? | the two process pages |
-| 22 | The method: lenses and operators | What has each lens and each operator given so far? | records |
-| 23 | The method: techniques | Which techniques do we hold, how far is each trusted, where did we use it? | the technique library |
+| 22 | The method: exploration techniques | Which techniques of the manual have been used, with which domains, and what did each give? | records |
+| 22a | The method: domains (new in the fourth version) | Which domains are in the library, which pictures were borrowed from each, which have met, on which openings? | records |
+| 23 | The method: known techniques | Which known techniques do we hold, how far is each trusted, where did we use it? | the technique library |
 | 24 | The record: decisions | What waits for me, what did I decide, what did I allow once? | the decision log |
 | 25 | The record: one decision | What exactly was decided, where does it come from, what does it bind? | the decision log |
 | 26 | The record: asked of other models | What was asked of other models, under which yes, at what cost? | the run records |
@@ -117,12 +160,12 @@ sketched.
 
 | The task | Pages |
 |---|---|
-| Get a new problem | 2, then 4 (pick lenses, hand it to Claude), then 5 (what comes back) |
-| Go through the lenses | 7 (which lenses met, the next step, the grid, the run step by step), 8 (a run while it is going), 22 across openings |
+| Get a new problem | 2, then 4 (pick domains, hand it to Claude), then 5 (what comes back) |
+| Go through the domains and the exploration techniques | 7 (domain by domain, the next step, technique by domain, the run step by step), 8 (a run while it is going), 22 and 22a across openings |
 | Look at the ideas, as ranked lists and as a drawing | 9 and 10 |
 | Look at the hub's strategies, with drawings | 3, and 2 |
 | Look at the processes and steps | 21; the same steps appear on 4, 5 and 6 for the case in hand |
-| The attempts from the lenses: where each stands, and its feedback | 11, 12, 16 |
+| The attempts the search gave: where each stands, and its feedback | 11, 12, 16 |
 | Decide about a text | 17 (before the yes), 18 (after it), 19 (after posting) |
 | What waits for me, and what was decided | 1, 24, 25 |
 
@@ -139,10 +182,10 @@ Each row is a change Claude proposes. The number is the critics' point it answer
 | Only finished, clean states | An opening's first day, a run part-way, a text before the yes, a text after posting, and trouble are drawn | 3 |
 | Six marks used for ideas and statements alike | A statement has one of five trust words; an idea has a stage (five boxes) and never a trust word; one table ties the trust words to the six words a text may use | 4 |
 | Nine tabs, three of them showing the same 14 ideas | Seven tabs; Ideas has three views (ranked, where they came from, how far each got) | 6 |
-| The map of ideas: curves from lens to idea to outcome, crossing | A line of descent read from the run's log: the question, then each idea joined to the idea its step started from | 8 |
-| The operator grid: every operator a row, half of them empty | Tried operators only, the untried folded to one line a level; beside it a small table of which lenses have met | 9 |
+| The map of ideas: curves from domain to idea to outcome, crossing | A line of descent read from the run's log: the question, then each idea joined to the idea its step started from | 8 |
+| The exploration technique grid: every exploration technique a row, half of them empty | Tried exploration techniques only, the untried folded to one line a level; beside it a small table of which domains have met | 9 |
 | The hub's map: bars that did not add up, lines named by a cut-off ask | A tree whose rows add up, with our openings marked on it; each line named by its first ask in full, in the hub's words | 10 |
-| Lens colours beside trust colours; amber for five things | Colour for trust only (green, amber, blue); a lens is a black tag; waiting is a dashed outline; red only where something is wrong | 11 |
+| Domain colours beside trust colours; amber for five things | Colour for trust only (green, amber, blue); a domain is a black tag; waiting is a dashed outline; red only where something is wrong | 11 |
 | A tall header for the opening on every page | One compact line for the opening; the page's own subject is the title | 12 |
 | Columns that say the same in every row; judged text cut mid-word | The constant is said once above the table; nothing the owner judges by is cut | 13 |
 | One ranked list mixing work to do with what is finished | Three lists (to work on, in a text, filed or closed); each idea to work on shows what is gained, the next check and its cost, and why it ranks there | 14 |
@@ -162,14 +205,14 @@ The same pages in both versions, side by side (first version left, second right)
 | Today | ![Today, first version](interface/v1/captures/index.png) | ![Today, second version](interface/captures/index.png) |
 | Ideas, ranked | ![Ideas, first version](interface/v1/captures/ideas.png) | ![Ideas, second version](interface/captures/ideas.png) |
 | Ideas, the drawing | ![Map of ideas, first version](interface/v1/captures/idea-map.png) | ![Where the ideas came from, second version](interface/captures/idea-map.png) |
-| Lenses | ![Lenses, first version](interface/v1/captures/lenses.png) | ![Lenses, second version](interface/captures/lenses.png) |
+| Exploration (called Lenses until the fourth version) | ![Lenses, first version](interface/v1/captures/lenses.png) | ![Exploration, fourth version](interface/captures/exploration.png) |
 | The hub's directions | ![Map of directions, first version](interface/v1/captures/hub-map.png) | ![Directions, second version](interface/captures/hub-map.png) |
 | The text | ![The text, first version](interface/v1/captures/text.png) | ![The text, second version](interface/captures/text.png) |
 
 ## The design choices in it (each is proposed, waiting for a decision)
 
 1. **Organised round the opening.** One open question is one workspace with the same seven tabs each time:
-   Summary, Lenses, Ideas, Statements, Evidence, Feedback, Texts. The hub, the method and the record sit
+   Summary, Exploration, Ideas, Statements, Evidence, Feedback, Texts. The hub, the method and the record sit
    beside it in the side bar.
 2. **The owner can act from a page; nothing runs by itself.** Every drawn button says under it what pressing
    it does. Each press leaves a request that Claude reads at the start of its next turn; the request shows as
@@ -182,7 +225,7 @@ The same pages in both versions, side by side (first version left, second right)
    reason. The owner's word "attempt" is used for the work done on an idea.
 5. **Colour means one thing.** Green, amber and blue are for trust and nothing else, and each comes with its
    word. Waiting or blocked is a dashed outline. Violet is what is the owner's. Red appears only where
-   something is wrong. A lens is a black tag with its name.
+   something is wrong. A domain is a black tag with its name.
 6. **Words from outside are always marked**: the hub's asks and names, and later a reply from the hub.
 7. **Claude's reading is labelled as Claude's and as unchecked** wherever it appears: the plain line on each
    idea, what is gained if it holds, the shortlist on the board, the suggested next step. These lines are new
@@ -201,7 +244,7 @@ The same pages in both versions, side by side (first version left, second right)
 hub and runs no check. It refuses to write if a link leads to a page or a place that is not there. What it
 reads: the opening `tasks/475edf736ec8/` (ideas, statements, checks and their results, looks, the colleague
 round, sources, both trial texts and the second one's trace), the run records `runs/`, the decision log, the
-two process pages, the technique library, the field manual's list of operators, and three files in
+two process pages, the technique library, the field manual's list of exploration techniques, and three files in
 `docs/design/interface/data/` (a summary of the hub's board as saved on 2026-12-28, the suite's own `status`
 output, and Claude's plain-words lines). `capture.py` takes the pictures with this computer's Edge. The
 builder is a sketching tool under `docs/`, not part of the suite; it has no tests.
@@ -238,7 +281,7 @@ What the second version does that the first did not:
 - An idea can be read without the mathematics: one plain line on each, and what is gained if it holds.
 - The drawing says something true that the first did not: run 1 went wide, with one chain of three ideas, and
   the idea ranked first sits at the end of that chain.
-- The table of lens pairs shows the one pair of the owner's lenses that has not met on this opening, which is
+- The table of domain pairs shows the one pair of the owner's domains that has not met on this opening, which is
   a next step the owner can take or leave.
 - A text before the yes, a reply from the hub, an open objection and a failing check have a shape.
 
@@ -263,7 +306,7 @@ Where it still falls short:
    Claude is doing now (it is drawn only on the two example pages).
 
 Would I use it as it is drawn? For reading a text before a yes, for seeing where an opening stands and for
-choosing the next step through the lenses: yes. For following the mathematics: only through the plain lines,
+choosing the next step of the search: yes. For following the mathematics: only through the plain lines,
 and those need the owner to try them.
 
 ## Claude's own look at the third version
@@ -322,7 +365,7 @@ the six shortfalls above in part: a script has pressed them, a person has not.
 | The pages cover the owner's tasks | 85% | Each of the eight tasks the critics tried has its pages now, with the states that were missing; the links between them are checked by the builder | Critics trying the tasks on the second version |
 | The organisation (an opening with seven tabs, three side groups) is right | 75% | Three critics asked for fewer tabs and one laid out this grouping; the owner has not used it | The owner clicking through the sketches |
 | The owner wants to act from a page, not only look | 60% | The tasks they listed are things to do; the critics judged steering the largest gap; the owner has not said so | Their answer |
-| The drawings carry what the work needs | 65% | The line of descent and the lens pairs are read from the log; the run went wide, so the descent is mostly one level deep | A second round of critics; a second run's data |
+| The drawings carry what the work needs | 65% | The line of descent and the domain pairs are read from the log; the run went wide, so the descent is mostly one level deep | A second round of critics; a second run's data |
 | The owner can follow what an idea says | 60% | One plain line on each idea, written by Claude and checked by nobody; not tried on the owner | The owner reading five of them |
 | The second version would meet the critics' bar of 8 | 50% | Every point taken was drawn; no critic has seen it | A second round, which needs the owner's yes |
 | It can be built as sketched from the records we have | 80% | The pages are filled from the records by the builder; four things on them are records the suite does not keep yet (the requests, the plain lines, each sentence's exact words in a trace, the cost unit) | A plan to build, with its own certainty table |

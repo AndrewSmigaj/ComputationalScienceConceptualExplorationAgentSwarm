@@ -41,8 +41,8 @@ PAGES = (
     Page("hub-question.html", "An unheld question on the hub", "hub-board", (HUB, ("Board", "hub-board.html"), ("Question " + NEW_QUESTION, "")), hub.hub_question),
     Page("opening-new.html", "Example: an opening on its first day", "new", (("Openings", ""), ("Question " + NEW_QUESTION, "")), states.opening_new, "summary", "new"),
     ours("opening.html", "summary", (("Summary", ""),), opening.summary, "summary"),
-    ours("lenses.html", "lenses", (("Lenses", ""),), opening.lenses, "lenses"),
-    ours("run.html", "a run part-way (replay)", (("Lenses", "lenses.html"), ("Run 1, part-way", "")), states.run_partway, "lenses"),
+    ours("exploration.html", "exploration", (("Exploration", ""),), opening.exploration, "exploration"),
+    ours("run.html", "a run part-way (replay)", (("Exploration", "exploration.html"), ("Run 1, part-way", "")), states.run_partway, "exploration"),
     ours("ideas.html", "ideas, ranked", (("Ideas", ""),), ideas.ideas, "ideas"),
     ours("idea-map.html", "ideas, where they came from", (("Ideas", "ideas.html"), ("Where they came from", "")), ideas.idea_descent, "ideas"),
     ours("idea-board.html", "ideas, how far each got", (("Ideas", "ideas.html"), ("How far each got", "")), ideas.idea_board, "ideas"),
@@ -56,8 +56,9 @@ PAGES = (
     ours("hub-reply.html", "after posting (example)", (("Texts", "text.html"), ("After posting", "")), states.hub_reply, "texts"),
     ours("states.html", "when something is wrong", (("When something is wrong", ""),), states.trouble, ""),
     Page("process.html", "Process", "process", (METHOD, ("Process", "")), method.process),
-    Page("lenses-operators.html", "Lenses and operators", "lenses-operators", (METHOD, ("Lenses and operators", "")), method.lenses_operators),
-    Page("techniques.html", "Techniques", "techniques", (METHOD, ("Techniques", "")), method.techniques),
+    Page("exploration-techniques.html", "Exploration techniques", "exploration-techniques", (METHOD, ("Exploration techniques", "")), method.exploration_techniques),
+    Page("domains.html", "Domains", "domains", (METHOD, ("Domains", "")), method.domains),
+    Page("techniques.html", "Known techniques", "techniques", (METHOD, ("Known techniques", "")), method.techniques),
     Page("decisions.html", "Decisions", "decisions", (RECORD, ("Decisions", "")), desk.decisions),
     Page("decision.html", "One decision", "decisions", (RECORD, ("Decisions", "decisions.html"), (SKETCHED_DECISION, "")), desk.decision),
     Page("documents.html", "Documents", "documents", (RECORD, ("Documents", "")), desk.documents),
@@ -86,8 +87,8 @@ def walk(pages: dict[str, str], readers: dict[str, str]) -> str:
     titles = {**{page.file: page.title for page in PAGES}, **readers}
     lines = [
         "The sketched pages, in the order of a walk through them. Every page also has the side bar, which leads to:",
-        "Today, For you, the opening, the hub's board (also as 'Start one from the hub'), Directions, Process, Lenses and operators,",
-        "Techniques, Decisions, Documents, Asked of other models. The pages of the opening share one row of seven tabs.",
+        "Today, For you, the opening, the hub's board (also as 'Start one from the hub'), Directions, Process, Exploration techniques, Domains,",
+        "Known techniques, Decisions, Documents, Asked of other models. The pages of the opening share one row of seven tabs.",
         "The bar at the top of every page has 'Note on this page' and 'For you', which leads to for-you.html.",
         "",
     ]

@@ -1,6 +1,6 @@
 The sketched pages, in the order of a walk through them. Every page also has the side bar, which leads to:
-Today, For you, the opening, the hub's board (also as 'Start one from the hub'), Directions, Process, Lenses and operators,
-Techniques, Decisions, Documents, Asked of other models. The pages of the opening share one row of seven tabs.
+Today, For you, the opening, the hub's board (also as 'Start one from the hub'), Directions, Process, Exploration techniques, Domains,
+Known techniques, Decisions, Documents, Asked of other models. The pages of the opening share one row of seven tabs.
 The bar at the top of every page has 'Note on this page' and 'For you', which leads to for-you.html.
 
 1. index.html: Today
@@ -26,8 +26,8 @@ The bar at the top of every page has 'Note on this page' and 'For you', which le
     'ours: How slowly can a monotone formula shrink?' leads to opening.html (Opening: summary)
     'its tasks on the board' leads to hub-board.html (The hub's board)
 5. hub-question.html: An unheld question on the hub
-    'exact-small-case-search' leads to techniques.html (Techniques)
-    'random-restriction-shrinkage' leads to techniques.html (Techniques)
+    'exact-small-case-search' leads to techniques.html (Known techniques)
+    'random-restriction-shrinkage' leads to techniques.html (Known techniques)
     'How it looks on its first day' leads to opening-new.html (Example: an opening on its first day)
     'all 13 steps' leads to process.html (Process)
 6. opening-new.html: Example: an opening on its first day
@@ -40,11 +40,13 @@ The bar at the top of every page has 'Note on this page' and 'For you', which le
     'The answer, second trial' leads to text.html (Opening: the text that waits)
     'all feedback' leads to feedback.html (Opening: feedback)
     'all 14 ideas' leads to ideas.html (Opening: ideas, ranked)
-8. lenses.html: Opening: lenses
+8. exploration.html: Opening: exploration
     'How a run looks while it is going' leads to run.html (Opening: a run part-way (replay))
     'R-6' leads to idea.html (Opening: one idea)
+    'Domains' leads to domains.html (Domains)
+    'Exploration techniques' leads to exploration-techniques.html (Exploration techniques)
 9. run.html: Opening: a run part-way (replay)
-    'The run as it ended: 14 steps, 14 ideas' leads to lenses.html (Opening: lenses)
+    'The run as it ended: 14 steps, 14 ideas' leads to exploration.html (Opening: exploration)
     'R-6' leads to idea.html (Opening: one idea)
 10. ideas.html: Opening: ideas, ranked
     'Ranked' leads to ideas.html (Opening: ideas, ranked)
@@ -53,7 +55,7 @@ The bar at the top of every page has 'Note on this page' and 'For you', which le
     'R-6' leads to idea.html (Opening: one idea)
     'S1' leads to statement.html (Opening: one statement)
     'The answer, second trial' leads to text.html (Opening: the text that waits)
-    'technique library' leads to techniques.html (Techniques)
+    'technique library' leads to techniques.html (Known techniques)
 11. idea-map.html: Opening: ideas, where they came from
     'Ranked' leads to ideas.html (Opening: ideas, ranked)
     'Where they came from' leads to idea-map.html (Opening: ideas, where they came from)
@@ -67,7 +69,7 @@ The bar at the top of every page has 'Note on this page' and 'For you', which le
     'Ideas' leads to ideas.html (Opening: ideas, ranked)
     'S1' leads to statement.html (Opening: one statement)
     'All feedback on this opening' leads to feedback.html (Opening: feedback)
-    'similarity-variable' leads to techniques.html (Techniques)
+    'similarity-variable' leads to techniques.html (Known techniques)
 14. statements.html: Opening: statements
     'What each word means' leads to process.html (Process)
     'S1' leads to statement.html (Opening: one statement)
@@ -97,29 +99,34 @@ The bar at the top of every page has 'Note on this page' and 'For you', which le
 21. states.html: Opening: when something is wrong
     no links of its own
 22. process.html: Process
-    'where it shows' leads to lenses.html (Opening: lenses)
+    'where it shows' leads to exploration.html (Opening: exploration)
     'where it shows' leads to ideas.html (Opening: ideas, ranked)
     'where it shows' leads to checks.html (Opening: evidence)
     'where it shows' leads to statement.html (Opening: one statement)
     'where it shows' leads to statements.html (Opening: statements)
-    'where it shows' leads to techniques.html (Techniques)
+    'where it shows' leads to techniques.html (Known techniques)
     'it waits for the hub' leads to text.html (Opening: the text that waits)
     'where it shows' leads to text.html (Opening: the text that waits)
     'where it shows' leads to feedback.html (Opening: feedback)
     'where it shows' leads to text-before.html (Opening: a text before your yes (replay))
     'where it shows' leads to hub-reply.html (Opening: after posting (example))
-23. lenses-operators.html: Lenses and operators
+23. exploration-techniques.html: Exploration techniques
     'R-6' leads to idea.html (Opening: one idea)
-24. techniques.html: Techniques
+    'your field manual' leads to doc-conceptual-exploration-field-manual.html (Document: The exploration manual)
+    'Exploration' leads to exploration.html (Opening: exploration)
+24. domains.html: Domains
+    'R-6' leads to idea.html (Opening: one idea)
+    'How slowly can a monotone formula shrink under random restrictions?' leads to exploration.html (Opening: exploration)
+25. techniques.html: Known techniques
     no links of its own
-25. decisions.html: Decisions
+26. decisions.html: Decisions
     'Still needs your word: 10' leads to for-you.html (For you)
     'D24' leads to decision.html (One decision)
-26. decision.html: One decision
+27. decision.html: One decision
     'Decisions' leads to decisions.html (Decisions)
     'Asked of other models' leads to lab.html (Asked of other models)
     'Process' leads to process.html (Process)
-27. documents.html: Documents
+28. documents.html: Documents
     'The exploration manual' leads to doc-conceptual-exploration-field-manual.html (Document: The exploration manual)
     'The process for an exploration run' leads to doc-process-exploration-run.html (Document: The process for an exploration run)
     'The process for handing a text in' leads to document.html (One document)
@@ -141,9 +148,9 @@ The bar at the top of every page has 'Note on this page' and 'For you', which le
     'Log: the second hand-in trial' leads to doc-hand-in-trial-2.html (Document: Log: the second hand-in trial)
     'The critics&#x27; looks at these pages' leads to doc-testing-critics-interface-sketches.html (Document: The critics' looks at these pages)
     'The decision log' leads to decisions.html (Decisions)
-    'The index of the technique library' leads to techniques.html (Techniques)
-28. document.html: One document
+    'The index of the technique library' leads to techniques.html (Known techniques)
+29. document.html: One document
     'Documents' leads to documents.html (Documents)
-29. lab.html: Asked of other models
+30. lab.html: Asked of other models
     'D24' leads to decision.html (One decision)
     'the yes' leads to decisions.html (Decisions)

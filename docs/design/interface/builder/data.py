@@ -29,43 +29,75 @@ FILE_ASIDE = re.compile(r"\s*\([^()]*(?:/|\.md\b|\.json\b|\.txt\b|\.toml\b)[^()]
 
 
 @dataclass(frozen=True)
-class Lens:
+class Domain:
+    """A field the owner lends to the search. An exploration technique borrows a picture from it (D28)."""
+
     key: str
     name: str
     tag: str
     owners_words: str
 
 
-LENSES = {
-    "ml": Lens("ml", "Machine learning", "ML", "machine learning and optimising neural networks"),
-    "bio": Lens("bio", "Biology", "Bio", "biology"),
-    "aero": Lens("aero", "Aerodynamics", "Aero", "aerodynamics"),
-    "own": Lens("own", "Our earlier work", "Own", "a technique or a dial from our first opening"),
+# The owner's library of domains (D8: they are the owner's; Claude adds none).
+DOMAINS = {
+    "ml": Domain("ml", "Machine learning", "ML", "machine learning and optimising neural networks"),
+    "bio": Domain("bio", "Biology", "Bio", "biology"),
+    "aero": Domain("aero", "Aerodynamics", "Aero", "aerodynamics"),
 }
-OWNERS_LENSES = ("ml", "bio", "aero")
+# A step can also start from the project's own earlier work. That is no domain, and it is shown apart.
+EARLIER = Domain("earlier", "Our earlier work", "Earlier", "a technique or a dial from our first opening; not a domain")
+SOURCES = (*DOMAINS, EARLIER.key)
+# The level of the owner's manual whose techniques change the frame: the ones a domain is lent to first.
+REFRAMING_LEVEL = "3"
 
 
-def lens_key(frame: str) -> str:
-    """The lens a frame written in an idea belongs to."""
-    for key, start in (("ml", "machine learning"), ("bio", "biology"), ("aero", "aerodynamics")):
-        if frame.startswith(start):
+def source(key: str) -> Domain:
+    """Where a picture came from: one of the domains, or our earlier work."""
+    return DOMAINS.get(key, EARLIER)
+
+
+def domain_key(frame: str) -> str:
+    """The domain a frame written in an idea was borrowed from; EARLIER's key when it came from our own work."""
+    for key, one in DOMAINS.items():
+        if frame.startswith(one.name.lower()):
             return key
-    return "own"
+    return EARLIER.key
 
 
-def lens_keys(idea: Row) -> list[str]:
-    return list(dict.fromkeys(lens_key(frame) for frame in idea["frames"]))
+def domain_keys(idea: Row) -> list[str]:
+    """Where an idea's pictures came from, in the order written. EARLIER's key may be among them."""
+    return list(dict.fromkeys(domain_key(frame) for frame in idea["frames"]))
+
+
+def technique_codes(idea: Row) -> list[str]:
+    """The codes of the exploration techniques (the manual's operators) that made an idea."""
+    return [name.split(" ", 1)[0] for name in idea["operators"]]
+
+
+def level_of(code: str) -> str:
+    """The level of the manual a technique's code names: CEO-L3-01 is on level 3."""
+    return code[5]
 
 
 def operator_names(idea: Row) -> str:
-    """The operators that made an idea, by name, without their codes."""
+    """The exploration techniques that made an idea, by name, without their codes."""
     return " + ".join(name.split(" ", 1)[1] for name in idea["operators"])
 
 
-def frame_detail(frame: str) -> str:
-    """The words in brackets after a lens's name: the picture the lens lent."""
+def picture(frame: str) -> str:
+    """The words in brackets after a domain's name: the picture borrowed from it."""
     match = re.search(r"\((.+)\)\s*$", frame)
     return match.group(1) if match else frame
+
+
+def by_number(ideas: list[Row]) -> list[Row]:
+    """Ideas in the order they were made: R-2 before R-10."""
+    return sorted(ideas, key=lambda idea: int(idea["id"].split("-")[1]))
+
+
+def picture_name(frame: str) -> str:
+    """A picture in a few words: what stands before its first colon."""
+    return picture(frame).split(":", 1)[0]
 
 
 def plain(text: str) -> str:
@@ -306,7 +338,7 @@ def decision_notes_of(text: str) -> dict[str, Row]:
 
 
 def run_steps_of(log: str) -> list[Row]:
-    """The steps of a run: the operator and lens, what went in, what came out, and the idea a step started from."""
+    """The steps of a run: the operator and domain, what went in, what came out, and the idea a step started from."""
     body = section(log, "The steps (step 5)")
     parts = re.split(r"(?m)^(\d+)\. ", body)[1:]
     steps = []
