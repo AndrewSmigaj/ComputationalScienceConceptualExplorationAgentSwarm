@@ -3,6 +3,8 @@
 suite validate [<claim set> ...]                   read the records and say whether they hold together
 suite status [<claim set> ...]                     how far each claim can be trusted, worked out each time
 suite show <claim set> <claim>                     one claim: what it says, what it rests on, how it stands
+suite look <claim set> <claim> <run>               write a critic's look at a claim, from its kept run, into
+                                                   the reviews of the claim set; nothing is asked
 suite checks [<claim set> ...]                     where each declared check stands; nothing is run
 suite check <claim set> [<check> ...] [--claim <claim>] [--stale]
                                                    run checks (all when none is named) and keep the results
@@ -54,7 +56,7 @@ from suite.domain.reviews import Finding, Gathered, Numbers, Unmet
 from suite.domain.rounds import Count, Entry, Heard, Try
 from suite.domain.shapes import Broken
 from suite.domain.trust import Trust
-from suite.services import door, probe, records
+from suite.services import door, looks, probe, records
 from suite.services.lab import Board
 from suite.services.rounds import Sheet
 
@@ -75,7 +77,7 @@ def put(report: dict[str, Any], as_json: bool) -> None:
 
 
 def validate(suite: Suite, args: argparse.Namespace) -> int:
-    outcomes = records.validate(suite.claim_sets, args.claim_sets)
+    outcomes = records.validate(suite.claim_sets, args.claim_sets, suite.looks.unrecorded())
     if args.json:
         print(json.dumps({"claim_sets": [vars(outcome) for outcome in outcomes]}, indent=2))
     for outcome in () if args.json else outcomes:
@@ -110,6 +112,8 @@ def trust_lines(one: Trust) -> list[str]:
         lines.append("    checks: " + "; ".join(f"{name}: {word}" for name, word in one.checks.items()))
     lines.append(f"    typed by hand: {one.label}")
     lines += [f"    objection, {text}" for text in one.objections]
+    if one.earlier_looks:
+        lines.append(f"    looks at an earlier wording, which count for nothing now: {one.earlier_looks}")
     lines += [f"    differs: {text}" for text in one.differs]
     return lines
 
@@ -158,9 +162,24 @@ def show(suite: Suite, args: argparse.Namespace) -> int:
     print(f"    attack: {trust.attack.value}")
     for text in trust.objections:
         print(f"      - {text}")
+    if trust.earlier_looks:
+        print(f"      looks at an earlier wording, which count for nothing now: {trust.earlier_looks}")
     print(f"    known: {trust.known}")
     for text in trust.differs:
         print(f"    differs: {text}")
+    return OK
+
+
+def look(suite: Suite, args: argparse.Namespace) -> int:
+    recorded = suite.looks.record(args.claim_set, args.claim, args.run_id)
+    report = {
+        "claim_set": args.claim_set,
+        "claim": recorded.claim,
+        "run": recorded.run,
+        "of": recorded.part or "the whole statement, with its proof",
+        "objections, open until each is answered in reviews.json": [one.text for one in recorded.objections],
+    }
+    put(report, args.json)
     return OK
 
 
@@ -563,6 +582,13 @@ def parser() -> argparse.ArgumentParser:
     one_claim(claim)
     claim.set_defaults(run=show)
 
+    seen = commands.add_parser(
+        "look", help="write a critic's look at a claim, from its kept run, into the claim set's reviews"
+    )
+    one_claim(seen)
+    seen.add_argument("run_id", metavar="run", help="the run that looked, by its id in runs/")
+    seen.set_defaults(run=look)
+
     stand = commands.add_parser("checks", help="where each declared check stands; nothing is run")
     any_claim_sets(stand)
     stand.set_defaults(run=checks)
@@ -657,7 +683,22 @@ def parser() -> argparse.ArgumentParser:
     again.add_argument("run_id", metavar="run", help="a run's id in runs/")
     again.set_defaults(run=read_again)
 
-    answering = (whole, trusted, claim, stand, one, traced, quoted, critic, lab, together, start, runs, again)
+    answering = (
+        whole,
+        trusted,
+        claim,
+        seen,
+        stand,
+        one,
+        traced,
+        quoted,
+        critic,
+        lab,
+        together,
+        start,
+        runs,
+        again,
+    )
     for command in answering:
         command.add_argument("--json", action="store_true", help="answer in JSON")
     return top
@@ -667,6 +708,6 @@ def main(argv: Sequence[str] | None = None, suite: Suite | None = None) -> int:
     args = parser().parse_args(argv)
     try:
         return int(args.run(suite or Suite(*app.places()), args))
-    except (door.Refused, app.NotSetUp, NotThere, Broken) as stop:
+    except (door.Refused, looks.NotALook, app.NotSetUp, NotThere, Broken) as stop:
         print(f"refused: {stop}", file=sys.stderr)
         return REFUSED

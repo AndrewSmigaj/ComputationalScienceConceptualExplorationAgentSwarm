@@ -79,13 +79,20 @@ def test_every_real_claim_has_its_status() -> None:
     # S4 is argued by hand; the source opened speaks for a part of it only (restated 2026-12-29).
     assert m_k["S4"].known == "known, with the source opened (a part only)"
     assert m_k["S1"].known == "stated on the hub"
-    # S13 only reports what opened sources say: nothing of our own stands behind it, and the status says so
-    # in the words it has. S16 is argued from the sources, and a script settles what it can of it.
-    assert (m_k["S13"].support, m_k["S13"].known) == (
-        "idea only",
-        "known, with the source opened (a part only)",
-    )
+    # S13 to S15 only report what opened sources say: nothing of our own stands behind them, and they are
+    # cited. S16 is argued from the sources, and a script settles what it can of it.
+    cited = [m_k[name] for name in ("S13", "S14", "S15")]
+    assert {(one.in_a_word, one.support) for one in cited} == {
+        (InAWord.CITED, "nothing of our own; cited from opened sources")
+    }
+    assert m_k["S13"].known == "known, with the source opened (a part only)"
     assert m_k["S16"].support == "by hand for the whole statement; script for a part"
+    # The looks of the second hand-in trial are in the record: the three cited statements were each held
+    # against their passages, and S16 was attacked and held against its evidence.
+    assert [one.attack for one in cited] == [Attack.IN_PART] * 3
+    assert m_k["S16"].attack is Attack.NOTHING_OPEN
+    # A look at an earlier wording counts for nothing: S11 was restated after its first look, S3 after two.
+    assert (m_k["S11"].earlier_looks, m_k["S3"].earlier_looks) == (1, 2)
     assert windows["W-1"].support == "by hand for the whole statement; Lean for a part; script on instances"
     assert windows["W-1"].known == "known, with the source opened (a part only)"
     assert all(

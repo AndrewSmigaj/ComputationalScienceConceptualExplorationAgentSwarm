@@ -1,32 +1,37 @@
 {
-  "version": 1,
+  "version": 2,
   "reviews": [
     {
       "claim": "S3",
       "by": "critic",
       "run": "20261229-181011-critic-fable",
+      "wording": "525b0adc4cae91a3ebc25a28db22a775494fc1b298d3ef7e75bfffa9465b27ae",
       "part": "(a) the scaling exponent and (b) the slope at p = 1: the model was shown the question only and worked both numbers out for itself, and they agree with ours. Part (c) of the statement and the bounds in (a) were not asked."
     },
     {
       "claim": "S3",
       "by": "critic",
       "run": "20261229-181035-critic-opus-5-5",
+      "wording": "525b0adc4cae91a3ebc25a28db22a775494fc1b298d3ef7e75bfffa9465b27ae",
       "part": "(a) the scaling exponent and (b) the slope at p = 1: the model was shown the question only and worked both numbers out for itself, and they agree with ours. Part (c) of the statement and the bounds in (a) were not asked."
     },
     {
       "claim": "S5",
       "by": "critic",
-      "run": "20261229-181105-critic-fable"
+      "run": "20261229-181105-critic-fable",
+      "wording": "1a42ea8e2baaec5dc4daf5677f2497f90ccb41e1b6c3fa7fccfb5fd52f9a80de"
     },
     {
       "claim": "S5",
       "by": "critic",
-      "run": "20261229-181124-critic-opus-5-5"
+      "run": "20261229-181124-critic-opus-5-5",
+      "wording": "1a42ea8e2baaec5dc4daf5677f2497f90ccb41e1b6c3fa7fccfb5fd52f9a80de"
     },
     {
       "claim": "S7",
       "by": "colleague",
       "run": "20261229-212911-colleague-opus-5-5",
+      "wording": "83a87848b3cbaa0a646ec412cd7ae1ea1291a8cde2646c07b63a081d64fe8eb5",
       "objections": [
         {
           "text": "From 9 to 14 leaves the comparison follows from the cap of 5 variables alone: no monotone function of 5 variables has influence above 1.875 (majority of 5), and the read-once side passes that at 9 leaves (1.9102). What S7 shows is at most the four sizes 5 to 8, and it is to be restated.",
@@ -39,6 +44,7 @@
       "claim": "S7",
       "by": "colleague",
       "run": "20261229-214144-colleague-fable",
+      "wording": "83a87848b3cbaa0a646ec412cd7ae1ea1291a8cde2646c07b63a081d64fe8eb5",
       "objections": [
         {
           "text": "The comparison is decided by the variable cap, not by repetition, and the table is complete only up to 6 leaves: at 7 and 8 leaves formulas on 6 or 7 variables are missing. Confirmed: one pair of leaves made equal gives 1.6875 and 1.75 where the table has 1.625 (colleagues/round-1-checks/merges.py).",
@@ -51,6 +57,7 @@
       "claim": "S6",
       "by": "colleague",
       "run": "20261229-212911-colleague-opus-5-5",
+      "wording": "26d96cbe152ea63a4e1e2a170f43f4b2d1866d30f46466ff7ec94f12fd39de4f",
       "objections": [
         {
           "text": "The exponent is of the tower as written (L(g)^k leaves), not of the smallest formula for the tower's function, and only towers of period 1 or 2 from gates of at most 5 variables are covered. For the gate (a|d)&((a&e)|(b&c)) a floor for any formula is 3.2530, below 3.2706 (colleagues/round-1-checks/first_checks.py, part D). 'Nothing beats read-once' holds for towers as written only.",
@@ -63,6 +70,7 @@
       "claim": "S6",
       "by": "colleague",
       "run": "20261229-214144-colleague-fable",
+      "wording": "26d96cbe152ea63a4e1e2a170f43f4b2d1866d30f46466ff7ec94f12fd39de4f",
       "objections": [
         {
           "text": "'None below 3.2706' is narrower than it reads: only towers held at one bias are covered, the tower is charged the size of one formula, and a 5-variable gate can only win at bias 1/2 with at most 7 leaves (1.875^3.27 = 7.8), so the search saw a thin slice. The read-once half of the table cannot fail, being the theorem.",
@@ -75,6 +83,7 @@
       "claim": "S9",
       "by": "colleague",
       "run": "20261229-212911-colleague-opus-5-5",
+      "wording": "18fc8d0addb3c65f0a275201be4c3c43dd43a07976ed4a0871cb36ad8fe1d94e",
       "objections": [
         {
           "text": "At depth 2 the yardstick is not an exponent: the table's own slowest formula is read-once at 2.0948, where read-once formulas have at least 3.27. So place 298 of 625 says nothing about slow shrinkage.",
@@ -87,6 +96,7 @@
       "claim": "S9",
       "by": "colleague",
       "run": "20261229-214144-colleague-fable",
+      "wording": "18fc8d0addb3c65f0a275201be4c3c43dd43a07976ed4a0871cb36ad8fe1d94e",
       "objections": [
         {
           "text": "The place is largely the 5-leaf charge: counting a majority gate as 3 inputs, M_2 scores 1.9233, below the table's best of 2.0948 (colleagues/round-1-checks/first_checks.py, part A).",
@@ -99,6 +109,7 @@
       "claim": "S3",
       "by": "colleague",
       "run": "20261229-212911-colleague-opus-5-5",
+      "wording": "525b0adc4cae91a3ebc25a28db22a775494fc1b298d3ef7e75bfffa9465b27ae",
       "part": "the fixed-window values and the slope at p = 1, as they were labelled when both stood in S3",
       "objections": [
         {
@@ -112,6 +123,7 @@
       "claim": "S3",
       "by": "colleague",
       "run": "20261229-214144-colleague-fable",
+      "wording": "525b0adc4cae91a3ebc25a28db22a775494fc1b298d3ef7e75bfffa9465b27ae",
       "part": "the fixed-window values and the slope at p = 1, as they were labelled when both stood in S3",
       "objections": [
         {
@@ -125,6 +137,7 @@
       "claim": "S2",
       "by": "colleague",
       "run": "20261229-212911-colleague-opus-5-5",
+      "wording": "6e187f3e203282b62004b23d92b11059ccf35298ed5b2c8467caa2153209451f",
       "objections": [
         {
           "text": "2.371195 assumes the size rule at 9 variables, which gives 25 leaves for M_2: the value sibling c623696b0fb7 lists as open, between 16 and 25. The number is conditional on it and S2 is to say so.",
@@ -136,109 +149,128 @@
     {
       "claim": "S1",
       "by": "critic",
-      "run": "20261230-094619-critic-fable"
+      "run": "20261230-094619-critic-fable",
+      "wording": "72e5101f6a3073b8d74514974100182c2ebc345faf74fae53943fb0a4802ea3a"
     },
     {
       "claim": "S1",
       "by": "critic",
-      "run": "20261230-094713-critic-opus-5-5"
+      "run": "20261230-094713-critic-opus-5-5",
+      "wording": "72e5101f6a3073b8d74514974100182c2ebc345faf74fae53943fb0a4802ea3a"
     },
     {
       "claim": "S1",
       "by": "critic",
       "run": "20261230-095017-critic-fable",
+      "wording": "72e5101f6a3073b8d74514974100182c2ebc345faf74fae53943fb0a4802ea3a",
       "part": "whether the statement says more than its evidence covers (the look 'scope'); the proof was not shown"
     },
     {
       "claim": "S1",
       "by": "critic",
       "run": "20261230-095050-critic-opus-5-5",
+      "wording": "72e5101f6a3073b8d74514974100182c2ebc345faf74fae53943fb0a4802ea3a",
       "part": "whether the statement says more than its evidence covers (the look 'scope'); the proof was not shown"
     },
     {
       "claim": "S3",
       "by": "critic",
-      "run": "20261230-094745-critic-fable"
+      "run": "20261230-094745-critic-fable",
+      "wording": "3365333da8eaaa9ed5b5774120ed9f5a07259533d4dd122a9fee23a54a7f46be"
     },
     {
       "claim": "S3",
       "by": "critic",
-      "run": "20261230-094825-critic-opus-5-5"
+      "run": "20261230-094825-critic-opus-5-5",
+      "wording": "3365333da8eaaa9ed5b5774120ed9f5a07259533d4dd122a9fee23a54a7f46be"
     },
     {
       "claim": "S3",
       "by": "critic",
       "run": "20261230-092602-critic-fable",
+      "wording": "3365333da8eaaa9ed5b5774120ed9f5a07259533d4dd122a9fee23a54a7f46be",
       "part": "whether the statement says more than its evidence covers (the look 'scope'); the proof was not shown. Asked on the lab item L-13, which is this claim word for word"
     },
     {
       "claim": "S3",
       "by": "critic",
       "run": "20261230-094428-critic-opus-5-5",
+      "wording": "3365333da8eaaa9ed5b5774120ed9f5a07259533d4dd122a9fee23a54a7f46be",
       "part": "whether the statement says more than its evidence covers (the look 'scope'); the proof was not shown. Asked on the lab item L-13, which is this claim word for word"
     },
     {
       "claim": "S4",
       "by": "critic",
-      "run": "20261230-094908-critic-fable"
+      "run": "20261230-094908-critic-fable",
+      "wording": "87b585ce332a72bd63b72b8980d0ab85c308b6b1d511dcf73f875e6e17477c17"
     },
     {
       "claim": "S4",
       "by": "critic",
-      "run": "20261230-094947-critic-opus-5-5"
+      "run": "20261230-094947-critic-opus-5-5",
+      "wording": "87b585ce332a72bd63b72b8980d0ab85c308b6b1d511dcf73f875e6e17477c17"
     },
     {
       "claim": "S4",
       "by": "critic",
       "run": "20261230-095108-critic-fable",
+      "wording": "87b585ce332a72bd63b72b8980d0ab85c308b6b1d511dcf73f875e6e17477c17",
       "part": "whether the statement says more than its evidence covers (the look 'scope'); the proof was not shown"
     },
     {
       "claim": "S4",
       "by": "critic",
       "run": "20261230-095139-critic-opus-5-5",
+      "wording": "87b585ce332a72bd63b72b8980d0ab85c308b6b1d511dcf73f875e6e17477c17",
       "part": "whether the statement says more than its evidence covers (the look 'scope'); the proof was not shown"
     },
     {
       "claim": "S2",
       "by": "critic",
       "run": "20261230-091837-critic-fable",
+      "wording": "ccce92636b6cabfcdf473bc3256919e49ed87e74ed42118470faf742fff8927a",
       "part": "whether the statement says more than its evidence covers (the look 'scope'); the proof was not shown. Asked on the lab item L-7, which is this claim word for word"
     },
     {
       "claim": "S2",
       "by": "critic",
       "run": "20261230-091917-critic-opus-5-5",
+      "wording": "ccce92636b6cabfcdf473bc3256919e49ed87e74ed42118470faf742fff8927a",
       "part": "whether the statement says more than its evidence covers (the look 'scope'); the proof was not shown. Asked on the lab item L-7, which is this claim word for word"
     },
     {
       "claim": "S6",
       "by": "critic",
       "run": "20261230-092312-critic-fable",
+      "wording": "ead43581b3fcdd3ed8f92ef79e43e84efc67a6311ccbe7be67eeec3e6e7c4ad8",
       "part": "whether the statement says more than its evidence covers (the look 'scope'); the proof was not shown. Asked on the lab item L-10, which is this claim word for word"
     },
     {
       "claim": "S6",
       "by": "critic",
       "run": "20261230-092352-critic-opus-5-5",
+      "wording": "ead43581b3fcdd3ed8f92ef79e43e84efc67a6311ccbe7be67eeec3e6e7c4ad8",
       "part": "whether the statement says more than its evidence covers (the look 'scope'); the proof was not shown. Asked on the lab item L-10, which is this claim word for word"
     },
     {
       "claim": "S7",
       "by": "critic",
       "run": "20261230-092447-critic-fable",
+      "wording": "e271b17c2ebceaded4aed1a1badda9e65ff317c3574489ea524e5343e6b591c6",
       "part": "whether the statement says more than its evidence covers (the look 'scope'); the proof was not shown. Asked on the lab item L-12, which is this claim word for word"
     },
     {
       "claim": "S7",
       "by": "critic",
       "run": "20261230-092529-critic-opus-5-5",
+      "wording": "e271b17c2ebceaded4aed1a1badda9e65ff317c3574489ea524e5343e6b591c6",
       "part": "whether the statement says more than its evidence covers (the look 'scope'); the proof was not shown. Asked on the lab item L-12, which is this claim word for word"
     },
     {
       "claim": "S11",
       "by": "critic",
       "run": "20261230-092128-critic-opus-5-5",
+      "wording": "5fe555ff92d2afba0ffaedd29e813c7f94c11f71e56e81ada5e71f6456328896",
       "part": "whether the statement says more than its evidence covers (the look 'scope'); the proof was not shown. Asked on the lab item L-8, which was this claim word for word as it then stood",
       "objections": [
         {
@@ -252,17 +284,54 @@
       "claim": "S11",
       "by": "critic",
       "run": "20261230-115315-critic-opus-5-5",
+      "wording": "343fff691307aedb08ac03b32b0050ce01ab4c919ba72daaee06e2fca80ff829",
       "part": "whether the statement says more than its evidence covers (the look 'scope'); the proof was not shown. The statement as restated on 2026-12-30"
     },
     {
       "claim": "S12",
       "by": "critic",
-      "run": "20261230-115341-critic-opus-5-5"
+      "run": "20261230-115341-critic-opus-5-5",
+      "wording": "0920824c94465c899fc709e741476524a11341e1871ee8a721f0954bdc1779d1"
     },
     {
       "claim": "S12",
       "by": "critic",
       "run": "20261230-115412-critic-opus-5-5",
+      "wording": "0920824c94465c899fc709e741476524a11341e1871ee8a721f0954bdc1779d1",
+      "part": "whether the statement says more than its evidence covers (the look 'scope'); the proof was not shown"
+    },
+    {
+      "claim": "S13",
+      "by": "critic",
+      "run": "20261230-150122-critic-opus-5-5",
+      "wording": "70b738a8f4765fb8acfc83dec1be53c94cd27492d4a0f3b5702f0f15b1b4d3eb",
+      "part": "whether the statement says more than its evidence covers (the look 'scope'); the proof was not shown"
+    },
+    {
+      "claim": "S14",
+      "by": "critic",
+      "run": "20261230-150150-critic-opus-5-5",
+      "wording": "ccce887ff19559aecbbf416bce338941a3595ed2006194a7ad5bd28dd6d123db",
+      "part": "whether the statement says more than its evidence covers (the look 'scope'); the proof was not shown"
+    },
+    {
+      "claim": "S15",
+      "by": "critic",
+      "run": "20261230-150206-critic-opus-5-5",
+      "wording": "723536563c00540946c0bb00c5d6bf69505740f669ce14ed1cdcbf0988f85ecd",
+      "part": "whether the statement says more than its evidence covers (the look 'scope'); the proof was not shown"
+    },
+    {
+      "claim": "S16",
+      "by": "critic",
+      "run": "20261230-150315-critic-opus-5-5",
+      "wording": "dbbefea80be28dd1032cd1f6145266f35c49ad274cbb813334acc159ec4afca5"
+    },
+    {
+      "claim": "S16",
+      "by": "critic",
+      "run": "20261230-150431-critic-opus-5-5",
+      "wording": "dbbefea80be28dd1032cd1f6145266f35c49ad274cbb813334acc159ec4afca5",
       "part": "whether the statement says more than its evidence covers (the look 'scope'); the proof was not shown"
     }
   ]

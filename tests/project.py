@@ -85,6 +85,7 @@ OBJECTED = Review(
     claim="C2",
     by=Role.CRITIC,
     run="20260102-120000-critic-small",
+    wording=BOUNDED.wording,
     objections=(Objection(text="A part can be added without a gear.", step=2),),
 )
 
@@ -247,7 +248,7 @@ class Project:
 
     def review(self, *reviews: Review) -> None:
         """Write the reviews of its opening, as a critic experiment would leave them."""
-        text = written(ReviewsFile(version=1, reviews=reviews))
+        text = written(ReviewsFile(version=2, reviews=reviews))
         (self.folder / "reviews.json").write_text(text, encoding="utf-8")
 
     def experiment(self, *questions: Asked) -> Path:

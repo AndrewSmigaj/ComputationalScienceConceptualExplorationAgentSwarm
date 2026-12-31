@@ -33,6 +33,12 @@ class FileLedger:
             self._with_raw(RunRecord.model_validate_json(path.read_text(encoding="utf-8"))) for path in files
         ]
 
+    def record(self, record_id: str) -> RunRecord | None:
+        path = self.folder / f"{record_id}.json"
+        if not path.is_file():
+            return None
+        return self._with_raw(RunRecord.model_validate_json(path.read_text(encoding="utf-8")))
+
     def taken(self, record_id: str) -> bool:
         return any(
             (folder / f"{record_id}.json").exists() for folder in (self.folder, self.folder / PREVIEWS)

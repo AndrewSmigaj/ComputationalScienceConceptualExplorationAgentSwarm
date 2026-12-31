@@ -35,12 +35,18 @@ class Objection(Record):
 
 
 class Review(Record):
-    """One model's look at one claim. A critic saw only the claim; a colleague saw more. A review with no
-    objections is that model's agreement, with the whole statement unless `part` names less of it."""
+    """One model's look at one claim, as the claim was worded then. A critic saw only the claim; a
+    colleague saw more. A review with no objections is that model's agreement, with the whole statement
+    unless `part` names less of it. When the statement is worded anew the look is of an earlier wording:
+    it stays in the record, and its agreement no longer counts for the claim."""
 
     claim: str
     by: Role
     run: str  # the question it came from, by its id in runs/
+    # What stands for the statement as it was worded for this look (suite.domain.claims.wording): the
+    # wording a critic was shown, or, for a look that was shown less than the statement (the question of a
+    # forecast, a colleague's log), the wording the statement had when the look was made.
+    wording: str
     part: str = ""  # what of the statement the look was of, when it was not of all of it
     objections: tuple[Objection, ...] = ()
 
@@ -83,7 +89,7 @@ Said = Finding | Numbers | Gathered | Unmet
 
 
 class ReviewsFile(Record):
-    """reviews.json."""
+    """reviews.json. Version 2 gave every review the wording it is of."""
 
-    version: Literal[1]
+    version: Literal[2]
     reviews: tuple[Review, ...]

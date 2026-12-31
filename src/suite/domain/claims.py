@@ -7,6 +7,7 @@ from typing import Literal, Self
 
 from pydantic import model_validator
 
+from suite.domain.checks import fingerprint
 from suite.domain.forecasts import Forecast
 from suite.domain.shapes import Record
 
@@ -74,6 +75,12 @@ class Evidence(Record):
         return self
 
 
+def wording(statement: str) -> str:
+    """What stands for a statement as it is worded: it changes whenever a word of the statement does, and
+    not when only its spacing or its line breaks do."""
+    return fingerprint(" ".join(statement.split()).encode("utf-8"))
+
+
 class Step(Record):
     """One numbered step of a proof, so that a critic can point at it."""
 
@@ -99,6 +106,12 @@ class Claim(Record):
     evidence: tuple[Evidence, ...] = ()
     looked_in: tuple[str, ...] = ()  # sources opened in which it was looked for and not found
     forecast: Forecast | None = None  # the question it answers, without our answer, if one is written
+
+    @property
+    def wording(self) -> str:
+        """What stands for its statement as it is worded now. A look at the claim keeps the wording it was
+        of, so that a look at an earlier wording can be told from a look at this one."""
+        return wording(self.statement)
 
     @property
     def checks(self) -> tuple[str, ...]:

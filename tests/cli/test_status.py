@@ -50,6 +50,7 @@ def test_status_in_json_is_every_claims_status_as_it_is_worked_out(run: Run) -> 
         "checks": {"count": "never run"},
         "attack": "untested",
         "objections": [],
+        "earlier_looks": 0,
         "known": "not looked",
         "differs": [],
     }

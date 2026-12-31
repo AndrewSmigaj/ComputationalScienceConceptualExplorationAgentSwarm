@@ -38,6 +38,9 @@ class Recipe[Laid: (Claimed, Written), Shown]:
     prompt: Callable[[Shown], str]  # the question, made of that view and of nothing else
     lacks: Callable[[Shown], str | None]  # what is lacking for this recipe to be asked of it, if anything
     answer: type[Reply]  # the shape the answer must have
+    # What of a claim a look by this recipe is of, when that is less than the whole statement with its
+    # proof. It is written into the review that records such a look.
+    part: str = ""
 
 
 def question[Laid: (Claimed, Written), Shown](

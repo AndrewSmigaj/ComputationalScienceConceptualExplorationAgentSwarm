@@ -92,15 +92,26 @@ separate answers that do not move each other:
 
 - **support**: each kind of our own evidence with its reach, such as "by hand for the whole statement; Lean
   for a part; script on instances"; and in one word: checked (a check that can be run again covers the whole
-  statement), partly checked, by hand, idea only.
+  statement), partly checked, by hand, cited, idea only. A claim is cited when nothing of our own stands
+  behind it and every source from the literature it names was opened; one source known from a summary
+  only, and it is an idea again.
 - **freshness**: the worst of the checks the evidence names: fresh, stale, never run, could not run, a check
   fails. A result on files that have changed since is stale, whatever it was.
-- **attack**: untested, attacked in part with nothing open, attacked with nothing open, an open objection,
-  refuted. It comes from the claim set's `reviews.json`: one entry for each look another model took at a
-  claim, with its objections and what became of each. An objection counts whoever raised it; having been
-  attacked with nothing found counts only from a critic, so a colleague's agreement changes nothing. A review
-  says what part of the statement the look was of when it was not all of it (a blind forecast of two of a
-  claim's numbers); until a critic has looked at the whole statement, the claim shows as attacked in part.
+- **attack**: untested, looked at in an earlier wording only, attacked in part with nothing open, attacked
+  with nothing open, an open objection, refuted. It comes from the claim set's `reviews.json`: one entry for
+  each look another model took at a claim, with its objections and what became of each. An objection counts
+  whoever raised it; having been attacked with nothing found counts only from a critic, so a colleague's
+  agreement changes nothing. A review says what part of the statement the look was of when it was not all
+  of it (a blind forecast of two of a claim's numbers); until a critic has looked at the whole statement,
+  the claim shows as attacked in part.
+  - **A look is of one wording.** Every review names what stands for the statement as it was worded for
+    that look. When the statement is worded anew, the look stays in the record and counts for nothing; an
+    objection it raised stands until it is answered by hand.
+  - **A look is recorded by a command, from its kept run:** `suite look <claim set> <claim> <run>`. What
+    the critic objected to is recorded as open. `suite validate` names every look an experiment asked at
+    a claim of an opening that is in no review, and a test holds the real records to that
+    (`tests/services/test_looks.py`). Before 2026-12-31 this step was made by hand, and five looks of the
+    second hand-in trial were never recorded.
 - **known**: not looked, not found in the sources opened, known with the source opened, known from a summary
   only, stated on the hub; "a part only" when that is all the source covers.
 
@@ -262,6 +273,7 @@ makes what a critic is shown imports a module a critic must never see (`[tool.su
 | `tests/cli/test_check.py` | the check command. It really runs a script, keeps the result, and can be aimed at one claim. |
 | `tests/cli/test_clean_start.py` | clean-start and clean-runs as commands. A start is judged, judged again unsent; records cleaned. |
 | `tests/cli/test_experiment.py` | the experiment command. One question a call, through the door; the scores and a scoreboard. |
+| `tests/cli/test_look.py` | the look command. A look that was asked is a problem until recorded; it counts for one wording. |
 | `tests/cli/test_reading.py` | the commands that only read: validate, checks, numbers, sources. In words and in JSON, with |
 | `tests/cli/test_round.py` | the round command. One colleague a call, through the door; each point answered; a tally. |
 | `tests/cli/test_status.py` | status and show. Each claim's four answers beside the typed label; a changed file shows stale. |
@@ -280,7 +292,7 @@ makes what a critic is shown imports a module a critic must never see (`[tool.su
 | `tests/critics/test_views.py` | what a critic is shown. Each of the four views holds what its recipe is for and nothing else. |
 | `tests/domain/test_asking.py` | the door's rules. When a question is refused, how it is estimated, what makes a start not clean. |
 | `tests/domain/test_checks.py` | the rules of checks. What a check reads, when a value is as expected, when a result is stale. |
-| `tests/domain/test_claims.py` | the shape of a claim. Evidence fits its kind, steps are numbered, a broken file is refused. |
+| `tests/domain/test_claims.py` | the shape of a claim. Evidence fits its kind, steps are numbered; a wording is its words. |
 | `tests/domain/test_claimsets.py` | a claim set holds together. A name used twice or a pointer to nothing is found and named. |
 | `tests/domain/test_cleanstart.py` | the clean-start test. A model's own account of its start is read, and anything extra is found. |
 | `tests/domain/test_experiments.py` | scoring an experiment. Each answer held against the key or our numbers; unread counts for none. |
@@ -290,9 +302,9 @@ makes what a critic is shown imports a module a critic must never see (`[tool.su
 | `tests/domain/test_numbers.py` | the number trace. Each decimal of a text has a declared source that gives it as written. |
 | `tests/domain/test_private.py` | private strings are found whatever their capitals and are gone from anything written down. |
 | `tests/domain/test_references.py` | an opened source and the passages kept from it. Quoted words are found in the kept copy or said |
-| `tests/domain/test_reviews.py` | the shape of a review. An objection says how it was settled; a probe cannot review. |
+| `tests/domain/test_reviews.py` | the shape of a review. It names the wording it is of; an objection says how it was settled. |
 | `tests/domain/test_rounds.py` | the shape of a colleague round and its tally. Each point answered once, with why. |
-| `tests/domain/test_trust.py` | trust status. Four answers worked out from the records; a colleague's agreement changes nothing. |
+| `tests/domain/test_trust.py` | trust status. Four answers from the records; cited needs opened sources; a look can go stale. |
 | `tests/e2e/test_command_line.py` | the suite as a program. Started as the launcher starts it, it reads, runs, refuses and ends. |
 | `tests/meta/test_layers.py` | the layer rule. No forbidden import; pure parts stay pure; a critic's view never imports a key. |
 | `tests/meta/test_layout.py` | the layout. Each test says what it guards and lives in tests/; the generated pages are current. |
@@ -302,8 +314,9 @@ makes what a critic is shown imports a module a critic must never see (`[tool.su
 | `tests/services/test_critique.py` | asking a critic about a claim. Only its recipe's view is sent, through the door, or nothing. |
 | `tests/services/test_door.py` | the one door to models. It refuses, writes every question down, and never sends on a dry run. |
 | `tests/services/test_lab.py` | the lab at work. The next question goes through the door once; scores come from the records. |
+| `tests/services/test_looks.py` | the record of looks. A kept run is recorded once; a look that is in no review is named. |
 | `tests/services/test_probe.py` | the clean-start test. The door's findings and the model's own account make one verdict. |
-| `tests/services/test_records.py` | validating the records. Every claim set is read; one that cannot be read does not hide the rest. |
+| `tests/services/test_records.py` | validating the records. Every claim set is read; a look in no review is a problem of its set. |
 | `tests/services/test_rounds.py` | a colleague round at work. Only the log, ideas and index are sent; each point gets an answer. |
 | `tests/services/test_sourcing.py` | every passage kept from an opened source is held against the kept copy, as both stand now. |
 | `tests/services/test_status.py` | trust status on disk. A changed file shows as stale at once; every real claim has its status. |

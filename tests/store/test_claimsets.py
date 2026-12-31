@@ -15,7 +15,7 @@ from suite.domain.reviews import Review, ReviewsFile
 from suite.domain.rounds import Asked, Novelty, Response, Round, Taken
 from suite.domain.shapes import Broken, written
 from suite.store.claimsets import FileClaimSets, headings_of
-from tests.support import A_SCRIPT, a_claim_set, a_folder, a_key, a_result, a_verdict
+from tests.support import A_SCRIPT, WORDING, a_claim_set, a_folder, a_key, a_result, a_verdict
 
 PROJECT = Path(__file__).resolve().parents[2]
 REAL = ("tasks/184b0b566a05", "tasks/475edf736ec8", "tasks/ac06f268fe5f")
@@ -181,10 +181,12 @@ def test_the_text_of_a_file_is_read_and_what_is_not_text_or_not_there_is_none(tm
 def test_reviews_are_read_when_they_are_there_and_broken_ones_refused_by_name(tmp_path: Path) -> None:
     folder, store = a_folder(tmp_path), FileClaimSets(tmp_path, ("tasks",))
     assert store.load("tasks/made-up").reviews == ()
-    review = Review(claim="C1", by=Role.CRITIC, run="20260102-120000-critic-small")
-    (folder / "reviews.json").write_text(written(ReviewsFile(version=1, reviews=(review,))), encoding="utf-8")
+    review = Review(claim="C1", by=Role.CRITIC, run="20260102-120000-critic-small", wording=WORDING)
+    (folder / "reviews.json").write_text(written(ReviewsFile(version=2, reviews=(review,))), encoding="utf-8")
     assert store.load("tasks/made-up").reviews == (review,)
-    (folder / "reviews.json").write_text('{"version": 1, "reviews": [{"claim": "C1"}]}', encoding="utf-8")
+    store.write_reviews("tasks/made-up", (review, review.model_copy(update={"claim": "C2"})))
+    assert [one.claim for one in store.load("tasks/made-up").reviews] == ["C1", "C2"]
+    (folder / "reviews.json").write_text('{"version": 2, "reviews": [{"claim": "C1"}]}', encoding="utf-8")
     with pytest.raises(Broken, match=r"tasks/made-up/reviews.json: reviews.0.by: Field required"):
         store.load("tasks/made-up")
 

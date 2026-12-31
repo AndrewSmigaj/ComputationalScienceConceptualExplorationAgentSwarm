@@ -1,4 +1,4 @@
-"""Guards: validating the records. Every claim set is read; one that cannot be read does not hide the rest."""
+"""Guards: validating the records. Every claim set is read; a look in no review is a problem of its set."""
 
 from __future__ import annotations
 
@@ -34,6 +34,15 @@ def test_every_claim_set_is_read_and_counted() -> None:
         )),
         Validation("tasks/made-up", 1, 1, 0, ()),
     ]  # fmt: skip
+
+
+def test_a_look_that_is_in_no_review_is_a_problem_of_its_claim_set() -> None:
+    store = MadeUpClaimSets(a_claim_set(), a_claim_set(id="tasks/other"))
+    missing = "the look 'attack' on C1 of tasks/made-up by 'small' (run r1) is in no review"
+    assert validate(store, unrecorded={"tasks/made-up": (missing,)}) == [
+        Validation("tasks/made-up", 1, 1, 0, (missing,)),
+        Validation("tasks/other", 1, 1, 0, ()),
+    ]
 
 
 def test_a_claim_set_that_cannot_be_read_is_reported_and_the_others_are_still_read() -> None:

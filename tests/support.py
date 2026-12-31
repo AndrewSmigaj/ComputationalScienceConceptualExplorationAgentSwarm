@@ -146,6 +146,9 @@ def a_claim(**changes: Any) -> Claim:
     return Claim(**(fields | changes))
 
 
+# What stands for the made-up claim's statement as it is worded: a look at that claim names it.
+WORDING = a_claim().wording
+
 A_SCRIPT = ScriptCheck(
     kind="script", id="count", what="Counts the gears of every small widget.", script="count.py", seconds=20
 )

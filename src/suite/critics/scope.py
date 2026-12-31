@@ -162,4 +162,7 @@ RECIPE = Recipe(
     prompt=prompt,
     lacks=lacks,
     answer=Reply,
+    part=(
+        "whether the statement says more than its evidence covers (the look 'scope'); the proof was not shown"
+    ),
 )

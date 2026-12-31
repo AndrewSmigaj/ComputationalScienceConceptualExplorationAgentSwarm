@@ -38,8 +38,13 @@
 
 ## State
 
-Step 0 is done. Step 1 is next: why five looks of the second trial are missing from the record of looks.
-Nothing of the interface is built yet.
+Steps 0 and 1 are done. Step 2 is next: the frame, served (`suite serve`, the layers `views` and `web`, the
+side bar, the key). Nothing of the interface is built yet; step 1 mended the records the pages rest on.
+
+For step 2, measured in step 1: reading the real records from the Windows drive is slow. Validating the
+five claim sets takes 6 to 7 seconds, measured while the computer was quiet. A page that reads an opening
+afresh at every request will not answer in half a second, so the program has to keep what it has read and
+read a file again only when it has changed.
 
 ## In flight
 
@@ -48,7 +53,7 @@ Nothing.
 ## Checklist
 
 - [x] 0. Records: the approval and the five choices, this log, the settings that name it
-- [ ] 1. The records the pages rest on, mended: the five missing looks; a look tied to the wording it saw;
+- [x] 1. The records the pages rest on, mended: the five missing looks; a look tied to the wording it saw;
       the word "cited"
 - [ ] 2. The frame, served: `suite serve`, the layers `views` and `web`, the side bar, the key
 - [ ] 3. The desk: what the owner keeps, sends, stops and takes back; `suite desk`
@@ -77,3 +82,61 @@ it would refuse now; that is left so, and said at the top of `docs/design/interf
 change, that list (`docs/design/interface/data/desk.json`) is brought up to date first.
 
 Not tested: nothing was run for this step; it is records only.
+
+### 2026-12-31 15:32 — step 1: the five looks, a look tied to its wording, "cited"
+
+**Why the five looks were missing.** A look is asked through an experiment and kept as a run. Writing it
+into the record of looks (`reviews.json`) was a step Claude made by hand, with a script of the moment, and
+nothing held the two records against each other. After the second trial's first batch the step was simply
+not made: scope on S13, S14 and S15, attack and scope on S16. All five had found nothing to object to.
+
+**The cause, mended.**
+- `suite look <claim set> <claim> <run>` records a look from its kept run (`src/suite/services/looks.py`).
+  It refuses a run that was not shown the statement as it is worded now, a run with no usable answer, and
+  a run already recorded. What a critic objected to is recorded as open; answering it stays a judgement,
+  made by hand in the file.
+- `suite validate` now names every look that an experiment asked at a claim of an opening and that is in
+  no review, with the command that records it. The lab's own items are left out: a look at one of them is
+  scored against the answer key. A test holds the real records to this in the fast suite.
+- On the real records, before recording: `suite validate` named exactly the five. They were then recorded
+  with the command, and the records hold together.
+
+**A look is of one wording.** Every review now names what stands for the statement as it was worded for
+that look (the statement's words; spacing and line breaks do not count). `reviews.json` is version 2. When
+the statement is worded anew, the look stays in the record and counts for nothing; an objection it raised
+stands until it is answered by hand. A new word for how a claim has been attacked: "looked at in an
+earlier wording only".
+- The 35 existing reviews were converted once, by a script of the moment. For a look by `attack` or
+  `scope` the wording is the one its run was shown, read from the kept run: 21 were shown the present
+  wording and one an earlier one (S11's first look). For a look that was not shown the statement (four
+  forecasts, nine entries from the two colleagues) it is the wording committed before the look. Checked:
+  each of the 35 is as it was, with the wording added and nothing else changed.
+- What it changes on the real opening: S3 shows two looks at an earlier wording and S11 one; neither
+  changes how the claim stands, because each has later looks at the present wording.
+
+**"Cited".** A claim with nothing of our own behind it whose every source from the literature was opened
+is now "cited" (support: "nothing of our own; cited from opened sources"). One source known from a summary
+only, and it is "idea only" again. S13, S14 and S15 are cited.
+
+**Measured on the real opening** (`suite status tasks/475edf736ec8`):
+- S13, S14, S15: cited; attacked in part, nothing open (each held against its passages by `scope`).
+- S16: partly checked; attacked, nothing open (`attack` and `scope`).
+
+**Checks.** Unit, by tables of cases: cited (nine rows), a look at an earlier wording (six rows), a look
+going out of date, recording a look, what is refused, what asks for no review; the command through the
+command line on the made-up opening. Each new rule was broken on purpose once and its tests failed: an
+unopened source no longer stopping "cited"; the word never given; a look counting whatever its wording; an
+unrecorded look not named; a run shown another wording recorded all the same. The step tier passed
+(15:28): privacy, format, lint, types, the fast suite.
+
+**Design.** `Review.wording`; `Claim.wording`; `Recipe.part` (what of a claim a look by the recipe is of);
+the service `Looks` with the port `ReviewedClaimSets`; `Ledger.record` reads one kept run, so that when
+every look is recorded no run is read at all.
+
+**Not tested.** No objection was recorded on the real records (none of the five looks objected), so the
+path from an open objection to its answer by hand was tried on the made-up opening only. The wording of
+the thirteen looks that were never shown a statement rests on git's history, not on a kept run. Nothing
+was asked of any model.
+
+**Found, for step 2.** Validating the five claim sets takes 6 to 7 seconds (measured quiet); the new check
+adds 0.6 to 0.8 of them. Nearly all of it is reading from the Windows drive.

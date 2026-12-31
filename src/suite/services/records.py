@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from suite.domain.claimsets import ClaimSet, NotThere, problems
@@ -22,9 +22,14 @@ class Validation:
     problems: tuple[str, ...]
 
 
-def validate(claim_sets: ClaimSets, ids: Sequence[str] = ()) -> list[Validation]:
+def validate(
+    claim_sets: ClaimSets, ids: Sequence[str] = (), unrecorded: Mapping[str, Sequence[str]] | None = None
+) -> list[Validation]:
     """Read each claim set (all of them when none is named) and list what is wrong with it. A file that
-    cannot be read is that claim set's one problem; the others are still read."""
+    cannot be read is that claim set's one problem; the others are still read. `unrecorded` names, by claim
+    set, the looks that were asked at its claims and are in none of its reviews (suite.services.looks);
+    they are problems of that claim set like any other."""
+    not_recorded = unrecorded or {}
     outcomes = []
     for claim_set_id in ids or claim_sets.ids():
         try:
@@ -36,7 +41,9 @@ def validate(claim_sets: ClaimSets, ids: Sequence[str] = ()) -> list[Validation]
         counts = (len(claim_set.claims), len(claim_set.checks), ideas)
         of_key = () if claim_set.key is None else _against_its_items(claim_set.key, claim_sets)
         elsewhere = _checks_declared_elsewhere(claim_set, claim_sets)
-        outcomes.append(Validation(claim_set_id, *counts, (*problems(claim_set), *elsewhere, *of_key)))
+        of_looks = tuple(not_recorded.get(claim_set_id, ()))
+        found = (*problems(claim_set), *elsewhere, *of_key, *of_looks)
+        outcomes.append(Validation(claim_set_id, *counts, found))
     return outcomes
 
 

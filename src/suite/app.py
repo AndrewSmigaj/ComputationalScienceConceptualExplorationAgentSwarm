@@ -19,6 +19,7 @@ from suite.services.checking import Checking
 from suite.services.critique import Critique
 from suite.services.door import Door
 from suite.services.lab import Lab
+from suite.services.looks import Looks
 from suite.services.rounds import Rounds
 from suite.services.sourcing import Sourcing
 from suite.services.status import Status
@@ -37,6 +38,8 @@ CLAIM_SET_PARENTS = ("tasks",)
 # its checks. The lab's other folder is not one: it holds the lab's experiments, one file each.
 LAB_CLAIM_SETS = ("critic-lab/planted", "critic-lab/keys")
 EXPERIMENTS = "critic-lab/experiments"
+# Every question that was put to a model: one file a question.
+RUNS = "runs"
 # The technique library: one page a technique, and one page that lists them all.
 LIBRARY = "docs/techniques"
 # The copies of the sources that were opened: other people's work, kept here and left out of the history.
@@ -70,7 +73,7 @@ def door(root: Path, home: Path) -> Door:
             # Not under the home folder: nothing in the path a model could be shown names the owner.
             clean_room=Path(tempfile.gettempdir()) / "suite-clean-room",
         ),
-        ledger=FileLedger(root / "runs"),
+        ledger=FileLedger(root / RUNS),
         models=settings.models(config / "models.toml"),
         yeses=settings.yeses(config / "yes.toml"),
         private=settings.private_strings(home / "private-strings.txt"),
@@ -136,5 +139,15 @@ class Suite:
         return Rounds(self.claim_sets, FileLibrary(self.root / LIBRARY), self.door)
 
     @cached_property
+    def experiments(self) -> FileExperiments:
+        return FileExperiments(self.root / EXPERIMENTS)
+
+    @cached_property
     def lab(self) -> Lab:
-        return Lab(FileExperiments(self.root / EXPERIMENTS), self.claim_sets, self.critique)
+        return Lab(self.experiments, self.claim_sets, self.critique)
+
+    @cached_property
+    def looks(self) -> Looks:
+        # The kept runs are read straight from their folder, not through the door: saying which looks are
+        # recorded needs none of the programs a question to a model needs.
+        return Looks(self.claim_sets, self.experiments, FileLedger(self.root / RUNS))

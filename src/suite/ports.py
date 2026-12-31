@@ -9,6 +9,7 @@ from suite.domain.asking import Answer, Carrier, Question, RunRecord
 from suite.domain.checks import Check, Result, Verdict
 from suite.domain.claimsets import ClaimSet
 from suite.domain.experiments import Experiment
+from suite.domain.reviews import Review
 from suite.domain.rounds import Round
 
 
@@ -36,6 +37,10 @@ class Ledger(Protocol):
 
     def records(self) -> Sequence[RunRecord]:
         """Every question that was really tried, oldest first; dry runs are not among them."""
+        ...
+
+    def record(self, record_id: str) -> RunRecord | None:
+        """One question that was really tried, by its id; None when there is none of that id."""
         ...
 
     def taken(self, record_id: str) -> bool: ...
@@ -78,6 +83,14 @@ class RoundClaimSets(ReadableClaimSets, Protocol):
 
     def write_round(self, claim_set_id: str, held: Round) -> None:
         """Write one colleague round of the claim set, in the place of what was written of it before."""
+        ...
+
+
+class ReviewedClaimSets(ClaimSets, Protocol):
+    """The claim sets as recording a look needs them: a place for the reviews of each."""
+
+    def write_reviews(self, claim_set_id: str, reviews: Sequence[Review]) -> None:
+        """Write the reviews of the claim set, in the place of what was written of them before."""
         ...
 
 

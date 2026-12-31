@@ -107,10 +107,12 @@ Reading the hub, computing and compiling Lean here need no yes.
 4. **The reader and the hub's question:** the owner asked what Claude recommends. Claude recommends a second
    look that is shown the question (`asker`, step 5), tried beside the reader that knows nothing.
 
-## What would have to be built (a proposal, none of it exists)
+## What would have to be built (a proposal; a line that is built says so)
 
 - A look that holds each sentence of a text against the words of the claim it states.
-- Reviews tied to the wording they looked at, going out of date when it changes (done by hand in the trial).
+- Reviews tied to the wording they looked at, going out of date when it changes. *Built 2026-12-31:* a
+  review names the wording it is of, `suite look` records a look from its kept run, and `suite validate`
+  names a look that was asked and is in no review.
 - The gate: what a text still needs, worked out from the records; and the owner's page as a screen.
 - Source records: the reference, where it was read, the passage, who read it.
 - A posting command that refuses unless the gate is clear and the yes is for this exact text.

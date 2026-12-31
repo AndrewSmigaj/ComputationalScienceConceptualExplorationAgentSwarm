@@ -26,6 +26,7 @@ _REACH = {
     Covers.INSTANCES: "on instances",
 }
 NO_SUPPORT = "idea only"
+CITED = "nothing of our own; cited from opened sources"
 
 
 class InAWord(StrEnum):
@@ -34,6 +35,7 @@ class InAWord(StrEnum):
     CHECKED = "checked"  # a check that can be run again covers the whole statement
     PARTLY = "partly checked"  # such a check covers a part of it, or instances
     BY_HAND = "by hand"
+    CITED = "cited"  # nothing of ours stands behind it: it reports what sources say, each of them opened
     IDEA = "idea only"
 
 
@@ -59,6 +61,7 @@ _WORST_LAST = (
 
 class Attack(StrEnum):
     UNTESTED = "untested"  # no critic has looked at it
+    EARLIER = "looked at in an earlier wording only"  # critics have, and the statement was worded anew since
     IN_PART = "attacked in part, nothing open"  # critics have looked, none at the whole statement
     NOTHING_OPEN = "attacked, nothing open"
     OPEN = "an open objection"
@@ -76,14 +79,26 @@ class Trust(Record):
     checks: dict[str, str] = {}  # each check the evidence names, and how it stands
     attack: Attack
     objections: tuple[str, ...] = ()  # those that are open or upheld
+    earlier_looks: int = (
+        0  # critics' looks at an earlier wording of the statement; they count for nothing now
+    )
     known: str
     differs: tuple[str, ...] = ()  # where what is typed by hand and what is worked out do not agree
+
+
+def _cited(evidence: Sequence[Evidence]) -> bool:
+    """Whether a claim only reports what sources say, and may: nothing of our own stands behind it, it
+    names at least one source from the literature, and every one it names was opened. One source known
+    from a summary only, and the claim is an idea again: nothing is cited that was not read."""
+    read = [one.opened for one in evidence if one.kind is Kind.LITERATURE]
+    return bool(read) and all(read) and not any(one.kind in OWN for one in evidence)
 
 
 def _support(evidence: Sequence[Evidence]) -> str:
     own = {(one.covers, one.kind) for one in evidence if one.kind in OWN}
     widest_first = sorted(own, key=lambda pair: (list(Covers).index(pair[0]), OWN.index(pair[1])))
-    return "; ".join(f"{_KIND[kind]} {_REACH[covers]}" for covers, kind in widest_first) or NO_SUPPORT
+    ours = "; ".join(f"{_KIND[kind]} {_REACH[covers]}" for covers, kind in widest_first)
+    return ours or (CITED if _cited(evidence) else NO_SUPPORT)
 
 
 def _in_a_word(evidence: Sequence[Evidence]) -> InAWord:
@@ -91,7 +106,9 @@ def _in_a_word(evidence: Sequence[Evidence]) -> InAWord:
         return InAWord.CHECKED
     if any(one.kind in RUNNABLE for one in evidence):
         return InAWord.PARTLY
-    return InAWord.BY_HAND if any(one.kind is Kind.BY_HAND for one in evidence) else InAWord.IDEA
+    if any(one.kind is Kind.BY_HAND for one in evidence):
+        return InAWord.BY_HAND
+    return InAWord.CITED if _cited(evidence) else InAWord.IDEA
 
 
 def fresh(standing: Standing | None) -> Freshness:
@@ -123,28 +140,35 @@ def _known(claim: Claim) -> str:
     return "not found in the sources opened" if claim.looked_in else "not looked"
 
 
-def _said(objection: Objection, review: Review) -> str:
+def _said(objection: Objection, review: Review, wording: str) -> str:
     where = f"step {objection.step}: " if objection.step else ""
-    return f"{objection.state.value}: {where}{objection.text} ({review.by.value}, {review.run})"
+    earlier = "" if review.wording == wording else ", of an earlier wording"
+    return f"{objection.state.value}: {where}{objection.text} ({review.by.value}, {review.run}{earlier})"
 
 
-def _attack(reviews: Sequence[Review]) -> tuple[Attack, tuple[str, ...]]:
-    """How the claim these reviews are of has been attacked. An objection counts whoever raised it; having
-    been attacked with nothing found counts only from a critic, so a colleague's agreement changes nothing;
-    and it counts for the claim only once a critic has looked at the whole statement."""
+def _attack(reviews: Sequence[Review], wording: str) -> tuple[Attack, tuple[str, ...], int]:
+    """How the claim these reviews are of has been attacked, as it is worded now (`wording`), and how many
+    of the critics' looks were at an earlier wording.
+
+    An objection counts whoever raised it and whatever wording it was raised against, until it is answered
+    by hand. Having been attacked with nothing found counts only from a critic, so a colleague's agreement
+    changes nothing; only from a look at the statement as it is worded now, so a look goes out of date when
+    the statement changes; and for the whole claim only once such a look was at the whole statement."""
     raised = [
         (one, review) for review in reviews for one in review.objections if one.state is not State.ANSWERED
     ]
     upheld_first = sorted(raised, key=lambda pair: pair[0].state is not State.UPHELD)
-    said = tuple(_said(one, review) for one, review in upheld_first)
+    said = tuple(_said(one, review, wording) for one, review in upheld_first)
+    by_critics = [review for review in reviews if review.by is Role.CRITIC]
+    looked_at = [review.part for review in by_critics if review.wording == wording]
+    earlier = len(by_critics) - len(looked_at)
     if any(one.state is State.UPHELD for one, _ in raised):
-        return Attack.REFUTED, said
+        return Attack.REFUTED, said, earlier
     if raised:
-        return Attack.OPEN, said
-    looked_at = [review.part for review in reviews if review.by is Role.CRITIC]
+        return Attack.OPEN, said, earlier
     if not looked_at:
-        return Attack.UNTESTED, said
-    return (Attack.IN_PART if all(looked_at) else Attack.NOTHING_OPEN), said
+        return (Attack.EARLIER if earlier else Attack.UNTESTED), said, earlier
+    return (Attack.IN_PART if all(looked_at) else Attack.NOTHING_OPEN), said, earlier
 
 
 def _differs(claim: Claim, word: InAWord, ideas: Ideas | None) -> tuple[str, ...]:
@@ -162,7 +186,8 @@ def trust(
     """The trust status of a claim, given where each declared check stands now, the reviews of its claim
     set, and the ideas file whose typed status words it is compared with."""
     each = {name: fresh(standings.get(name)) for name in claim.checks}
-    attack, objections = _attack([review for review in reviews if review.claim == claim.id])
+    of_this_claim = [review for review in reviews if review.claim == claim.id]
+    attack, objections, earlier_looks = _attack(of_this_claim, claim.wording)
     word = _in_a_word(claim.evidence)
     return Trust(
         claim=claim.id,
@@ -173,6 +198,7 @@ def trust(
         checks={name: standings[name].word if name in standings else "never run" for name in claim.checks},
         attack=attack,
         objections=objections,
+        earlier_looks=earlier_looks,
         known=_known(claim),
         differs=_differs(claim, word, ideas),
     )

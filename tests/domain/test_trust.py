@@ -1,4 +1,4 @@
-"""Guards: trust status. Four answers worked out from the records; a colleague's agreement changes nothing."""
+"""Guards: trust status. Four answers from the records; cited needs opened sources; a look can go stale."""
 
 from __future__ import annotations
 
@@ -8,11 +8,11 @@ import pytest
 
 from suite.domain.asking import Role
 from suite.domain.checks import Outcome, Standing
-from suite.domain.claims import Covers, Evidence, Kind
+from suite.domain.claims import Covers, Evidence, Kind, wording
 from suite.domain.reviews import Objection, Review, State
 from suite.domain.trust import Attack, Freshness, InAWord, status, trust
 from tests.domain.test_claimsets import an_idea, some_ideas
-from tests.support import a_claim, a_claim_set, a_result, a_verdict
+from tests.support import WORDING, a_claim, a_claim_set, a_result, a_verdict
 
 WHOLE, PART, INSTANCES = Covers.WHOLE, Covers.PART, Covers.INSTANCES
 
@@ -43,19 +43,36 @@ SETTLED = A_GAP.model_copy(update={"state": State.ANSWERED, "answer": "The check
 UPHELD = A_GAP.model_copy(update={"state": State.UPHELD, "answer": "The bound fails at n = 1."})
 
 
-def review(role: Role = Role.CRITIC, *objections: Objection, claim: str = "C1") -> Review:
-    return Review(claim=claim, by=role, run=f"20260102-120000-{role.value}-small", objections=objections)
+def review(role: Role = Role.CRITIC, *objections: Objection, claim: str = "C1", of: str = WORDING) -> Review:
+    """A look at the made-up claim; `of` is the wording it was at, the present one unless another is given."""
+    run = f"20260102-120000-{role.value}-small"
+    return Review(claim=claim, by=role, run=run, wording=of, objections=objections)
 
 
 # A critic that worked out two of the claim's numbers for itself and was shown nothing else of it.
-OF_A_PART = Review(claim="C1", by=Role.CRITIC, run="20260102-130000-critic-small", part="its two numbers")
+OF_A_PART = Review(
+    claim="C1", by=Role.CRITIC, run="20260102-130000-critic-small", wording=WORDING, part="its two numbers"
+)
+# What stood for the made-up claim's statement before it was narrowed to "of size n".
+BEFORE = wording("Every widget has at most n gears.")
+CITED = "nothing of our own; cited from opened sources"
 
 
 @pytest.mark.parametrize(
     ("evidence", "support", "word"),
     [
         ((), "idea only", InAWord.IDEA),
-        ((by(Kind.LITERATURE),), "idea only", InAWord.IDEA),  # known elsewhere; nothing of our own
+        # It only reports what sources say, and each of them was opened: cited.
+        ((by(Kind.LITERATURE),), CITED, InAWord.CITED),
+        ((by(Kind.LITERATURE, PART), by(Kind.LITERATURE, PART)), CITED, InAWord.CITED),
+        ((by(Kind.LITERATURE), by(Kind.HUB)), CITED, InAWord.CITED),
+        # One source known from a summary only, and nothing is cited: what was not read is not reported.
+        ((by(Kind.LITERATURE, opened=False),), "idea only", InAWord.IDEA),
+        ((by(Kind.LITERATURE), by(Kind.LITERATURE, opened=False)), "idea only", InAWord.IDEA),
+        # What the hub states is no source that was read.
+        ((by(Kind.HUB),), "idea only", InAWord.IDEA),
+        # Anything of our own behind it, and the word is for that.
+        ((by(Kind.LITERATURE), by(Kind.BY_HAND, PART)), "by hand for a part", InAWord.BY_HAND),
         ((by(Kind.BY_HAND),), "by hand for the whole statement", InAWord.BY_HAND),
         ((by(Kind.BY_HAND, PART),), "by hand for a part", InAWord.BY_HAND),
         ((by(Kind.SCRIPT),), "script for the whole statement", InAWord.CHECKED),
@@ -155,6 +172,46 @@ def test_attack_is_what_the_reviews_of_the_claim_come_to(
 ) -> None:
     worked_out = trust(a_claim(), PASSED, reviews)
     assert (worked_out.attack, worked_out.objections) == (attack, objections)
+
+
+@pytest.mark.parametrize(
+    ("reviews", "attack", "earlier_looks"),
+    [
+        # Every look was at the earlier wording: the claim as it stands has not been looked at.
+        ((review(of=BEFORE),), Attack.EARLIER, 1),
+        ((review(of=BEFORE), review(Role.CRITIC, SETTLED, of=BEFORE)), Attack.EARLIER, 2),
+        # A look at the present wording counts, whatever was looked at before.
+        ((review(of=BEFORE), review()), Attack.NOTHING_OPEN, 1),
+        # The look at the whole statement was at the earlier wording: of this one, only a part was looked at.
+        ((review(of=BEFORE), OF_A_PART), Attack.IN_PART, 1),
+        # A colleague's look is no critic's look, at whichever wording.
+        ((review(Role.COLLEAGUE, of=BEFORE),), Attack.UNTESTED, 0),
+        ((review(), review(Role.COLLEAGUE, of=BEFORE)), Attack.NOTHING_OPEN, 0),
+    ],
+)  # fmt: skip
+def test_a_look_at_an_earlier_wording_counts_for_nothing(
+    reviews: tuple[Review, ...], attack: Attack, earlier_looks: int
+) -> None:
+    worked_out = trust(a_claim(), PASSED, reviews)
+    assert (worked_out.attack, worked_out.earlier_looks) == (attack, earlier_looks)
+
+
+def test_a_look_goes_out_of_date_when_the_statement_is_worded_anew() -> None:
+    looked_at = (review(),)
+    assert trust(a_claim(), PASSED, looked_at).attack is Attack.NOTHING_OPEN
+    reworded = a_claim(statement="Every widget of size n has at most n + 1 gears.")
+    assert trust(reworded, PASSED, looked_at).attack is Attack.EARLIER
+    # Only the words count: the same statement broken into lines another way is the same wording.
+    rewrapped = a_claim(statement="Every widget of size n\nhas   at most n gears.")
+    assert trust(rewrapped, PASSED, looked_at).attack is Attack.NOTHING_OPEN
+
+
+def test_an_objection_to_an_earlier_wording_stands_until_it_is_answered_by_hand() -> None:
+    doubted = trust(a_claim(), PASSED, (review(Role.CRITIC, A_GAP, of=BEFORE), review()))
+    assert doubted.attack is Attack.OPEN
+    assert doubted.objections == (
+        "open: step 2: Step 2 uses n > 1. (critic, 20260102-120000-critic-small, of an earlier wording)",
+    )
 
 
 def test_a_colleagues_agreement_changes_nothing() -> None:

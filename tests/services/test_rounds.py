@@ -23,6 +23,7 @@ from tests.project import A_VIEW, IDEAS, LIBRARY
 from tests.support import (
     MODEL,
     OTHER_MODEL,
+    WORDING,
     a_claim,
     a_claim_set,
     a_door,
@@ -86,9 +87,10 @@ def test_a_dry_run_writes_out_what_the_colleague_would_be_shown_and_sends_and_ke
 
 def test_a_colleague_is_sent_the_log_the_ideas_and_the_index_and_nothing_else_of_ours(tmp_path: Path) -> None:
     service = rounds(tmp_path, A_REPLY)
-    review = Review(claim="C1", by=Role.CRITIC, run="r", objections=(Objection(text="REVIEW-TEXT"),))
+    said = (Objection(text="REVIEW-TEXT"),)
+    review = Review(claim="C1", by=Role.CRITIC, run="r", wording=WORDING, objections=said)
     (tmp_path / SET / "reviews.json").write_text(
-        written(ReviewsFile(version=1, reviews=(review,))), encoding="utf-8"
+        written(ReviewsFile(version=2, reviews=(review,))), encoding="utf-8"
     )
     record = service.ask_next(SET, ROUND, "made-up-yes")
     (shown,) = sent(service)

@@ -12,7 +12,7 @@ from suite.domain.ideas import Ideas
 from suite.domain.keys import Key
 from suite.domain.numbers import Sources
 from suite.domain.references import Reference, ReferencesFile
-from suite.domain.reviews import ReviewsFile
+from suite.domain.reviews import Review, ReviewsFile
 from suite.domain.rounds import Round
 from suite.domain.shapes import Broken, Record, line, read_as, written
 from suite.store.files import write_whole
@@ -108,6 +108,11 @@ class FileClaimSets:
         """Write the opened sources of a claim set as references.json."""
         held = ReferencesFile(version=1, references=tuple(references))
         write_whole(self.root / claim_set_id / REFERENCES, written(held))
+
+    def write_reviews(self, claim_set_id: str, reviews: Sequence[Review]) -> None:
+        """Write the reviews of a claim set as reviews.json."""
+        held = ReviewsFile(version=2, reviews=tuple(reviews))
+        write_whole(self.root / claim_set_id / REVIEWS, written(held))
 
     def write_round(self, claim_set_id: str, held: Round) -> None:
         """Write one colleague round as colleagues/<its id>.json."""

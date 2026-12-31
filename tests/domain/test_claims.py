@@ -1,4 +1,4 @@
-"""Guards: the shape of a claim. Evidence fits its kind, steps are numbered, a broken file is refused."""
+"""Guards: the shape of a claim. Evidence fits its kind, steps are numbered; a wording is its words."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import pytest
 from pydantic import ValidationError
 
 from suite.domain.checks import ChecksFile
-from suite.domain.claims import ClaimsFile, Covers, Evidence, Kind, Step
+from suite.domain.claims import ClaimsFile, Covers, Evidence, Kind, Step, wording
 from suite.domain.shapes import Broken, read_as, written
 from tests.support import A_PROOF, A_SCRIPT, a_claim
 
@@ -113,6 +113,14 @@ def test_a_check_of_a_kind_the_suite_does_not_know_is_refused() -> None:
     text = json.dumps({"version": 1, "checks": [{"kind": "tea leaves", "id": "t", "what": "Reads them."}]})
     with pytest.raises(Broken, match="checks.0"):
         read_as(ChecksFile, text, "checks.json")
+
+
+def test_the_wording_of_a_statement_changes_with_its_words_and_not_with_its_spacing() -> None:
+    claim = a_claim()
+    assert claim.wording == wording("Every widget of size n\n  has at most n gears.")
+    assert claim.wording != wording("Every widget of size n has at most n + 1 gears.")
+    # Only the statement is worded: a new title or a new label leaves every look at the claim as it was.
+    assert a_claim(title="Another title", label="Checked by script").wording == claim.wording
 
 
 def test_a_claim_names_each_of_its_checks_once() -> None:

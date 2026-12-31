@@ -14,7 +14,7 @@ from suite.domain.keys import Entry
 from suite.domain.numbers import FromOutput, Sources
 from suite.domain.reviews import Objection, Review
 from suite.domain.rounds import Asked, Novelty, Response, Round, Taken
-from tests.support import A_PROOF, A_SCRIPT, a_claim, a_claim_set, a_key, a_key_set, a_planted
+from tests.support import A_PROOF, A_SCRIPT, WORDING, a_claim, a_claim_set, a_key, a_key_set, a_planted
 
 
 def an_idea(**changes: Any) -> Idea:
@@ -84,7 +84,13 @@ FROM_A_TABLE = FromOutput(kind="output", number="1.5", file="gears.json", at=("r
 
 def a_review(claim: str = "C1", step: int | None = None) -> Review:
     objections = (Objection(text="A gap.", step=step),)
-    return Review(claim=claim, by=Role.CRITIC, run="20260102-120000-critic-small", objections=objections)
+    return Review(
+        claim=claim,
+        by=Role.CRITIC,
+        run="20260102-120000-critic-small",
+        wording=WORDING,
+        objections=objections,
+    )
 
 
 def a_round(*points: str) -> Round:
