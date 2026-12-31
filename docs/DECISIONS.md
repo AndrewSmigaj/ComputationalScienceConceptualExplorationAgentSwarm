@@ -397,7 +397,7 @@ This log was started on 2026-12-29. D1 to D8 were made on 2026-12-28 and were ke
 
 The owner read the three questions at the end of the second trial's page and said they did not know, and that
 Claude keeps asking things Claude would know better. They asked what the first question meant. (Their message
-of 2026-12-30, about 22:05. The same was said on 2026-12-29 at 23:08 and on 2026-12-30 at 14:01; see D21 and
+of 2026-12-30, 22:08. The same was said on 2026-12-29 at 23:08 and on 2026-12-30 at 14:01; see D21 and
 D24.)
 
 Claude's reading of it, which carries no authority of the owner's:
