@@ -31,26 +31,15 @@
 
 ## State
 
-Steps 0 to 5 are done. Steps 0 to 4 are committed as `972e034` and pushed; step 5 is committed with this
-entry. **Ten questions were asked of Opus 5.5, all answered** (127,215 tokens); no other question is planned.
-The text is `tasks/475edf736ec8/hand-in/trial-2/text.txt` (1,997 characters) with `trace.md` and the owner's
-page `page.md` beside it. Nothing is posted, no task is taken, no agent was used.
+**The plan is finished.** Steps 0 to 6 are done; the plan tier passed (stamped 2026-12-30 18:33:59) on commit
+`eff452c`; the report is `docs/testing/reports/hand-in-trial-2.md`. Ten questions were asked of Opus 5.5,
+all answered (127,215 tokens). The text is `tasks/475edf736ec8/hand-in/trial-2/text.txt` (1,997 characters)
+with `trace.md` and the owner's page `page.md`. Nothing is posted, no task is taken, no agent was used.
 
 ## In flight
 
-1. Step 6: the page for the owner is written (`tasks/475edf736ec8/hand-in/trial-2/page.md`). What is left:
-   the plan tier (`MLOCK_LIGHT=1 python3 tools/verify.py --tier plan`, in the background; it waits for this
-   computer's turn), then the report `docs/testing/reports/hand-in-trial-2.md` with what ran and what was
-   not tested, the go-ahead's row and the waiting list in `docs/DECISIONS.md`, the last tick, a commit and a
-   push.
-2. To say in the report: `tools/papertext.py` has no test; what a page shows where a copy's text lost it is
-   read by eye and held by no machine; `suite sources` is tested in-process; one lab text is a first look
-   and no rate; the look `asker` is not shown what the task says its answer is for; the status the suite
-   works out for a claim that only reports a source reads "idea only; known, with the source opened (a
-   part only)" (a suggestion for the owner: a word "cited" there); the plan's wording had `asker` also give
-   what the reader gives, and it was built as a look of its own; steps 0 to 4 and steps 5 and 6 were each
-   one commit; the session met the subscription's usage limit once, after the last question, and went on
-   when the owner said so.
+Nothing. What waits is the owner's: the page `tasks/475edf736ec8/hand-in/trial-2/page.md` with its three
+questions, and the list "Waiting for the owner" in `docs/DECISIONS.md`.
 
 ## Checklist
 
@@ -60,7 +49,7 @@ page `page.md` beside it. Nothing is posted, no task is taken, no agent was used
 - [x] 3. Claims from the sources
 - [x] 4. The look `asker`, and its two questions
 - [x] 5. The text brought up to date, and its looks
-- [ ] 6. The owner's page, the report, the plan tier
+- [x] 6. The owner's page, the report, the plan tier
 
 ## Entries
 
@@ -300,3 +289,15 @@ decimals; its numbers rest on the checks `mk`, `sources-bridge` and `yardstick-b
 records, and that the hub's question is in what `asker` is shown and not in what `reader` is. Steps 5 and 6
 are verified together by the plan tier, because each commit waits in this computer's queue for its own
 type check.
+
+### 2026-12-30 18:34 — the plan tier passed; the report written
+
+The plan tier ran first on commit `3609e22` (steps 4 and 5, a clean tree) and failed in one place: a guard
+test that counts the opening's texts with declared sources still said two, and this trial's text is the
+third. Everything else passed, the two real Lean compiles included. The count was corrected (commit
+`eff452c`, a test only), and the tier ran again on that commit and passed, stamped 2026-12-30 18:33:59; what ran
+and how long is in the report, `docs/testing/reports/hand-in-trial-2.md`, with what was not tested. The
+go-ahead's row in `docs/DECISIONS.md` says what was used; the waiting list has the page's three questions,
+the suggestion of a status word "cited", and the works not opened. The page for the owner is
+`tasks/475edf736ec8/hand-in/trial-2/page.md`. This entry, the report and the decision log are documents
+only and came after the tier.

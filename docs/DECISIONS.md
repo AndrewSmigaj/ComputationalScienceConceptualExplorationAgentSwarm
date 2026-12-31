@@ -412,7 +412,7 @@ A yes for one action. It does not carry over to the next one.
 | 2026-12-29, 23:22 | The plan `docs/plans/hand-in-trial-1.md` (the first hand-in trial: one text walked through the whole path by hand), and its questions to other models: Fable 5.2 and Opus 5.5 as critics, single questions with no tools, one at a time, at most 20 to each model; the suite stops the trial at 450,000 tokens. | Posting anything on the hub; taking a task; helper agents of any kind, so no source is opened; a colleague round; any question to Opus 5.6 or Sonnet 5.6; Sonnet 5.5; asking again a question that was declined or that failed; rewording a question to get past a safeguard; a 21st question to either model or anything past 450,000 tokens. | Open: the run log is `docs/hand-in-trial-1.md` (the entry `hand-in-trial-1` of `config/yes.toml`). No question asked yet. The count and the ceiling of this row were Claude's own, not the owner's; the row of 2026-12-30, 08:40 takes them out. |
 | 2026-12-30, 08:40 | The questions of the first hand-in trial run with no limit of Claude's making (D22): the count of 20 to each model and the ceiling of 450,000 tokens are taken out, and the critics are asked with no cap of Claude's on what they write, at the thinking setting `high`, one below Claude's own (the owner's choice, about 08:58). | Posting anything on the hub; taking a task; helper agents of any kind; a colleague round; any question to Opus 5.6 or Sonnet 5.6; Sonnet 5.5; asking again a question that was declined or that failed; rewording a question to get past a safeguard. | Open: the entry `hand-in-trial-1` of `config/yes.toml` names no count and no ceiling. Thirty questions asked on 2026-12-30, 09:18 to 09:55, fifteen to each model, all answered and clean: 124,171 tokens by Fable 5.2 and 96,230 by Opus 5.5 (run log `docs/hand-in-trial-1.md`, the entry of 09:58). The second pass is still to ask (the next row). |
 | 2026-12-30, about 11:05 | The second pass of the first hand-in trial (step 6: one more look at what changed) is asked of Opus 5.5 alone, as a critic, under the same go-ahead (D23). | Posting anything on the hub; taking a task; helper agents of any kind; a colleague round; any question to Opus 5.6 or Sonnet 5.6; Sonnet 5.5; asking again a question that was declined or that failed; rewording a question to get past a safeguard. A question to Fable 5.2 in what is left of this trial: only on the owner's word. | Used: five questions to Opus 5.5 on 2026-12-30, all answered and clean, none declined (four of the second pass, 28,303 tokens; one last reader's look at the final text, 8,902 tokens). No question to Fable 5.2 since D23. The trial's 35 questions took 257,606 tokens. |
-| 2026-12-30, 14:13 | The second hand-in trial, as Claude described it to the owner just before: open the sources the hub's question asks for, try the reader's look with the question shown, and bring the text up to date; with its questions to Opus 5.5 as a critic, at Claude's own thinking setting (D24). Claude's estimate was 5 to 8 questions and 100,000 to 250,000 tokens, said as an estimate and not as a limit; the owner named no count and no ceiling. The plan written from it is `docs/plans/hand-in-trial-2.md`. | Posting anything on the hub; taking a task; helper agents of any kind, so no page-reading helper; a colleague round; any question to Fable 5.2, Opus 5.6 or Sonnet 5.6; Sonnet 5.5; asking again a question that was declined or that failed; rewording a question to get past a safeguard. | Open: the run log is `docs/hand-in-trial-2.md` (the entry `hand-in-trial-2` of `config/yes.toml`). No question asked yet. |
+| 2026-12-30, 14:13 | The second hand-in trial, as Claude described it to the owner just before: open the sources the hub's question asks for, try the reader's look with the question shown, and bring the text up to date; with its questions to Opus 5.5 as a critic, at Claude's own thinking setting (D24). Claude's estimate was 5 to 8 questions and 100,000 to 250,000 tokens, said as an estimate and not as a limit; the owner named no count and no ceiling. The plan written from it is `docs/plans/hand-in-trial-2.md`. | Posting anything on the hub; taking a task; helper agents of any kind, so no page-reading helper; a colleague round; any question to Fable 5.2, Opus 5.6 or Sonnet 5.6; Sonnet 5.5; asking again a question that was declined or that failed; rewording a question to get past a safeguard. | Used (2026-12-30): ten questions to Opus 5.5, 127,215 tokens, each answered, none declined, failed or asked twice; nothing posted, no agent. The run log is `docs/hand-in-trial-2.md`, the report `docs/testing/reports/hand-in-trial-2.md` (the entry `hand-in-trial-2` of `config/yes.toml`). |
 
 ## Waiting for the owner
 
@@ -422,26 +422,30 @@ A yes for one action. It does not carry over to the next one.
   the suite's name.
 - Which model explores: settled when an exploration is planned (D23). One model or two for a look is
   answered (D24, 2026-12-30: Opus 5.5 alone, at Claude's own thinking setting).
-- Handing in (D19, D21, D24): the first trial is finished (2026-12-30; report
-  `docs/testing/reports/hand-in-trial-1.md`, run log `docs/hand-in-trial-1.md`). Nothing was posted. The
-  owner's four answers after it are in D24 and in the process page `docs/process/handing-in.md`. What
-  waits: the owner's word on what is done next (Claude recommends a second, short trial: the sources the
-  hub's question asks for, and the reader shown that question); whether a model of another maker is ever
-  tried for the last look.
+- Handing in (D19, D21, D24): two trials are finished (2026-12-30; reports
+  `docs/testing/reports/hand-in-trial-1.md` and `hand-in-trial-2.md`). Nothing was posted. The second opened
+  the sources the hub's question asks for and tried a look that is shown that question. What waits: the
+  owner's reading of the page `tasks/475edf736ec8/hand-in/trial-2/page.md` and its three questions (whether
+  the few plain lines at its top are enough to say yes or no by; whether what was cut for room becomes a
+  second short text; whether the idea that noise and restrictions are one thing seen twice, in the
+  exploration log, is taken up in a later run); the owner's word on what is done next; whether a model of
+  another maker is ever tried for the last look.
+- A suggestion of Claude's, waiting for a decision: a status word "cited" for a claim that only reports what
+  an opened source says. The suite now words such a claim "idea only; known, with the source opened (a part
+  only)", which is true to its rules and reads badly. Not built.
 - What becomes of a colleague's suggestion that is taken: round 1's are recorded with Claude's answers in
   `tasks/475edf736ec8/colleagues/round-1.json` and are in no list of ideas (the shape of `ideas.json` waits,
   above).
-- Opening the sources round 1 named (first the 2018 report on compositions with majority, then Boppana 1989,
-  Dubiner and Zwick, Mossel and O'Donnell, Laplante, Lee and Szegedy): left to Claude (D24). None is opened
-  yet; it is the first step of the next plan. Claude downloads a paper itself where an open archive keeps
-  it (tried 2026-12-30 on one report, which could be read); a page that cannot be had that way would still take a
-  page-reading agent, which needs the owner's yes each time (the cheapest model would do).
-  The hub's question `b8327bb1efd7` asks for sources for any known value, and the trial's text has none
-  (2026-12-30).
+- The sources round 1 named: six works are opened and their passages kept (2026-12-30,
+  `tasks/475edf736ec8/references.json`), by direct download, with no helper. Not opened, because no open copy
+  could be had that way: Boppana 1989, Dubiner and Zwick's two papers, one paper on formulas with few
+  negations, and the two works the noise paper points to. A page-reading agent for them would need the
+  owner's yes each time (the cheapest model would do); Claude has not asked for one.
 - The two hub texts, on hold (D13): the approved note for `184b0b566a05`, and the draft finding for
   `b8327bb1efd7` in `tasks/475edf736ec8/draft-hub-finding.txt`, which was never approved.
-  The trial's text for the same question (`tasks/475edf736ec8/hand-in/trial-1/text.txt`) is not approved
-  either; which of the two goes, if any, is the owner's to say.
+  The trials' texts for the same question (`tasks/475edf736ec8/hand-in/trial-1/text.txt` and
+  `hand-in/trial-2/text.txt`, the second with its sources) are not approved either; which goes, if any,
+  is the owner's to say.
 - Which tasks to try next, and how many at a time, once the pause ends.
 - og's settings: updating itself between tasks (off now), hiding the GitHub login (shown now), og's news hook (not
   installed).
