@@ -600,3 +600,48 @@ moved; that needs the owner's yes.
   pressed.
 - The pictures in use have not been looked at by the owner. Claude looked at five of them at reduced size.
 - No point is drawn yet, so nothing says the answers above would mend what was found.
+
+## A second look at the opening (2026-12-31): the fifth version, one fresh critic
+
+The same look as the one above, on the fifth version, so that the two can be set side by side. Like the first
+it is not a round of the gate at the top of this page.
+
+### The setup (written at 12:36, committed before the critic started; not changed after)
+
+**Where it comes from.** The fifth version was drawn from the first look's points and no reader had seen it.
+Claude asked whether one fresh critic should look at it; the owner said yes (2026-12-31, 12:31; the go-aheads
+table in `docs/DECISIONS.md`).
+
+**The piece.** The fifth version as committed (`87aad7c`): the same 15 pages of one opening, as 36 pictures of
+which 14 show a page in use, and Today looked at once for the way in.
+
+**Kept from the first look.** The three judgments on every part, the six things to get done, the three scores
+and what a 10 and a 5 mean, the three ways of using a part without pressing it, one critic, the model (Opus
+5.5, a review of a design wants a strong model by the owner's standing rule), and that the critic reads only
+its brief, the pictures and the list of links. It is told nothing of the first look or of an earlier version.
+
+**What differs in the brief, and why.** Four things, each because the pages changed. The brief:
+`interface-sketches/opening-look-2-brief.md`.
+
+| In the first brief | In this one | Why |
+|---|---|---|
+| The key is reached by "Key to the marks" | By "Key" | The label in the top bar changed |
+| In use: every fold open, the first choice taken, one note kept, one begun | The same, and the first "+ try" pressed | Exploration has that control now, and its picture in use shows it pressed |
+| Ideas, Statements and Evidence each as one picture; the earlier text in two parts | Each in two parts; the earlier text in three | The pages' heights changed, and a tall page is cut into parts |
+| The report is `opening-look-ux.md` | `opening-look-2-ux.md` | The first report is kept |
+
+**What it is set beside.** The first look: understanding 5, use 6, worth 7 of 10 over 204 parts; two of the six
+things stalled (choosing a technique with a domain; finding why the first idea ranks first).
+
+**What counts as better (Claude's choice, set before the look).** Understanding at 6 or more, neither other
+score lower than before, and both stalled things done. Anything less is written down as "not shown to be
+better". Two readers can differ by a point for no reason, so the two stalled things and the counts of parts
+(not understood; cannot tell what it would do) weigh more than a score.
+
+**Cost, estimated before starting.** About 220,000 to 280,000 tokens: the first look measured 222,776, and this
+one has five more pictures. An estimate, and no limit of the owner's (D22).
+
+**What it cannot judge.** As in the first look. And one thing more: the two looks have two different readers,
+so a difference between them mixes the change in the pages with the change of reader.
+
+**After it.** Claude answers each point. What is drawn or built next is the owner's to say.
