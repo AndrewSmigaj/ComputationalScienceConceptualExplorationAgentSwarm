@@ -8,13 +8,14 @@
       "topic": "The interface",
       "from": "The design of the interface",
       "question": "What happens next with the interface?",
-      "about": "You said yes to a fifth version of the opening's pages and left its choices to Claude. It is drawn: a name beside every number, a pairing of your own choice, a reason on every row of the ranking, the text sentence by sentence, and a way from every kept choice or note to where it is sent. No critic has seen it. Nothing is built.",
+      "about": "One fresh critic went through the fifth version of the opening's pages with the first look's tasks. Understanding 6, use 7, worth 7 of 10, where the fourth version had 5, 6 and 7, and both things that had stalled were done. Its first point: taking back a yes should be in force when pressed. Claude answered each point; none is drawn. Nothing is built.",
       "options": [
-        {"label": "One fresh critic looks at the fifth version", "effect": "One agent, as Opus 5.5, with the same tasks as the last look, so the scores can be set side by side. The last look used about 220,000 tokens; that is an estimate for this one, not a limit.", "pick": true},
+        {"label": "A sixth version from these points, then the plan to build", "effect": "Claude draws what it took from this look, shows it before and after, and then writes the plan to build the first pages. No further critic on pictures. Nothing is built until you approve that plan.", "pick": true},
+        {"label": "A sixth version, then one more fresh critic", "effect": "As above, and one agent as Opus 5.5 looks again before any plan. The two looks used about 220,000 and 270,000 tokens; that is an estimate for a third, not a limit."},
         {"label": "I look at it myself first", "effect": "Say in the note what to change. Claude draws it."},
-        {"label": "Plan the build of the first pages", "effect": "Claude writes a plan with its steps and checks. Nothing is built until you approve that plan."}
+        {"label": "Plan the build now", "effect": "Claude writes the plan from the fifth version as it is, and mends this look's points while building. Nothing is built until you approve that plan."}
       ],
-      "why": "The last look scored understanding at 5 of 10. Only a fresh reader can say whether the fifth version moved that.",
+      "why": "What this look still found is mostly what a still picture shows worst: what a press does, and where a note box opens. A built page tests that better than one more picture.",
       "more": [["D26", ""], ["D27", ""], ["D28", ""], ["The documents on it", "documents.html"]]
     },
     {

@@ -606,7 +606,7 @@ moved; that needs the owner's yes.
 The same look as the one above, on the fifth version, so that the two can be set side by side. Like the first
 it is not a round of the gate at the top of this page.
 
-### The setup (written at 12:36, committed before the critic started; not changed after)
+### The setup (committed at 12:34 as 609c16a, before the critic started; not changed after)
 
 **Where it comes from.** The fifth version was drawn from the first look's points and no reader had seen it.
 Claude asked whether one fresh critic should look at it; the owner said yes (2026-12-31, 12:31; the go-aheads
@@ -645,3 +645,127 @@ one has five more pictures. An estimate, and no limit of the owner's (D22).
 so a difference between them mixes the change in the pages with the change of reader.
 
 **After it.** Claude answers each point. What is drawn or built next is the owner's to say.
+
+### Claude's own look while the critic worked (from 12:35, written before its report was read)
+
+Five pages as reduced pictures, chosen because Claude had not looked at them since their last change: a run
+part-way, Feedback, the second half of the key, the middle of the earlier text, and the ranking in use.
+
+1. **The ranking is still the densest page.** Each idea has three paragraphs (Claude's reading of it, why it
+   stands there, what is gained if it holds) and a fourth cell on the next check. Five ideas fill a screen.
+   The reason is there now, which the first look asked for; the page did not get lighter.
+2. **Feedback says ten times the same thing.** Every point on a statement ends "The point was right. The
+   statement was reworded on 29 Dec." What changed is one press away on each row, so the column that should
+   tell the rows apart does not. The point itself is in the mathematics' own words, with no plain line.
+3. **The earlier text numbers one sentence twice.** A sentence that is split over two rows shows its number on
+   both ("sentence 4 goes on here"), and two rows carry two numbers ("9, 10"). It is explained on the row, and
+   it still makes the eye stop.
+4. **The key is long.** 27 words in one table, then the examples of trouble on the same page. A word is found
+   by reading down; nothing on a page leads to its own word in the key.
+5. **A run part-way reads well.** The step in hand is named, what the owner can do is three buttons with what
+   each does, and the ideas so far carry their names.
+
+None of this was measured; it is one reading at reduced size.
+
+### The result (12:35 to 12:47)
+
+One critic, as claude-opus-5-5, by its own first line. 266,545 tokens and about 13 minutes; Claude's estimate
+was 220,000 to 280,000. Its report: [opening-look-2-ux.md](interface-sketches/opening-look-2-ux.md).
+
+**By what was set before the look, the fifth version is better:** understanding is at 6, no score is lower,
+and both things that stalled were done.
+
+| | Understanding | Use | Worth | Things done, of six |
+|---|---|---|---|---|
+| First look, fourth version | 5 | 6 | 7 | 4 |
+| Second look, fifth version | 6 | 7 | 7 | 6 |
+
+| Parts | First look (204) | Second look (222) |
+|---|---|---|
+| understood at once | 125 (61%) | 157 (71%) |
+| understood with effort | 71 | 58 |
+| not understood | 8 | 7 |
+| cannot tell what it would do | 21 | 15 |
+| works but surprised me | 11 | 9 |
+| in the way | 10 | 3 |
+| something is missing here | 9 | 6 |
+
+Choosing a technique with a domain was done by pressing "+ try". Finding why the first idea ranks first was
+done "the long way": four pages, and two names for the same idea. The seven parts not understood are all the
+mathematics as recorded (the hub's questions, a statement, its proof, one idea's record).
+
+**What became of the first look's ten changes.** Four did not come back (how a kept choice is sent, a pairing
+of the owner's own, the reason for a place in the ranking, the text by sentence). Two came back smaller (words
+the key does not explain: about 10 where there were about 15; one word for Evidence and for the texts). Four
+came back: names (each thing now has two names where it had none), the trust word that does not tell
+statements apart, repetition, and note boxes in use.
+
+**Against Claude's own look.** The critic made two of Claude's five points (Feedback's ten equal outcomes, the
+sentence numbers) and part of a third (the ranking's tags on every row). It did not find the key too long. On
+the run page, which Claude read as fine, it found a note box that runs past the edge and a mark that
+contradicts the key.
+
+### The points of the second look, and the answer to each
+
+Nothing below is drawn. Taken means Claude agrees and would draw it in a sixth version.
+
+The critic's ten changes, in its order:
+
+| | The point | Answer |
+|---|---|---|
+| 1 | Taking back the yes is only kept in the browser until it is sent; the heading still says the yes stands; nothing leads back to keeping it | **Taken, and first.** Taking a yes back, or holding it, is a safeguard: it is in force on the press, the heading says so, and "Keep my yes" undoes it. Only a request for new work waits to be sent. |
+| 2 | Every idea and statement has two names, sometimes on one screen | **Taken.** The short name everywhere; the record's long title on the thing's own page only. The second name was Claude's doing in the fifth version. |
+| 3 | "Partly checked" covers 12 of 17 statements; the Summary counts "by hand" in sentences beside a bar that counts it in statements | **Taken in part.** One unit on the Summary. Beside the trust word, what holds the statement (Lean for a part, a script on instances, by hand), which the record has. No new trust word, and not "steps 5 to 6 of 7": the records say it step by step for one statement only. |
+| 4 | The same material repeats: the ideas listed six times, the requests card three times, the reading tags on every row, long accounts behind the folds | **Taken.** One list of ideas a page; a tag once in a table's heading; the requests card on the Summary and a link elsewhere; the Summary's first three as a name and one reason. The three views of the ideas stay (the owner asked for them). |
+| 5 | In use, note boxes run past the page edge or cover the heading or the text being noted; the step in hand is dashed where the key says violet | **Taken.** Faults of the sketch. Claude had looked at two pages in use and not at these. |
+| 6 | Ids of the suite on the owner's pages (run ids, file names, labels of answers); words the key lacks (technique codes, part letters, objection, in part, the states of a request) | **Taken.** The fifth version left file names inside a recorded account because the account is the record; that was the wrong call for the owner's page. The account is shown with names, the record word for word stays in its file. |
+| 7 | A drawn button with a consequence does not show what comes after the press (stop an idea, stop the opening, change the domains, move a row, close the opening) | **Taken.** Each shows its next step: a reason asked, and whether the press is in force at once or waits to be sent. |
+| 8 | Exploration: no cost on a choice; the chosen pairings are far from the question; "+ try" 64 times; a press changes the choice without saying so | **Taken in part.** The chosen pairings beside the question, a line when the choice changes, the label faint until pointed at. Cost as a count of steps; a time only where the log holds one. |
+| 9 | A finding starts with a number; three of the hub's questions are shown with no plain line | **Taken.** One plain sentence first; a line of Claude's reading above each of the hub's questions. |
+| 10 | Feedback: nothing of the owner's under "Yours"; "Add your own feedback" opens a note; a link lands on a closed fold; the map has no key to its colours | **Taken.** |
+
+What the critic found missing altogether, where the table above does not already answer it:
+
+| The point | Answer |
+|---|---|
+| A line on every page saying what it asks of the owner | **Taken in part.** On a page that asks something. A page that asks nothing says nothing. |
+| A history of the owner's answers and moves, with a way to take one back after it is sent | **Taken.** The requests card is that history; each row gets a way to take it back. |
+| The steps still to come in a run | **Not taken.** A run has no list of steps ahead: it ends when the techniques stop giving anything new. The page says what was asked for and how much of it is done. |
+| Plain meanings for the words of the mathematics that recur | **Taken.** In the key, as words of this opening, marked as Claude's reading. |
+| A way to open a check's file and its last output | **Taken for the built page.** In the sketch, a link marked as having no page. |
+| What happens by itself when the hub is back | **Taken.** One line in the Summary's "Next". |
+| Search across the whole opening | **Not taken now.** Each list has its own search; one for the whole opening belongs to the build. |
+
+Points on single parts, where the tables above do not already answer them:
+
+| Page | The point | Answer |
+|---|---|---|
+| Every page | The crumb wraps to two lines when something is not sent; the chip for the hub does not look like a link; the key should open beside the page | **Taken.** The chip already leads to the text that waits. The key beside the page: for the built page. |
+| Every page | The tab says "Texts" for one text; links call Evidence "checks" | **Taken.** |
+| First day | What the lead declined; why a held idea touches the question; no card for the texts | **Taken.** |
+| Summary | "Now" stands on something that waits; who acts is left to infer; an example request disagrees with the list beside it | **Taken.** "Waiting"; the marks for you, Claude and the hub; the example mended. |
+| Exploration | "14 pictures" beside 14 ideas; decision titles cut short; a column with nothing to choose | **Taken.** The count goes; whole titles. The column of earlier work stays, with a plainer heading. |
+| A run | The page is titled as Exploration | **Taken.** |
+| Ideas, ranked | What "How far" filters by; a moved row is never shown | **Taken.** |
+| Ideas, the map | The lines of one idea cross others | **As before.** Lighting one idea's lines on pointing: for the built page. |
+| Ideas, the attempts | Cards look as if they could be dragged | **Taken.** It says they do not move. |
+| One idea | A second crumb; "Limits" as a second summary of trust; "the owner's yes" for "your yes"; the step of the run does not open | **Taken.** |
+| Statements | "Looked at in part"; "(a part only)" | **Taken.** Said in full. |
+| One statement | Lead with the one line; mark at a proof step what holds it | **Taken in part.** The one line first. A mark at the step needs a field in the records, as answered before. |
+| Evidence | The heading "Holds up"; "to a pointer"; long accounts of what a check settles | **Taken.** |
+| Feedback | A column that is 0 in every row; "20 more" leads nowhere | **Taken.** |
+| The texts | No way to jump to the question; a sentence number does not jump to its row; rows numbered 4, 5, 4, 6 | **Taken.** Rows in reading order. |
+| After posting | The bar still says the hub is switched off; "points" for the hub's score | **Taken.** A fault in the example; another word. |
+
+What the critic said it could not judge: what the drawn buttons and lists do when pressed, what pointing at a
+thing shows, whether a number without a page would open, whether the key opens as a panel, the keyboard,
+narrow screens, and whether the mathematics is right.
+
+### Not tested in the second look
+
+- One critic, one reading, and a different reader from the first look: one point of difference in a score is
+  within what two readers differ by. The counts of parts and the two things that stalled are the firmer part.
+- It saw pictures, and one state in use that the sketch filled in.
+- The owner has not looked at the fifth version.
+- Nothing of this look is drawn, so nothing says the answers above would mend what it found.
+- The pages outside the opening are in their fourth version and were not part of either look.

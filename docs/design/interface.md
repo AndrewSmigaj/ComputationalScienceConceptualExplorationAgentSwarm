@@ -23,7 +23,18 @@ version**, and a further round needs the owner's yes.
 The owner said yes to a fifth version and left its choices to Claude: whatever gives the best experience for
 the person using it (go-ahead of 2026-12-31, 11:38). The critic's points were the starting list; Claude took,
 changed or left each by its own judgment and added its own. **Every row below is changed (waiting for a
-decision).** No critic has seen this version. Nothing is built.
+decision).** Nothing is built.
+
+**One fresh critic has looked at it since (2026-12-31, 12:35 to 12:47), with the first look's tasks.**
+
+| | Understanding | Use | Worth | Things done, of six |
+|---|---|---|---|---|
+| Fourth version | 5 | 6 | 7 | 4 |
+| Fifth version | 6 | 7 | 7 | 6 |
+
+Its first point: taking back a yes is only kept until it is sent, where it should be in force on the press.
+Its points and Claude's answer to each are in `docs/testing/critics/interface-sketches.md`, "A second look at
+the opening". None of them is drawn.
 
 What the critic stalled on, before and after:
 
