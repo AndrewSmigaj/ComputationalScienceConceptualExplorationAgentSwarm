@@ -393,6 +393,29 @@ This log was started on 2026-12-29. D1 to D8 were made on 2026-12-28 and were ke
 - **Why it was written down.** It answers the four questions the trial left, and it changes two earlier
   answers.
 
+### D25 — What the owner cannot judge is not put to them as a question; Claude decides and says why (2026-12-30)
+
+The owner read the three questions at the end of the second trial's page and said they did not know, and that
+Claude keeps asking things Claude would know better. They asked what the first question meant. (Their message
+of 2026-12-30, about 22:05. The same was said on 2026-12-29 at 23:08 and on 2026-12-30 at 14:01; see D21 and
+D24.)
+
+Claude's reading of it, which carries no authority of the owner's:
+
+- A question goes to the owner only when it needs their word by their own rules: posting, agents, questions
+  to other models, what is done next, and the design of what they look at. It is one plain question with
+  Claude's recommendation, and it uses no name that Claude coined.
+- A page for the owner ends with what Claude decided and why, not with a list of questions.
+- The three questions of `tasks/475edf736ec8/hand-in/trial-2/page.md`, as Claude now answers them itself:
+  1. The few plain lines at the top of the page stay. The owner says so if a page ever leaves them unable to
+     say "post it" or "do not post it".
+  2. No second short text now. What was cut for room is kept in the claims and in `trace.md`; a text is
+     written from it only if posting is taken up again.
+  3. The idea from the repair (noise of rate d is a random restriction with p = 2d whose free variables are
+     filled in twice) is worth checking. Claude's recommendation is to check it first alone, by hand and by
+     script, with no other model, and to ask for a look by another model only if it holds. When that is
+     done is the owner's to say, with what is done next.
+
 ## One-time go-aheads
 
 A yes for one action. It does not carry over to the next one.
@@ -422,14 +445,12 @@ A yes for one action. It does not carry over to the next one.
   the suite's name.
 - Which model explores: settled when an exploration is planned (D23). One model or two for a look is
   answered (D24, 2026-12-30: Opus 5.5 alone, at Claude's own thinking setting).
-- Handing in (D19, D21, D24): two trials are finished (2026-12-30; reports
+- Handing in (D19, D21, D24, D25): two trials are finished (2026-12-30; reports
   `docs/testing/reports/hand-in-trial-1.md` and `hand-in-trial-2.md`). Nothing was posted. The second opened
-  the sources the hub's question asks for and tried a look that is shown that question. What waits: the
-  owner's reading of the page `tasks/475edf736ec8/hand-in/trial-2/page.md` and its three questions (whether
-  the few plain lines at its top are enough to say yes or no by; whether what was cut for room becomes a
-  second short text; whether the idea that noise and restrictions are one thing seen twice, in the
-  exploration log, is taken up in a later run); the owner's word on what is done next; whether a model of
-  another maker is ever tried for the last look.
+  the sources the hub's question asks for and tried a look that is shown that question. The three questions
+  of its page are no longer put to the owner; Claude's own answers are in D25. What waits: the owner's word
+  on what is done next (Claude's recommendation: check the idea of D25 alone, then draft the plan for the
+  screens with sketches); whether a model of another maker is ever tried for the last look.
 - A suggestion of Claude's, waiting for a decision: a status word "cited" for a claim that only reports what
   an opened source says. The suite now words such a claim "idea only; known, with the source opened (a part
   only)", which is true to its rules and reads badly. Not built.
