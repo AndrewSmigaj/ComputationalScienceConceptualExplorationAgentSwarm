@@ -97,6 +97,82 @@ the rubric and the checklist above. It is told to read nothing else.
   written), not one that restyling can mend.
 - *The preview.* `docs/design/interface/sketches/index.html`, opened in a browser.
 
-## Round 0
+## Round 0 (2026-12-31, 07:57 to 08:07): the sketches as first drawn
 
-Not run yet.
+Four critics, each a fresh agent, each running as `claude-opus-5-5` (it wrote its own name on the first line
+of its report, and the run's record says the same). Each read the 21 pictures and the list of links once, in
+four steps, and nothing else. Their reports are in `docs/testing/critics/interface-sketches/`.
+
+Cost: 380,951 + 373,061 + 374,671 + 370,466 = **1,499,149 tokens**. About a third is the pictures read once,
+most of the rest the same pictures read again at each later step, and about 117,000 are what the critics
+wrote. The first critic was measured before the other three were started together.
+
+| Critic | A first look | B finding your way | C the tasks | D visual craft | E drawings | F trust | Mean |
+|---|---|---|---|---|---|---|---|
+| `hands` | 7 | 6 | 6 | 7 | 5 | 6 | 6.2 |
+| `eye` | 6 | 6 | 7 | 6 | 5 | 7 | 6.2 |
+| `map` | 7 | 5 | 6 | 7 | 5 | 6 | 6.0 |
+| `partner` | 7 | 6 | 6 | 7 | 4 | 7 | 6.2 |
+| **Mean** | 6.75 | 5.75 | 6.25 | 6.75 | 4.75 | 6.5 | **6.1** |
+
+**The threshold is not met** (a mean of 8, nothing under 7, every task carried through). Tasks 1, 5 and 6
+were carried through by all four. Task 2 stalls for `partner` (only Claude's one suggestion can be chosen),
+task 3 for `hands` (no rule says why one idea outranks another), task 4 for `eye` and `partner` (our place
+among the hub's lines is a badge; lines are named by an id), task 7 for `map` (a sentence does not lead to
+its statement), task 8 for `hands` (what waits is counted three ways; a decision's row often names a topic).
+
+The four agree with each other, and with Claude's own look written before reading them
+(`docs/design/interface.md`), on the main things. The spread between critics is small (6.0 to 6.2), so the
+scores are a fair baseline.
+
+### The points, and the answer to each
+
+Kind: **fault** (something is wrong or contradicts itself: mend it), **polish**, or **structural** (the design
+itself changes; drawn in the next version as a proposal, and the owner's to accept). Every point below is
+taken unless the answer says otherwise.
+
+| # | The point | Who | Kind | Answer |
+|---|---|---|---|---|
+| 1 | Steering goes one way: a button leaves a request "for the conversation" and no page shows what was asked, whether Claude picked it up, or the answer | partner, hands, map; Claude's own look | structural | Taken. One list of the owner's requests to Claude with three states (sent, picked up, answered), on Today and on the page the request was made from |
+| 2 | What waits for the owner is told many ways and counted three ways (1, 4, 12); the purple card marks both "act now" and controls that are always there | map, hands, eye, partner | fault | Taken. One queue, one count, the same on Today, in the top pill and on Decisions; each item urgent or not. The purple card is kept for what waits; standing controls get a plain card |
+| 3 | Only finished, clean states are drawn: no run part-way, no open objection, no check out of date or failing, no text before the yes, no reply from the hub, no second round, no opening on its first day | partner; Claude's own look | structural | Taken. Version 2 draws these states, tagged EXAMPLE where the records hold no such state |
+| 4 | Trust is told in several vocabularies (the marks on statements, the six words of a text, the kinds of evidence, free text on Techniques), and an idea with no statement is marked "partly checked" | hands | structural, and a fault in it | Taken. An idea with no statement says "no statement yet" and nothing more. One table shows how a statement's evidence gives its mark and which of the six words a sentence resting on it may use; Techniques uses the same marks |
+| 5 | Names collide: "opening" (ours, and any unheld question), "question" (three things), idea and attempt (one thing), look, attack, feedback and critic (one act), the Checks tab against the side bar's Checking, "library", "level", "points", frames against lenses, fresh against up to date | map, hands, partner | structural | Taken, with one exception. "Attempt" is the owner's word, so it is kept, for the work done on an idea; the 14 things are called ideas everywhere. The rest as the critics propose: "opening" only for ours, "look" for the act, "up to date", "lens" on every page with the manual's "frame" named once |
+| 6 | Nine tabs is too many; three show the same 14 ideas; feedback is in six places and the text's own looks are not on the Feedback tab; two side-bar groups hold one entry each | map, hands; Claude's own look | structural | Taken. Seven tabs: Summary, Lenses, Ideas (ranked, where they came from, how far each got), Statements, Evidence, Feedback (every look, the text's included), Texts. Side bar regrouped as `map` lays out |
+| 7 | Six pages lead nowhere, and the links the work needs are missing: a sentence to its statement, a decision to its content, a line of attack to its questions, a technique to the ideas that used it, a yes named on the questions page to its row in Decisions | hands, map, eye, partner | fault | Taken. The links are added; a page for one decision is sketched. Not taken in one part: the page of a decision does not show the owner's message, because their words are not kept in the repository; it shows the decision as recorded and what it touches |
+| 8 | The map of ideas: the curves cross into a knot and say only what the lens column says; where an idea came from (which idea, by which operator) is in the run's log and not drawn | all four | structural | Taken. Redrawn as a line of descent: the target, then ideas, an arrow from the idea a step started from, the operator on the arrow, each idea filled by how far it got and tagged with its lens. Not taken: deleting the drawing (`partner`'s first choice); the owner asked for it |
+| 9 | The grid of operators against lenses is very tall for 14 marks, half its rows empty, and it cannot show which pairing paid off | eye, partner, hands, map | structural | Taken. Untried operators fold to one line for each level; each idea's mark is filled by how far it got and carries its title; a small table of lens pairs (which have met, and what came of it) sits beside the suggestion that rests on it. Not taken: replacing the grid by the plain list of operators (`eye`); the crossing of operator and lens is the owner's method |
+| 10 | The hub's map is a table of counts: lines named by an id or a cut-off ask, our place a badge, bars that do not add up to their parent, no way from a line to its questions | all four | structural | Taken in part. Our openings are drawn as marks on the tree, the remainder ("other directions") gets its row so the bars add up, a line opens the board filtered to it. What a line is about in plain words cannot come from the saved board; it needs a line written by Claude for each (marked as Claude's reading), or the hub's threads read. Proposed as Claude's reading for the twelve largest |
+| 11 | Colour has no single meaning: amber is "partly checked" and also waiting, hub off, paused and EXAMPLE; green is checked, pass, can be taken, taken, answered; the dark-to-pale ramp is kind of task, whether we can take it, and which model; lens orange and green sit beside trust amber and green; a mark's pill and its bar segment differ | eye, hands, map, partner | fault | Taken. Trust colours for trust only; waiting and blocked shown with a dashed outline and no colour; lens colours moved away from the trust colours and checked with the palette validator; one neutral ramp for plain counts, said in each legend; pill and bar segment made the same |
+| 12 | On an opening's pages a tall repeated header comes before the page's subject; on the pages of one idea and one statement the subject's title is smaller than the opening's; on Today the biggest number is the token total | eye | polish | Taken. A compact bar for the opening; the subject as the page's title; the token total leaves Today for the questions page |
+| 13 | Columns whose value never changes (3,000 points, "fresh", "pass", "Stood", "answered") fill the tables, while what must be judged is cut off mid-word | eye, hands, map, partner | fault | Taken. A column that is the same in every row becomes one line above the table, and only exceptions are marked; nothing the owner judges by is cut: it wraps or opens in place |
+| 14 | No rule says why one idea outranks another, and the list mixes work to do with what is finished or filed | hands, partner | structural | Taken. The list is split in three (to work on, in a text, filed or closed), and each idea to work on shows the same few lines: what is gained if it holds, the cost with a unit, and Claude's reason. "What is gained" is not in the records today; it is new content, written by Claude and marked so |
+| 15 | A person who is not a specialist cannot judge an idea from its title and statement | partner; Claude's own look | structural | Taken. One line in plain words for each idea (what it says, what the lens added), written by Claude and marked as Claude's. The loop's ceiling named in the setup: restyling cannot do this, the lines have to be written |
+| 16 | Numbers that do not reconcile: 26, 35 and 63 looks; 25,627 against its three parts; 1,656 against 2 that can be taken; "other 383" | hands, eye, map, partner | fault | Taken. Each count says what it counts (looks by critics, looks in all, points by colleagues; tasks against questions), and the tree gets its remainder row |
+| 17 | The Summary says nothing is needed from the owner while the Lenses tab asks them to choose; the S17 look is both an example request and a waiting item; "all three openings have been through it" is wrong for the first | hands, map, partner | fault | Taken. The Summary's Next shows any choice that waits; the example request is of another thing; the sentence is corrected |
+| 18 | "Hub switched off" against "taking part is paused by your decision": which one holds the approved post | hands, map | fault | Taken. The post waits for the hub only, by the go-ahead of 30 Dec; the pause holds everything else. Said on Today, the board and the text's page |
+| 19 | Unexplained words and numbers: tier 2, points, level 3, "line", the R- and S- marks, "Own", cost with no unit, "failed", "Did it stand?", the names of the looks, the process's step names, a yes named by an internal id | all four | fault | Taken. A short key on the pages that use them; the hub's own terms explained once on the board; a yes shown by its date and what it allowed |
+| 20 | Words from outside not marked: the hub's direction and line names, the asks in the shortlist, a model's point in the feedback tables (its own words or Claude's summary?), a hub note listed as support with no trust of its own | hands, eye, partner, map | fault | Taken. One mark for the hub's words wherever they appear; a model's point is shown as its words; a hub note is listed as "says the same, by another account, not checked by us" and does not count as support |
+| 21 | Controls whose effect is not said: Stop it, Take my yes back, Choose another step, Start run 2, Add a lens, Not now, Change its rank; "Note to Claude" promises two different things | all four | fault | Taken. Every control gets its one line of effect; a note is always answered in the one list of requests (point 1) |
+| 22 | Things that are visibly wrong: raw `**` marks on the text's page, lens labels doubled ("Biology biology"), a link and a heading that wrap badly, dates written four ways, a switch on Decisions that contradicts what is shown, empty columns on the board of attempts, a blank block on the Summary | eye, hands, map | fault | Taken |
+| 23 | The text's page: sentences are not numbered in the text itself; it never says plainly, above the text, that the headline result is argued by hand and not checked by a machine; no state before the yes and no comparison with the earlier trial | hands, eye, partner | fault and structural | Taken. A plain summary above the text of what in it is proved, computed, argued and cited; numbers beside the sentences; the state before a yes drawn with what changed since the earlier text (point 3) |
+| 24 | Decisions: many rows name a topic and not the decision; nothing opens | hands, eye, partner | fault | Taken. The row shows the decision's first sentence under its title and opens its page (point 7). The titles in the decision log itself are Claude's and will be reworded there where they name only a topic |
+| 25 | Techniques promises "where we used it" and has no such column | hands, map | fault | Taken |
+| 26 | Nobody would use: the bars that repeat four numbers printed beside them, "What the map says", the 13 steps repeated on the hub question's page | partner, eye | polish | Taken; the hub question's page keeps the next three steps and a link to the process |
+| 27 | Missing: a view across openings, a list of texts across openings, a time line | eye, map | structural | Not taken now, and said so on the design page: three openings fit on Today. It returns when there are more |
+
+What the critics said to keep, and is kept: the box round the hub's words; the cards for what is the owner's;
+the line under a button saying what it does; the rows of steps on the Summary and on an idea's page; "Ready
+when" and the sentence-by-sentence table on the text's page; what holds a statement, part by part; numbered
+proof steps; the marks for you, Claude and another model; Today's order; the request card with model,
+reason and cost; one frame on all pages.
+
+### What this round says about the loop
+
+- The lowest criterion is the drawings (4.75): three of the four drawings do not carry what steering needs.
+  The next version changes what each drawing shows, not how it is styled.
+- Two of the ceilings named in the setup were met: content too dense for the audience (point 15), and
+  stillness (three critics said they could not judge what pointing at a drawing shows).
+- Nothing in the round says the approach (pages filled from the records, an opening as the unit) cannot
+  reach the threshold. The faults are many and most are plain to mend.
+- A second round needs new agents and so the owner's yes.

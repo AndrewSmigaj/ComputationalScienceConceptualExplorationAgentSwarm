@@ -108,7 +108,52 @@ Claude's first read of six hub questions (labelled as read from the asks alone, 
 Written on 2026-12-31 while the critics looked, before reading their reports. The question the owner put:
 is this useful, organised software that lets the two of us work through these openings?
 
-**To be written.**
+**Short answer.** Organised: mostly yes. Useful for seeing and judging the work: yes. Useful for working
+through an opening together: only half. The half where Claude works and the owner looks is there. The
+owner's half (steering) is a handful of drawn buttons, and the sketches show the end of a run, not the
+middle of one.
+
+What it does that the logs cannot:
+
+- One look tells where an opening stands and what is next, without reading a log.
+- The owner's method is on the page. The grid of operators against lenses shows at a glance which ideas
+  came from where, that half of the manual's operators have not been tried on this opening, and which two
+  lenses have not met. That is what choosing the next step needs.
+- Nothing looks more certain than it is. Every idea and statement carries one of six words, worked out and
+  not typed.
+- The text page puts the exact words, how each sentence is known, what the looks found and the owner's yes
+  in one place, which is what reading a text before it goes needs.
+- Feedback is kept point by point with what became of each.
+
+Where it falls short:
+
+1. **It is a reading room more than a workbench.** Most pages show what was done. The moments where the
+   owner steers (pick a problem, give a lens, push or stop an idea) are drawn, but how a pick reaches Claude
+   and how the answer comes back to the page is not designed. If that stays undesigned, the steering goes
+   on in the conversation and the interface is a report.
+2. **A run in progress is not drawn.** The lenses page is the record of a finished run with one card for
+   "the next step". Going through the lenses is a loop (a step is proposed, the owner changes it or not, it
+   runs, an idea appears, it is ranked), and that loop is the work the owner cares most about. Nor is an
+   opening on its first day drawn, when most tabs would be empty.
+3. **The owner cannot follow the mathematics from these pages.** Titles such as "The lead's fixed-window
+   yardstick on this family" say little to anyone who did not write them, and a statement's page is a wall
+   of formulas. What the owner can judge (is this idea interesting, what did the lens add, is it worth more
+   effort) needs a line in plain words on each idea: what it says, why it would matter, what the lens
+   contributed. The best material for this is in the run's step list and appears on one page only. Those
+   lines would be written by Claude and marked as Claude's.
+4. **Nine tabs is too many, and three of them show the same 14 ideas** (ranked list, map, board of
+   attempts). They answer different questions, but nobody will know which to open. They could be three
+   views of one tab, which leaves seven.
+5. **The hub side is thin.** The board is a shortlist of six that Claude wrote from the asks; the map is
+   counts from one saved file. What others tried on a question, and why they gave up, is a number and not
+   yet something to read.
+6. **The page cannot tell what Claude is doing now.** The interface and the conversation are two windows
+   with nothing joining them: no line saying "working on step 6", "waiting for you" or "idle".
+7. **No account of time and cost for one opening**, and "Lately" on Today is written by hand.
+
+What I would do in the next version, whatever the critics say: draw a run in progress and an opening on its
+first day; settle how the owner's acts reach Claude and come back; add the plain-words lines; fold the three
+views of the ideas into one tab.
 
 ## Certainty
 
