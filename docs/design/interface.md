@@ -80,8 +80,41 @@ lines (Claude's reading of each line's first ask, nothing checked); a note on a 
 or grid cell is a small quiet button; on the text's page the owner's yes is a standing choice they can take
 back.
 
-Not tested: no person has pressed the controls, and no critic has seen any of the fourth version. The
-self-test presses the working controls on eight pages in Edge; its newest checks were not broken on purpose.
+Not tested: no person has pressed the controls. The self-test presses the working controls on eight pages in
+Edge; its newest checks were not broken on purpose.
+
+### One critic's look at the opening, part by part (2026-12-31, 11:13 to 11:22)
+
+The owner said the fourth version is better and asked for one more critic on the opening's page, trying to
+understand and to use each part. The critic went through the opening's 15 pages: 204 parts, each judged for
+understanding, use and worth.
+
+| Understanding | Use | Worth |
+|---|---|---|
+| 5 of 10 | 6 of 10 | 7 of 10 |
+
+What it found, most important first:
+
+1. A number stands in for a name on every page (an idea, a statement, a decision, a check).
+2. About 20 made-up words carry the meaning, and the key explains 5 of them.
+3. One technique with one domain cannot be chosen: only Claude's pick, or an order.
+4. No row of the ranking says why it stands where it does.
+5. A choice or a note stays "not sent", and no page says how it is sent.
+
+Since a critic cannot press anything, eight pages now have a second picture **in use**: every fold open, the
+first choice taken, one note kept and one being written, filled in by the page's own script.
+
+| Page | Plain | In use |
+|---|---|---|
+| Summary | ![](interface/captures/opening.png) | ![](interface/captures/opening-in-use.png) |
+| Exploration | ![](interface/captures/exploration.png) | ![](interface/captures/exploration-in-use.png) |
+| One statement | ![](interface/captures/statement.png) | ![](interface/captures/statement-in-use.png) |
+
+The other five in use: `interface/captures/run-in-use.png`, `ideas-in-use.png`, `idea-in-use.png`,
+`feedback-in-use.png`, `text-in-use.png`.
+
+Each point and Claude's answer to it: `docs/testing/critics/interface-sketches.md`, "A look at one opening".
+None of the points is drawn yet.
 
 ## The third version: a desk for decisions and documents (D27, 2026-12-31)
 

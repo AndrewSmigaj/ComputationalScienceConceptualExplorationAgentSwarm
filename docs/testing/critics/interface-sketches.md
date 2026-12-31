@@ -424,7 +424,7 @@ back in some form, most of them smaller: 1 (requests, now point 17), 5 (names, 1
 This is not a round of the gate above: it is one critic on one part of the sketches, with a way of looking
 the owner named. Its scores are not set beside the rounds' means.
 
-### The setup (written at 11:15, before the critic started; not changed after)
+### The setup (committed at 11:13 as 61f2876, before the critic started; not changed after)
 
 **Where it comes from.** The owner looked at the fourth version, said it is better, and asked for one more
 critic: on the opening's page, looking at the user experience while trying to understand and to use each
@@ -459,3 +459,112 @@ owner's (D22).
 
 **What it cannot judge.** How a control feels, what a pointer over a drawing shows, and anything the in-use
 pictures do not show. One critic is one reading: a point it makes is a lead, not a measurement.
+
+### Claude's own look while the critic worked (between 11:13 and 11:22, written before its report was read)
+
+Five pages as reduced pictures, in use: Summary, Exploration, A run, One statement, Feedback.
+
+1. **Summary says where the work stands, not what it found.** Eight stages, the next step and the counts are
+   there; a plain line of the answer so far is not.
+2. **Summary, "Latest feedback".** Four rows that say nearly the same thing (a look, nothing found). One line
+   would carry it.
+3. **Exploration, the two grids.** An idea appears as its number alone (R-2, R-11). One has to remember which
+   idea that is, or leave the page.
+4. **Exploration, the notes.** A "Note" control in every cell and on every row, 20 on the page: the grid reads
+   as a form.
+5. **Feedback, "in full".** The fold opens nearly the same words as the short line above it; it earns little
+   where the short line is already the whole point.
+6. **The note boxes when open.** The page's note opens over the opening's title; the note at the head of
+   Feedback and the small note beside a proof step open so narrow that their own hint is cut.
+
+None of this was measured; it is one reading at reduced size.
+
+### The result (11:13 to 11:22)
+
+One critic, as claude-opus-5-5, by its own first line. 222,776 tokens and about 9 minutes; Claude's estimate
+was 250,000 to 400,000. Its report: [opening-look-ux.md](interface-sketches/opening-look-ux.md).
+
+| | Understanding | Use | Worth |
+|---|---|---|---|
+| Score, 1 to 10 | 5 | 6 | 7 |
+
+It judged 204 parts on 15 pages and the frame every page shares.
+
+| Understand | Parts | Use | Parts | Worth | Parts |
+|---|---|---|---|---|---|
+| at once | 125 | as expected | 73 | needed | 65 |
+| with effort | 71 | works but surprised me | 11 | useful | 120 |
+| not understood | 8 | cannot tell what it would do | 21 | in the way | 10 |
+| | | cannot be used | 0 | something is missing here | 9 |
+| | | nothing to use | 99 | | |
+
+Of the six things to get done, four were done (where the opening stands, how far a statement is trusted, a
+note on a sentence and a change of mind on the yes, what others said). Two stalled: choosing the next step
+of the search (only Claude's pick or an order can be chosen, never one technique with one domain), and
+finding why the first idea ranks first (no reason is given for a row).
+
+Four of Claude's own six points are in its report as well (an idea shown as its number alone, the block of
+looks that found nothing, the fold that repeats the line above it, the note boxes when open). It did not
+make Claude's first point, that the Summary does not say what the work found; and it did not count the
+notes on Exploration as clutter.
+
+### The points, and the answer to each
+
+Nothing below is drawn yet. Taken means Claude agrees and would draw it in a fifth version; what is drawn
+next is the owner's to say.
+
+The critic's ten changes, in its order:
+
+| | The point | Answer |
+|---|---|---|
+| 1 | Numbers stand in for names on every page (ideas, statements, decisions, checks, the hub's long ids), and the key explains none | **Taken.** A number shows its short name wherever it is the subject of a row, and on pointing at it elsewhere. The two grids on Exploration list ideas by name. The hub's long ids leave the running text. |
+| 2 | Words the interface made up still carry the meaning (about 20; the key explains 5) | **Taken.** What became of a point is said in plain words: the point was right, right in part or not right, and what changed. Every made-up word that stays, and every kind of number, gets its line in the key. |
+| 3 | A choice or a note stays not sent, and no page says how it is sent; on the text a yes on record reads as not answered, and nothing says whether a note holds the post | **Taken.** What is kept says where it goes and leads there. The yes on record shows as standing, and the choice that changes nothing goes. A note alone does not hold the post, and the page says so (Claude's choice). |
+| 4 | One technique with one domain cannot be chosen; an untried pairing is a dot that cannot be pressed | **Taken.** A further choice, a technique and a domain of the owner's own, and each untried pairing in the table fills it. |
+| 5 | No reason for an idea's place in the ranking; the one idea page drawn is not ranked and still shows why it ranks and a control to move it | **Taken.** One line a row, set against the row below it. An idea that is in a text shows why it is in the text and has no control to move it. |
+| 6 | No plain line on a statement or a check; nothing says what is left to make a statement checked; two pages disagree on whether a trust word is typed | **Taken in part.** Each statement gets a line of Claude's reading, marked as unchecked. A check leads with what it settles, its file name small. The disagreement is removed. Not taken now: what is left to check, since the records say what covers a part and not what remains; that needs a field in the records first. |
+| 7 | The text has no sentence numbers and a note lands on a paraphrase far below it; before a yes the question sits above the text and the points are on another page | **Taken.** Small numbers beside the text, said not to be part of it, and a note on the sentence itself. On the page before the yes: the text, then the points, then the question. |
+| 8 | Repetition: four looks that found nothing as a block, two cards that say the same, a fold that repeats before it adds, suggestions not taken left out | **Taken.** The fold shows only what is new. Suggestions not taken come first. File names inside a recorded answer stay under the fold: that text is the record, word for word. |
+| 9 | One form for each thing: stage names, the name of Evidence, counts on tabs, one way to answer, one note button a part, three views of the ideas | **Taken in part.** One list of stage names; one name for Evidence; counts on every tab or on none; the example after posting answers as every other question does. The note at the head of Feedback stays and is renamed: it is the owner's own feedback on the opening, not a note on the page. Not taken: folding the three views of the ideas into one. The ranked list, the drawing and the attempts are what the owner asked to see (D26); that is theirs to change. |
+| 10 | In use, a note box runs off the page, squeezes a column or pushes a line down | **Taken.** A note opens over the page without moving it, and inside its column. |
+
+What the critic found missing altogether, where the table above does not already answer it:
+
+| The point | Answer |
+|---|---|
+| What changed since the owner last looked, on the opening's own pages | **Taken in part.** The Summary gets the dated lines of this opening, newest first, where the four looks now stand. Not taken: since you last looked, since nothing records when the owner last looked. |
+| The owner's own requests on the Summary | **Taken.** The card the first-day page has. |
+| A sense of time on a run | **Taken in part.** The step in hand names its technique and domain. When it began is a field the replay cannot fill: the log does not record it. |
+
+Points on single parts, where the tables above do not already answer them:
+
+| Page | The point | Answer |
+|---|---|---|
+| Every page | The chip for the hub looks like a button; the foot of the side bar repeats it | **Taken.** The chip leads to what waits for the hub; one of the two goes. |
+| First day | A long id as the title; 13 steps over 8 stages; step names not in the owner's words; a tier with no explanation | **Taken.** |
+| Summary | The four tiles: are they links, and their small counts overlap | **Taken.** Each tile leads to its page; its small counts add up to its number. |
+| Summary | The hub's question: which box is ours is in small type | **Taken.** Our question first, the one it hangs under folded. |
+| Exploration | 14 of 78 pairings: drop it, since a pairing can be tried again | **Not taken.** How much is untried is what the owner is after (D28). It is reworded to say what is untried. |
+| Exploration | The triangle of domains, with its hatched half | **Taken.** A list of six rows: each domain alone, each pair. |
+| A run | 2, 2 and 3 for 6 ideas | **Taken.** It says which idea counts twice. |
+| Ideas, ranked | A sentence says a row opens, and no row opens; the unit of small, medium and large is in the footer; notes on how the page was made stand in a fold | **Taken.** |
+| Ideas, the map | Every title is cut; the lines tangle; no rings on what the text uses | **Taken in part.** Titles wrap and the rings are added. Fewer crossings: not now. The drawing was laid out again once for that, and lighting one path on pointing needs a page that moves. |
+| Ideas, the attempts | A place in the ranking reads as a count of tasks; a closed idea sits among the live ones; the reason for closing is not on the card | **Taken.** |
+| One idea | Two chips say the same; the recorded mathematics stands above the fold; an account in a narrow column | **Taken.** |
+| Statements | The order of the trust words is nowhere | **Taken.** In the key. |
+| One statement | What holds each proof step is not marked at the step; the Lean card repeats | **Taken in part.** The card is folded in. Per step: not now, since the record says it in a sentence and not step by step. |
+| Evidence | A button offered while it has nothing to do; a time in seconds; a source without the statement it holds up or its passage | **Taken in part.** The passage is not shown in the sketches: no text of a paper is kept in the repository. The built page would show it from this computer. |
+| The texts | The ten conditions are in made-up words; two of three texts have no page | **Taken** for the wording. The two texts are marked as not drawn, as the key says. |
+| The key | Eight marks met on these pages that it does not explain | **Taken.** Each gets its line, or loses its second form. |
+
+What the critic said it could not judge: the sending itself (on For you, outside its pages), any idea's page
+but the one drawn, what pointing at the map shows, whether a kept note appears under Feedback, and whether
+the mathematics is right.
+
+### Not tested in this look
+
+- One critic, one reading. No second reader, no order effect, no comparison with an earlier version.
+- It saw pictures. The in-use pictures show one state the sketch filled in, not what the critic would have
+  pressed.
+- The pictures in use have not been looked at by the owner. Claude looked at five of them at reduced size.
+- No point is drawn yet, so nothing says the answers above would mend what was found.
