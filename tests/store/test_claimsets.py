@@ -258,7 +258,7 @@ def test_writing_the_real_claim_sets_again_changes_no_byte(tmp_path: Path) -> No
 def test_writing_the_real_declared_sources_again_changes_no_byte(tmp_path: Path) -> None:
     real, copy = FileClaimSets(PROJECT, ("tasks",)), FileClaimSets(tmp_path, ("tasks",))
     held = {name: real.load(name).sources for name in REAL}
-    assert [len(sources) for sources in held.values()] == [1, 2, 0]
+    assert [len(sources) for sources in held.values()] == [1, 3, 0]
     for name, file in ((name, file) for name, sources in held.items() for file in sources):
         stem = file.removeprefix("findings/").removesuffix(".sources.json")
         copy.write_sources(name, stem, held[name][file])
