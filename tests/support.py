@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -22,6 +23,8 @@ from suite.domain.asking import (
 from suite.domain.checks import LeanCheck, Outcome, Result, ScriptCheck, Verdict, declaration, fingerprint
 from suite.domain.claims import Claim, Covers, Evidence, Kind, Place
 from suite.domain.claimsets import ClaimSet
+from suite.domain.desk import EMPTY, Desk, Guarded, Named, Press
+from suite.domain.desk import Kind as PressKind
 from suite.domain.hub import Found, Look
 from suite.domain.keys import Entry, Key, Mistake, Planted
 from suite.domain.openings import Opening
@@ -292,3 +295,52 @@ class SomeLooks:
         if self.broken:
             raise Broken(self.broken)
         return self.held
+
+
+def a_press(kind: PressKind = PressKind.ANSWER, **changes: Any) -> Press:
+    """A made-up press: an answer to a question unless another kind is named."""
+    fields: dict[str, Any] = {"kind": kind, "about": Named(id="q-colour", words="Which colour?")}
+    if kind is PressKind.NOTE:
+        fields |= {"about": Named(id="/a-page#line-2", words="line 2 of a page"), "note": "Say this plainer."}
+    elif kind is PressKind.STOP:
+        fields |= {
+            "about": Named(id="text widgets/note", words="the post of the note on widgets"),
+            "what": Named(id="yes-back", words="My yes is taken back"),
+            "guards": Guarded.POST,
+        }
+    elif kind is PressKind.REQUEST:
+        fields |= {
+            "about": Named(id="idea widgets/7", words="the idea of counting gears"),
+            "what": Named(id="bring-back", words="Bring it back"),
+        }
+    else:
+        fields |= {"what": Named(id="blue", words="Blue")}
+    return Press(**(fields | changes))
+
+
+class MemoryDesk:
+    """A desk's store that keeps everything in the test: the record, and when the owner last wrote."""
+
+    def __init__(self, desk: Desk = EMPTY, wrote_at: datetime | None = None) -> None:
+        self.desk, self.wrote_at = desk, wrote_at
+
+    def read(self) -> Desk:
+        return self.desk
+
+    def wrote(self) -> datetime | None:
+        return self.wrote_at
+
+    def change[Out](self, change: Callable[[Desk], tuple[Desk, Out]]) -> Out:
+        self.desk, made = change(self.desk)
+        return made
+
+
+class Clock:
+    """A clock for a test: each reading is one minute after the last, from noon."""
+
+    def __init__(self) -> None:
+        self.at = NOON
+
+    def __call__(self) -> datetime:
+        self.at += timedelta(minutes=1)
+        return self.at

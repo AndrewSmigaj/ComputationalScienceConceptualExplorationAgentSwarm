@@ -31,6 +31,11 @@
   - **The domains are the owner's** (D8). Claude adds none.
   - Design changes against the sketches are shown to the owner before they are built, the sketch beside the
     proposal. The eight changes the plan lists are approved.
+  - **The desk is read before it can matter.** When a turn begins with the line "The owner's desk: ...",
+    Claude reads `python3 tools/devenv.py run suite desk` before anything else. A stop holds from the press.
+    A yes to a post, to an agent or to a question to another model that was given on a page counts only in
+    a turn that began with the owner's own message, written after the yes; a turn begun by a helper's
+    report or by anything else is not that. Claude never keeps, sends or takes back on the owner's side.
   - Heavy work goes through `mlock heavy`; a server or a port through `mlock lock`.
   - If a usage limit of the subscription is met, the work stops and is reported. No waiting, no retry loop.
 - Each step ends with its check, the step tier, a commit (files added by name), a push without force, and
@@ -38,19 +43,33 @@
 
 ## State
 
-Steps 0 to 2 are done. Step 3 is next: the desk (what the owner keeps, sends, stops and takes back, kept
-outside the repository; `suite desk`; the line at the start of a turn).
+Steps 0 to 3 are done. Step 4 is next: the text that waits (its record, the ten conditions, the Text page,
+taking the yes back, holding it, and "My yes stands").
 
 What is built of the interface: the frame (side bar, bar, an opening's line and tabs) and one page, the key
 ("Marks and words"). `python3 tools/devenv.py run suite serve` serves it at `http://localhost:8765/` on this
-computer only; its picture is `docs/screens/key.png`. Every other page is grey, "sketched, not built". The
-owner has not seen it; the first thing for them comes after step 5.
+computer only; its picture is `docs/screens/key.png`. Every other page is grey, "sketched, not built". Under
+it, and with no page yet: the owner's desk (`suite desk`, kept in `~/.local/state/suite/pnp/desk/`) and the
+line Claude is handed as a turn begins. The owner has not seen any of it; the first thing for them comes
+after step 5.
 
 Carried forward, for the steps that need it:
-- **Step 3:** the first form. The guard already refuses a press without this run's token or from another
-  site; `python-multipart` is added when a page first reads a form.
+- **Step 4:** the first form. The guard already refuses a press without this run's token or from another
+  site; `python-multipart` is added when a page first reads a form. The pages are handed the owner's side of
+  the desk (`Suite.owners_desk`) through the views, so the web face still imports the views alone; the test
+  that no page can act is widened so that no page is handed Claude's side. "May this text go" asks
+  `desk.holding` with the time the owner last wrote. On the Text page, "My yes stands" lifts the stop, and
+  because the stop holds back a post the page says that it counts for Claude from the owner's next message
+  (D30, reading f): shown to the owner with step 5's pictures.
+- **Step 4 or 5:** whether the program run as a turn begins is live. It was wired at 16:46 on 2026-12-31
+  in a session that was already running; no time of the owner's writing was left by 16:49. It is live when
+  `~/.local/state/suite/pnp/desk/owner-wrote.txt` holds the time of the owner's latest message. If it stays
+  missing after the owner has written, Claude Code has to be started again for it to load.
 - **Steps 4 and 6:** each opening's second line in the side bar (where it stands), and the order of the
   openings: they stand in the order of their folders' names now, and the sketch puts the one in hand first.
+- **Step 5:** the desk's rule for Claude (read the desk when the line says so; what a yes to one of the
+  three needs) is in this log under "What binds every step". Once the owner can use the pages it needs a
+  home that outlasts this plan: a line in the rules always in view.
 - **Step 6:** how a claim stands is worked out through `Checking.standing`, and `Checking` can also run a
   check. The pages must be handed something that reads how checks stand and cannot run one. Working it out
   takes about 0.45 s for the opening, so it is kept in mind like the records. The words of the mathematics
@@ -70,7 +89,7 @@ Nothing.
 - [x] 1. The records the pages rest on, mended: the five missing looks; a look tied to the wording it saw;
       the word "cited"
 - [x] 2. The frame, served: `suite serve`, the layers `views` and `web`, the side bar, the key
-- [ ] 3. The desk: what the owner keeps, sends, stops and takes back; `suite desk`
+- [x] 3. The desk: what the owner keeps, sends, stops and takes back; `suite desk`
 - [ ] 4. The text that waits: its record, the ten conditions, the Text page, taking the yes back
 - [ ] 5. For you (after this step the owner can use it)
 - [ ] 6. Summary, Statements, one statement, Evidence, Feedback
@@ -216,15 +235,76 @@ opening's line with its tabs. One page has content, the key. Its picture is `doc
 
 **Libraries.** Starlette 1.11.2, Jinja2 3.1.6, Uvicorn 0.58.0. For the tests `httpx2` 2.18.4 in place of
 the plan's `httpx`: the installed Starlette names `httpx2` for its test client and warns that `httpx` is on
-its way out there. `python-multipart` is not added yet (no page reads a form before step 3). Pillow, for the
+its way out there. `python-multipart` is not added yet (no page reads a form before step 4). Pillow, for the
 picture tool only.
 
 **Not tested.**
 - No page has a form yet. The guard was tried on presses to an address that takes none, and on a made-up
-  page inside its test; the first real form comes in step 3.
+  page inside its test; the first real form comes in step 4 (corrected at step 3: the desk has no page).
 - No page of an opening is built, so the opening's line and its tabs were drawn through the template in a
   test and never served.
 - The browser opened the page and drew it; there is nothing yet to press.
 - Nobody but Claude has looked at the page. Other widths of the window were not tried.
 - A file written anew to the same size within one tick of the drive's clock would not be noticed; not
   tried.
+
+### 2026-12-31 16:51 — step 3: the desk
+
+**What is built.** The owner's desk, with no page yet: the record of what they keep, send, stop and take
+back, its rules, its files outside the project, `suite desk` for Claude, and the one line Claude is handed
+as a turn begins.
+
+**How it is put together.**
+- `src/suite/domain/desk.py` holds the record and every rule as a function of values: how an entry stands
+  (kept, sent, picked up, answered, taken back), what it counts for, and what each press does to the desk.
+- `src/suite/services/desk.py` has two sides. The owner's side keeps, sends and takes back, and is what
+  the pages will be handed. Claude's side reads and answers, and is what the command line is handed.
+  Neither can do the other's part.
+- `src/suite/store/desk.py` keeps it in `~/.local/state/suite/pnp/desk/` and refuses a place inside the
+  project. A change is read, made and written as one step under a lock.
+- `tools/turn_line.py` is wired to the start of a turn in `.claude/settings.json`. It prints the line the
+  suite wrote with its last change and writes down the time the owner wrote. It knows nothing of the record.
+
+**What a press counts for, as built** (choice 3). A stop holds from the press. Everything else waits for
+Send. A yes to a post, to an agent or to a question to another model counts only once the owner has written
+to Claude after it.
+
+**Claude's readings in this step** (D30, readings f and g; open to correction).
+- Lifting a stop on one of the three is itself such a yes: the stop goes on holding until the owner has
+  written to Claude. So "My yes stands" will lift the stop on the page at once and count for Claude from the
+  owner's next message. The owner sees this with step 5's pictures.
+- The suite cannot see who began a turn. Claude Code also begins turns itself (a helper reporting back, a
+  scheduled task, a message from another session) and does not say which; this is from Claude Code's own
+  documentation as a search gave it back, not from the page opened. The program leaves no time for a
+  helper's report, the one such beginning whose form is known here. The rest rests on Claude: a yes to one
+  of the three is acted on only in a turn that began with the owner's own message.
+- `suite desk` marks what it shows as picked up in the same step. A reading that left no mark would let
+  something Claude has read be taken back without a trace.
+- Of what the owner keeps and has not sent, Claude is shown the number and nothing else.
+
+**Checks.**
+- `unit` (82 new tests): the table of cases for what a press counts for; one place on the desk for an
+  answer, a stop and a request; taking back, reading and answering; the record refused when it does not hold
+  together; the store's place, its lock and its files; both sides through a stand-in store; `suite desk`
+  on the made-up project; the program run as a turn begins, run for real on a scratch folder; the form of
+  the wired command.
+- Fourteen rules were broken on purpose once, and each was caught by its tests (listed in
+  `docs/testing.md`, "The desk"). The four the plan names are among them: a stop counts at once, the rest
+  waits for Send, a yes of the three guarded kinds waits for the owner's message, the store refuses a place
+  inside the repository.
+- `measurement`, through `mlock quiet`, which reported a quiet computer: the program run as a turn begins
+  takes 41 ms (median of 20; 82 ms the first time; slowest 193 ms).
+- On the real project: `suite desk` shows an empty desk and ends with 0; the wired command, run by hand
+  with an empty input, ends with 0, prints nothing and leaves no time.
+- The step tier passed at 16:51: privacy, format, lint, types, the fast suite (58 s).
+
+**Not tested.**
+- Whether Claude Code runs the wired program in this session. It was wired at 16:46 into a session already
+  running; by 16:50 no time had been left, and no message of the owner's had come in between. It is tried
+  with their next message (State, "Step 4 or 5").
+- What the program is handed when a turn begins in any way but the owner typing. The one form it sets
+  apart, a helper's report, is taken from how this session's own record writes such a report; the other
+  beginnings are not told apart at all.
+- No page writes to the desk yet, so the owner's side was only driven from tests. Two writers at the same
+  moment were not raced against each other; the lock is the system's own.
+- A desk with hundreds of entries: nothing is ever cleared away yet, and no size was tried.

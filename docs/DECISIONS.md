@@ -589,6 +589,13 @@ What follows from it (Claude's working-out, which carries no authority of the ow
   door; the plan has none. (d) The post of the second trial's text stays under its own go-ahead
   (2026-12-30, 22:28). (e) How the filter from hundreds of ideas to a handful works is not decided by
   this approval: the plan says its reasons are a proposal. It is on the waiting list.
+  (f) Added 2026-12-31, while building the desk (step 3), on choice 3. Lifting a stop that holds back a
+  post, an agent or a question to another model is itself a yes to it, so the stop goes on holding until
+  the owner has written to Claude; a stop on anything else is lifted at once. (g) The suite cannot see
+  who began a turn: Claude Code also begins turns by itself and does not say which. The suite notes when
+  the owner wrote as well as it can, and Claude acts on a yes to one of the three only in a turn that
+  began with the owner's own message. So "never while Claude is running alone" rests on both, not on the
+  program alone.
 - **What it binds.** The run log `docs/interface-1.md` and every step of the plan; `.claude/testing.json`,
   which names the run log. The sketches are kept as they stood at the approval, as the record of the
   design (`docs/design/interface.md`).

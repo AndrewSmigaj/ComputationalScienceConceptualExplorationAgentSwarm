@@ -17,6 +17,8 @@ from suite.models.claude_code import ClaudeCode
 from suite.ports import CheckedClaimSets
 from suite.services.checking import Checking
 from suite.services.critique import Critique
+from suite.services.desk import ClaudesDesk, OwnersDesk
+from suite.services.desk import line as desk_line
 from suite.services.door import Door
 from suite.services.lab import Lab
 from suite.services.looks import Looks
@@ -26,6 +28,7 @@ from suite.services.status import Status
 from suite.services.tracing import Tracing
 from suite.store import settings
 from suite.store.claimsets import FileClaimSets
+from suite.store.desk import FileDesk
 from suite.store.experiments import FileExperiments
 from suite.store.hub import FileHubLooks
 from suite.store.kept import FileKept
@@ -49,6 +52,9 @@ LIBRARY = "docs/techniques"
 KEPT_SOURCES = "data/sources"
 # What each look at the hub found. Looking is Claude's to do; the suite only keeps what was found.
 HUB_LOOKS = "hub/looks.json"
+# The owner's desk: what they keep, send, stop and take back on the pages. It lies in the suite's own folder
+# on the Linux side, never in the project's, which is a public repository.
+DESK = "desk"
 # A Lean compile against the whole library takes about two minutes here; this is where it is given up.
 LEAN_SECONDS = 900
 
@@ -63,6 +69,10 @@ def places() -> tuple[Path, Path]:
         return Path(os.environ["SUITE_ROOT"]), Path(os.environ["SUITE_HOME"])
     except KeyError as missing:
         raise NotSetUp(f"{missing.args[0]} is not set. Start the suite with: {LAUNCHER} ...") from None
+
+
+def now() -> datetime:
+    return datetime.now().astimezone()
 
 
 def door(root: Path, home: Path) -> Door:
@@ -160,6 +170,22 @@ class Suite:
     @cached_property
     def hub_looks(self) -> FileHubLooks:
         return FileHubLooks(self.root / HUB_LOOKS, HUB_LOOKS)
+
+    @cached_property
+    def desk_store(self) -> FileDesk:
+        return FileDesk(
+            self.home / DESK, self.root, line=lambda on_desk: desk_line(on_desk, f"{LAUNCHER} desk")
+        )
+
+    @cached_property
+    def owners_desk(self) -> OwnersDesk:
+        """The owner's side, for the pages. No command of the command line is handed it."""
+        return OwnersDesk(self.desk_store, now)
+
+    @cached_property
+    def claudes_desk(self) -> ClaudesDesk:
+        """Claude's side, for the command line. No page is handed it."""
+        return ClaudesDesk(self.desk_store, now)
 
     @cached_property
     def pages(self) -> Pages:

@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
+from datetime import datetime
 from typing import Protocol
 
 from suite.domain.asking import Answer, Carrier, Question, RunRecord
 from suite.domain.checks import Check, Result, Verdict
 from suite.domain.claimsets import ClaimSet
+from suite.domain.desk import Desk
 from suite.domain.experiments import Experiment
 from suite.domain.hub import Look
 from suite.domain.reviews import Review
@@ -137,3 +139,20 @@ class HubLooks(Protocol):
     what each look found."""
 
     def looks(self) -> Sequence[Look]: ...
+
+
+class DeskStore(Protocol):
+    """Where the owner's desk is kept: outside the project's folder, so that their own words stay on this
+    computer."""
+
+    def read(self) -> Desk: ...
+
+    def wrote(self) -> datetime | None:
+        """When the owner last wrote to Claude in the conversation; None when no message of theirs is
+        recorded, or the record of it cannot be read."""
+        ...
+
+    def change[Out](self, change: Callable[[Desk], tuple[Desk, Out]]) -> Out:
+        """Read the desk, change it and write it as one step, and hand back what the change made. A second
+        writer waits its turn; a change that refuses leaves the desk as it was."""
+        ...

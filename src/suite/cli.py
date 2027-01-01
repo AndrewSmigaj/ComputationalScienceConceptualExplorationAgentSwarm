@@ -30,6 +30,9 @@ suite clean-runs                                   rewrite stored answers that h
 suite hub [--found on|off]                         how the hub stood at the last look; with --found, write
                                                    down what a look just found (the suite never looks)
 suite serve [--port <number>]                      serve the pages on this computer only, until stopped
+suite desk                                         what the owner sent or stopped on the pages; what is new
+                                                   is marked as picked up in the same step
+suite desk --answer <entry> --says <words>         write what came of an entry; the owner sees it beside it
 
 A command ends with 0 when all is well; with 1 when something does not hold (a problem in the records, a check
 that does not pass, a number without its source, a kept passage that is not in the copy of its source, a start
@@ -55,6 +58,7 @@ from suite.domain.asking import RunRecord, Status
 from suite.domain.checks import Outcome, Result, Standing
 from suite.domain.claims import Evidence
 from suite.domain.claimsets import NotThere
+from suite.domain.desk import Kind, Misplaced, NotDone
 from suite.domain.experiments import Line, Score
 from suite.domain.hub import Found, Look
 from suite.domain.references import FAILS, Held
@@ -63,6 +67,8 @@ from suite.domain.rounds import Count, Entry, Heard, Try
 from suite.domain.shapes import Broken
 from suite.domain.trust import Trust
 from suite.services import door, looks, probe, records
+from suite.services.desk import Sheet as DeskSheet
+from suite.services.desk import Shown
 from suite.services.lab import Board
 from suite.services.rounds import Sheet
 
@@ -580,6 +586,76 @@ def hub(suite: Suite, args: argparse.Namespace) -> int:
     return OK
 
 
+def minute(at: datetime) -> str:
+    return at.isoformat(timespec="minutes")
+
+
+def shown_line(one: Shown) -> str:
+    """One entry of the desk, as Claude reads it."""
+    entry = one.entry
+    parts = [f"{entry.id}{' NEW' if one.new else ''}", entry.kind.value]
+    parts.append(entry.about.words + (f": {entry.what.words}" if entry.what else ""))
+    if entry.items:
+        parts.append("of their own choice: " + "; ".join(entry.items))
+    if entry.note:
+        parts.append(f"their words: {json.dumps(entry.note, ensure_ascii=False)}")
+    stop = entry.kind is Kind.STOP
+    if entry.sent is not None:
+        parts.append(f"{'pressed' if stop else 'sent'} {minute(entry.sent)}")
+    if entry.taken_back is not None:
+        parts.append(f"taken back {minute(entry.taken_back)}")
+    if entry.guards is not None:
+        yes = f"a yes to {entry.guards.value}"
+        if one.waits:
+            held = "the stop holds until then" if stop else "it does not count until then"
+            parts.append(f"{yes} waits for their own message to you: {held}")
+        elif one.counts or (stop and entry.taken_back is not None):
+            parts.append(f"{yes}: act on it only in a turn that began with their own message")
+    if entry.reply is not None:
+        parts.append(f"your answer: {entry.reply.says}")
+    return " · ".join(parts)
+
+
+def desk_report(sheet: DeskSheet) -> dict[str, Any]:
+    stopped = [one for one in sheet.shown if one.holds]
+    live = [one for one in sheet.shown if one.counts and one.entry.reply is None]
+    waiting = [one for one in sheet.shown if one.waits and not one.holds]
+    answered = [one for one in sheet.shown if one.counts and one.entry.reply is not None]
+    back = [one for one in sheet.shown if one.entry.taken_back is not None and not one.holds]
+    return {
+        "the owner last wrote to you": minute(sheet.wrote) if sheet.wrote else "no message is recorded",
+        "stops that hold": [shown_line(one) for one in stopped],
+        "to act on": [shown_line(one) for one in live],
+        "waiting for the owner's own message": [shown_line(one) for one in waiting],
+        "answered": [shown_line(one) for one in answered],
+        "taken back": [shown_line(one) for one in back],
+        "kept by the owner and not sent": f"{sheet.unsent} (not shown to you)",
+    }
+
+
+def desk(suite: Suite, args: argparse.Namespace) -> int:
+    if (args.answer is None) != (args.says is None):
+        print("refused: --answer <entry> and --says <words> go together", file=sys.stderr)
+        return REFUSED
+    if args.answer is not None:
+        entry = suite.claudes_desk.answer(args.answer, args.says)
+        put({"answered": entry.id, "says": entry.reply.says if entry.reply else ""}, args.json)
+        return OK
+    sheet = suite.claudes_desk.read()
+    if args.json:
+        entries = [
+            one.entry.model_dump(mode="json")
+            | {"stands": one.stands.value, "new": one.new, "holds": one.holds, "counts": one.counts}
+            | {"waits": one.waits}
+            for one in sheet.shown
+        ]
+        wrote = sheet.wrote.isoformat() if sheet.wrote else None
+        print(json.dumps({"wrote": wrote, "unsent": sheet.unsent, "entries": entries}, indent=2))
+        return OK
+    put(desk_report(sheet), False)
+    return OK
+
+
 def serve(suite: Suite, args: argparse.Namespace) -> int:
     # Only this command needs what serves the pages, so only it loads those libraries.
     from suite.web import server
@@ -729,6 +805,11 @@ def parser() -> argparse.ArgumentParser:
     served.add_argument("--port", type=int, default=PAGES_PORT, help=f"default {PAGES_PORT}")
     served.set_defaults(run=serve)
 
+    owners = commands.add_parser("desk", help="what the owner sent or stopped on the pages")
+    owners.add_argument("--answer", metavar="ENTRY", help="the entry to answer, as the desk numbers it")
+    owners.add_argument("--says", metavar="WORDS", help="what came of it, in plain words")
+    owners.set_defaults(run=desk)
+
     answering = (
         whole,
         trusted,
@@ -745,6 +826,7 @@ def parser() -> argparse.ArgumentParser:
         runs,
         again,
         seen_hub,
+        owners,
     )
     for command in answering:
         command.add_argument("--json", action="store_true", help="answer in JSON")
@@ -755,6 +837,6 @@ def main(argv: Sequence[str] | None = None, suite: Suite | None = None) -> int:
     args = parser().parse_args(argv)
     try:
         return int(args.run(suite or Suite(*app.places()), args))
-    except (door.Refused, looks.NotALook, app.NotSetUp, NotThere, Broken) as stop:
+    except (door.Refused, looks.NotALook, app.NotSetUp, NotThere, Broken, NotDone, Misplaced) as stop:
         print(f"refused: {stop}", file=sys.stderr)
         return REFUSED

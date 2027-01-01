@@ -265,6 +265,53 @@ It is started through `mlock lock`, as anything that holds a port is:
   importing the door to other models, the pages made with that door, a record never read again, a page that is
   not built given an address, and a look written out of order. Each was caught by its tests.
 
+## The desk
+
+The owner's desk is the record of what they keep, send, stop and take back on the pages. A page writes the
+owner's word there and does nothing else; Claude reads it with `suite desk` and acts in the conversation.
+
+- **What a press counts for** (`src/suite/domain/desk.py`, `tests/domain/test_desk.py`; the plan's choice 3).
+  A stop holds from the press. Everything else (an answer, a note, a request) waits until Send. A yes to a
+  post, to an agent or to a question to another model counts only once the owner has written to Claude after
+  giving it; lifting a stop on one of the three is such a yes, so that stop goes on holding until then. The
+  rules are functions of values, tested by a table of cases with nothing running.
+- **How an entry stands:** kept, sent, picked up, answered, taken back. One answer a question, one stop a
+  thing, one request of a kind a thing: a later one takes the earlier one's place. Notes stand side by side.
+- **Two sides that cannot do each other's part** (`src/suite/services/desk.py`). The owner's side keeps,
+  sends and takes back; it is what the pages will be handed. Claude's side reads and answers; it is what
+  `suite desk` is handed. No command of the command line can keep, send or take back, and a test holds the
+  command's options to that.
+- **Reading is picking up.** `suite desk` shows Claude what was sent or stopped and marks it picked up in the
+  same step, so nothing Claude has read can leave the desk without a trace: taking it back afterwards shows
+  as taken back and is told to Claude. What Claude was never shown goes as if it had not been written. Of
+  what the owner keeps and has not sent, Claude is shown the number and nothing else.
+- **Where it lies** (`src/suite/store/desk.py`, `tests/store/test_desk.py`): in the suite's own folder on
+  the Linux side (`~/.local/state/suite/pnp/desk/`), never in the project's folder, which is a public
+  repository. The store refuses a place inside the project when it is made, also through a link. A change is
+  read, made and written as one step under a lock, so a page and Claude never lose each other's change.
+- **The line as a turn begins** (`tools/turn_line.py`, wired to `UserPromptSubmit` in `.claude/settings.json`).
+  Claude Code runs it when a turn begins. It prints the one line the suite wrote with its last change (every
+  stop the owner has not taken back, and how much Claude has not read; nothing when there is neither) and
+  writes down the time, which the suite reads as the time of the owner's last message. It carries and does
+  not judge: it knows nothing of the record. Measured through `mlock quiet` on 2026-12-31: about 41 ms a
+  turn.
+- **It may never hold up what the owner types.** The wired command does nothing when the file is missing and
+  always ends with 0, and the program itself ends with 0 whatever goes wrong; `tests/meta/test_hooks.py` and
+  the tests that run the program for real hold both to it. The file must not be renamed or removed while it
+  is wired: unwire first, remove later.
+- **What the time of the owner's last message rests on.** Claude Code also begins turns by itself (a helper
+  reporting back, a scheduled task, a message from another session) and does not say who began one. The
+  program leaves no time for the one such beginning it knows, a helper's report. So the suite's answer is
+  the first check and not the only one: Claude acts on a yes to one of the three only in a turn that began
+  with the owner's own message, and `suite desk` says so beside every such yes.
+- **Each new rule was shown to fail once** (2026-12-31): a stop that waits for the owner to write; what is
+  kept counting before Send; a yes to one of the three counting without the owner's message; a message before
+  the yes taken for one after it; a lifted stop on a post free at once; a place inside the project taken; the
+  place compared without following links; a reading that picks nothing up; what Claude has read gone without
+  a trace; what is not sent shown to Claude; a helper's report taken for the owner writing; the program
+  ending with the code that refuses what was typed; the wired command without its guard for a missing file;
+  the wired command ending with the program's own code. Each was caught by its tests.
+
 ## The tiers
 
 `python3 tools/verify.py --tier commit|step|plan|release` (the protocol, section 2).
@@ -313,6 +360,7 @@ library that serves the pages is imported outside the web face (`[tool.suite.lib
 | `tests/cli/test_ask.py` | the ask command. A dry run shows all that would be sent and sends nothing; no yes, no question. |
 | `tests/cli/test_check.py` | the check command. It really runs a script, keeps the result, and can be aimed at one claim. |
 | `tests/cli/test_clean_start.py` | clean-start and clean-runs as commands. A start is judged, judged again unsent; records cleaned. |
+| `tests/cli/test_desk.py` | `suite desk`. Claude reads what was sent or stopped, and answers; it cannot speak for the owner. |
 | `tests/cli/test_experiment.py` | the experiment command. One question a call, through the door; the scores and a scoreboard. |
 | `tests/cli/test_hub.py` | the hub command. It says how the last look found the hub, writes down a look, and never looks. |
 | `tests/cli/test_look.py` | the look command. A look that was asked is a problem until recorded; it counts for one wording. |
@@ -337,6 +385,7 @@ library that serves the pages is imported outside the web face (`[tool.suite.lib
 | `tests/domain/test_claims.py` | the shape of a claim. Evidence fits its kind, steps are numbered; a wording is its words. |
 | `tests/domain/test_claimsets.py` | a claim set holds together. A name used twice or a pointer to nothing is found and named. |
 | `tests/domain/test_cleanstart.py` | the clean-start test. A model's own account of its start is read, and anything extra is found. |
+| `tests/domain/test_desk.py` | what a press counts for. A stop at once, the rest at Send, a guarded yes at the owner's message. |
 | `tests/domain/test_experiments.py` | scoring an experiment. Each answer held against the key or our numbers; unread counts for none. |
 | `tests/domain/test_forecasts.py` | a forecast. Our numbers are worked out from formulas; a model's agree only within the band. |
 | `tests/domain/test_formulas.py` | the formula reader. It works out arithmetic and a few named functions, and refuses all else. |
@@ -351,6 +400,7 @@ library that serves the pages is imported outside the web face (`[tool.suite.lib
 | `tests/domain/test_trust.py` | trust status. Four answers from the records; cited needs opened sources; a look can go stale. |
 | `tests/e2e/test_command_line.py` | the suite as a program. Started as the launcher starts it, it reads, runs, refuses and ends. |
 | `tests/e2e/test_pages.py` | the pages as a real program. It serves on this computer only, and the Windows browser opens it. |
+| `tests/meta/test_hooks.py` | what is wired to the owner's typing can never hold it up. The command's form; its file is there. |
 | `tests/meta/test_layers.py` | the layer rule. No forbidden import; pure parts stay pure; no critic sees a key; no page acts. |
 | `tests/meta/test_layout.py` | the layout. Each test says what it guards and lives in tests/; the generated pages are current. |
 | `tests/meta/test_privacy.py` | the privacy check. A private string in a file git would take is found, and never repeated. |
@@ -358,6 +408,7 @@ library that serves the pages is imported outside the web face (`[tool.suite.lib
 | `tests/models/test_claude_code.py` | how a second Claude is started. The exact start-up line and environment; reading its output. |
 | `tests/services/test_checking.py` | running checks. Every run is kept with what it read; a changed file makes a pass stale. |
 | `tests/services/test_critique.py` | asking a critic about a claim. Only its recipe's view is sent, through the door, or nothing. |
+| `tests/services/test_desk.py` | the desk's two sides. The owner keeps, sends, takes back; Claude reads and answers; never mixed. |
 | `tests/services/test_door.py` | the one door to models. It refuses, writes every question down, and never sends on a dry run. |
 | `tests/services/test_lab.py` | the lab at work. The next question goes through the door once; scores come from the records. |
 | `tests/services/test_looks.py` | the record of looks. A kept run is recorded once; a look that is in no review is named. |
@@ -369,6 +420,7 @@ library that serves the pages is imported outside the web face (`[tool.suite.lib
 | `tests/services/test_tracing.py` | tracing numbers on disk. Texts, tables and checks are read as they stand; the real texts hold. |
 | `tests/slow/test_lean_checks.py` | a real Lean compile with the axiom audit. The real proof passes; one with a step left out fails. |
 | `tests/store/test_claimsets.py` | claim sets on disk. Written and read back unchanged; every file optional; the real folders load. |
+| `tests/store/test_desk.py` | the desk's files. Never inside the project; one writer at a time; the turn-start program. |
 | `tests/store/test_experiments.py` | experiments on disk. One file each, named by its id; written and read back unchanged. |
 | `tests/store/test_hub.py` | the looks at the hub on disk. Only added to, in order; the real record reads. |
 | `tests/store/test_ledger.py` | the log of questions. A record is read back as written; dry runs are kept apart, not counted. |
