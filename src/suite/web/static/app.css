@@ -623,3 +623,18 @@ table.ranked th { white-space: normal; vertical-align: bottom; }
 /* ---------- a page that stands outside the frame: a press that was refused ---------- */
 body.alone { display: block; }
 .alone .page { max-width: 640px; margin: 12vh auto 0; }
+
+/* ---------- the text that waits ---------- */
+/* a choice that is in force when pressed: the whole row is the button */
+button.opt { width: 100%; text-align: left; font: inherit; color: inherit; background: var(--surface); cursor: pointer; }
+.opt .dot { width: 16px; height: 16px; margin-top: 3px; border-radius: 50%; border: 1.5px solid var(--ink3); background: var(--surface); }
+.opt.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.opt.on .dot { border-color: var(--accent); background: radial-gradient(var(--accent) 0 4px, var(--surface) 5px); }
+button.opt:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 1px; }
+/* a condition that is not met: red, and used for nothing else */
+.vsteps .wrong .n { border-color: var(--crit); color: var(--crit); }
+.vsteps .wrong small { color: var(--crit); }
+.under { margin-top: 8px; }
+.card .outside { margin-top: 8px; }
+.kv.halves { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.flat .inset { padding: 14px 18px; }

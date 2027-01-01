@@ -19,6 +19,7 @@ from suite.domain.references import Passage, Reference
 from suite.domain.reviews import Review
 from suite.domain.rounds import Round
 from suite.domain.shapes import Record
+from suite.domain.texts import Text
 
 
 class NotThere(Exception):
@@ -36,6 +37,7 @@ class ClaimSet(Record):
     references: tuple[Reference, ...] = ()  # the sources that were opened, with the passages kept from each
     reviews: tuple[Review, ...] = ()  # what other models, asked about a claim, objected to
     rounds: tuple[Round, ...] = ()  # its colleague rounds: who was asked, and the answer to each point
+    texts: tuple[Text, ...] = ()  # its texts on their way out to the hub, in the order of their names
     key: Key | None = None  # the answer key to another claim set's items, if this folder holds one
     files: frozenset[str] = frozenset()  # every file of the folder, as paths from it
     headings: dict[str, tuple[str, ...]] = {}  # the headings of each Markdown file among them
@@ -53,6 +55,13 @@ class ClaimSet(Record):
                 return check
         declared = ", ".join(check.id for check in self.checks) or "none"
         raise NotThere(f"{self.id} declares no check '{check_id}' (it declares: {declared})")
+
+    def text(self, name: str) -> Text:
+        for text in self.texts:
+            if text.name == name:
+                return text
+        held = ", ".join(text.name for text in self.texts) or "none"
+        raise NotThere(f"{self.id} holds no text '{name}' (it holds: {held})")
 
     def passages(self, reference_id: str, numbers: Iterable[int]) -> tuple[Passage, ...]:
         """The passages of one of its references, by their numbers."""
@@ -202,6 +211,27 @@ def _of_rounds(claim_set: ClaimSet) -> list[str]:
     return found
 
 
+def _of_texts(claim_set: ClaimSet) -> list[str]:
+    """What is wrong with the texts as the folder holds them. Whether a text's lines cut the text as it
+    stands needs the text itself, and is said where a text is shown."""
+    claims = {claim.id for claim in claim_set.claims}
+    found = []
+    for text in claim_set.texts:
+        named = (text.file, *((text.answers.file,) if text.answers else ()))
+        found += [
+            f"text {text.name}: '{file}' is not in the folder"
+            for file in named
+            if file not in claim_set.files
+        ]
+        found += [
+            f"text {text.name}: sentence {sentence.n} names the claim '{name}', which is not there"
+            for sentence in text.sentences
+            for name in sentence.claims
+            if name not in claims
+        ]
+    return found
+
+
 def problems(claim_set: ClaimSet) -> tuple[str, ...]:
     """What in a claim set does not hold together: a name used twice, or a pointer to something that is not
     there. Empty when it does. Each file's own shape is checked when it is read, not here."""
@@ -209,4 +239,4 @@ def problems(claim_set: ClaimSet) -> tuple[str, ...]:
     of_key = [] if claim_set.key is None else _of_key(claim_set, claim_set.key)
     of_records = (*_of_claims(claim_set), *_of_checks(claim_set), *_of_sources(claim_set))
     of_looks = (*_of_references(claim_set), *_of_reviews(claim_set), *_of_rounds(claim_set))
-    return (*of_records, *of_looks, *of_key, *of_ideas)
+    return (*of_records, *of_looks, *_of_texts(claim_set), *of_key, *of_ideas)

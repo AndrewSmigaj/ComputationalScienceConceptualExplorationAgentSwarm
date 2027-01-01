@@ -15,7 +15,7 @@ from suite.checks.runner import Runners
 from suite.checks.script import ScriptRunner
 from suite.models.claude_code import ClaudeCode
 from suite.ports import CheckedClaimSets
-from suite.services.checking import Checking
+from suite.services.checking import Checking, Standings
 from suite.services.critique import Critique
 from suite.services.desk import ClaudesDesk, OwnersDesk
 from suite.services.desk import line as desk_line
@@ -25,6 +25,7 @@ from suite.services.looks import Looks
 from suite.services.rounds import Rounds
 from suite.services.sourcing import Sourcing
 from suite.services.status import Status
+from suite.services.texts import Keeper, Texts
 from suite.services.tracing import Tracing
 from suite.store import settings
 from suite.store.claimsets import FileClaimSets
@@ -55,6 +56,9 @@ HUB_LOOKS = "hub/looks.json"
 # The owner's desk: what they keep, send, stop and take back on the pages. It lies in the suite's own folder
 # on the Linux side, never in the project's, which is a public repository.
 DESK = "desk"
+# How long one look at an opening's folder answers the pages for, in seconds: one page asks an opening a
+# dozen things, and a look at every file of a folder on the Windows drive takes a sixteenth of a second.
+SETTLED = 1.0
 # A Lean compile against the whole library takes about two minutes here; this is where it is given up.
 LEAN_SECONDS = 900
 
@@ -188,12 +192,42 @@ class Suite:
         return ClaudesDesk(self.desk_store, now)
 
     @cached_property
-    def pages(self) -> Pages:
-        # A page reads and never acts, so the pages are handed only what reads: the openings as their
-        # folders hold them, and the looks at the hub. Neither the door to other models nor anything that
-        # runs a check is made for them. Both are kept in mind between two requests.
-        openings = FileClaimSets(self.root, CLAIM_SET_PARENTS)
-        return Pages(
-            openings=RememberedClaimSets(openings, self.root),
-            hub_looks=RememberedHubLooks(self.hub_looks, self.root / HUB_LOOKS),
+    def private(self) -> tuple[str, ...]:
+        return tuple(settings.private_strings(self.home / "private-strings.txt"))
+
+    @cached_property
+    def texts(self) -> Texts:
+        """The texts on their way out, for the command line: everything is read afresh at each question."""
+        return Texts(
+            openings=self.claim_sets,
+            standings=Standings(self.claim_sets).of,
+            hub_looks=self.hub_looks,
+            desk=self.desk_store,
+            private=self.private,
+            now=now,
         )
+
+    @cached_property
+    def text_keeper(self) -> Keeper:
+        """What Claude writes down about a text, for the command line. No page is handed it."""
+        return Keeper(self.claim_sets, now)
+
+    @cached_property
+    def pages(self) -> Pages:
+        # A page reads, and records the owner's word: so the pages are handed only what reads (the
+        # openings as their folders hold them, where their checks stand, the looks at the hub, the desk
+        # as it lies) and the owner's side of the desk. Neither the door to other models, nor anything
+        # that runs a check, nor Claude's side of the desk is made for them. What is read from the
+        # project's folder is kept in mind between two requests.
+        files = FileClaimSets(self.root, CLAIM_SET_PARENTS)
+        openings = RememberedClaimSets(files, self.root, standings=Standings(files).of, settled=SETTLED)
+        hub_looks = RememberedHubLooks(self.hub_looks, self.root / HUB_LOOKS)
+        texts = Texts(
+            openings=openings,
+            standings=openings.standings,
+            hub_looks=hub_looks,
+            desk=self.desk_store,
+            private=self.private,
+            now=now,
+        )
+        return Pages(openings=openings, hub_looks=hub_looks, texts=texts, desk=self.owners_desk)

@@ -1,0 +1,608 @@
+{
+  "version": 1,
+  "name": "trial-2",
+  "title": "The answer to the hub's question, second trial",
+  "short": "The answer, second trial",
+  "file": "hand-in/trial-2/text.txt",
+  "limit": 2000,
+  "answers": {
+    "hub": "pnp",
+    "question": "b8327bb1efd7",
+    "file": "hand-in/question.txt",
+    "asks": {
+      "of": "00e793bed64ceb11b7ef98b7274f4f98ef3bb2d141aaabe60029c0109922c949",
+      "lead": "It asks three things about the hub's family of formulas: the rule that carries it from one depth to the next, how fast it shrinks in the limit, and how that sits beside two known cases, the tree that reads each input once and the general value 2. Any known value is to come with its source."
+    }
+  },
+  "says": {
+    "of": "c7a0ea15ca63845647ced9dd9a5f4f8b448a6fe1bfebefb58aad7437bac4a05d",
+    "lead": "In one line: the hub's family shrinks faster than a formula has to, and that agrees with every source we opened.",
+    "parts": [
+      "Part 1: the rule that carries the family one level up. It is the same as a note already on the hub.",
+      "Part 2: the family's limiting rate of shrinking is about 3.97, on the scale where the share of inputs kept falls by 1.5 with each level.",
+      "Part 3: the tree that reads each input once has about 2.71, and that is a known number about noise turned over.",
+      "Part 4: no conflict with the known general value 2, which is a worst case. Against the function's smallest formula the family still shrinks at least as fast as the power 3.42.",
+      "Part 5: at small depths the lead's own measure reads 2.32 (depth 2) and 3.14 (depths 7 to 40). That is a property of the lead's window, not the limiting rate.",
+      "Last line: what the text does not cover."
+    ]
+  },
+  "lines": [
+    {
+      "begins": "M_k's exponents",
+      "sentences": [
+        0
+      ]
+    },
+    {
+      "begins": "1. Map (note",
+      "sentences": [
+        1
+      ]
+    },
+    {
+      "begins": "q_{k+1} = q_k(3",
+      "sentences": [
+        2
+      ]
+    },
+    {
+      "begins": "2. We read",
+      "sentences": [
+        3
+      ]
+    },
+    {
+      "begins": "There 5^k p^g",
+      "sentences": [
+        4
+      ]
+    },
+    {
+      "begins": "(x times factors",
+      "sentences": [
+        5
+      ]
+    },
+    {
+      "begins": "So gamma_inf = g;",
+      "sentences": [
+        4
+      ]
+    },
+    {
+      "begins": "that scale is p = x n^-a",
+      "sentences": [
+        6
+      ]
+    },
+    {
+      "begins": "3. Read-once MAJ3 tree",
+      "sentences": [
+        7
+      ]
+    },
+    {
+      "begins": "same q_k;",
+      "sentences": [
+        8
+      ]
+    },
+    {
+      "begins": "on that scale t_k tends",
+      "sentences": [
+        9,
+        10
+      ]
+    },
+    {
+      "begins": "Known: the function",
+      "sentences": [
+        11
+      ]
+    },
+    {
+      "begins": "[cited; noise, not restrictions]",
+      "sentences": [
+        12
+      ]
+    },
+    {
+      "begins": "4. Hastad,",
+      "sentences": [
+        13
+      ]
+    },
+    {
+      "begins": "A worst-case bound:",
+      "sentences": [
+        14
+      ]
+    },
+    {
+      "begins": "Against the function's smallest formula too",
+      "sentences": [
+        15,
+        16
+      ]
+    },
+    {
+      "begins": "5. Small k:",
+      "sentences": [
+        17
+      ]
+    },
+    {
+      "begins": "not gamma_inf, and nearing",
+      "sentences": [
+        18
+      ]
+    },
+    {
+      "begins": "Not covered:",
+      "sentences": [
+        19
+      ]
+    }
+  ],
+  "sentences": [
+    {
+      "n": 0,
+      "short": "The title; \"[proved]: in Lean, compiled here only\"; the setting; what M_k, q_k and e_k are",
+      "rests": "definitions",
+      "holds": "The setting is written out. The Lean file compiled on this computer with its axiom audit; the hub has not judged it"
+    },
+    {
+      "n": 1,
+      "short": "The map is the one of note `cd7d3a5b3e1e`",
+      "rests": "a pointer to the hub",
+      "holds": "Read on 2026-12-29 from saved views; to be read again before anything is posted"
+    },
+    {
+      "n": 2,
+      "short": "q_{k+1} = q_k(3 - q_k^2)/2, e_{k+1} = e_k(3 + 8q_k - q_k^2)/2, q_0 = e_0 = p",
+      "known": [
+        {
+          "word": "proved",
+          "reach": "for one gate"
+        },
+        {
+          "word": "argued",
+          "reach": "to M_k"
+        },
+        {
+          "word": "computed",
+          "reach": "k = 1, 2"
+        }
+      ],
+      "claims": [
+        "S1"
+      ],
+      "rests": "S1",
+      "holds": "Check `maj3-level` (Lean `live_law` and `count_law`, any q, independent inputs). The proof in S1. Check `mk`: equal to a count over all 27 and 19,683 restrictions at four values of p, in exact arithmetic"
+    },
+    {
+      "n": 3,
+      "short": "\"Near the critical point\" is read as p = x/1.5^k with x > 0 fixed; the q-map has the fixed point 0 with slope 1.5",
+      "rests": "our reading of the question, said as ours; arithmetic on the map of S1",
+      "holds": "Q(0) = 0 and Q'(q) = (3 - 3q^2)/2, so Q'(0) = 3/2"
+    },
+    {
+      "n": 4,
+      "short": "There 5^k p^g = x^g for g = ln 5/ln 1.5 = 3.9694, and e_k tends to a limit > 0; so gamma_inf = g",
+      "known": [
+        {
+          "word": "argued"
+        }
+      ],
+      "claims": [
+        "S3"
+      ],
+      "rests": "S3 (a)",
+      "holds": "The proof in S3, steps 1 to 7: the limit of e_k lies between x and x exp(16x/3). Check `argued-steps`, part 2. In the first trial two models asked the question without our answer both gave ln 5/ln 1.5"
+    },
+    {
+      "n": 5,
+      "short": "The reason: e_k is x times factors between 1 and exp(8q_j/3), and the q_j sum to at most 2x",
+      "known": [
+        {
+          "word": "argued"
+        }
+      ],
+      "claims": [
+        "S3"
+      ],
+      "rests": "S3, steps 2 to 5",
+      "holds": "The same proof"
+    },
+    {
+      "n": 6,
+      "short": "That scale is p = x n^-a, a = 1 - ln 2/ln 3 = 0.36907",
+      "known": [
+        {
+          "word": "argued"
+        }
+      ],
+      "claims": [
+        "S16"
+      ],
+      "rests": "S16 (a)",
+      "holds": "S16, step 1. Check `sources-bridge`, part 1"
+    },
+    {
+      "n": 7,
+      "short": "The read-once MAJ3 tree: majority as one gate of 3 inputs, 3^k leaves",
+      "rests": "definitions (the setting of S12)"
+    },
+    {
+      "n": 8,
+      "short": "Same q_k; t_{k+1} = t_k(3 - 1.5(1 - q_k)^2), t_0 = p",
+      "known": [
+        {
+          "word": "argued"
+        },
+        {
+          "word": "computed",
+          "reach": "k = 1, 2"
+        }
+      ],
+      "claims": [
+        "S12"
+      ],
+      "rests": "S12",
+      "holds": "The proof in S12. Check `majority-gate-tree`: depth 1 and 2 over all restrictions"
+    },
+    {
+      "n": 9,
+      "short": "On that scale t_k tends to a limit > 0 and 3^k p^h = x^h, h = ln 3/ln 1.5 = 2.7095",
+      "known": [
+        {
+          "word": "argued"
+        }
+      ],
+      "claims": [
+        "S3"
+      ],
+      "rests": "S3 (c)",
+      "holds": "The proof in S3, steps 9 and 10: the limit lies between x and x exp(4x). Check `argued-steps`, parts 2 and 3"
+    },
+    {
+      "n": 10,
+      "short": "h = 1/a",
+      "known": [
+        {
+          "word": "argued"
+        }
+      ],
+      "claims": [
+        "S16"
+      ],
+      "rests": "S16 (a)",
+      "holds": "S16, step 1. Check `sources-bridge`: the product of the two numbers is 1"
+    },
+    {
+      "n": 11,
+      "short": "Known: the function is sensitive to noise of rate n^-a, folklore per Mossel and O'Donnell",
+      "known": [
+        {
+          "word": "cited"
+        }
+      ],
+      "claims": [
+        "S15"
+      ],
+      "rests": "S15 (b)",
+      "holds": "`mossel-odonnell-noise-sensitivity`, passage 3 (section 1.2, page 3): recursive majority of 3 \"(folklore, see [BL90, BKS99])\" satisfies Z(f, 1 - delta) <= 1 - Omega(1) for delta = n^-alpha, alpha = 1 - ln 2/ln 3 = 0.36907; passages 6, 7 and 2 say what the noise and Z are. The two works it points to were not opened. \"Sensitive\" is the source's own word there (\"the best sensitivity\")"
+    },
+    {
+      "n": 12,
+      "short": "\"noise, not restrictions\"",
+      "rests": "S15, its own limit",
+      "holds": "The source is about noise. That the two numbers agree is S16 (a) and no more"
+    },
+    {
+      "n": 13,
+      "short": "Hastad: p-restricted, a formula of size S has expected size O(p^2 (log 1/p)^1.5 S + p sqrt S)",
+      "known": [
+        {
+          "word": "cited"
+        }
+      ],
+      "claims": [
+        "S13"
+      ],
+      "rests": "S13 (b)",
+      "holds": "`hastad-de-morgan-shrinkage`, passages 1 and 2 (the title and the abstract, page 1). The text of the copy lost its digits; they were read by eye from a picture of the page. The copy gives no year, so the text gives none"
+    },
+    {
+      "n": 14,
+      "short": "A worst-case bound: g, for M_k as written, exceeds 2 without conflict",
+      "rests": "S13, its closing limits; arithmetic on sentence 4",
+      "holds": "The bound holds for every formula, M_k among them; what is left of M_k is far below it"
+    },
+    {
+      "n": 15,
+      "short": "The function's smallest formula has size L >= 4^k",
+      "known": [
+        {
+          "word": "cited"
+        }
+      ],
+      "claims": [
+        "S15"
+      ],
+      "rests": "S15 (a)",
+      "holds": "`laplante-lee-szegedy-arxiv-0501057`, passages 3 and 5 (the introduction, page 2; Theorem 36, page 12); passages 1, 2 and 4 for what a formula, L and the function are"
+    },
+    {
+      "n": 16,
+      "short": "For x <= 1, E[L of the restricted function]/L <= e^(16x/3) x^(1-g4) p^g4, g4 = ln 4/ln 1.5 = 3.4190",
+      "known": [
+        {
+          "word": "argued"
+        }
+      ],
+      "claims": [
+        "S16"
+      ],
+      "rests": "S16 (d), its upper bound",
+      "holds": "The proof in S16, steps 2 to 9. Check `sources-bridge`: the bounds at x = 0.25, 0.5 and 1 to depth 80; what is left is constant exactly when the restricted function is, on all 27 and 19,683 restrictions"
+    },
+    {
+      "n": 17,
+      "short": "The largest s with e_k <= 3 p^s 5^k on [1/9, 1) is 2.3154 for k = 2 and 3.1448 for each k from 7 to 40",
+      "known": [
+        {
+          "word": "computed",
+          "reach": "on a grid of p"
+        }
+      ],
+      "claims": [
+        "S11"
+      ],
+      "rests": "S11 (a)",
+      "holds": "Checks `mk` and `yardstick-by-depth` (every depth from 2 to 40)"
+    },
+    {
+      "n": 18,
+      "short": "s is not gamma_inf, and nears neither 1 nor 2",
+      "known": [
+        {
+          "word": "computed"
+        }
+      ],
+      "claims": [
+        "S11"
+      ],
+      "rests": "S11 (c)",
+      "holds": "Sentence 17 beside sentence 4. Check `yardstick-by-depth`: from depth 2 to 40 the value does not fall"
+    },
+    {
+      "n": 19,
+      "short": "Not covered: x > 1 in part 4; the exact L; other literature",
+      "rests": "what the text leaves out"
+    }
+  ],
+  "looks": [
+    {
+      "recipe": "reader",
+      "run": "20261230-151238-critic-opus-5-5",
+      "saw": "ad535eee37f22681a625554e812d621bd00bb73449f60133bed803f7f4a13bc0"
+    },
+    {
+      "recipe": "asker",
+      "run": "20261230-151516-critic-opus-5-5",
+      "saw": "ad535eee37f22681a625554e812d621bd00bb73449f60133bed803f7f4a13bc0"
+    },
+    {
+      "recipe": "reader",
+      "run": "20261230-152245-critic-opus-5-5",
+      "saw": "96ddec45ed869981e71f27aaed3fcd3096863a0ac0d4e5323876b7da7e3d2582",
+      "since": {
+        "to": "c7a0ea15ca63845647ced9dd9a5f4f8b448a6fe1bfebefb58aad7437bac4a05d",
+        "what": "the word “[argued]” was moved from before its sentence to behind it; nothing else changed"
+      }
+    },
+    {
+      "recipe": "asker",
+      "run": "20261230-152505-critic-opus-5-5",
+      "saw": "96ddec45ed869981e71f27aaed3fcd3096863a0ac0d4e5323876b7da7e3d2582",
+      "since": {
+        "to": "c7a0ea15ca63845647ced9dd9a5f4f8b448a6fe1bfebefb58aad7437bac4a05d",
+        "what": "the word “[argued]” was moved from before its sentence to behind it; nothing else changed"
+      }
+    }
+  ],
+  "points": [
+    {
+      "n": 1,
+      "point": "The limit exponent is stated and not derived",
+      "looks": [
+        "asker"
+      ],
+      "tested": "S3's proof read again: its core is two lines",
+      "changed": "The reason is in the text (sentence 5). The whole proof does not fit in 2,000 characters and stays in the claim"
+    },
+    {
+      "n": 2,
+      "point": "\"gamma_inf = g\": on this scale 5^k p^g is x^g, so the limit only says that e_k tends to a positive number",
+      "looks": [
+        "reader"
+      ],
+      "tested": "True, and it is the argument: g is the one exponent for which that happens (S3 (a))",
+      "changed": "The text now says it in that order: 5^k p^g = x^g, e_k tends to a limit > 0, so gamma_inf = g"
+    },
+    {
+      "n": 3,
+      "point": "The sources: no title for two of them",
+      "looks": [
+        "asker",
+        "reader"
+      ],
+      "tested": "The records of the opened sources",
+      "changed": "Both titles are in the text. No year for Hastad: the copy gives none"
+    },
+    {
+      "n": 4,
+      "point": "No source for a known value under restrictions for the read-once MAJ3 tree",
+      "looks": [
+        "asker"
+      ],
+      "tested": "The sources opened: none gives one",
+      "changed": "Nothing: the text says \"noise, not restrictions\", and \"other literature\" is under not covered"
+    },
+    {
+      "n": 5,
+      "point": "Two works named and not opened",
+      "looks": [
+        "asker",
+        "reader"
+      ],
+      "tested": "Answer 3 of D21",
+      "changed": "The names are out of the text"
+    },
+    {
+      "n": 6,
+      "point": "\"x fixed\": every x > 0, or a range",
+      "looks": [
+        "reader"
+      ],
+      "tested": "S3 (a): every fixed x > 0; S16: x <= 1",
+      "changed": "\"x > 0 fixed\"; part 4 says \"for x <= 1\""
+    },
+    {
+      "n": 7,
+      "point": "The tree's limit: on which scale, and is it positive",
+      "looks": [
+        "reader"
+      ],
+      "tested": "S3 (c)",
+      "changed": "\"on that scale t_k tends to a limit > 0\""
+    },
+    {
+      "n": 8,
+      "point": "A and B are not given",
+      "looks": [
+        "reader"
+      ],
+      "tested": "S16 (d)",
+      "changed": "The bound is written out with its constants"
+    },
+    {
+      "n": 9,
+      "point": "\"E[L restricted]\": of the restricted function, or of M_k restricted",
+      "looks": [
+        "reader",
+        "asker"
+      ],
+      "tested": "S16: the smallest formula of the restricted function",
+      "changed": "\"E[L of the restricted function]\""
+    },
+    {
+      "n": 10,
+      "point": "\"Both exceed 2\", \"no conflict\": which two, and why none",
+      "looks": [
+        "reader"
+      ],
+      "tested": "Sentences 13 and 14",
+      "changed": "\"A worst-case bound: g, for M_k as written, exceeds 2 without conflict\""
+    },
+    {
+      "n": 11,
+      "point": "\"the factor is O(p^2), tight\": what is tight",
+      "looks": [
+        "reader"
+      ],
+      "tested": "S13 (c)",
+      "changed": "The sentence is cut, for room; S13 keeps it"
+    },
+    {
+      "n": 12,
+      "point": "\"3.1448 for k = 7 to 40\": each k, or one value for the range",
+      "looks": [
+        "reader"
+      ],
+      "tested": "Check `yardstick-by-depth`: each depth",
+      "changed": "\"for each k from 7 to 40\""
+    },
+    {
+      "n": 13,
+      "point": "gamma_inf could be taken for the limit of the values of part 5",
+      "looks": [
+        "reader"
+      ],
+      "tested": "S11 (c)",
+      "changed": "\"not gamma_inf\""
+    },
+    {
+      "n": 14,
+      "point": "\"recursive MAJ3\" in the cited sentence: the tree or M_k",
+      "looks": [
+        "reader"
+      ],
+      "tested": "Both compute the same function",
+      "changed": "\"the function\""
+    },
+    {
+      "n": 15,
+      "point": "The tags: what \"not judged by the hub\" means; the legend",
+      "looks": [
+        "reader"
+      ],
+      "tested": "The Lean file compiled here with its axiom audit, and nowhere else",
+      "changed": "\"[proved]: in Lean, compiled here only\"; the other three words are left to speak for themselves, for room"
+    },
+    {
+      "n": 16,
+      "point": "\"proved for one gate\": the general step or the base case; \"computed exactly\": by symbols or at values of p",
+      "looks": [
+        "reader"
+      ],
+      "tested": "S1: the general step; a count at four values of p",
+      "changed": "**Not changed, for room**; the table above says which. A reader can take the weaker meaning of each and the text stays true"
+    },
+    {
+      "n": 17,
+      "point": "The text counts leaves of M_k as written where the usual L is the formula size of the restricted function",
+      "looks": [
+        "asker"
+      ],
+      "tested": "True; it is why part 4 has its second half",
+      "changed": "Part 4 says \"g, for M_k as written\" and then gives the bound \"against the function's smallest formula too\""
+    },
+    {
+      "n": 18,
+      "point": "The text reads \"near the critical point\" its own way",
+      "looks": [
+        "asker"
+      ],
+      "tested": "The question does not say where the critical point is",
+      "changed": "Nothing: the text says \"we read\" and gives its reason"
+    },
+    {
+      "n": 19,
+      "point": "Unexplained: the hub, the note, gamma_inf, Gamma, the formula model, the rules of propagation beside Hastad's, why the constant 3 and the window",
+      "looks": [
+        "reader"
+      ],
+      "tested": "The question names gamma_inf, Gamma and the lead's window; the rest is the hub's own",
+      "stood": false,
+      "verdict": "Stands for a stranger, not for the hub's reader",
+      "changed": "Nothing, for room"
+    },
+    {
+      "n": 20,
+      "point": "F(x) is not given",
+      "looks": [
+        "reader"
+      ],
+      "tested": "S3 (a) gives bounds for it",
+      "changed": "F is no longer named: the text speaks of the limit of e_k"
+    }
+  ],
+  "yes": {
+    "at": "2026-12-30T22:28:00-08:00",
+    "of": "c7a0ea15ca63845647ced9dd9a5f4f8b448a6fe1bfebefb58aad7437bac4a05d",
+    "where": "in the conversation",
+    "note": "Your pause on taking part does not hold it: the yes was for this one text."
+  }
+}

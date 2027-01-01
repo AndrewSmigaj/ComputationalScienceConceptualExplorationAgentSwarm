@@ -68,12 +68,13 @@
 <span class="tag sketchy">{{ words }}</span>
 {%- endmacro %}
 
-{# A thing by its number. With an address it opens; without one its page is not built. #}
-{% macro ref(number, href="", ringed=false) -%}
+{# A thing by its number. With an address it opens; without one its page is not built. `says` shows to a
+   pointer. #}
+{% macro ref(number, href="", ringed=false, says="") -%}
 {% if href -%}
-<a class="ref{{ ' in-text' if ringed else '' }}" href="{{ href }}">{{ number }}</a>
+<a class="ref{{ ' in-text' if ringed else '' }}" href="{{ href }}"{% if says %} title="{{ says }}"{% endif %}>{{ number }}</a>
 {%- else -%}
-<span class="ref{{ ' in-text' if ringed else '' }}">{{ number }}</span>
+<span class="ref{{ ' in-text' if ringed else '' }}{{ ' off' if says else '' }}"{% if says %} title="{{ says }}"{% endif %}>{{ number }}</span>
 {%- endif %}
 {%- endmacro %}
 
@@ -92,4 +93,17 @@
 <div class="spread"><h2>{{ title }}</h2><span class="small dim">{{ aside }}</span></div>
 {{ caller() }}
 </section>
+{%- endmacro %}
+
+{# A table or a list that is detail: its title and what is inside show, the rest opens. #}
+{% macro flat_fold(title, aside="", anchor="") -%}
+<details class="fold card flat"{% if anchor %} id="{{ anchor }}"{% endif %}>
+<summary><b class="h">{{ title }}</b><span class="sub">{{ aside }}</span></summary>
+{{ caller() }}
+</details>
+{%- endmacro %}
+
+{# A record's entry as its first sentence, with what follows one press away (suite.views.text.Brief). #}
+{% macro brief(entry, label="more") -%}
+{{ entry.first }}{% if entry.rest %} <details class="rest"><summary>{{ label }}</summary>{{ entry.rest }}</details>{% endif %}
 {%- endmacro %}

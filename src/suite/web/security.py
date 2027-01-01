@@ -35,7 +35,9 @@ HEADERS = (
         "form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
     ),
     ("x-content-type-options", "nosniff"),
-    ("referrer-policy", "no-referrer"),
+    # Where a request came from is told to this program and to no other site. Told to nobody
+    # ("no-referrer"), a browser sends the program's own forms as coming from "null", which is refused.
+    ("referrer-policy", "same-origin"),
     ("cross-origin-resource-policy", "same-origin"),
     ("cross-origin-opener-policy", "same-origin"),
     # A page says how things stand now; a browser never shows a kept copy in its place.

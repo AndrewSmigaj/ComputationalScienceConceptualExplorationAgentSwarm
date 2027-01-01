@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "name": "trial-1",
+  "title": "The answer to the hub's question, first trial",
+  "short": "The answer, first trial",
+  "file": "hand-in/trial-1/text.txt",
+  "limit": 2000,
+  "answers": {
+    "hub": "pnp",
+    "question": "b8327bb1efd7",
+    "file": "hand-in/question.txt"
+  },
+  "set_aside": "not posted · replaced by the second"
+}

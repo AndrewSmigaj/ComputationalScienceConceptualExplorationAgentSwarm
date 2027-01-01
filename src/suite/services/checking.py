@@ -17,7 +17,23 @@ from suite.domain.checks import (
     standing,
 )
 from suite.domain.private import redacted
-from suite.ports import CheckedClaimSets, CheckRunner
+from suite.ports import CheckedClaimSets, CheckRunner, FingerprintedClaimSets
+
+
+@dataclass(frozen=True)
+class Standings:
+    """Where each declared check of a claim set stands. It is handed nothing that can run a check: the
+    files are only looked at. A page is given this and never `Checking`."""
+
+    claim_sets: FingerprintedClaimSets
+
+    def of(self, claim_set_id: str) -> list[Standing]:
+        claim_set = self.claim_sets.load(claim_set_id)
+        names: set[str] = set()
+        for check in claim_set.checks:
+            names |= matters(check, last_of(claim_set.results, check.id), claim_set.files)
+        now = self.claim_sets.fingerprints(claim_set_id, names)
+        return [standing(check, claim_set.results, claim_set.files, now) for check in claim_set.checks]
 
 
 @dataclass(frozen=True)
@@ -52,12 +68,7 @@ class Checking:
 
     def standing(self, claim_set_id: str) -> list[Standing]:
         """Where each declared check stands now: nothing is run, the files are only looked at."""
-        claim_set = self.claim_sets.load(claim_set_id)
-        names: set[str] = set()
-        for check in claim_set.checks:
-            names |= matters(check, last_of(claim_set.results, check.id), claim_set.files)
-        now = self.claim_sets.fingerprints(claim_set_id, names)
-        return [standing(check, claim_set.results, claim_set.files, now) for check in claim_set.checks]
+        return Standings(self.claim_sets).of(claim_set_id)
 
     def chosen(
         self, claim_set_id: str, names: Sequence[str] = (), *, claim: str = "", stale_only: bool = False

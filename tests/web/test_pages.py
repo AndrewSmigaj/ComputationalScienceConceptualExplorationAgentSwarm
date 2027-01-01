@@ -41,9 +41,14 @@ def test_every_built_page_of_the_map_answers_under_its_own_name(client: TestClie
 
 def test_every_address_the_program_knows_is_a_page_of_the_map(pages: Pages) -> None:
     routes = app.build(pages, ("http://localhost:1",)).routes
-    served = {route.path for route in routes if isinstance(route, Route | Mount)}
+    served = [route.path for route in routes if isinstance(route, Route | Mount)]
     assert len(served) == len(routes)
-    assert served == {site.HOME, site.STATIC, *(page.path for page in BUILT)}
+    tabs = {site.opening_path("{name}", tab.key) for tab in site.TABS if tab.built}
+    assert set(served) == {site.HOME, site.STATIC, *(page.path for page in BUILT), *tabs}
+    # One address may be served twice: once to be read, once for what the owner presses on it.
+    pressed = [route.path for route in routes if isinstance(route, Route) and "POST" in (route.methods or ())]
+    assert sorted(pressed) == sorted(path for path in set(served) if served.count(path) == 2)
+    assert set(pressed) <= tabs
 
 
 def test_the_programs_own_address_leads_to_the_first_built_page(client: TestClient) -> None:
@@ -71,7 +76,9 @@ def test_the_frame_shows_the_openings_the_hubs_state_and_what_is_not_built(clien
     assert hub["title"] == "Found switched off at each look since 2 Jan. Last looked: 2 Jan, 07:00."
     grey = [one for one in made.named("a") if "off" in one.get("class", "").split()]
     assert grey and all("href" not in one and one["title"] == site.NOT_BUILT for one in grey)
-    assert len(grey) == len([page for page in site.PAGES if not page.built]) + 1  # and the one opening
+    assert len(grey) == len([page for page in site.PAGES if not page.built])
+    # The one opening leads to its first built page.
+    assert {"class": "op", "href": "/openings/widgets/text"} in made.named("a")
     assert {"class": "pill off", "title": site.NOT_BUILT} in made.named("span")  # For you, in the bar
 
 

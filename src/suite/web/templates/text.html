@@ -1,0 +1,157 @@
+{# The text that goes to the hub: the ten conditions, what it answers, the owner's word on it, what it says,
+   how each line of it is known, the exact text, and what the looks found (suite.views.text.TextPage). #}
+{% extends "base.html" %}
+{% import "parts.html" as part %}
+{% block page %}
+{% set text = page.text %}
+<div class="head">
+<h1>{{ page.title }}</h1>
+<p class="lead">{{ page.lead }}</p>
+</div>
+
+{% macro listing() %}
+<section class="card">
+<h2>Texts of this opening</h2>
+{% if page.listing %}
+<ul class="list">
+{% for one in page.listing %}
+<li{% if not one.current %} class="dim"{% endif %}>{% if one.current %}<b>{{ one.title }}</b>{% else %}<span class="off" title="{{ page.not_built }}">{{ one.title }}</span>{% endif %}
+<span class="sub">{% if one.waits %}{{ part.waits(one.stands) }}{% else %}{{ one.stands }}{% endif %}</span></li>
+{% endfor %}
+</ul>
+{% else %}
+<p class="dim">None yet.</p>
+{% endif %}
+</section>
+{% endmacro %}
+
+{% if not text %}
+<div class="row c12"><div class="stack">{{ listing() }}</div><div class="stack"></div></div>
+{% else %}
+{% for wrong in text.trouble %}
+<p class="note wrong">{{ wrong }}</p>
+{% endfor %}
+<div class="row c12"><div class="stack">
+{{ listing() }}
+<section class="card" id="ready">
+<div class="spread"><h2>Ready when</h2><span class="small dim">{{ text.met }}</span></div>
+<ol class="vsteps">
+{% for step in text.steps %}
+<li class="{{ step.state }}" title="In the process page’s words: {{ step.recorded }}"><span class="n">{{ {"done": "✓", "wrong": "✕"}.get(step.state, "…") }}</span><div>{{ step.words }}{% for small in step.small %}<small>{{ small }}</small>{% endfor %}</div></li>
+{% endfor %}
+</ol>
+</section>
+{% if text.asks or text.question %}
+<section class="card">
+<h2>What it answers</h2>
+{% if text.asks %}
+<p class="under">{{ part.reading(text.asks.lead) }}{% if text.asks.stale %} {{ part.waits(page.earlier_wording) }}{% endif %}</p>
+{% endif %}
+{% if text.question %}
+<div class="outside"><b>From the hub: another account’s words, shown as text only</b><pre>{{ text.question }}</pre></div>
+{% endif %}
+</section>
+{% endif %}
+</div><div class="stack">
+{% if text.yes %}
+{% set yes = text.yes %}
+<section class="card ask{{ ' inforce' if yes.stopped else '' }}" id="your-word">
+<div class="askhead"><span class="tag">This text</span>{{ part.yours("yours to change, any time") }}<span class="askstate">{{ yes.state }}</span></div>
+<h2>{{ yes.head }}</h2>
+<form method="post" action="{{ action }}">
+<input type="hidden" name="{{ token_name }}" value="{{ token }}">
+<input type="hidden" name="text" value="{{ text.name }}">
+<input type="hidden" name="mark" value="{{ text.mark }}">
+<p class="about">{{ yes.about }}</p>
+<div class="opts">
+{% for choice in yes.choices %}
+<button class="opt{{ ' on' if choice.on else '' }}" type="submit" name="choice" value="{{ choice.value }}"{% if choice.on %} aria-pressed="true"{% endif %}><i class="dot"></i><span><b>{{ choice.label }}</b><small>{{ choice.effect }}</small></span></button>
+{% endfor %}
+</div>
+<label class="notefield"><span>Note, if you like</span><textarea name="note" rows="1" maxlength="{{ page.note_most }}" placeholder="In your own words">{{ yes.note }}</textarea></label>
+<p class="small dim under">A note goes with a choice that stops the post.</p>
+{% if yes.foot %}<p class="sendline small">{{ yes.foot }}</p>{% endif %}
+<div class="askfoot small dim"><b>More on this</b>{% for number in page.more %}<div><span class="ref off" title="{{ page.not_built }}">{{ number }}</span></div>{% endfor %}</div>
+</form>
+</section>
+<p class="small dim under"><span class="off" title="{{ page.not_built }}">This page as it stood when you were asked</span></p>
+{% else %}
+<section class="card" id="your-word">
+<h2>Your word on this text</h2>
+<p>{{ text.no_yes }}</p>
+</section>
+{% endif %}
+{% if text.says %}
+<section class="card">
+<h2>What it says, in plain words</h2>
+<p>{{ part.reading(text.says.lead) }}{% if text.says.stale %} {{ part.waits(page.earlier_wording) }}{% endif %}</p>
+{% if text.says.parts %}
+<p class="small dim under">Part by part, in the same reading. The text itself is below, word for word.</p>
+<ul class="bul small under">
+{% for line in text.says.parts %}<li>{{ line }}</li>{% endfor %}
+</ul>
+{% endif %}
+</section>
+{% endif %}
+{% if text.by_word %}
+<section class="card">
+<h2>How we know it, in short</h2>
+<p><b>{{ text.hand }}</b> {{ text.hand_more }}</p>
+<dl class="kv small halves under">
+{% for meaning, lines in text.by_word %}
+<dt>{{ meaning }}</dt><dd>lines {% for line in lines %}<a href="#line-{{ line }}">{{ line }}</a>{{ "" if loop.last else ", " }}{% endfor %}</dd>
+{% endfor %}
+</dl>
+<p class="small dim under">A line’s number jumps to that line in the table below.</p>
+</section>
+{% endif %}
+</div></div>
+
+{% if text.lines %}
+{% call part.flat("The text, line by line", text.lines_aside, "sentences") %}
+<p class="same"><b>Reading this table:</b> {{ page.reading_lines }}</p>
+<table class="sentences">
+<thead><tr><th></th><th>The text, word for word</th><th>How we know it</th></tr></thead>
+<tbody>
+{% for line in text.lines %}
+<tr><td><span class="n" id="line-{{ line.n }}">{{ line.n }}</span></td>
+<td><div class="words{{ ' last' if line.ends_part else '' }}">{{ line.words }}</div></td>
+<td>
+{% if line.goes_on %}
+<span class="small dim">the sentence of <a href="#line-{{ line.goes_on }}">line {{ line.goes_on }}</a> goes on here</span>
+{% endif %}
+{% for how in line.hows %}
+<div class="how">{% if how.lead %}<span class="faint">{{ how.lead }}</span> {% endif %}{% if how.word %}<b>{{ how.word }}</b>{% else %}<span class="dim">no claim</span>{% endif %}{% if how.rests %} <span class="small">· {% for piece in how.rests %}{% if piece.statement %}{{ part.ref(piece.words, says=piece.statement ~ " · " ~ page.not_built) }}{% else %}{{ piece.words }}{% endif %}{% endfor %}</span>{% endif %}{% if how.holds %} <details class="rest"><summary>what holds it</summary>{{ how.holds }}</details>{% endif %}</div>
+{% endfor %}
+</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endcall %}
+<div class="gap"></div>
+{% endif %}
+
+{% call part.flat_fold("The text in one block, exactly as it would go", text.whole_aside, "whole") %}
+<div class="inset"><pre class="exact">{{ text.whole }}</pre></div>
+{% endcall %}
+<div class="gap"></div>
+
+{% call part.flat_fold("What the looks at this text found", text.points_aside, "points") %}
+{% if text.points %}
+<table>
+<thead><tr><th>The point a look raised</th><th>Which look</th><th>How it was tested</th><th>What changed in the text</th></tr></thead>
+<tbody>
+{% for row in text.points %}
+<tr><td>{{ part.brief(row.point) }}{% if row.verdict %}<span class="sub"><b>When tested:</b> {{ row.verdict }}</span>{% endif %}</td>
+<td>{% for look, means in row.looks %}<b>{{ look }}</b><span class="sub">{{ means }}</span>{% endfor %}</td>
+<td>{{ part.brief(row.tested) }}</td>
+<td>{{ part.brief(row.changed) }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<div class="inset dim">No point is recorded.</div>
+{% endif %}
+{% endcall %}
+{% endif %}
+{% endblock %}

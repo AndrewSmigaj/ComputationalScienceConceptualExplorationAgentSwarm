@@ -90,6 +90,12 @@ def test_other_ways_of_changing_something_are_held_to_the_same_rules(client: Tes
         assert client.request(method, site.KEY.path, content=GOOD, headers=FORM).status_code == NO_PRESS_HERE
 
 
+def test_the_browser_is_told_to_name_this_program_as_the_origin_of_its_own_forms() -> None:
+    """Told to say nothing of where a request came from, a browser sends this program's own forms as
+    coming from "null", and the guard refuses them: every press failed in a real browser."""
+    assert dict(security.HEADERS)["referrer-policy"] == "same-origin"
+
+
 def test_a_refusal_is_a_page_of_its_own_and_carries_the_same_headers(client: TestClient) -> None:
     answer = press(client, "note=hello")
     made = Markup(answer.text)

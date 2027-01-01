@@ -9,11 +9,13 @@ from typing import Protocol
 from suite.domain.asking import Answer, Carrier, Question, RunRecord
 from suite.domain.checks import Check, Result, Verdict
 from suite.domain.claimsets import ClaimSet
-from suite.domain.desk import Desk
+from suite.domain.desk import Desk, Entry, Press
 from suite.domain.experiments import Experiment
 from suite.domain.hub import Look
+from suite.domain.ready import TextNow
 from suite.domain.reviews import Review
 from suite.domain.rounds import Round
+from suite.domain.texts import Text
 
 
 class ModelRunner(Protocol):
@@ -81,6 +83,14 @@ class ReadableClaimSets(ClaimSets, Protocol):
         ...
 
 
+class TextClaimSets(ReadableClaimSets, Protocol):
+    """The claim sets as keeping the record of a text on its way out needs them."""
+
+    def write_text(self, claim_set_id: str, text: Text) -> None:
+        """Write the record of one text of the claim set, in the place of what was written before."""
+        ...
+
+
 class RoundClaimSets(ReadableClaimSets, Protocol):
     """The claim sets as a colleague round needs them: what their files say, and a place for the round."""
 
@@ -114,13 +124,18 @@ class Library(Protocol):
         ...
 
 
-class CheckedClaimSets(ClaimSets, Protocol):
-    """The claim sets as running their checks needs them: what their files hold now, and a place for each
-    result."""
+class FingerprintedClaimSets(ClaimSets, Protocol):
+    """The claim sets as saying where their checks stand needs them: what their files hold now. Nothing
+    here can run a check or keep a result."""
 
     def fingerprints(self, claim_set_id: str, names: Iterable[str]) -> dict[str, str]:
         """The fingerprint of each named file of the claim set that is there now."""
         ...
+
+
+class CheckedClaimSets(FingerprintedClaimSets, Protocol):
+    """The claim sets as running their checks needs them: what their files hold now, and a place for each
+    result."""
 
     def add_result(self, claim_set_id: str, result: Result) -> None:
         """Add one result to the claim set's results. Earlier results are never changed."""
@@ -141,9 +156,8 @@ class HubLooks(Protocol):
     def looks(self) -> Sequence[Look]: ...
 
 
-class DeskStore(Protocol):
-    """Where the owner's desk is kept: outside the project's folder, so that their own words stay on this
-    computer."""
+class DeskReader(Protocol):
+    """The owner's desk as whoever only reads it is handed it."""
 
     def read(self) -> Desk: ...
 
@@ -152,7 +166,30 @@ class DeskStore(Protocol):
         recorded, or the record of it cannot be read."""
         ...
 
+
+class DeskStore(DeskReader, Protocol):
+    """Where the owner's desk is kept: outside the project's folder, so that their own words stay on this
+    computer."""
+
     def change[Out](self, change: Callable[[Desk], tuple[Desk, Out]]) -> Out:
         """Read the desk, change it and write it as one step, and hand back what the change made. A second
         writer waits its turn; a change that refuses leaves the desk as it was."""
+        ...
+
+
+class OwnersSide(Protocol):
+    """The owner's side of the desk, as a page is handed it: a press is kept, and an entry is taken back.
+    Nothing here reads for Claude or answers for Claude."""
+
+    def keep(self, press: Press) -> Entry: ...
+
+    def take_back(self, entry_id: str) -> None: ...
+
+
+class TextsShown(Protocol):
+    """The texts on their way out, each with what is worked out about it now. Nothing is run and nothing is
+    written: the records, the looks at the hub and the owner's desk are read as they stand."""
+
+    def of(self, claim_set_id: str) -> Sequence[TextNow]:
+        """Every text of one opening, in the order of their names."""
         ...

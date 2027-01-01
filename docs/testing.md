@@ -312,6 +312,47 @@ owner's word there and does nothing else; Claude reads it with `suite desk` and 
   ending with the code that refuses what was typed; the wired command without its guard for a missing file;
   the wired command ending with the program's own code. Each was caught by its tests.
 
+## The text that waits
+
+A text on its way to the hub is a file of an opening with a record beside it (`hand-in/<name>/text.json`):
+its lines, the word for how each sentence is known, the statements it uses, the looks other models took at
+it, the owner's yes and the exact text that yes was for.
+
+- **The ten conditions** (`src/suite/domain/ready.py`, `tests/domain/test_ready.py`) are functions of values:
+  the record, the exact text, where the checks stand, the last look at the hub, the owner's stop and the list
+  of private strings go in; each condition's state and one word for how the text stands come out. A table of
+  cases makes each condition fail in turn and holds that it is the one not met. The conditions' wording is
+  held against the process page's own.
+- **The exact text.** A yes, a look and each of Claude's readings name the fingerprint of the text they were
+  of. A changed text ends the yes. A look at an earlier wording counts only when the record says what was
+  changed since, for the text as it now stands; the condition then says so on the page.
+- **The owner's word** is a stop on their desk under the text's name: "Take my yes back" and "Hold it" are
+  in force from the press; "My yes stands" lifts the stop, and because it held back a post the yes counts
+  again only once the owner has written to Claude (`How.STANDS_AGAIN`). `suite text` gives Claude the same
+  answer the page shows and ends with 1 while the text may not go.
+- **A page reads and cannot act.** The pages are handed where checks stand by something that cannot run one
+  (`services.checking.Standings`), and the owner's side of the desk. `tests/web/test_cannot_act.py` serves
+  the text page and keeps a press with the door to other models, everything that runs a check, Claude's side
+  of the desk and what writes down a post each replaced by a trap.
+- **The form** is plain: three buttons, a note, the text's name and the fingerprint the page showed. A press
+  for another wording than the page showed, a field the page does not send, a note over 2,000 characters or
+  a press without this run's token keeps nothing (`tests/web/test_forms.py`, `tests/web/test_text.py`).
+- **The real records** (`tests/services/test_texts.py`, `tests/store/test_texts.py`): the second trial's
+  text is cut by its recorded lines, stands as approved and waiting only for the hub, and each look's
+  recorded fingerprint is that of the text in its kept run's question. Nothing is written by these tests.
+- **In the real browser** (`tests/e2e/test_text.py`, with `tools/browser.py`): "Take my yes back" is pressed
+  in the Windows browser on a made-up project; the page, the opening's line and `suite text` all say it is
+  stopped, and "My yes stands" undoes it. This check found that every press from a real browser was refused:
+  the pages told the browser to say nothing of where a request came from, so it sent the program's own forms
+  as coming from nowhere. The header now names this program alone.
+- **Each critical rule was shown to fail once** (2026-12-31): 25 rules broken in turn, among them a yes
+  counting for a changed text, a stop not holding, a lifted stop freeing the post at once, a text going with
+  a condition not met, with the hub off, with the question not read again or found changed, with a private
+  string in it, with no list of private strings, each of the first nine conditions always met, a press for
+  another wording kept, and the pages handed what runs a check. Each was caught by its tests.
+- **Measured** through `mlock quiet` on 2026-12-31, over the real records: the text page answers in 39 ms
+  (median of 15; slowest 135 ms), and in about 1 s as the first page after the program starts.
+
 ## The tiers
 
 `python3 tools/verify.py --tier commit|step|plan|release` (the protocol, section 2).
@@ -367,6 +408,7 @@ library that serves the pages is imported outside the web face (`[tool.suite.lib
 | `tests/cli/test_reading.py` | the commands that only read: validate, checks, numbers, sources. In words and in JSON, with |
 | `tests/cli/test_round.py` | the round command. One colleague a call, through the door; each point answered; a tally. |
 | `tests/cli/test_status.py` | status and show. Each claim's four answers beside the typed label; a changed file shows stale. |
+| `tests/cli/test_text.py` | `suite text`. Claude asks whether a text may go, and writes down the question read and the post. |
 | `tests/colleagues/test_first.py` | a round's first question. It holds the three things shown and the task, and its reply is points. |
 | `tests/colleagues/test_round_1.py` | the real first colleague round. Its records fit; its question shows the log, ideas and index. |
 | `tests/colleagues/test_views.py` | what a colleague is shown of an opening. Its log, its ideas in words, the library's index only. |
@@ -394,12 +436,15 @@ library that serves the pages is imported outside the web face (`[tool.suite.lib
 | `tests/domain/test_numbers.py` | the number trace. Each decimal of a text has a declared source that gives it as written. |
 | `tests/domain/test_openings.py` | what an opening is called. A title is needed; the short form falls back to it. |
 | `tests/domain/test_private.py` | private strings are found whatever their capitals and are gone from anything written down. |
+| `tests/domain/test_ready.py` | whether a text may go. Each of the ten conditions is worked out; a changed text ends the yes. |
 | `tests/domain/test_references.py` | an opened source and the passages kept from it. Quoted words are found in the kept copy or said |
 | `tests/domain/test_reviews.py` | the shape of a review. It names the wording it is of; an objection says how it was settled. |
 | `tests/domain/test_rounds.py` | the shape of a colleague round and its tally. Each point answered once, with why. |
+| `tests/domain/test_texts.py` | the record of a text on its way out. A yes, a look and a reading each name the exact text. |
 | `tests/domain/test_trust.py` | trust status. Four answers from the records; cited needs opened sources; a look can go stale. |
 | `tests/e2e/test_command_line.py` | the suite as a program. Started as the launcher starts it, it reads, runs, refuses and ends. |
 | `tests/e2e/test_pages.py` | the pages as a real program. It serves on this computer only, and the Windows browser opens it. |
+| `tests/e2e/test_text.py` | the owner's word on a text, pressed in the real browser. The page and Claude's command agree. |
 | `tests/meta/test_hooks.py` | what is wired to the owner's typing can never hold it up. The command's form; its file is there. |
 | `tests/meta/test_layers.py` | the layer rule. No forbidden import; pure parts stay pure; no critic sees a key; no page acts. |
 | `tests/meta/test_layout.py` | the layout. Each test says what it guards and lives in tests/; the generated pages are current. |
@@ -417,6 +462,7 @@ library that serves the pages is imported outside the web face (`[tool.suite.lib
 | `tests/services/test_rounds.py` | a colleague round at work. Only the log, ideas and index are sent; each point gets an answer. |
 | `tests/services/test_sourcing.py` | every passage kept from an opened source is held against the kept copy, as both stand now. |
 | `tests/services/test_status.py` | trust status on disk. A changed file shows as stale at once; every real claim has its status. |
+| `tests/services/test_texts.py` | how a text on its way out stands, read from the records, the hub's looks and the owner's desk. |
 | `tests/services/test_tracing.py` | tracing numbers on disk. Texts, tables and checks are read as they stand; the real texts hold. |
 | `tests/slow/test_lean_checks.py` | a real Lean compile with the axiom audit. The real proof passes; one with a step left out fails. |
 | `tests/store/test_claimsets.py` | claim sets on disk. Written and read back unchanged; every file optional; the real folders load. |
@@ -428,13 +474,18 @@ library that serves the pages is imported outside the web face (`[tool.suite.lib
 | `tests/store/test_references.py` | references.json and the kept copies on disk. The file is read and written back unchanged; a copy |
 | `tests/store/test_remembered.py` | records kept in mind for the pages. Read again when a file changes, and only then. |
 | `tests/store/test_settings.py` | the settings files. The project's own load; a broken one is refused; no private list is empty. |
+| `tests/store/test_texts.py` | a text's record on disk. Read back as written, from the folder of its name; the real ones load. |
 | `tests/views/test_frame.py` | the frame round a page. What is not built is grey and leads nowhere; the hub's state says when. |
 | `tests/views/test_key.py` | the key and the marks that carry a rule. Every trust word is explained; a stage fills its boxes. |
 | `tests/views/test_pages.py` | what the web face asks. One opening that cannot be read does not take the pages down. |
 | `tests/views/test_site.py` | the map of the pages. One key and one address a page; the program's own address leads somewhere. |
+| `tests/views/test_text.py` | what the Text page says. Every state of the owner's yes and of the ten conditions has its words. |
+| `tests/views/test_text_page.py` | the Text page of an opening and its presses. A press that does not fit the page changes nothing. |
 | `tests/web/test_cannot_act.py` | no page can act. The pages are served with everything that could act taken away, and answer. |
+| `tests/web/test_forms.py` | the forms of the pages, read. Only the fields a page sends, each once, as text. |
 | `tests/web/test_pages.py` | the served pages. Every address answers; words from a record stay words; nothing from outside. |
 | `tests/web/test_security.py` | a press nobody made. Without this run's token, or from another site, a request changes nothing. |
+| `tests/web/test_text.py` | the Text page, served. A press is a plain form; it is kept, and the page shows how things stand. |
 <!-- catalogue:end -->
 
 ## For the owner: reading a report

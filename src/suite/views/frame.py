@@ -42,6 +42,7 @@ class Pill:
     says: str
     dashed: bool = False
     wrong: bool = False
+    href: str = ""  # where it leads, when it leads anywhere
 
 
 @dataclass(frozen=True)
@@ -52,12 +53,15 @@ class OpeningLine:
     title: str
     brief: str
     trouble: str = ""
+    stands: str = ""  # where it stands, in a few words: how its text on the way out stands
+    waits: bool = False  # a text of it is approved and on its way
 
 
 @dataclass(frozen=True)
 class OpeningBar:
     title: str
     tabs: tuple[Link, ...]
+    stands: str = ""  # where the opening stands, beside its title
 
 
 @dataclass(frozen=True)
@@ -89,7 +93,10 @@ def _opening_link(one: OpeningLine, current: str, tabs: Sequence[Tab]) -> Link:
     if one.trouble:
         return Link(label=one.brief, small=one.trouble, wrong=True)
     href = first_tab(one.name, tabs)
-    return Link(label=one.brief, href=href, on=one.name == current, says="" if href else NOT_BUILT)
+    stands = one.stands[:1].upper() + one.stands[1:]
+    return Link(
+        label=one.brief, href=href, on=one.name == current, small=stands, says="" if href else NOT_BUILT
+    )
 
 
 def side_bar(
@@ -103,14 +110,26 @@ def side_bar(
     )
 
 
-def hub_pill(standing: Standing | None) -> Pill:
+def texts_waiting(openings: Sequence[OpeningLine]) -> tuple[str, str]:
+    """How many approved texts are on their way, in words to stand after the hub's state, and where the
+    first of them is shown. Both are empty when none waits."""
+    waiting = [one for one in openings if one.waits]
+    if not waiting:
+        return "", ""
+    words = "1 text waits" if len(waiting) == 1 else f"{len(waiting)} texts wait"
+    return f" · {words}", site.opening_path(waiting[0].name, site.TEXT.key)
+
+
+def hub_pill(standing: Standing | None, openings: Sequence[OpeningLine] = ()) -> Pill:
+    """The hub's state as last looked at, and beside it how many texts wait to go there."""
+    waiting, href = texts_waiting(openings)
     if standing is None:
-        return Pill(words=NOT_LOOKED, says=LOOKING_IS_CLAUDES, dashed=True)
+        return Pill(words=f"{NOT_LOOKED}{waiting}", says=LOOKING_IS_CLAUDES, dashed=True, href=href)
     off = standing.found is Found.OFF
     words = "The hub is switched off" if off else "The hub is on"
     found = "Found switched off" if off else "Found on"
     says = f"{found} at each look since {day(standing.since)}. Last looked: {when(standing.looked)}."
-    return Pill(words=words, says=says, dashed=off)
+    return Pill(words=f"{words}{waiting}", says=says, dashed=off, href=href)
 
 
 def _bar(hub: Pill) -> tuple[Pill, Link, Link]:
@@ -175,5 +194,5 @@ def of_opening(
         hub=pill,
         key=key,
         for_you=for_you,
-        opening=OpeningBar(title=opening.title, tabs=drawn),
+        opening=OpeningBar(title=opening.title, tabs=drawn, stands=opening.stands),
     )

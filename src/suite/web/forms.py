@@ -1,0 +1,49 @@
+"""The forms of the pages, read: what one press may carry, and nothing else.
+
+A form reaches a page only after the guard has let it through (suite.web.security): it came from a page of
+this program, as a plain form, with the token of this run. Here its fields are read by the same rule the
+guard read the token by, and a form that is not what the page sent is refused."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from urllib.parse import parse_qs
+
+from suite.web.security import TOKEN
+
+NOT_THIS_FORM = "This is not the form this page sends. Nothing was changed."
+
+
+class NotAForm(Exception):
+    """A form that is not what a page of this program sends. The message says so in the page's words."""
+
+
+def fields(body: bytes, needed: frozenset[str], may: frozenset[str] = frozenset()) -> dict[str, str]:
+    """What a form holds: each field it needs and each it may carry, once, as text. A field given twice,
+    one the page does not send, a missing one, or bytes that are no text refuse the form."""
+    try:
+        held = parse_qs(body.decode("utf-8"), keep_blank_values=True, strict_parsing=True, errors="strict")
+    except ValueError:
+        raise NotAForm(NOT_THIS_FORM) from None
+    held.pop(TOKEN, None)
+    names = set(held)
+    if not needed <= names <= needed | may or any(len(values) != 1 for values in held.values()):
+        raise NotAForm(NOT_THIS_FORM)
+    return {name: values[0] for name, values in held.items()}
+
+
+@dataclass(frozen=True)
+class YesPress:
+    """The owner's word on a text, as the Text page sends it."""
+
+    text: str  # the text's name
+    mark: str  # what stands for the exact text the page showed
+    choice: str
+    note: str
+
+
+def yes_press(body: bytes) -> YesPress:
+    held = fields(body, frozenset({"text", "mark", "choice"}), frozenset({"note"}))
+    # A browser sends a text field's line ends as two signs; a note keeps one.
+    note = held.get("note", "").replace("\r\n", "\n")
+    return YesPress(text=held["text"], mark=held["mark"], choice=held["choice"], note=note)

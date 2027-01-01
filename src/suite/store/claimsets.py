@@ -16,6 +16,7 @@ from suite.domain.references import Reference, ReferencesFile
 from suite.domain.reviews import Review, ReviewsFile
 from suite.domain.rounds import Round
 from suite.domain.shapes import Broken, Record, line, read_as, written
+from suite.domain.texts import Text
 from suite.store.files import write_whole
 
 CLAIMS, CHECKS, IDEAS, REVIEWS = "claims.json", "checks.json", "ideas.json", "reviews.json"
@@ -29,6 +30,8 @@ RESULTS = "checks/results.jsonl"
 FINDINGS, SOURCES = "findings/", ".sources.json"
 # One colleague round a file: colleagues/<id>.json
 ROUNDS = "colleagues/"
+# One text on its way out a folder: hand-in/<name>/text.json
+TEXTS, TEXT = "hand-in/", "/text.json"
 NOT_RECORDS = "__pycache__"
 
 
@@ -39,6 +42,10 @@ def headings_of(markdown: str) -> tuple[str, ...]:
 
 def _is_a_round(name: str) -> bool:
     return name.startswith(ROUNDS) and name.endswith(".json") and "/" not in name[len(ROUNDS) :]
+
+
+def _is_a_text(name: str) -> bool:
+    return name.startswith(TEXTS) and name.endswith(TEXT) and "/" not in name[len(TEXTS) : -len(TEXT)]
 
 
 class FileClaimSets:
@@ -82,6 +89,7 @@ class FileClaimSets:
             opening=self._read(Opening, folder, OPENING),
             reviews=() if reviews is None else reviews.reviews,
             rounds=tuple(self._round(folder, name) for name in sorted(files) if _is_a_round(name)),
+            texts=tuple(self._text(folder, name) for name in sorted(files) if _is_a_text(name)),
             key=self._read(Key, folder, KEY),
             references=() if references is None else references.references,
             sources={
@@ -122,6 +130,10 @@ class FileClaimSets:
         """Write one colleague round as colleagues/<its id>.json."""
         write_whole(self.root / claim_set_id / f"{ROUNDS}{held.id}.json", written(held))
 
+    def write_text(self, claim_set_id: str, text: Text) -> None:
+        """Write the record of one text on its way out as hand-in/<its name>/text.json."""
+        write_whole(self.root / claim_set_id / f"{TEXTS}{text.name}{TEXT}", written(text))
+
     def text(self, claim_set_id: str, name: str) -> str | None:
         path = self.root / claim_set_id / name
         try:
@@ -157,6 +169,14 @@ class FileClaimSets:
         if f"{ROUNDS}{held.id}.json" != name:
             where = f"{folder.relative_to(self.root).as_posix()}/{name}"
             raise Broken(f"{where} holds the round '{held.id}'; a round's file is named by its id")
+        return held
+
+    def _text(self, folder: Path, name: str) -> Text:
+        held = self._read(Text, folder, name)
+        assert held is not None  # the file was just listed
+        if f"{TEXTS}{held.name}{TEXT}" != name:
+            where = f"{folder.relative_to(self.root).as_posix()}/{name}"
+            raise Broken(f"{where} holds the text '{held.name}'; a text's folder is named by its name")
         return held
 
     def _read[Shape: Record](self, shape: type[Shape], folder: Path, name: str) -> Shape | None:

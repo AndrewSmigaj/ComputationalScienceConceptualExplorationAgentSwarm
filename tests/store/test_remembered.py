@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from suite.domain.checks import Standing
 from suite.domain.claimsets import ClaimSet
 from suite.domain.shapes import Broken
 from suite.store.claimsets import FileClaimSets
@@ -22,7 +23,7 @@ class Counting:
 
     def __init__(self, root: Path) -> None:
         self.inner = FileClaimSets(root, ("tasks",))
-        self.loads = 0
+        self.loads = self.texts = self.stood = 0
 
     def ids(self) -> list[str]:
         return self.inner.ids()
@@ -30,6 +31,15 @@ class Counting:
     def load(self, claim_set_id: str) -> ClaimSet:
         self.loads += 1
         return self.inner.load(claim_set_id)
+
+    def text(self, claim_set_id: str, name: str) -> str | None:
+        self.texts += 1
+        return self.inner.text(claim_set_id, name)
+
+    def standings(self, claim_set_id: str) -> list[Standing]:
+        """In the place of what works out where the checks stand."""
+        self.stood += 1
+        return [Standing(check="count")]
 
 
 @pytest.fixture
@@ -74,6 +84,35 @@ def test_a_claim_set_is_read_again_when_a_file_of_its_folder_changes(
     assert read.loads == 2
     assert after.files != before.files or after.headings != before.headings
     kept.load(SET)
+    assert read.loads == 2
+
+
+def test_what_a_file_holds_and_where_the_checks_stand_are_kept_with_the_folder(
+    tmp_path: Path, read: Counting
+) -> None:
+    kept = RememberedClaimSets(read, tmp_path, standings=read.standings)
+    for _ in range(2):
+        assert kept.text(SET, "log.md") == "# A made-up log\n\nSome words.\n\n## The statements\n"
+        assert kept.text(SET, "nothing.txt") is None
+        assert kept.standings(SET) == (Standing(check="count"),)
+    assert (read.texts, read.stood) == (2, 1)
+    _written_anew(tmp_path / SET)
+    assert kept.text(SET, "log.md") == "# Another log\n"
+    assert kept.standings(SET) == (Standing(check="count"),)
+    assert (read.texts, read.stood, read.loads) == (3, 2, 0)
+    with pytest.raises(LookupError):
+        RememberedClaimSets(read, tmp_path).standings(SET)
+
+
+def test_one_look_at_a_folder_answers_for_a_moment_and_no_longer(tmp_path: Path, read: Counting) -> None:
+    clock = [100.0]
+    kept = RememberedClaimSets(read, tmp_path, settled=1.0, clock=lambda: clock[0])
+    before = kept.load(SET)
+    _added(tmp_path / SET)
+    clock[0] += 0.9
+    assert kept.load(SET) is before  # within the moment the folder is not looked at again
+    clock[0] += 0.2
+    assert "note.txt" in kept.load(SET).files
     assert read.loads == 2
 
 

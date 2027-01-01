@@ -33,11 +33,18 @@ suite serve [--port <number>]                      serve the pages on this compu
 suite desk                                         what the owner sent or stopped on the pages; what is new
                                                    is marked as picked up in the same step
 suite desk --answer <entry> --says <words>         write what came of an entry; the owner sees it beside it
+suite text [<claim set> [<text>]]                  the texts on their way to the hub: the ten conditions of
+                                                   each and whether it may go now; ends with 1 when the one
+                                                   text asked about may not go
+suite text <claim set> [<text>] --question-read <as-it-was|changed|closed|answered>
+                                                   write down how the hub's question was just found
+suite text <claim set> [<text>] --posted <id>      write down that the text was just posted, under the
+                                                   hub's name for the post
 
 A command ends with 0 when all is well; with 1 when something does not hold (a problem in the records, a check
-that does not pass, a number without its source, a kept passage that is not in the copy of its source, a start
-that was not clean, an experiment whose records do not fit); and with 2 when it refuses, the reason on the
-error stream.
+that does not pass, a number without its source, a kept passage that is not in the copy of its source, a text
+that may not go, a start that was not clean, an experiment whose records do not fit); and with 2 when it
+refuses, the reason on the error stream.
 """
 
 from __future__ import annotations
@@ -61,10 +68,12 @@ from suite.domain.claimsets import NotThere
 from suite.domain.desk import Kind, Misplaced, NotDone
 from suite.domain.experiments import Line, Score
 from suite.domain.hub import Found, Look
+from suite.domain.ready import TextNow
 from suite.domain.references import FAILS, Held
 from suite.domain.reviews import Finding, Gathered, Numbers, Unmet
 from suite.domain.rounds import Count, Entry, Heard, Try
 from suite.domain.shapes import Broken
+from suite.domain.texts import Asked, in_hand
 from suite.domain.trust import Trust
 from suite.services import door, looks, probe, records
 from suite.services.desk import Sheet as DeskSheet
@@ -656,6 +665,84 @@ def desk(suite: Suite, args: argparse.Namespace) -> int:
     return OK
 
 
+QUESTION_READ = {
+    "as-it-was": Asked.AS_IT_WAS,
+    "changed": Asked.CHANGED,
+    "closed": Asked.CLOSED,
+    "answered": Asked.ANSWERED,
+}
+
+
+def text_report(one: TextNow) -> dict[str, Any]:
+    """One text on its way out, as Claude reads it before a post. The owner's note on a stop is not here:
+    it is read on the desk, where reading it is recorded."""
+    ready, stop = one.ready, one.ready.held
+    report: dict[str, Any] = {
+        "claim set": one.claim_set,
+        "text": one.text.name,
+        "title": one.text.title,
+        "characters": len(one.words),
+        "stands for the exact text": ready.mark,
+        "how it stands": ready.how.value,
+        "may it go now": "yes" if ready.may_go else "no",
+        "conditions met": f"{ready.met} of {len(ready.conditions)}",
+        "conditions": [
+            " · ".join((f"{condition.n}. {condition.stands.value}", *condition.says))
+            for condition in ready.conditions
+        ],
+    }
+    if stop is not None:
+        what = stop.what.words if stop.what else "a stop"
+        lifted = (
+            f"lifted on the page {minute(stop.taken_back)}; it holds until the owner writes to you"
+            if stop.taken_back
+            else "in force"
+        )
+        report["the owner's stop"] = f"{stop.id} · {what} · pressed {minute(stop.kept)} · {lifted}"
+    if one.miscut:
+        report["its lines"] = one.miscut
+    return report
+
+
+def text(suite: Suite, args: argparse.Namespace) -> int:
+    writes = args.question_read is not None or args.posted is not None
+    if args.claim_set is None:
+        if writes or args.name is not None:
+            print("refused: name the claim set of the text", file=sys.stderr)
+            return REFUSED
+        every = [one for name in suite.claim_sets.ids() for one in suite.texts.of(name)]
+        if args.json:
+            print(json.dumps([text_report(one) for one in every], indent=2))
+            return OK
+        for one in every:
+            met = (
+                f" ({one.ready.met} of {len(one.ready.conditions)} conditions met)"
+                if one.text.in_hand
+                else ""
+            )
+            print(f"{one.claim_set} {one.text.name}: {one.ready.how.value}{met}")
+        if not every:
+            print("no text is recorded")
+        return OK
+    name = args.name
+    if name is None:
+        current = in_hand(suite.claim_sets.load(args.claim_set).texts)
+        if current is None:
+            print(f"refused: {args.claim_set} has no text on its way out; name one", file=sys.stderr)
+            return REFUSED
+        name = current.name
+    if args.question_read is not None and args.posted is not None:
+        print("refused: --question-read and --posted are two steps; take one at a time", file=sys.stderr)
+        return REFUSED
+    if args.question_read is not None:
+        suite.text_keeper.question_read(args.claim_set, name, QUESTION_READ[args.question_read])
+    if args.posted is not None:
+        suite.text_keeper.posted(args.claim_set, name, args.posted)
+    one = suite.texts.one(args.claim_set, name)
+    put(text_report(one), args.json)
+    return OK if writes or one.ready.may_go else NOT_OK
+
+
 def serve(suite: Suite, args: argparse.Namespace) -> int:
     # Only this command needs what serves the pages, so only it loads those libraries.
     from suite.web import server
@@ -810,6 +897,15 @@ def parser() -> argparse.ArgumentParser:
     owners.add_argument("--says", metavar="WORDS", help="what came of it, in plain words")
     owners.set_defaults(run=desk)
 
+    going = commands.add_parser("text", help="the texts on their way to the hub, and whether one may go")
+    going.add_argument("claim_set", nargs="?", metavar="claim-set", help="such as tasks/475edf736ec8")
+    going.add_argument("name", nargs="?", metavar="text", help="the text's name; the one on its way if none")
+    going.add_argument(
+        "--question-read", choices=tuple(QUESTION_READ), help="how the question was just found"
+    )
+    going.add_argument("--posted", metavar="ID", help="the hub's name for the post just made")
+    going.set_defaults(run=text)
+
     answering = (
         whole,
         trusted,
@@ -827,6 +923,7 @@ def parser() -> argparse.ArgumentParser:
         again,
         seen_hub,
         owners,
+        going,
     )
     for command in answering:
         command.add_argument("--json", action="store_true", help="answer in JSON")

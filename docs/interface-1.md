@@ -43,28 +43,39 @@
 
 ## State
 
-Steps 0 to 3 are done. Step 4 is next: the text that waits (its record, the ten conditions, the Text page,
-taking the yes back, holding it, and "My yes stands").
+Steps 0 to 4 are done. Step 5 is next: For you (what waits for the owner, what is kept, Send, their
+requests, a note on any page, line or step). After it the owner can use the pages.
 
-What is built of the interface: the frame (side bar, bar, an opening's line and tabs) and one page, the key
-("Marks and words"). `python3 tools/devenv.py run suite serve` serves it at `http://localhost:8765/` on this
-computer only; its picture is `docs/screens/key.png`. Every other page is grey, "sketched, not built". Under
-it, and with no page yet: the owner's desk (`suite desk`, kept in `~/.local/state/suite/pnp/desk/`) and the
-line Claude is handed as a turn begins. The owner has not seen any of it; the first thing for them comes
-after step 5.
+What is built of the interface: the frame (side bar, bar, an opening's line and tabs) and two pages, the key
+("Marks and words") and an opening's Text page, with the first form: the owner's yes on a text (it stands,
+it is taken back, it is on hold). `python3 tools/devenv.py run suite serve` serves them at
+`http://localhost:8765/` on this computer only. Pictures: `docs/screens/key.png`, `docs/screens/text.png`
+(the real text as it stands) and `docs/screens/text-held.png` (the same page with a hold in force, pressed
+on a desk made for the picture, never the owner's). Every other page is grey, "sketched, not built". Claude
+asks whether a text may go with `suite text <claim set>`. The owner has not seen any of it; the first thing
+for them comes after step 5.
 
 Carried forward, for the steps that need it:
-- **Step 4:** the first form. The guard already refuses a press without this run's token or from another
-  site; `python-multipart` is added when a page first reads a form. The pages are handed the owner's side of
-  the desk (`Suite.owners_desk`) through the views, so the web face still imports the views alone; the test
-  that no page can act is widened so that no page is handed Claude's side. "May this text go" asks
-  `desk.holding` with the time the owner last wrote. On the Text page, "My yes stands" lifts the stop, and
-  because the stop holds back a post the page says that it counts for Claude from the owner's next message
-  (D30, reading f): shown to the owner with step 5's pictures.
-- **Step 4 or 5:** whether the program run as a turn begins is live. It was wired at 16:46 on 2026-12-31
-  in a session that was already running; no time of the owner's writing was left by 16:49. It is live when
-  `~/.local/state/suite/pnp/desk/owner-wrote.txt` holds the time of the owner's latest message. If it stays
-  missing after the owner has written, Claude Code has to be started again for it to load.
+- **Step 5, to show the owner with its pictures:** (a) "My yes stands" lifts a stop on the page at once and
+  counts for Claude from their next message (D30, reading f); (b) under conditions 6 and 7 the page says that
+  one word of the text was moved after the last look (new against the sketch; the entry of step 4 says why);
+  (c) the other differences from the sketch listed in that entry.
+- **Step 5:** the Text page's second choice leaves out "and that shows in your list" until For you lists
+  it; "Note on this line" and the sentence on it under "Reading this table" come with the notes; "More on
+  this" shows D21 and D19 as grey numbers until the Decisions page is built (the next plan).
+- **Step 5, before the owner uses the pages:** the program run as a turn begins is not live in this session.
+  No time of the owner's writing was left after their message of 17:43 on 2026-12-31. Claude Code has to be
+  started again for it to load (the conversation can be resumed). Until then a lifted stop on a post goes on
+  holding, which is the safe side. It is live when `~/.local/state/suite/pnp/desk/owner-wrote.txt` holds the
+  time of the owner's latest message.
+- **Step 6:** the text's two readings of Claude's (what it says, what the question asks) are kept in the
+  text's own record for now; whether they move into the opening's `readings.json` is decided with that
+  record. "What holds it" shows the record's words with the suite's own names of checks until the readings
+  bring a few words for each. The numbers of statements on the Text page are grey until a statement has its
+  page.
+- **Seen and not mended:** the used go-ahead `hand-in-trial-2` still stands in `config/yes.toml`, and the
+  door to other models would still accept it. No question is asked under it; taking it out is a change to
+  the door's records and is put to the owner with the next plan that touches the door.
 - **Steps 4 and 6:** each opening's second line in the side bar (where it stands), and the order of the
   openings: they stand in the order of their folders' names now, and the sketch puts the one in hand first.
 - **Step 5:** the desk's rule for Claude (read the desk when the line says so; what a yes to one of the
@@ -90,7 +101,7 @@ Nothing.
       the word "cited"
 - [x] 2. The frame, served: `suite serve`, the layers `views` and `web`, the side bar, the key
 - [x] 3. The desk: what the owner keeps, sends, stops and takes back; `suite desk`
-- [ ] 4. The text that waits: its record, the ten conditions, the Text page, taking the yes back
+- [x] 4. The text that waits: its record, the ten conditions, the Text page, taking the yes back
 - [ ] 5. For you (after this step the owner can use it)
 - [ ] 6. Summary, Statements, one statement, Evidence, Feedback
 - [ ] 7. Ideas: the record of ideas in its first numbered version; the page
@@ -308,3 +319,81 @@ to Claude after it.
 - No page writes to the desk yet, so the owner's side was only driven from tests. Two writers at the same
   moment were not raced against each other; the lock is the system's own.
 - A desk with hundreds of entries: nothing is ever cleared away yet, and no size was tried.
+
+### 2026-12-31 18:38 — step 4: the text that waits
+
+**What is built.** The record of a text on its way to the hub, the ten conditions worked out from the
+records, the Text page of an opening with the owner's yes as its first form, and `suite text` for Claude.
+The second trial's text stands as **approved, and waits for the hub: 9 of 10**.
+
+**How it is put together.**
+- `src/suite/domain/texts.py` is the record: the lines, each sentence with the word for how it is known and
+  the statements it uses, the looks, the points they raised, the owner's yes, the question read again, the
+  post. The text itself stays the file it was; the exact text is that file without its last line break, and
+  its fingerprint is what a yes, a look and a reading of Claude's each name.
+- `src/suite/domain/ready.py` works out the ten conditions and one word for how the text stands, from
+  values alone. `src/suite/services/texts.py` gathers those values (the records, where checks stand, the
+  looks at the hub, the desk, the list of private strings) and has Claude's two writes: the question read
+  again, and the post.
+- The pages are handed only what reads: `Standings` tells where checks stand and cannot run one; the owner's
+  side of the desk keeps and takes back. What is read from an opening's folder (its records, its files,
+  where its checks stand) is kept in mind under one look at the folder.
+- `src/suite/views/text.py` holds every word the page says; `src/suite/web/forms.py` reads the form.
+- The owner's word is a stop on their desk under the text's name. A new stop takes the place of the earlier
+  one; "My yes stands" lifts it.
+
+**Away from the plan's list of files and libraries** (implementation, Claude's to choose):
+- `python-multipart` is not added: the one form is read with Python's own library.
+- The rules of readiness are their own file, `domain/ready.py`; a text's record is read and written by the
+  store of its opening (`store/claimsets.py`), with no `store/texts.py`.
+- New for the browser check: `tools/browser.py` drives the Windows browser (open, fill, press, read), with
+  the library `websockets` among the development tools. `tools/capture.py` can picture a page in use: it
+  starts the program over the real records with an empty desk made for the picture and presses there.
+
+**Found while building.**
+- **No look saw the text exactly as it now stands.** After the last reader's look, the word "[argued]" was
+  moved from before one sentence to behind it (run log of the second trial, 2026-12-30 16:36; the owner's
+  page said so before their yes). The record now holds, for each look, the fingerprint of the text it saw
+  (worked out from the kept runs) and, for the two last looks, what changed since. Conditions 6 and 7 show
+  as met with that line under them. Without the line they would not count.
+- **Every press from a real browser was refused.** The pages told the browser to say nothing of where a
+  request came from; a browser then sends the program's own form as coming from nowhere, and the guard
+  refuses that. The tests that ask as a browser asks did not see it; the browser check did. The header now
+  tells this program, and no other site, where a request came from.
+- "Just before posting" is read as within one hour of the question being read again (Claude's reading of
+  the process page; one constant).
+
+**Against the sketch** (`docs/design/interface/captures/text.png`): the page follows it part for part. What
+differs, all of it waiting to be shown to the owner with step 5's pictures:
+- new: the line under conditions 6 and 7 (above);
+- new: "A note goes with a choice that stops the post." under the note, because a note sent with "My yes
+  stands" would have nowhere to go;
+- left out until its step: "and that shows in your list" (step 5), "Note on this line" (step 5), the titles
+  of D21 and D19 (the next plan), the other openings' second lines and their order (step 6);
+- drawn grey, not built: "This page as it stood when you were asked"; the statements' numbers.
+
+**Checked.**
+- 145 new tests in 10 files, and four older files mended with four tests added; the fast suite passes
+  whole (1,161 tests).
+- 25 critical rules broken in turn, each caught by its tests (`docs/testing.md`, "The text that waits").
+- In the Windows browser, on a made-up project: "Take my yes back" with a note; the page, the opening's
+  line and `suite text` say it is stopped, and the note is not shown to Claude by that command; "My yes
+  stands" undoes it and says from when it counts.
+- On the real records: `suite validate` holds together with the three text records; each look's recorded
+  fingerprint is that of the text in its kept run; with the hub on and the question read again, the text
+  may go (worked out in a test, nothing written).
+- Pictures looked at beside the sketch: `docs/screens/text.png` and `docs/screens/text-held.png`. The
+  owner's own desk was not touched (its files last changed at 16:48).
+- Measured through `mlock quiet` over the real records: the text page answers in 39 ms (median of 15,
+  slowest 135 ms); the first page after the program starts takes about 1 s.
+- The step tier passed at 18:38: privacy, format, lint, types, the fast suite (84 s). The browser check
+  and the served-program checks were run by hand after the last change and passed.
+
+**Not tested.**
+- Nothing was posted and the hub was not looked at, so `--question-read` and `--posted` ran on made-up
+  records only, and the path from "may go" to a post was not walked.
+- The stopped states on the real text are pictured from a made-up desk; the owner's own desk was never
+  pressed.
+- Two presses at the same moment; a text of hundreds of lines; any browser but Edge; use by keyboard alone
+  or with a screen reader.
+- Whether the turn-start program runs: it is not live in this session (State).

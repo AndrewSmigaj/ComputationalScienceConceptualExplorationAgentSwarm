@@ -31,14 +31,19 @@
 {% endfor %}
 </div>
 <div class="right">
-<span class="pill{{ ' dashed' if frame.hub.dashed else '' }}{{ ' wrong' if frame.hub.wrong else '' }}" title="{{ frame.hub.says }}">{{ "◌" if frame.hub.dashed else "●" }} {{ frame.hub.words }}</span>
+{% set hub_css = "pill" ~ (" dashed" if frame.hub.dashed else "") ~ (" wrong" if frame.hub.wrong else "") %}
+{% if frame.hub.href %}
+<a class="{{ hub_css }}" href="{{ frame.hub.href }}" title="{{ frame.hub.says }}">{{ "◌" if frame.hub.dashed else "●" }} {{ frame.hub.words }} ›</a>
+{% else %}
+<span class="{{ hub_css }}" title="{{ frame.hub.says }}">{{ "◌" if frame.hub.dashed else "●" }} {{ frame.hub.words }}</span>
+{% endif %}
 {{ part.pill(frame.key) }}
 {{ part.pill(frame.for_you, "you") }}
 </div>
 </div>
 {% if frame.opening %}
 <header class="obar">
-<div class="line"><span class="label">Opening</span><b>{{ frame.opening.title }}</b></div>
+<div class="line"><span class="label">Opening</span><b>{{ frame.opening.title }}</b>{% if frame.opening.stands %}{{ part.waits(frame.opening.stands) }}{% endif %}</div>
 <div class="tabs">
 {% for tab in frame.opening.tabs %}
 {% if tab.href %}<a{% if tab.on %} class="on"{% endif %} href="{{ tab.href }}">{{ tab.label }}</a>{% else %}<span class="off" title="{{ tab.says }}">{{ tab.label }}</span>{% endif %}

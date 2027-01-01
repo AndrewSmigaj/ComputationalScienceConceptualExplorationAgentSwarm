@@ -54,6 +54,7 @@ GROUPS: tuple[tuple[str, tuple[Page, ...]], ...] = (
 )
 PAGES = (*FIRST, *(page for _, pages in GROUPS for page in pages))
 
+TEXT = Tab("text", "Text", built=True)
 TABS = (
     Tab("summary", "Summary"),
     Tab("exploration", "Exploration"),
@@ -61,7 +62,7 @@ TABS = (
     Tab("statements", "Statements"),
     Tab("evidence", "Evidence"),
     Tab("feedback", "Feedback"),
-    Tab("text", "Text"),
+    TEXT,
 )
 
 HOME = "/"
