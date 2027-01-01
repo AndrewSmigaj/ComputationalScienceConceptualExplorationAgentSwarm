@@ -8,6 +8,7 @@ import pytest
 
 from suite.domain.texts import Posted
 from suite.views import evidence as evidence_view
+from suite.views import ideas as ideas_view
 from suite.views import notes, requests
 from suite.views import summary as view
 from suite.views.evidence import Tile
@@ -16,6 +17,7 @@ from tests.domain.test_ready import a_stop
 from tests.opening import REVIEWS, THE_OPENING, some_work
 from tests.support import NOON, ADesk, a_press
 from tests.texts import HUB_OFF, PASSES, a_text
+from tests.views.test_ideas import hundreds, wider
 
 # The two looks that leave no point open: with them every condition of the text is met.
 QUIET: dict[str, Any] = {"reviews": REVIEWS[:2]}
@@ -119,7 +121,7 @@ def test_a_yes_that_waits_for_the_hub_asks_nothing_of_the_owner_and_says_what_ha
 
 
 def test_without_a_text_on_its_way_out_nothing_is_next_and_a_posted_text_is_done() -> None:
-    none = view.summary(some_work(texts=()))
+    none = view.summary(some_work(texts=(), ideas=None))
     assert none.next == () and none.asks is None and none.text_href == ""
     posted = view.summary(some_work(texts=(a_text(posted=Posted(at=NOON, id="p-1")),), **QUIET))
     assert posted.next == ()
@@ -186,7 +188,7 @@ def test_what_happened_lately_is_told_latest_first_each_leading_to_where_it_is_s
             "2 colleagues made 3 suggestions: 2 taken, 1 not.",
             ["/openings/widgets/feedback#colleagues"],
         ),
-        ("2 Jan", "Run 1 of the exploration made 2 ideas.", []),
+        ("2 Jan", "Run 1 of the exploration made 2 ideas.", ["/openings/widgets/ideas"]),
     ]
     quiet = view.summary(some_work(reviews=REVIEWS[:1], rounds=(), ideas=None, texts=())).lately
     assert ["".join(part.words for part in event.parts) for event in quiet] == [
@@ -197,7 +199,9 @@ def test_what_happened_lately_is_told_latest_first_each_leading_to_where_it_is_s
 
 def test_the_counts_lead_to_the_pages_that_show_what_they_count() -> None:
     page = view.summary(some_work())
-    assert page.ideas == Tile("2", "ideas from run 1")  # its page is not built: it leads nowhere yet
+    assert page.ideas == Tile(
+        "2", "ideas from run 1", "0 to work on · 2 in the text", "/openings/widgets/ideas"
+    )
     assert page.statements == Tile("3", "statements", href="/openings/widgets/statements")
     assert page.bar.says == "1 checked, 1 by hand, 1 cited"
     assert page.checks == Tile(
@@ -274,3 +278,48 @@ def test_something_on_the_desk_is_about_an_opening_by_the_name_it_is_kept_under(
     about: str, of_it: bool
 ) -> None:
     assert notes.about_opening(about, "widgets", "tasks/widgets") is of_it
+
+
+def test_the_ideas_to_work_on_next_are_named_in_order_and_claude_starts_at_the_top() -> None:
+    page = view.summary(some_work(ideas=wider()))
+    assert page.ideas == Tile(
+        "6", "ideas from run 1", "3 to work on · 2 in the text · 1 set aside", "/openings/widgets/ideas"
+    )
+    top = page.top
+    assert top is not None and top.of == "the first 3 of 3"
+    assert [(row.place, row.ref.number, row.ref.href, row.why) for row in top.rows] == [
+        (1, "I-3", "/openings/widgets/ideas/I-3", "It is the only one."),
+        (2, "I-4", "/openings/widgets/ideas/I-4", "It is the only one."),
+        (3, "I-5", "/openings/widgets/ideas/I-5", "It is the only one."),
+    ]
+    assert top.all == view.Part(
+        "all 6 ideas, each with its reason in full, its next check and its cost", "/openings/widgets/ideas"
+    )
+    after = page.next[-1]
+    assert (after.label, after.whose, after.head) == (
+        "After that", "claude", "The ideas, from the top of the list below.",
+    )  # fmt: skip
+    assert after.subs == (
+        "When work comes back to this opening, Claude starts with I-3 “Idea 3”, unless you change the order.",
+    )
+    # Nothing else is in hand without a text on its way out: the ideas are what is next.
+    alone = view.summary(some_work(ideas=wider(), texts=())).next
+    assert [one.label for one in alone] == ["Next"]
+
+
+def test_the_order_named_on_the_summary_is_the_owners_once_they_moved_a_row() -> None:
+    desk, held = ADesk(), wider()
+    offer = ideas_view.offer(some_work(ideas=held), "idea:widgets/I-5", "above:I-4")
+    assert offer is not None
+    desk.keep(requests.press(offer))
+    page = view.summary(some_work(ideas=held, sheet=desk.shown))
+    assert page.top is not None and [row.ref.number for row in page.top.rows] == ["I-3", "I-5", "I-4"]
+    assert page.kept == 1  # the move is about this opening, and it is not sent yet
+
+
+def test_only_the_first_three_of_many_are_named_and_in_a_text_none_is_to_work_on() -> None:
+    page = view.summary(some_work(ideas=hundreds(), texts=()))
+    assert page.top is not None and page.top.of == "the first 3 of 12" and len(page.top.rows) == 3
+    assert page.top.rows[0].why == "It is the only one."
+    text_only = view.summary(some_work())
+    assert text_only.top is None and [one.label for one in text_only.next] == ["Claude, now"]

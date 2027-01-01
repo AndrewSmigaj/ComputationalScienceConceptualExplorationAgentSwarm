@@ -1,0 +1,44 @@
+{# What the pages of ideas draw alike: the switch between their views, where an idea came from, a press
+   that asks Claude to change where an idea stands, and the owner's own word on a row. #}
+{% import "parts.html" as part %}
+
+{# Ranked, Map, Attempts (suite.views.ideas.Link). #}
+{% macro views(links) -%}
+<span class="seg" role="group" aria-label="How the ideas are shown">{% for link in links %}{% if link.on %}<span class="on">{{ link.label }}</span>{% else %}<a href="{{ link.href }}">{{ link.label }}</a>{% endif %}{% endfor %}</span>
+{%- endmacro %}
+
+{# Where a picture was borrowed from (suite.views.ideas.Tag): with its name, or the tag alone. #}
+{% macro tag(one, named=true) -%}
+<span class="domain{{ ' earlier' if one.earlier else '' }}" title="{{ one.says }}"><i>{{ one.tag }}</i>{% if named %}{{ one.name }}{% endif %}</span>
+{%- endmacro %}
+
+{# The step that made an idea (suite.views.ideas.Came). #}
+{% macro came(one) -%}
+<span class="cameby">{{ one.words }}{% for each in one.tags %} · {{ tag(each) }}{% endfor %}</span>
+{%- endmacro %}
+
+{# The statements an idea was worked into, each by its number (suite.views.ideas.Chip). #}
+{% macro statements(chips) -%}
+{% for chip in chips %}{{ part.ref(chip.ref.number, chip.ref.href, chip.ref.ringed, chip.ref.name ~ ": " ~ chip.trust.word) }} {% endfor %}
+{%- endmacro %}
+
+{# A press that asks for a change (suite.views.ideas.Press). #}
+{% macro press(one, css="btn small") -%}
+<form method="post" action="{{ site.REQUEST }}"><input type="hidden" name="{{ token_name }}" value="{{ token }}"><input type="hidden" name="about" value="{{ one.about }}"><input type="hidden" name="what" value="{{ one.what }}"><button class="{{ css }}" type="submit" title="{{ one.says }}" aria-label="{{ one.says }}">{{ one.label }}</button></form>
+{%- endmacro %}
+
+{# The owner's word on a row while it is in play (suite.views.ideas.Yours), with the way to undo it. #}
+{% macro yours(one, idea_href) -%}
+<div class="movedrow">{{ part.waits(one.words ~ " · " ~ one.state) }}{% if one.stop %}{% if one.reason %}<span class="small">Your reason: {{ one.reason }}</span>{% endif %} <a class="small" href="{{ idea_href }}#steer">undo it on the idea’s page</a>{% else %}{{ part.small_press(site.TAKE_BACK, "Put it back", one.entry, back=true) }}{% endif %}</div>
+{%- endmacro %}
+
+{# An idea by its number, Claude's name for it and Claude's line, with the step that made it
+   (suite.views.ideas.Row). #}
+{% macro idea(row, earlier_wording) -%}
+{{ part.ref(row.ref.number, row.ref.href) }} <b>{{ row.ref.name }}</b>{% if row.line %}<span class="sub">{{ part.reading(row.line.says, "") }}{% if row.line.earlier %} {{ part.waits(earlier_wording) }}{% endif %}</span>{% endif %}<span class="sub">{{ came(row.came) }}</span>{% if row.yours %}{{ yours(row.yours, row.ref.href) }}{% endif %}
+{%- endmacro %}
+
+{# An idea as a card of the attempts (suite.views.ideas.Card). #}
+{% macro card(one) -%}
+<a class="tile" href="{{ one.ref.href }}"><div class="spread"><span class="ref">{{ one.ref.number }}</span><span>{% for each in one.tags %}{{ tag(each, named=false) }} {% endfor %}</span></div><b>{{ one.ref.name }}</b><div class="flex">{% for chip in one.statements %}<span class="chip trust" title="{{ chip.ref.name }}: {{ chip.trust.word }}"><i class="f-{{ chip.trust.colour }}"></i>{{ chip.ref.number }}</span>{% endfor %}</div><div class="foot">{{ one.foot }}</div></a>
+{%- endmacro %}

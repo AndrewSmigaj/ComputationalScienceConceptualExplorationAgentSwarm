@@ -43,12 +43,13 @@
 
 ## State
 
-Steps 0 to 6 are done. Step 7 is next: Ideas (the record of ideas in its first numbered version; the page).
+Steps 0 to 7 are done. Step 8 is next: Exploration (a run's steps as a record; the page).
 
 **The owner can use the pages now.** `python3 tools/devenv.py run suite serve` serves them at
 `http://localhost:8765/` on this computer only, and the program opens on For you. What is built: the frame
 (side bar, bar, an opening's line and tabs), For you, the key ("Marks and words") and, of an opening, Summary,
-Statements with a page for each statement, Evidence, Feedback and Text. Ideas and Exploration are grey.
+Ideas (ranked, as a map and by attempt, with a page for each idea), Statements with a page for each
+statement, Evidence, Feedback and Text. Exploration is grey.
 On For you the owner answers a question with one press, adds notes, and sends them together; what they sent
 shows with how it stands, and can be taken back until Claude has answered. A note can be left on any built
 page, on a line of a text and on something Claude decided. Every other page is grey, "sketched, not built".
@@ -75,12 +76,21 @@ Carried forward, for the steps that need it:
 - **Seen and not done:** `suite validate` reads the claim sets and not `desk/questions.json`; that record is
   read by the fast suite at every step. For you has no way yet to show a question's picture or diagram, and
   none of today's questions needs one.
-- **Step 7 (Ideas):** an idea's short name and Claude's line on it go into `readings.json` beside the
-  statements' (the record's shape has no place for ideas yet). On Summary: where the Ideas tile leads and
-  its small line, the table "To work on next", the row "After that" under Next. Statements' filter "From
-  idea" names an idea by its number and the ideas record's title until then.
-- **Step 8 (Exploration):** on Summary, "N domains, M steps" under Explored (it says "run 1" now) and "What
-  is tried next in the search".
+- **When the owner asks for something on an idea:** a move, a move of the line or "Bring back" comes as a
+  request on the desk, a stop as a stop. Claude carries each out with `suite ideas <claim set> <idea>` and
+  one of `--above`, `--beneath`, `--candidate`, `--below`, `--aside` (the entry at step 7 has the rest),
+  writes the why in its own plain words, and answers the entry with `suite desk --answer`.
+- **Step 8 (Exploration):** on Summary, "N domains, M steps" under Explored (it says "run 1" now), "What
+  is tried next in the search", and the sentence "Nothing is running on them now." under "After that". On
+  the pages of ideas: where an idea's step started and its chain of techniques, the filters "Started
+  from" and "Technique", "Start a step from it", "N steps started from it", the link to the step in the
+  log, the run chooser on the map.
+- **Step 9, from step 7:** the Text page says nothing yet of an idea under it that was stopped (the idea's
+  own page does); the page of hundreds of ideas is shown as an example with the card "How the filter
+  works"; the presses on the pages of ideas go through the real browser.
+- **Seen and not done in step 7:** "filed under Known techniques" needs a record that ties an idea to an
+  entry of the library, and no step of this plan brings it. The seam between a stop on the desk and a stop
+  carried out in the record is described in the entry of step 7.
 - **Seen and not done in step 6:** the text's two readings of Claude's stay in the text's own record (they
   are read with the text and tied to it there). "What holds it" on the Text page still shows the record's
   words with the suite's own names of checks. The wider question of the hub that an opening hangs under is
@@ -109,7 +119,7 @@ Nothing.
 - [x] 4. The text that waits: its record, the ten conditions, the Text page, taking the yes back
 - [x] 5. For you (after this step the owner can use it)
 - [x] 6. Summary, Statements, one statement, Evidence, Feedback
-- [ ] 7. Ideas: the record of ideas in its first numbered version; the page
+- [x] 7. Ideas: the record of ideas in its first numbered version; the page
 - [ ] 8. Exploration: a run's steps as a record; the page
 - [ ] 9. Every page against its sketch; the plan tier
 - [ ] 10. One fresh critic, then the report
@@ -510,3 +520,72 @@ narrow window.
 
 No agent was started, no model was asked, the hub was not looked at, nothing was posted, and the owner's
 own desk was not touched.
+
+### 2027-01-01 12:54 — step 7: Ideas
+
+Built: the record of ideas in its first numbered version, and the pages that show it. The owner can now go
+from an opening's tab Ideas to the ranked list (the count from ideas found down to candidates, the
+candidates in order, those in a text, those set aside with their reason), to the map, to the attempts, and
+to a page for each idea. Summary names the first three ideas to work on and says what Claude starts with.
+
+What was decided in building (Claude's, implementation):
+
+- **The record of ideas, version 1** (`tasks/<opening>/ideas.json`). An idea gains the step that made it
+  (`made_by`: run and step) and where it stands (`stands`: a candidate or below the line with its rank, or
+  set aside with a reason and one line of why). The reasons an idea can be set aside under are the
+  record's own list, because how the filter works is not decided (D30, reading e). A picture an idea
+  borrowed names the domain it came from; the record lists its runs and the owner's three domains, and none
+  was added (D8). The 14 real ideas were converted once and checked against the exploration log: each was
+  made by the step the log gives it, and the file is read and written back byte for byte. This settles how
+  ideas are stored, open since the first plan.
+- **A page never writes the record.** A move in the order, a move of the line and "Bring back" are requests
+  on the desk (`idea:<opening>/<id>`), waiting on For you until sent. **A stop is in force from the press**
+  (the desk's stop, with the owner's reason) and is lifted at once on the idea's page: it holds back none of
+  the three things that need the owner's own message (D30, reading f).
+- **The pages show the owner's arrangement at once.** What they asked for and Claude has not answered is
+  laid over the record, in the order pressed; a word that no longer fits the record moves nothing. A stopped
+  idea shows under Set aside as "Stopped by you".
+- **Claude carries a request out with `suite ideas`**: `--above`, `--beneath`, `--candidate`, `--below`,
+  `--aside` with `--reason` (and `--add-reason` for a new one) and `--why`, one change at a time; then
+  answers the entry on the desk. The why is written in Claude's plain words, never the owner's own.
+- **Claude's short name and line for each idea** are in `readings.json` beside the statements', tied to
+  the idea's statement as worded. `suite readings` lists them: 48 of 48 lines fit.
+- **What step 7 shows of the search and what waits for step 8:** under an idea stand its run, its step and
+  the domains its pictures came from. Where the step started, its chain of techniques, the filters
+  "Started from" and "Technique", "Start a step from it" and "N steps started from it" need the run's
+  record.
+- One line of the real record was brought up to date: the next check of R-6 said that posting needed the
+  owner's yes, which was given on 2026-12-30; it now says that posting waits for the hub.
+
+A seam, known and left: once Claude has carried a stop out in the record, the owner's stop still holds on
+the desk. Lifting it then ends the stop only; "Bring back" is what returns the idea.
+
+Where the built pages differ from the sketches: thirteen more entries (22 to 34) in
+`docs/screens/README.md`, each changed (waiting for a decision) under the one question on For you; the
+waiting list and the question's words are brought up to date with them (34 in all). Set beside the
+sketches, three things were first built otherwise and changed back to the sketch: the attempts' columns
+(wide where there are cards), the set-aside cards beside "Reading the columns", and the table of an idea's
+statements.
+
+Checks carried out (the plan's decision: `unit`, the order; the count against the record; a moved row; an
+idea brought back; a made-up opening of 300 ideas keeps the candidates on top and groups the rest by
+reason):
+
+- All five, as tables of cases on a made-up opening, with the record's own rules, the presses through the
+  served pages, the forms, the command and the guard that no page can act (`docs/testing.md`, "The ideas
+  of an opening").
+- Shown to fail once: fifteen rules broken in turn. Two were not caught at first; a case was added for
+  each, and all fifteen are caught.
+- The real records: Ideas, its map, its attempts and one idea's page answer from them
+  (`tests/e2e/test_pages.py`).
+- Measured on a quiet computer: the six pages answer in 0.10 to 0.31 s.
+- Pictures of all 21 states retaken into `docs/screens/`; the six new ones were set beside their sketches
+  and looked at.
+
+Not tested: a press on these pages through the real browser beyond the two pictured (step 9); the page
+of hundreds of ideas as a picture (tested in structure and read as words); a record with more than one
+run; a narrow window.
+
+The hub was looked at once for this working day (11:45, switched off; written down with `suite hub`), and
+not again. No agent was started, no model was asked, nothing was posted, and the owner's own desk was not
+touched.

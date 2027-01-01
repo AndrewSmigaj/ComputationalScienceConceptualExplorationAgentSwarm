@@ -131,7 +131,16 @@ REAL_OPENINGS = ("475edf736ec8", "184b0b566a05", "ac06f268fe5f")
 def test_every_built_page_of_the_three_real_openings_loads() -> None:
     """The opening in hand and the two older ones, whose folders hold less: each of their pages is read
     from the records as they stand, and says of nothing that it cannot be read."""
-    pages = ("summary", "statements", "evidence", "feedback", "text")
+    pages = (
+        "summary",
+        "ideas",
+        "ideas?view=map",
+        "ideas?view=attempts",
+        "statements",
+        "evidence",
+        "feedback",
+        "text",
+    )
     with served(REAL_PROJECT, Path(os.environ["SUITE_HOME"])) as (port, _):
         answers = {
             f"{name}/{page}": get(port, f"/openings/{name}/{page}")
@@ -139,10 +148,15 @@ def test_every_built_page_of_the_three_real_openings_loads() -> None:
             for page in pages
         }
         one = get(port, "/openings/475edf736ec8/statements/S1")
+        idea = get(port, "/openings/475edf736ec8/ideas/R-6")
     assert {address: code for address, (code, _) in answers.items() if code != 200} == {}
     assert [address for address, (_, page) in answers.items() if "cannot be read" in page] == []
     assert one[0] == 200 and "The proof, in numbered steps" in one[1]
     assert "Where this opening stands" in answers["475edf736ec8/summary"][1]
+    assert idea[0] == 200 and "The attempt on this idea, stage by stage" in idea[1]
+    assert "Candidates to work on" in answers["475edf736ec8/ideas"][1]
+    assert 'class="map"' in answers["475edf736ec8/ideas?view=map"][1]
+    assert "No run of the exploration has made ideas" in answers["ac06f268fe5f/ideas"][1]
     # The older openings say what they lack instead of showing nothing.
     assert "No statement is written yet" in answers["ac06f268fe5f/statements"][1]
     assert "This opening declares no check." in answers["ac06f268fe5f/evidence"][1]

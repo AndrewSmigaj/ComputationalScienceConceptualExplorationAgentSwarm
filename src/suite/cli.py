@@ -31,6 +31,12 @@ suite clean-start --run <id>                       judge a stored answer to that
 suite clean-runs                                   rewrite stored answers that hold a private string
 suite hub [--found on|off]                         how the hub stood at the last look; with --found, write
                                                    down what a look just found (the suite never looks)
+suite ideas <claim set>                            the ideas of an opening by where each stands
+suite ideas <claim set> <idea> --above <idea> | --beneath <idea> | --candidate | --below | --aside
+                                                   change where one idea stands and write the record:
+                                                   its place in the order, across the line, or set aside
+                                                   (--reason, one of the record's or added with
+                                                   --add-reason, and --why in Claude's plain words)
 suite serve [--port <number>]                      serve the pages on this computer only, until stopped
 suite desk                                         what the owner sent or stopped on the pages; what is new
                                                    is marked as picked up in the same step
@@ -63,6 +69,7 @@ from suite import app
 from suite.app import Suite
 from suite.domain import experiments, rounds
 from suite.domain import hub as hub_state
+from suite.domain import ideas as idea_rules
 from suite.domain import readings as plain_lines
 from suite.domain.asking import RunRecord, Status
 from suite.domain.checks import Outcome, Result, Standing
@@ -244,7 +251,8 @@ def readings(suite: Suite, args: argparse.Namespace) -> int:
         going = in_hand(tuple(one.text for one in suite.texts.of(name)))
         now = next((one for one in suite.texts.of(name) if going and one.text.name == going.name), None)
         text, mark = (now.text.name, now.ready.mark) if now else ("", "")
-        found[name] = plain_lines.rows(held.readings, held.claims, held.checks, text, mark)
+        ideas = held.ideas.ideas if held.ideas else ()
+        found[name] = plain_lines.rows(held.readings, held.claims, held.checks, text, mark, ideas)
     if args.json:
         reports = {name: [vars(row) for row in rows] for name, rows in found.items()}
         print(json.dumps({"claim_sets": reports}, indent=2))
@@ -618,6 +626,63 @@ def hub(suite: Suite, args: argparse.Namespace) -> int:
     return OK
 
 
+def ideas_report(held: idea_rules.Ideas) -> dict[str, Any]:
+    aside = idea_rules.aside(held)
+    kept = [
+        f"{one.stands.rank}. {one.id} {one.title} ({one.stands.where.value})" for one in idea_rules.kept(held)
+    ]
+    return {
+        "ideas": len(held.ideas),
+        "candidates": len(idea_rules.candidates(held)),
+        "below the line": len(idea_rules.below(held)),
+        "set aside": len(aside),
+        "kept, in order": kept,
+        "set aside, by reason": [f"{one.id} {one.title} ({one.stands.reason})" for one in aside],
+    }
+
+
+def _changed(held: idea_rules.Ideas, args: argparse.Namespace) -> idea_rules.Ideas:
+    """The record of ideas with the one change the command asks for."""
+    if args.add_reason:
+        held = idea_rules.with_reason(held, args.add_reason)
+    why = args.why or ""
+    if args.above or args.beneath:
+        return idea_rules.moved(held, args.idea, above=args.above or "", beneath=args.beneath or "")
+    if args.candidate:
+        return idea_rules.to_candidates(held, args.idea, why)
+    if args.below:
+        return idea_rules.below_the_line(held, args.idea, why)
+    if args.aside:
+        return idea_rules.set_aside(held, args.idea, args.reason or "", why)
+    return held
+
+
+def ideas(suite: Suite, args: argparse.Namespace) -> int:
+    """The ideas of an opening by where each stands; with a change, the record of ideas is written. A
+    change the owner asked for on the pages is carried out here, and answered on the desk."""
+    held = suite.claim_sets.load(args.claim_set).ideas
+    if held is None:
+        print(f"refused: {args.claim_set} has no record of ideas", file=sys.stderr)
+        return REFUSED
+    asked = [args.above, args.beneath, args.candidate, args.below, args.aside]
+    changes = sum(1 for one in asked if one)
+    if changes > 1 or (changes == 1) != (args.idea is not None) or (args.add_reason and not changes):
+        print("refused: name one idea and one change to where it stands", file=sys.stderr)
+        return REFUSED
+    if changes:
+        try:
+            held = _changed(held, args)
+        except idea_rules.NotDone as stop:
+            print(f"refused: {stop}", file=sys.stderr)
+            return REFUSED
+        suite.claim_sets.write_ideas(args.claim_set, held)
+    if args.json:
+        print(json.dumps(json.loads(held.model_dump_json()), indent=2))
+        return OK
+    put(ideas_report(held), False)
+    return OK
+
+
 def minute(at: datetime) -> str:
     return at.isoformat(timespec="minutes")
 
@@ -917,6 +982,19 @@ def parser() -> argparse.ArgumentParser:
     seen_hub.add_argument("--found", choices=("on", "off"), help="write down what a look just found")
     seen_hub.set_defaults(run=hub)
 
+    found = commands.add_parser("ideas", help="the ideas of an opening by where each stands")
+    found.add_argument("claim_set", metavar="claim-set", help="such as tasks/475edf736ec8")
+    found.add_argument("idea", nargs="?", help="the idea to change, such as R-4")
+    found.add_argument("--above", metavar="IDEA", help="put it directly above this idea in the order")
+    found.add_argument("--beneath", metavar="IDEA", help="put it directly beneath this idea in the order")
+    found.add_argument("--candidate", action="store_true", help="make it the last of the candidates")
+    found.add_argument("--below", action="store_true", help="make it the first idea below the line")
+    found.add_argument("--aside", action="store_true", help="set it aside, with --reason and --why")
+    found.add_argument("--reason", metavar="WORDS", help="one of the record's reasons to set an idea aside")
+    found.add_argument("--add-reason", metavar="WORDS", help="a reason the record does not list yet")
+    found.add_argument("--why", metavar="WORDS", help="why it stands there, in Claude's plain words")
+    found.set_defaults(run=ideas)
+
     served = commands.add_parser("serve", help="serve the pages on this computer only, until stopped")
     served.add_argument("--port", type=int, default=PAGES_PORT, help=f"default {PAGES_PORT}")
     served.set_defaults(run=serve)
@@ -954,6 +1032,7 @@ def parser() -> argparse.ArgumentParser:
         seen_hub,
         owners,
         going,
+        found,
     )
     for command in answering:
         command.add_argument("--json", action="store_true", help="answer in JSON")

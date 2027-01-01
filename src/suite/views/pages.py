@@ -23,6 +23,9 @@ from suite.views import evidence as evidence_view
 from suite.views import feedback as feedback_view
 from suite.views import for_you as for_you_view
 from suite.views import frame, key, notes, requests, site
+from suite.views import idea as idea_view
+from suite.views import idea_map as map_view
+from suite.views import ideas as ideas_view
 from suite.views import statements as statements_view
 from suite.views import summary as summary_view
 from suite.views import text as text_view
@@ -30,6 +33,9 @@ from suite.views.evidence import EvidencePage
 from suite.views.feedback import FeedbackPage
 from suite.views.for_you import ApprovedRow, ForYou
 from suite.views.frame import Frame, OpeningLine, Pill, Yours
+from suite.views.idea import IdeaPage
+from suite.views.idea_map import MapPage
+from suite.views.ideas import BoardPage, IdeasPage
 from suite.views.key import Key
 from suite.views.opening import Work
 from suite.views.site import Page
@@ -56,6 +62,11 @@ STOP_ELSEWHERE = (
     "A stop is lifted on the page of what it stops, where you see what lifting it means. Nothing was changed."
 )
 NO_SUCH_REQUEST = "This page offers no such request. Nothing was changed."
+NO_SUCH_IDEA = "This opening holds no such idea. Nothing was changed."
+REASON_TOO_LONG = f"A reason holds at most {notes.NOTE_MOST:,} characters. Nothing was changed."
+STOPPED_ALREADY = "You have stopped this idea already. Nothing was changed."
+ASIDE_ALREADY = "This idea is set aside already, so there is nothing to stop. Nothing was changed."
+NO_SUCH_STOP = "There is no stop of yours to lift here. Nothing was changed."
 NOTHING_CHANGED = "Nothing was changed."
 NO_STANDINGS = "How the checks stand could not be worked out, so every check shows as never run"
 NO_RUNS = "The log of questions to other models cannot be read, so who looked and when is missing"
@@ -218,6 +229,42 @@ class Pages:
         )
         return around, said
 
+    def ideas(self, name: str, query: ideas_view.Query | None = None) -> tuple[Frame, IdeasPage | None]:
+        """The ideas of one opening by where they stand; no page where it has no record of ideas."""
+        sheet = self._sheet()
+        around = self._opening_frame(name, site.IDEAS.key, sheet)
+        return around, ideas_view.ideas(self._work(name, sheet), query)
+
+    def ideas_map(self, name: str) -> tuple[Frame, MapPage | None]:
+        """The ideas of one opening as a map: where each borrowed from, and what became of it."""
+        sheet = self._sheet()
+        around = self._opening_frame(name, site.IDEAS.key, sheet)
+        return around, map_view.ideas_map(self._work(name, sheet))
+
+    def attempts(self, name: str, domain: str = "") -> tuple[Frame, BoardPage | None]:
+        """The ideas of one opening by how far the work on each got."""
+        sheet = self._sheet()
+        around = self._opening_frame(name, site.IDEAS.key, sheet)
+        return around, ideas_view.attempts(self._work(name, sheet), domain)
+
+    def idea(self, name: str, idea_id: str) -> tuple[Frame, IdeaPage]:
+        """One idea: the attempt on it, its statements, what was said of them, and what the owner can do."""
+        sheet = self._sheet()
+        work = self._work(name, sheet)
+        said = idea_view.idea(work, idea_id)
+        if said is None:
+            raise NoSuchPage(f"{name}/{idea_id}")
+        around = self._opening_frame(
+            name,
+            site.IDEAS.key,
+            sheet,
+            leaf=f"{idea_id} {said.ref.name}",
+            named=ideas_view.named(work, idea_id),
+            label=idea_view.ON_THIS_IDEA,
+            note_at="#steer",
+        )
+        return around, said
+
     def evidence(self, name: str) -> tuple[Frame, EvidencePage]:
         """The checks of one opening and the sources that were opened."""
         sheet = self._sheet()
@@ -339,8 +386,13 @@ class Pages:
             desk.take_back(entry_id)
         except desk_rules.NotDone:
             raise PressRefused(NO_SUCH_ENTRY) from None
+        about = one.entry.about.id
+        if to_place and one.entry.kind is Kind.REQUEST and about.startswith(notes.IDEA):
+            # A request about where an idea stands was pressed on the list of ideas.
+            name, _, idea_id = about.removeprefix(notes.IDEA).partition("/")
+            return f"{site.opening_path(name, site.IDEAS.key)}#{idea_id}"
         if to_place and one.entry.kind in (Kind.NOTE, Kind.REQUEST):
-            return self._place(one.entry.about.id)[1]
+            return self._place(about)[1]
         return site.YOURS if one.entry.sent is None else site.SENT
 
     def press_request(self, about: str, what: str) -> str:
@@ -348,6 +400,8 @@ class Pages:
         with their answers; nothing is run, asked or posted by it. A press the page does not offer as
         things stand is refused."""
         desk = self._needs_desk()
+        if about.startswith(notes.IDEA):
+            return self._press_on_idea(desk, about, what)
         found = self._place_in_an_opening(about) if about.startswith(notes.CHECKS) else None
         if found is None:
             raise PressRefused(NO_SUCH_REQUEST)
@@ -360,6 +414,58 @@ class Pages:
             raise PressRefused(f"{offer.off} {NOTHING_CHANGED}")
         desk.keep(requests.press(offer))
         return back
+
+    def _press_on_idea(self, desk: OwnersSide, about: str, what: str) -> str:
+        """A request about where an idea stands: a move in the order, across the line, or back from those
+        set aside. A move takes the place of an earlier move of the same idea that Claude has not been
+        shown, and one that puts the idea back where it stood is not kept at all."""
+        name, idea_id = self._idea_named(about)
+        work = self._work(name, desk.sheet().shown)
+        offer = ideas_view.offer(work, about, what)
+        if offer is None:
+            raise PressRefused(NO_SUCH_REQUEST)
+        self._keep(desk, ideas_view.gives_way(work, idea_id, what), None)
+        entry = desk.keep(requests.press(offer))
+        if ideas_view.moves_nothing(self._work(name, desk.sheet().shown), entry.id):
+            desk.take_back(entry.id)  # moved back to where it stood: nothing is asked of Claude
+        return f"{site.opening_path(name, site.IDEAS.key)}#{idea_id}"
+
+    def _idea_named(self, about: str) -> tuple[str, str]:
+        """The opening and the idea that a name on the desk stands for; refused when there is none."""
+        found = self._place_in_an_opening(about) if about.startswith(notes.IDEA) else None
+        if found is None:
+            raise PressRefused(NO_SUCH_IDEA)
+        name, _, idea_id = about.removeprefix(notes.IDEA).partition("/")
+        return name, idea_id
+
+    def press_stop(self, about: str, reason: str) -> str:
+        """The owner stopped an idea, with their reason. The stop is in force from the press: the idea
+        shows with those set aside, and Claude is told as its next turn begins. Nothing is deleted."""
+        desk = self._needs_desk()
+        name, idea_id = self._idea_named(about)
+        if len(reason) > notes.NOTE_MOST:
+            raise PressRefused(REASON_TOO_LONG)
+        work = self._work(name, desk.sheet().shown)
+        said = idea_view.idea(work, idea_id)
+        if said is None:
+            raise PressRefused(NO_SUCH_IDEA)
+        if said.stop is not None:
+            raise PressRefused(STOPPED_ALREADY)
+        if not said.can_stop:
+            raise PressRefused(ASIDE_ALREADY)
+        desk.keep(ideas_view.stop_press(work, idea_id, reason))
+        return f"{site.idea_path(name, idea_id)}#steer"
+
+    def press_lift(self, about: str) -> str:
+        """The owner lifted their stop on an idea. It holds back none of the three things that are theirs
+        alone to allow, so the stop ends with the press."""
+        desk = self._needs_desk()
+        name, idea_id = self._idea_named(about)
+        stop = ideas_view.stopped(self._work(name, desk.sheet().shown), idea_id)
+        if stop is None:
+            raise PressRefused(NO_SUCH_STOP)
+        desk.take_back(stop.entry.id)
+        return f"{site.idea_path(name, idea_id)}#steer"
 
     def press_note(self, place: str, note: str) -> str:
         """The owner left a note at a place: a page, a line of a text, or something Claude decided. It is
@@ -418,8 +524,10 @@ class Pages:
         raise PressRefused(NO_SUCH_PLACE)
 
     def _place_in_an_opening(self, place: str) -> tuple[Named, str] | None:
-        """A statement, a step of its proof, or the checks of an opening, as a place on the desk."""
-        kind = next((one for one in (notes.STATEMENT, notes.STEP, notes.CHECKS) if place.startswith(one)), "")
+        """A statement, a step of its proof, an idea, or the checks of an opening, as a place on the
+        desk."""
+        kinds = (notes.STATEMENT, notes.STEP, notes.CHECKS, notes.IDEA)
+        kind = next((one for one in kinds if place.startswith(one)), "")
         name, _, rest = place.removeprefix(kind).partition("/")
         if not kind:
             return None
@@ -430,6 +538,11 @@ class Pages:
         if kind == notes.CHECKS:
             back = f"{site.opening_path(name, site.EVIDENCE.key)}#you-can"
             return (evidence_view.about_checks(name, work.brief), back) if not rest else None
+        if kind == notes.IDEA:
+            held = work.claim_set.ideas
+            if held is None or rest not in {one.id for one in held.ideas}:
+                return None
+            return ideas_view.named(work, rest), f"{site.idea_path(name, rest)}#steer"
         claim_id, _, number = rest.partition("/")
         claim = next((one for one in work.claim_set.claims if one.id == claim_id), None)
         if claim is None:

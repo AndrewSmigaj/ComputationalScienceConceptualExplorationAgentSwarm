@@ -1,5 +1,6 @@
 """An opening as its pages read it, and the few things every one of those pages says the same way: a
-statement by its number and short name, a mark with its words, how far the statements are trusted as a bar.
+statement or an idea by its number and short name, a mark with its words, how far the statements are
+trusted as a bar, how far the work on an idea has got.
 
 Everything here is read from the records as they stand. Nothing is run, asked or written."""
 
@@ -9,12 +10,14 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
+from suite.domain import ideas as idea_rules
 from suite.domain import readings
 from suite.domain.asking import Role
 from suite.domain.checks import Check, Outcome, Standing
 from suite.domain.claims import Claim, Covers, Evidence, Kind
 from suite.domain.claimsets import ClaimSet
 from suite.domain.desk import Shown
+from suite.domain.ideas import Idea, Reached, Stage
 from suite.domain.readings import Plain
 from suite.domain.ready import TextNow
 from suite.domain.runs import Run, who
@@ -39,8 +42,8 @@ class Mark:
 
 @dataclass(frozen=True)
 class Ref:
-    """A statement by its number and its short name, leading to its page. Ringed, the text on its way out
-    rests on it."""
+    """A statement or an idea by its number and its short name, leading to its page. Ringed, the text on
+    its way out rests on it."""
 
     number: str
     name: str
@@ -117,6 +120,44 @@ class Work:
     def check_name(self, check: Check) -> Plain:
         """A check's name: Claude's, or the suite's own name for it where none is written."""
         return readings.of_check(self.claim_set.readings, check) or Plain(name=check.id)
+
+    @property
+    def posted(self) -> frozenset[str]:
+        """The statements a text that was posted rests on."""
+        return frozenset(
+            name for one in self.texts if one.text.posted is not None for name in one.text.claims()
+        )
+
+    def claims_of(self, idea_id: str) -> tuple[Claim, ...]:
+        """The statements an idea was worked into."""
+        return tuple(one for one in self.claim_set.claims if idea_id in one.ideas)
+
+    def stage(self, idea: Idea) -> Stage:
+        """How far the work on an idea has got: the furthest any of its statements has reached."""
+        claims = self.claims_of(idea.id)
+        trusts = [self.trusts[one.id] for one in claims]
+        reached = Reached(
+            statements=len(claims),
+            passes=any(one.in_a_word in (InAWord.CHECKED, InAWord.PARTLY) for one in trusts),
+            looked=any(one.attack is not Attack.UNTESTED for one in trusts),
+            in_text=any(one.id in self.in_text for one in claims),
+            posted=any(one.id in self.posted for one in claims),
+        )
+        return idea_rules.stage(idea, reached)
+
+    def idea_line(self, idea: Idea) -> Plain | None:
+        return readings.of_idea(self.claim_set.readings, idea)
+
+    def idea_ref(self, idea_id: str) -> Ref:
+        """An idea by its number and its short name: Claude's, or the record's title where none is
+        written. It leads to the idea's page when the record of ideas holds it."""
+        held = self.claim_set.ideas
+        idea = next((one for one in held.ideas if one.id == idea_id), None) if held else None
+        return Ref(
+            number=idea_id,
+            name=readings.idea_name(self.claim_set.readings, idea) if idea else "",
+            href=site.idea_path(self.name, idea_id) if idea else "",
+        )
 
     def who(self, run_id: str, role: Role) -> str:
         return who(self.runs.get(run_id), self.titles, role)

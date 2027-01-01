@@ -14,7 +14,8 @@ from suite.domain.checks import ScriptCheck
 from suite.domain.claims import Claim, Covers, Evidence, Kind, Place, Step
 from suite.domain.claimsets import ClaimSet
 from suite.domain.experiments import Asked, Experiment
-from suite.domain.ideas import Idea, Ideas
+from suite.domain.ideas import Idea, MadeBy, Where
+from suite.domain.ideas import Stands as IdeaStands
 from suite.domain.keys import Key
 from suite.domain.numbers import FromOutput, Sources
 from suite.domain.reviews import Objection, Review, ReviewsFile
@@ -22,7 +23,7 @@ from suite.domain.rounds import Asked as Colleague
 from suite.domain.rounds import Response, Round
 from suite.domain.shapes import written
 from suite.store.claimsets import FileClaimSets
-from tests.support import PRIVATE
+from tests.support import PRIVATE, an_idea, some_ideas
 
 SET = "tasks/widgets"
 LOOK = "a-look"  # its one experiment, once a test writes it
@@ -90,37 +91,24 @@ OBJECTED = Review(
 )
 
 
-def _idea(name: str, title: str, status: str) -> Idea:
-    return Idea(
+def _idea(name: str, step: int, title: str, status: str) -> Idea:
+    return an_idea(
         id=name,
         title=title,
-        operators=("an operator",),
-        frames=("a frame",),
+        made_by=MadeBy(run=1, step=step),
         statement=title,
         result="Done.",
         status=status,
         trust=("as typed",),
-        known="not looked up",
-        evidence=("count.py",),
-        next_check="none",
-        next_cost="none",
-        rank=1,
-        rank_reason="made up",
+        stands=IdeaStands(where=Where.CANDIDATE, rank=step, why="made up"),
     )
 
 
 # The second idea is typed "checked" though its claim rests on an argument by hand: a difference to be found.
-IDEAS = Ideas(
+IDEAS = some_ideas(
+    _idea("I-1", 1, "Count the gears", "checked"),
+    _idea("I-2", 2, "Bound the gears", "checked"),
     opening="widgets",
-    hub="none",
-    title="Widgets",
-    run=1,
-    date="2026-01-02",
-    shape="a draft",
-    frames=("a frame",),
-    status_words=("idea only", "by hand", "partly checked", "checked"),
-    ranking="made up",
-    ideas=(_idea("I-1", "Count the gears", "checked"), _idea("I-2", "Bound the gears", "checked")),
 )
 
 MODELS = (

@@ -11,8 +11,7 @@ from suite.domain.checks import Outcome, Standing
 from suite.domain.claims import Covers, Evidence, Kind, wording
 from suite.domain.reviews import Objection, Review, State
 from suite.domain.trust import Attack, Freshness, InAWord, status, trust
-from tests.domain.test_claimsets import an_idea, some_ideas
-from tests.support import WORDING, a_claim, a_claim_set, a_result, a_verdict
+from tests.support import WORDING, a_claim, a_claim_set, a_result, a_verdict, an_idea, some_ideas
 
 WHOLE, PART, INSTANCES = Covers.WHOLE, Covers.PART, Covers.INSTANCES
 
@@ -270,7 +269,7 @@ def test_known_is_what_the_sources_outside_say(
 def test_a_typed_status_that_differs_from_the_worked_out_one_is_a_finding(
     typed: str, evidence: tuple[Evidence, ...], differs: tuple[str, ...]
 ) -> None:
-    ideas = some_ideas(an_idea(status=typed)).model_copy(update={"status_words": (typed,)})
+    ideas = some_ideas(an_idea(status=typed))
     claim = a_claim(evidence=evidence, ideas=("R-1",))
     assert trust(claim, PASSED, (), ideas).differs == differs
     assert trust(claim, PASSED, ()).differs == ()  # no ideas file: nothing typed to compare with

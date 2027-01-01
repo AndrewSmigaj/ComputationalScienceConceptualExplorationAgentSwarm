@@ -1,9 +1,9 @@
 """A note of the owner's: the places one can be left at, and how each note left there stands.
 
-A place is a page, a line of a text, a statement, a step of its proof, a question, or something Claude
-decided. Its name on the owner's desk says what kind it is, and the words beside it are what the owner and
-Claude are both shown. A note is kept on the desk, outside the project's folder; nothing of it is written
-here."""
+A place is a page, a line of a text, a statement, a step of its proof, an idea, a question, or something
+Claude decided. Its name on the owner's desk says what kind it is, and the words beside it are what the
+owner and Claude are both shown. A note is kept on the desk, outside the project's folder; nothing of it is
+written here."""
 
 from __future__ import annotations
 
@@ -20,6 +20,8 @@ PAGE, LINE = "page:", "line:"
 STATEMENT, STEP = "statement:", "step:"
 # What a request about the checks of an opening is kept under.
 CHECKS = "checks:"
+# One idea of an opening: a note on it, a request about where it stands, a stop.
+IDEA = "idea:"
 ON_THIS_PAGE = "✎ Note on this page"
 ON_THIS_LINE = "✎ Note on this line"
 WAITS_FOR_YOUR_MESSAGE = "counts from your next message to Claude"

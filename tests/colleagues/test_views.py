@@ -8,13 +8,18 @@ from tests.project import IDEAS, LIBRARY
 
 def test_the_ideas_are_put_in_words_with_every_field_that_says_something_of_an_idea() -> None:
     words = ideas_in_words(IDEAS)
-    assert words.startswith("2 ideas of run 1 (2026-01-02) on: Widgets\nFrames: a frame\n")
-    assert "Status words, typed by hand: idea only, by hand, partly checked, checked\n" in words
-    assert "\n\nI-2. Bound the gears\n  status: checked; rank 1 (made up)\n" in words
+    assert words.startswith(
+        "2 ideas of run 1 (2026-01-02) on: Widgets\nDomains the owner gave: clockwork and its gears\n"
+    )
+    assert (
+        "Status words, typed by hand: checked, partly checked, by hand, cited, idea only, dead end\n" in words
+    )
+    assert "\n\nI-2. Bound the gears\n  status: checked; candidate, rank 2 (made up)\n" in words
+    assert "\n  made by: run 1, step 1\n" in words and "\n  made by: run 1, step 2\n" in words
     assert "\n  statement: Bound the gears\n" in words and "\n  statement: Count the gears\n" in words
     for line in (
         "  operators: an operator",
-        "  frames: a frame",
+        "  frames: clockwork (a frame)",
         "  result: Done.",
         "  trust: as typed",
         "  known: not looked up",
@@ -23,7 +28,7 @@ def test_the_ideas_are_put_in_words_with_every_field_that_says_something_of_an_i
     ):
         assert words.count(f"\n{line}") == 2
     # What the file says of itself and not of an idea is left out.
-    assert "a draft" not in words and "none\nFrames" not in words
+    assert "none\nDomains" not in words and "version" not in words
 
 
 def test_the_index_is_the_librarys_page_from_its_index_on() -> None:

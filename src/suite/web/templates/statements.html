@@ -41,7 +41,7 @@
 <td>{{ part.trust(row.trust) }}<span class="sub">{% for head, words in row.holds %}<b>{{ head }}</b> {{ words }} {% endfor %}</span>{% if row.fresh %}<span class="sub">{{ part.mark(row.fresh) }}</span>{% endif %}</td>
 <td>{{ part.mark(row.looked) }}</td>
 <td><span class="small">{{ row.known }}</span></td>
-<td>{% for idea in row.ideas %}<div><span class="named">{{ part.ref(idea.number, says=page.not_built) }} {{ idea.title }}</span></div>{% endfor %}</td></tr>
+<td>{% for idea in row.ideas %}<div>{{ part.named(idea) }}</div>{% endfor %}</td></tr>
 {% endfor %}
 </tbody>
 </table>

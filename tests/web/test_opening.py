@@ -76,9 +76,9 @@ def test_each_page_answers_inside_the_frame_with_no_style_or_script_of_its_own(
 def test_the_opening_leads_to_its_summary_and_its_built_tabs_are_links(client: TestClient) -> None:
     made = Markup(client.get(f"{AT}/summary").text)
     tabs = [one["href"] for one in made.named("a") if one.get("href", "").startswith(f"{AT}/")]
-    for tab in ("summary", "statements", "evidence", "feedback", "text"):
+    for tab in ("summary", "ideas", "statements", "evidence", "feedback", "text"):
         assert f"{AT}/{tab}" in tabs
-    assert f"{AT}/ideas" not in tabs and f"{AT}/exploration" not in tabs
+    assert f"{AT}/exploration" not in tabs
     assert "picked with you" in made.text and "1 of 1 check passes" in made.text
     assert "From the hub: another account’s words, shown as text only" in made.text
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -90,7 +91,12 @@ def test_what_a_program_left_behind_is_not_counted_among_the_files(tmp_path: Pat
             '{"version": 1, "checks": [], "note": "x"}',
             "tasks/made-up/checks.json: note: Extra",
         ),
-        ("ideas.json", '{"opening": "made-up"}', "tasks/made-up/ideas.json: hub: Field required"),
+        ("ideas.json", '{"opening": "made-up"}', "tasks/made-up/ideas.json: version: Field required"),
+        (
+            "ideas.json",
+            '{"opening": "made-up", "run": 1, "shape": "a draft"}',
+            "tasks/made-up/ideas.json: version: Field required",
+        ),
     ],
 )
 def test_a_broken_file_is_refused_by_name(tmp_path: Path, name: str, text: str, said: str) -> None:
@@ -269,10 +275,34 @@ def test_writing_the_real_declared_sources_again_changes_no_byte(tmp_path: Path)
         assert (tmp_path / name / file).read_bytes() == (PROJECT / name / file).read_bytes()
 
 
-def test_the_real_ideas_file_is_read_as_it_stands_with_nothing_lost() -> None:
+def test_the_real_ideas_file_is_read_whole_and_is_written_back_as_it_stands(tmp_path: Path) -> None:
     ideas = FileClaimSets(PROJECT, ("tasks",)).load("tasks/475edf736ec8").ideas
-    on_disk = json.loads((PROJECT / "tasks/475edf736ec8/ideas.json").read_text(encoding="utf-8"))
-    assert ideas is not None and json.loads(ideas.model_dump_json()) == on_disk
+    on_disk = (PROJECT / "tasks/475edf736ec8/ideas.json").read_text(encoding="utf-8")
+    assert ideas is not None and ideas.version == 1
+    # Read whole: the shape refuses a field it does not know, and what it read says all the file says.
+    again = json.loads(ideas.model_dump_json())
+    assert all(again[key] == value for key, value in json.loads(on_disk).items() if key != "ideas")
+    # Written back as it stands: a change to one idea changes that idea's lines and no others.
+    store = FileClaimSets(tmp_path, ("tasks",))
+    a_folder(tmp_path)
+    store.write_ideas("tasks/made-up", ideas)
+    assert (tmp_path / "tasks/made-up/ideas.json").read_text(encoding="utf-8") == on_disk
+
+
+def test_each_real_idea_was_made_by_the_step_the_log_gives_it() -> None:
+    """The record was converted once from the log: idea R-n is what step n of the run ended with."""
+    ideas = FileClaimSets(PROJECT, ("tasks",)).load("tasks/475edf736ec8").ideas
+    log = (PROJECT / "tasks/475edf736ec8/exploration-log.md").read_text(encoding="utf-8")
+    steps = log.split("## The steps (step 5)", 1)[1].split("\n## ", 1)[0]
+    made = {
+        f"R-{idea}": int(step)
+        for step, idea in re.findall(r"^(\d+)\. .*?→\s+R-(\d+)", steps, flags=re.MULTILINE | re.DOTALL)
+    }
+    assert ideas is not None and len(ideas.ideas) == len(made) == 14
+    assert {one.id: one.made_by.step for one in ideas.ideas} == made
+    assert {one.made_by.run for one in ideas.ideas} == {1} and [run.n for run in ideas.runs] == [1]
+    # The domains are the three the owner gave; none was added.
+    assert [one.name for one in ideas.domains] == ["machine learning", "biology", "aerodynamics"]
 
 
 def test_what_an_opening_is_called_is_read_from_its_folder(tmp_path: Path) -> None:
@@ -331,4 +361,5 @@ def test_the_real_openings_lines_are_about_things_that_are_there() -> None:
     for one in with_lines:
         held = store.load(one)
         assert held.readings is not None
-        assert problems_of_readings(held.readings, held.claims, held.checks) == []
+        ideas = held.ideas.ideas if held.ideas else ()
+        assert problems_of_readings(held.readings, held.claims, held.checks, ideas) == []

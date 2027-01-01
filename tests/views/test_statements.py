@@ -8,8 +8,8 @@ from suite.domain.claims import Covers, Evidence, Kind
 from suite.domain.desk import Named
 from suite.views import notes
 from suite.views import statements as view
-from suite.views.opening import BAD, DIM, EARLIER_WORDING, OK, PLAIN, WAITS, Mark
-from suite.views.statements import IdeaRef, Option
+from suite.views.opening import BAD, DIM, EARLIER_WORDING, OK, PLAIN, WAITS, Mark, Ref
+from suite.views.statements import Option
 from suite.views.text import Brief
 from tests.opening import some_work
 from tests.project import BOUNDED, COUNTED
@@ -31,7 +31,7 @@ def test_every_statement_is_listed_with_its_line_what_holds_it_and_who_looked() 
     assert first.line is not None and (first.line.says, first.line.earlier) == ("Counted by a script.", False)
     assert first.holds == (("By machine:", "a script for the whole statement."),)
     assert first.looked == Mark(PLAIN, "looked at; no point open") and first.known == "not looked up yet"
-    assert first.ideas == (IdeaRef("I-1", "Count the gears"),)
+    assert first.ideas == (Ref("I-1", "Count the gears", "/openings/widgets/ideas/I-1"),)
     assert second.looked == Mark(BAD, "a point is open") and second.trust.word == "by hand"
     # No line is written for the third: it goes by its record's title and says nothing in Claude's words.
     assert (third.ref.name, third.line, third.ideas) == ("The bound in the handbook", None, ())

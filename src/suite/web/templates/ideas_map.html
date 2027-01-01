@@ -1,0 +1,42 @@
+{# The ideas of an opening as a map: where each borrowed its picture, the idea, its statements and the text
+   (suite.views.idea_map.MapPage). The drawing's sizes are numbers of the drawing; its colours are the
+   style sheet's, so the page carries no style of its own. #}
+{% extends "base.html" %}
+{% import "parts.html" as part %}
+{% import "idea_parts.html" as idea %}
+{% block page %}
+<div class="head"><h1>Ideas</h1><p class="lead">{{ page.lead }}</p></div>
+{{ part.troubles(page.trouble) }}
+<div class="tools">{{ idea.views(page.views) }}<span class="grow"></span><span class="legend inline">{% for mark in page.legend %}<span><i class="f-{{ mark.colour }}"></i>{{ mark.word }}</span>{% endfor %}</span></div>
+<section class="card">
+<p class="small under"><b>{{ page.counts }}</b> {{ page.reading }}</p>
+<svg class="map" viewBox="0 0 {{ page.width }} {{ page.height }}" role="img" aria-label="{{ page.says }}">
+{% for head in page.headings %}<text class="heading" x="{{ head.x }}" y="18">{{ head.words }}</text>{% endfor %}
+{% for curve in page.curves %}<path class="link {{ curve.kind }}" d="{{ curve.d }}"/>{% endfor %}
+{% for block in page.blocks %}
+<g><title>{{ block.tag.says }}</title><rect class="block{{ ' earlier' if block.tag.earlier else '' }}" x="{{ page.block_x }}" y="{{ block.y | round | int }}" width="{{ page.block_width }}" height="{{ block.height | round | int }}" rx="8"/>
+<rect class="tag{{ ' earlier' if block.tag.earlier else '' }}" x="{{ page.block_x + 10 }}" y="{{ (block.y + 9) | round | int }}" width="{{ block.tag_width | round | int }}" height="15" rx="3"/>
+<text class="tagword{{ ' earlier' if block.tag.earlier else '' }}" x="{{ (page.block_x + 10 + block.tag_width / 2) | round | int }}" y="{{ (block.y + 20) | round | int }}">{{ block.tag.tag }}</text>
+<text class="name" x="{{ page.block_x + 10 }}" y="{{ (block.y + 41) | round | int }}">{{ block.tag.name }}</text>
+<text class="under" x="{{ page.block_x + 10 }}" y="{{ (block.y + 57) | round | int }}">{{ block.under }}</text></g>
+{% endfor %}
+{% for box in page.ideas %}
+<a href="{{ box.href }}"><g><title>{{ box.number }} {{ box.name }}: {{ box.word }}</title><rect class="idea{{ ' dead' if box.dead else '' }}" x="{{ page.idea_x }}" y="{{ (box.y - page.idea_height / 2) | round | int }}" width="{{ page.idea_width }}" height="{{ page.idea_height }}" rx="6"/>
+<text class="number{{ ' dead' if box.dead else '' }}" x="{{ page.idea_x + 10 }}" y="{{ (box.y + 4) | round | int }}">{{ box.number }}</text>
+<text class="name linked{{ ' dead' if box.dead else '' }}" x="{{ page.idea_x + 50 }}" y="{{ (box.y + 4) | round | int }}">{{ box.name }}</text>
+<text class="under end" x="{{ page.idea_x + page.idea_width - 10 }}" y="{{ (box.y + 4) | round | int }}">{{ box.word }}</text></g></a>
+{% endfor %}
+{% if page.loose_y %}<text class="under" x="{{ page.claim_x }}" y="{{ page.loose_y | round | int }}">from no idea of the run</text>{% endif %}
+{% for box in page.claims %}
+<a href="{{ box.href }}"><g><title>{{ box.says }}</title><rect class="claim{{ ' ringed' if box.ringed else '' }}" x="{{ page.claim_x }}" y="{{ (box.y - page.claim_height / 2) | round | int }}" width="{{ page.claim_width }}" height="{{ page.claim_height }}" rx="4"/>
+<rect class="f-{{ box.colour }}" x="{{ page.claim_x + 7 }}" y="{{ (box.y - 4.5) | round(1) }}" width="9" height="9" rx="4.5"/>
+<text class="number" x="{{ page.claim_x + 23 }}" y="{{ (box.y + 4) | round | int }}">{{ box.number }}</text></g></a>
+{% endfor %}
+{% if page.text %}
+<a href="{{ page.text.href }}"><rect class="thetext" x="{{ page.text_x }}" y="{{ page.text.y | round | int }}" width="{{ page.text_width }}" height="{{ page.text.height | round | int }}" rx="8"/>
+{% for line in page.text.lines %}<text class="{{ 'texttitle' if line.title else 'textsub' }}" x="{{ page.text_x + 14 }}" y="{{ line.y | round | int }}">{{ line.words }}</text>
+{% endfor %}</a>
+{% endif %}
+</svg>
+</section>
+{% endblock %}

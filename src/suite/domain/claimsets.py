@@ -189,16 +189,6 @@ def _of_key(claim_set: ClaimSet, key: Key) -> list[str]:
     return found
 
 
-def _of_ideas(ideas: Ideas) -> list[str]:
-    found = [f"the idea '{name}' is there more than once" for name in _twice(idea.id for idea in ideas.ideas)]
-    found += [
-        f"idea {idea.id}: its status '{idea.status}' is not one of the file's status words"
-        for idea in ideas.ideas
-        if idea.status not in ideas.status_words
-    ]
-    return found
-
-
 def _of_rounds(claim_set: ClaimSet) -> list[str]:
     """What is wrong with the colleague rounds as the folder holds them. Whether an answer is to a point a
     colleague really made needs the runs, and is said where a round is shown."""
@@ -237,11 +227,14 @@ def _of_texts(claim_set: ClaimSet) -> list[str]:
 
 def problems(claim_set: ClaimSet) -> tuple[str, ...]:
     """What in a claim set does not hold together: a name used twice, or a pointer to something that is not
-    there. Empty when it does. Each file's own shape is checked when it is read, not here."""
-    of_ideas = [] if claim_set.ideas is None else _of_ideas(claim_set.ideas)
+    there. Empty when it does. Each file's own shape is checked when it is read, not here: the record of
+    ideas holds together by its shape, or it is not read at all."""
     held = claim_set.readings
-    of_readings = [] if held is None else problems_of_readings(held, claim_set.claims, claim_set.checks)
+    ideas = () if claim_set.ideas is None else claim_set.ideas.ideas
+    of_readings = (
+        [] if held is None else problems_of_readings(held, claim_set.claims, claim_set.checks, ideas)
+    )
     of_key = [] if claim_set.key is None else _of_key(claim_set, claim_set.key)
     of_records = (*_of_claims(claim_set), *_of_checks(claim_set), *_of_sources(claim_set))
     of_looks = (*_of_references(claim_set), *_of_reviews(claim_set), *_of_rounds(claim_set))
-    return (*of_records, *of_looks, *_of_texts(claim_set), *of_key, *of_ideas, *of_readings)
+    return (*of_records, *of_looks, *_of_texts(claim_set), *of_key, *of_readings)

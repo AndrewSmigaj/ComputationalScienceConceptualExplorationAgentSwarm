@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from suite.domain import ideas as idea_rules
 from suite.domain.trust import InAWord
 
 # The name each trust word's colour has in the style sheet. A trust colour is used for nothing else.
@@ -23,16 +24,8 @@ TRUST_WORDS = (InAWord.CHECKED, InAWord.PARTLY, InAWord.BY_HAND, InAWord.CITED, 
 
 # How far the work on an idea has got, in order. Neither of the first two fills a box; each one after
 # fills one more of five.
-STAGES = (
-    "not worked on",
-    "no statement yet",
-    "written as a statement",
-    "a check passes",
-    "looked at",
-    "in a text",
-    "on the hub",
-)
-DEAD_END = "dead end"
+STAGES = tuple(one.value for one in idea_rules.STAGES)
+DEAD_END = idea_rules.Stage.DEAD_END.value
 BOXES = 5
 
 

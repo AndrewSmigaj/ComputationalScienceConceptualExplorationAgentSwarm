@@ -9,7 +9,7 @@ more even by mistake.
 
 from __future__ import annotations
 
-from suite.domain.ideas import Idea, Ideas
+from suite.domain.ideas import STATUS_WORDS, Frame, Idea, Ideas
 from suite.domain.shapes import Record
 
 # The heading of the technique library's page under which its index stands. What comes before it tells an
@@ -23,29 +23,42 @@ class Shown(Record):
     techniques: str = ""  # the technique library's index; empty when there is none
 
 
+def _stands(idea: Idea) -> str:
+    stands = idea.stands
+    if stands.rank is None:
+        return f"{stands.where.value}: {stands.reason} ({stands.why})"
+    return f"{stands.where.value}, rank {stands.rank} ({stands.why})"
+
+
+def _frame(frame: Frame) -> str:
+    return f"{frame.domain} ({frame.picture})" if frame.domain else frame.picture
+
+
 def _idea(idea: Idea) -> str:
     lines = (
         f"{idea.id}. {idea.title}",
-        f"  status: {idea.status}; rank {idea.rank} ({idea.rank_reason})",
+        f"  status: {idea.status}; {_stands(idea)}",
+        f"  made by: run {idea.made_by.run}, step {idea.made_by.step}",
         f"  operators: {'; '.join(idea.operators)}",
-        f"  frames: {'; '.join(idea.frames)}",
+        f"  frames: {'; '.join(_frame(frame) for frame in idea.frames)}",
         f"  statement: {idea.statement}",
         f"  result: {idea.result}",
         f"  trust: {'; '.join(idea.trust)}",
         f"  known: {idea.known}",
         f"  evidence: {', '.join(idea.evidence) or 'none'}",
-        f"  next check ({idea.next_cost}): {idea.next_check}",
+        f"  next check ({idea.next_cost.value}): {idea.next_check}",
     )
     return "\n".join(lines)
 
 
 def ideas_in_words(ideas: Ideas) -> str:
     """The ideas file as a colleague reads it: every idea with every field that says something about it."""
+    runs = ", ".join(f"run {run.n} ({run.on.isoformat()})" for run in ideas.runs)
     head = (
-        f"{len(ideas.ideas)} ideas of run {ideas.run} ({ideas.date}) on: {ideas.title}",
-        f"Frames: {'; '.join(ideas.frames)}",
-        f"Status words, typed by hand: {', '.join(ideas.status_words)}",
-        f"Ranking: {ideas.ranking}",
+        f"{len(ideas.ideas)} ideas of {runs} on: {ideas.title}",
+        f"Domains the owner gave: {'; '.join(domain.given_as for domain in ideas.domains)}",
+        f"Status words, typed by hand: {', '.join(STATUS_WORDS)}",
+        "Ranking: rank 1 is where Claude would spend the next effort; an idea set aside has no rank",
     )
     return "\n\n".join(("\n".join(head), *(_idea(idea) for idea in ideas.ideas)))
 

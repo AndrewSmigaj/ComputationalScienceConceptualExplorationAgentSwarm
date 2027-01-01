@@ -1,0 +1,36 @@
+{# The ideas of an opening by how far the work on each got: a column for every stage, a card for every idea
+   kept, and the ideas set aside beneath (suite.views.ideas.BoardPage). #}
+{% extends "base.html" %}
+{% import "parts.html" as part %}
+{% import "idea_parts.html" as idea %}
+{% block page %}
+<div class="head"><h1>Ideas</h1><p class="lead">{{ page.lead }}</p></div>
+{{ part.troubles(page.trouble) }}
+<form class="tools" method="get" action="{{ page.here }}">
+<input type="hidden" name="view" value="attempts">
+{{ idea.views(page.views) }}
+<label class="field">Domain <select name="domain">{% for option in page.domains %}<option value="{{ option.value }}"{% if option.on %} selected{% endif %}>{{ option.label }}</option>{% endfor %}</select></label>
+<button class="btn small" type="submit">Show</button>
+<span class="grow"></span>
+<span class="legend inline">{% for mark in page.legend %}<span><i class="f-{{ mark.colour }}"></i>{{ mark.word }}</span>{% endfor %}</span>
+</form>
+<div class="board stages">
+{% for lane in page.lanes %}
+<div class="lane{{ '' if lane.cards else ' empty' }}"><h3><span>{{ lane.name }}</span><span>{{ lane.cards | length }}</span></h3><p>{{ lane.note }}</p>
+{% for card in lane.cards %}{{ idea.card(card) }}{% endfor %}
+</div>
+{% endfor %}
+</div>
+<div class="row c21 gap">
+<section class="card" id="aside">
+<div class="spread"><h2>Set aside · {{ page.aside_total }}</h2><span class="small dim">each with the reason it is kept</span></div>
+{% if page.aside %}
+<div class="row c2 cards">{% for card in page.aside %}<div>{{ idea.card(card) }}</div>{% endfor %}</div>
+{% if page.aside_total > page.aside | length %}<p class="small dim under">The first {{ page.aside | length }} of {{ page.aside_total }}. <a href="{{ page.ranked }}">All of them, by reason</a></p>{% endif %}
+{% else %}
+<p class="dim">No idea is set aside.</p>
+{% endif %}
+</section>
+<section class="card"><h2>Reading the columns</h2><p class="small">{{ page.reading }}</p></section>
+</div>
+{% endblock %}

@@ -12,6 +12,7 @@ from suite.domain.claimsets import ClaimSet
 from suite.domain.desk import Desk, Entry, Press, Sheet
 from suite.domain.experiments import Experiment
 from suite.domain.hub import Look
+from suite.domain.ideas import Ideas
 from suite.domain.ready import TextNow
 from suite.domain.reviews import Review
 from suite.domain.rounds import Round
@@ -106,6 +107,14 @@ class ReviewedClaimSets(ClaimSets, Protocol):
 
     def write_reviews(self, claim_set_id: str, reviews: Sequence[Review]) -> None:
         """Write the reviews of the claim set, in the place of what was written of them before."""
+        ...
+
+
+class IdeaClaimSets(ClaimSets, Protocol):
+    """Claim sets whose record of ideas can be written."""
+
+    def write_ideas(self, claim_set_id: str, ideas: Ideas) -> None:
+        """Write the record of ideas of a claim set, whole."""
         ...
 
 

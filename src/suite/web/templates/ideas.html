@@ -1,0 +1,119 @@
+{# The ideas of an opening, ranked: the count from the ideas found down to the candidates, then the ideas by
+   where they stand, with the owner's own word on top of the record (suite.views.ideas.IdeasPage). #}
+{% extends "base.html" %}
+{% import "parts.html" as part %}
+{% import "idea_parts.html" as idea %}
+{% block page %}
+<div class="head"><h1>Ideas</h1><p class="lead">{{ page.lead }}</p></div>
+{{ part.troubles(page.trouble) }}
+<div class="funnel">
+{% for box in page.boxes %}<a href="{{ box.href }}"><b>{{ box.big }}</b><span>{{ box.label }}</span><small>{{ box.small }}</small></a>{% endfor %}
+</div>
+{% if page.under %}<p class="small dim under">{{ page.under }}</p>{% endif %}
+<form class="tools" method="get" action="{{ page.here }}">
+{{ idea.views(page.views) }}
+<label class="field">Domain <select name="domain">{% for option in page.domains %}<option value="{{ option.value }}"{% if option.on %} selected{% endif %}>{{ option.label }}</option>{% endfor %}</select></label>
+<label class="field">Stage reached <select name="stage">{% for option in page.stages %}<option value="{{ option.value }}"{% if option.on %} selected{% endif %}>{{ option.label }}</option>{% endfor %}</select></label>
+<label class="field grow"><input type="search" name="q" value="{{ page.search }}" maxlength="200" placeholder="Search the ideas…" aria-label="Search the ideas"></label>
+<button class="btn small" type="submit">Show</button>
+{% if page.filtered %}<span class="small dim">{{ page.found }}</span> <a class="small" href="{{ page.here }}">show all</a>{% endif %}
+</form>
+{% if page.filtered and page.desk %}<p class="small dim under">{{ page.no_moves }}</p>{% endif %}
+<section class="card flat" id="candidates">
+<div class="spread"><h2>{{ page.work_head }}</h2><span class="small dim">{% if page.below %}above the line, {% endif %}in the order Claude would take them, each with its reason</span></div>
+{% if page.work %}
+<table class="ranked">
+<thead><tr><th></th><th>The idea <span class="reading inhead"><i>Claude’s reading</i></span></th><th>Why it stands here, and what is gained if it holds <span class="reading inhead"><i>the gain is Claude’s reading</i></span></th><th>The next check, and its cost</th><th>How far it got</th><th>Yours</th></tr></thead>
+<tbody>
+{% for row in page.work %}
+<tr id="{{ row.ref.number }}"{% if row.yours %} class="sel"{% endif %}><td><b class="place">{{ row.place }}</b></td>
+<td>{{ idea.idea(row, page.earlier_wording) }}</td>
+<td>{{ row.why }}{% if row.gain %}<span class="sub"><b>If it holds:</b> {{ row.gain }}</span>{% endif %}</td>
+<td><b>{{ row.cost }}</b> <span class="small dim">{{ row.cost_words }}</span><span class="sub">{{ row.next_check }}</span></td>
+<td>{{ part.stage(row.stage) }}{% if row.statements %}<span class="sub">its statements: {{ idea.statements(row.statements) }}</span>{% endif %}</td>
+<td>{% for press in row.presses %}{{ idea.press(press) }} {% endfor %}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% if page.desk and not page.filtered %}<div class="more">{{ page.the_order }}</div>{% endif %}
+{% else %}
+<div class="inset dim">{% if page.filtered %}No candidate to work on fits. <a href="{{ page.here }}">Show all</a>{% else %}No idea is a candidate to work on.{% endif %}</div>
+{% endif %}
+</section>
+{% if page.line %}
+<div class="theline"><b>The line.</b> <span>{{ page.line.words }}</span>{% if page.line.up %}{{ idea.press(page.line.up) }}{% endif %} {% if page.line.down %}{{ idea.press(page.line.down) }}{% endif %}</div>
+{% endif %}
+{% if page.below %}
+<section class="card flat" id="below">
+<div class="spread"><h2>Kept, below the line · {{ page.below.total }}</h2><span class="small dim">ranked, one line each</span></div>
+{% if page.below.rows %}
+<table class="ranked below">
+<thead><tr><th></th><th>The idea</th><th>Why it is below the line, in a line</th><th>Yours</th></tr></thead>
+<tbody>
+{% for row in page.below.rows %}
+<tr id="{{ row.ref.number }}"{% if row.yours %} class="sel"{% endif %}><td><b class="place">{{ row.place }}</b></td>
+<td>{{ part.ref(row.ref.number, row.ref.href) }} <b>{{ row.ref.name }}</b>{% if row.yours %}{{ idea.yours(row.yours, row.ref.href) }}{% endif %}</td>
+<td>{{ row.why }}</td>
+<td>{% for press in row.presses %}{{ idea.press(press) }} {% endfor %}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% if page.below.more %}<div class="pager"><a class="btn small" href="{{ page.here }}?{{ page.below.more | urlencode }}#{{ page.below.anchor }}">{{ page.below.show }}</a><span class="small dim">{{ page.below.more_words }}</span></div>{% endif %}
+{% else %}
+<div class="inset dim">No idea below the line fits. <a href="{{ page.here }}">Show all</a></div>
+{% endif %}
+</section>
+{% endif %}
+{% if page.done %}
+<section class="card flat" id="in-a-text">
+<div class="spread"><h2>Candidates in a text · {{ page.done | length }}</h2><span class="small dim">not ranked: the work on it is done for now</span></div>
+<table>
+<thead><tr><th>The idea</th><th>Its statements</th><th>In which text</th><th>Still to do</th></tr></thead>
+<tbody>
+{% for row in page.done %}
+<tr id="{{ row.ref.number }}"><td>{{ idea.idea(row, page.earlier_wording) }}</td>
+<td>{{ part.stage(row.stage) }}{% if row.statements %}<span class="sub">its statements: {{ idea.statements(row.statements) }}</span>{% endif %}</td>
+<td>{% if row.text %}<a href="{{ page.text_href }}">{{ row.text }}</a><span class="sub">{{ row.text_stands }}</span>{% else %}<span class="dim">a text that was posted</span>{% endif %}</td>
+<td>{{ row.next_check }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</section>
+{% endif %}
+<section class="card flat{{ '' if page.aside_flat else ' reasons' }}" id="aside">
+<div class="spread"><h2>Set aside · {{ page.aside_total }}</h2><span class="small dim">{% if page.aside_flat %}not ranked; each kept with its reason{% else %}by reason; each can be brought back{% endif %}</span></div>
+{% if not page.aside %}
+<div class="inset dim">{% if page.filtered %}No idea set aside fits. <a href="{{ page.here }}">Show all</a>{% else %}No idea is set aside.{% endif %}</div>
+{% elif page.aside_flat %}
+<table class="aside">
+<thead><tr><th>The idea</th><th>Why it was set aside</th><th>What became of it</th><th>Yours</th></tr></thead>
+<tbody>
+{% for group in page.aside %}{% for row in group.listed.rows %}
+<tr id="{{ row.ref.number }}"{% if row.yours %} class="sel"{% endif %}><td>{{ idea.idea(row, page.earlier_wording) }}</td>
+<td>{{ row.why }}<span class="sub small">{{ group.reason }}</span></td>
+<td>{{ part.stage(row.stage) }}{% if row.statements %}<span class="sub">its statements: {{ idea.statements(row.statements) }}</span>{% endif %}</td>
+<td>{% for press in row.presses %}{{ idea.press(press) }} {% endfor %}</td></tr>
+{% endfor %}{% endfor %}
+</tbody>
+</table>
+{% else %}
+{% for group in page.aside %}
+<details class="fold reason" id="{{ group.anchor }}"{% if group.listed.rows | length > 25 %} open{% endif %}>
+<summary><b class="h">{{ group.reason }}</b><span class="sub">{{ group.listed.total }} {{ "idea" if group.listed.total == 1 else "ideas" }}</span></summary>
+<table class="aside">
+<thead><tr><th>The idea</th><th>Why, in a line</th><th>Yours</th></tr></thead>
+<tbody>
+{% for row in group.listed.rows %}
+<tr id="{{ row.ref.number }}"{% if row.yours %} class="sel"{% endif %}><td>{{ part.ref(row.ref.number, row.ref.href) }} <b>{{ row.ref.name }}</b>{% if row.yours %}{{ idea.yours(row.yours, row.ref.href) }}{% endif %}</td>
+<td>{{ row.why }}</td>
+<td>{% for press in row.presses %}{{ idea.press(press) }} {% endfor %}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% if group.listed.more %}<div class="pager"><a class="btn small" href="{{ page.here }}?{{ group.listed.more | urlencode }}#{{ group.listed.anchor }}">{{ group.listed.show }}</a><span class="small dim">{{ group.listed.more_words }}</span></div>{% endif %}
+</details>
+{% endfor %}
+{% endif %}
+<div class="more">{{ page.kept_all }}</div>
+</section>
+{% endblock %}

@@ -97,7 +97,11 @@ def test_every_page_is_served_without_anything_that_acts_being_made(suite: Nothi
     # one check nobody has run.
     of_opening = [site.opening_path("widgets", tab.key) for tab in site.TABS if tab.built]
     of_opening.append(site.statement_path("widgets", "C2"))
-    assert len(of_opening) == 6
+    of_opening += [
+        f"{site.opening_path('widgets', site.IDEAS.key)}?view={view}" for view in ("map", "attempts")
+    ]
+    of_opening.append(site.idea_path("widgets", "I-2"))
+    assert len(of_opening) == 10
     assert [client.get(address).status_code for address in of_opening] == [200] * len(of_opening)
     assert "never run" in Markup(client.get("/openings/widgets/evidence").text).text
     assert "widgets" in client.get(site.KEY.path).text  # the made-up opening, read from its folder
@@ -186,4 +190,34 @@ def test_answers_and_notes_are_kept_and_sent_without_anything_that_acts_and_stay
     assert OWN_WORDS in (project.home / "desk" / "desk.json").read_text(encoding="utf-8")
     after = {path: path.read_bytes() for path in project.root.rglob("*") if path.is_file()}
     assert after == before  # not one file of the project was written, added or removed
+    assert not [path for path, held in after.items() if OWN_WORDS.encode() in held]
+
+
+def test_moving_and_stopping_an_idea_is_kept_on_the_desk_and_the_record_of_ideas_is_not_written(
+    project: Project, suite: NothingThatActs
+) -> None:
+    before = {path: path.read_bytes() for path in project.root.rglob("*") if path.is_file()}
+    client = TestClient(build(suite.pages, (ORIGIN,), TOKEN), base_url=ORIGIN, follow_redirects=False)
+    # The made-up opening's two ideas are in its text, so a stop is what the owner can press on them.
+    stop = urlencode({"token": TOKEN, "about": "idea:widgets/I-1", "note": OWN_WORDS})
+    pressed = client.post(site.STOP, content=stop, headers=FORM | {"origin": ORIGIN})
+    assert (pressed.status_code, pressed.headers["location"]) == (303, "/openings/widgets/ideas/I-1#steer")
+    (kept,) = Suite(project.root, project.home).desk_store.read().entries
+    assert (kept.kind, kept.about.id, kept.note, kept.guards) == (
+        Kind.STOP,
+        "idea:widgets/I-1",
+        OWN_WORDS,
+        None,
+    )
+    assert kept.sent == kept.kept  # in force from the press
+    page = Markup(client.get("/openings/widgets/ideas").text).text
+    assert "Stopped by you" in page and OWN_WORDS in page
+    lift = urlencode({"token": TOKEN, "about": "idea:widgets/I-1"})
+    assert client.post(site.LIFT, content=lift, headers=FORM | {"origin": ORIGIN}).status_code == 303
+    assert "Stopped by you" not in Markup(client.get("/openings/widgets/ideas").text).text
+    # The owner's reason is on their desk and nowhere in the project: not one file of it was written,
+    # the record of ideas included.
+    assert OWN_WORDS in (project.home / "desk" / "desk.json").read_text(encoding="utf-8")
+    after = {path: path.read_bytes() for path in project.root.rglob("*") if path.is_file()}
+    assert after == before
     assert not [path for path, held in after.items() if OWN_WORDS.encode() in held]

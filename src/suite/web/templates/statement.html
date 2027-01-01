@@ -7,7 +7,7 @@
 <h1>{{ page.ref.name }}</h1>
 {% if page.line %}<p class="lead">{{ part.reading(page.line.says) }}{% if page.line.earlier %} {{ part.waits(page.earlier_wording) }}{% endif %}</p>{% else %}<p class="lead dim">{{ page.no_line }}</p>{% endif %}
 {% if page.title != page.ref.name %}<p class="small dim under">Its title in the record: {{ page.title }}</p>{% endif %}
-<div class="meta">{{ part.ref(page.ref.number, "", page.ref.ringed) }}{% if page.ref.ringed %}<span class="small dim">{{ page.the_ring }}</span>{% endif %}{{ part.trust(page.trust) }}{{ part.mark(page.fresh) }}{% if page.looked.kind == "plain" %}{{ part.chip(page.looked.words) }}{% else %}{{ part.mark(page.looked) }}{% endif %}{{ part.chip("known already: " ~ page.known) }}{% for idea in page.ideas %}<span>from the idea <span class="named">{{ part.ref(idea.number, says=page.not_built) }} {{ idea.title }}</span></span>{% endfor %}</div>
+<div class="meta">{{ part.ref(page.ref.number, "", page.ref.ringed) }}{% if page.ref.ringed %}<span class="small dim">{{ page.the_ring }}</span>{% endif %}{{ part.trust(page.trust) }}{{ part.mark(page.fresh) }}{% if page.looked.kind == "plain" %}{{ part.chip(page.looked.words) }}{% else %}{{ part.mark(page.looked) }}{% endif %}{{ part.chip("known already: " ~ page.known) }}{% for idea in page.ideas %}<span>from the idea {{ part.named(idea) }}</span>{% endfor %}</div>
 </div>
 {{ part.troubles(page.trouble) }}
 {% for wrong in page.differs %}<p class="note wrong">{{ wrong }}</p>{% endfor %}

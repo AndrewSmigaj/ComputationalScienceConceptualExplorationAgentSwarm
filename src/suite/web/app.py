@@ -20,6 +20,7 @@ from starlette.responses import HTMLResponse, RedirectResponse, Response
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
+from suite.views import ideas as ideas_view
 from suite.views import site
 from suite.views.pages import NoSuchPage, Pages, PressRefused
 from suite.web import forms
@@ -126,6 +127,36 @@ def build(pages: Pages, origins: Collection[str], token: str = "") -> Starlette:
         frame, said = pages.statement(request.path_params["name"], request.path_params["claim"])
         return page("statement.html", frame=frame, page=said)
 
+    def ideas(request: Request) -> Response:
+        """The ideas of an opening, in the view its address names: ranked, the map, or the attempts."""
+        name = request.path_params["name"]
+        asked = forms.ideas_asked(request.url.query)
+        said: object
+        if asked.view == ideas_view.MAP:
+            frame, said = pages.ideas_map(name)
+            template = "ideas_map.html"
+        elif asked.view == ideas_view.ATTEMPTS:
+            frame, said = pages.attempts(name, asked.domain)
+            template = "ideas_board.html"
+        else:
+            query = ideas_view.Query(
+                domain=asked.domain, stage=asked.stage, search=asked.search, shown=asked.shown
+            )
+            frame, said = pages.ideas(name, query)
+            template = "ideas.html"
+        return page(template if said is not None else "ideas_none.html", frame=frame, page=said)
+
+    def idea(request: Request) -> Response:
+        frame, said = pages.idea(request.path_params["name"], request.path_params["idea"])
+        return page("idea.html", frame=frame, page=said)
+
+    def stop(body: bytes) -> str:
+        press = forms.stop_press(body)
+        return pages.press_stop(press.about, press.reason)
+
+    def lift(body: bytes) -> str:
+        return pages.press_lift(forms.lift_press(body).about)
+
     def evidence(request: Request) -> Response:
         frame, said = pages.evidence(request.path_params["name"])
         return page("evidence.html", frame=frame, page=said)
@@ -162,9 +193,13 @@ def build(pages: Pages, origins: Collection[str], token: str = "") -> Starlette:
             post(site.TAKE_BACK, take_back),
             post(site.NOTE, note),
             post(site.REQUEST, ask),
+            post(site.STOP, stop),
+            post(site.LIFT, lift),
             tab(site.SUMMARY, summary),
             tab(site.STATEMENTS, statements),
             Route(site.statement_path("{name}", "{claim}"), statement, methods=["GET"]),
+            tab(site.IDEAS, ideas),
+            Route(site.IDEA, idea, methods=["GET"]),
             tab(site.EVIDENCE, evidence),
             tab(site.FEEDBACK, feedback),
             Route(text_at, text, methods=["GET"]),

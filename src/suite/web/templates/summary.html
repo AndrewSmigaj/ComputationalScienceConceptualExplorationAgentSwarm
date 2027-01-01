@@ -53,11 +53,25 @@
 </section>
 </div>
 <div class="row c4 stretch">
-{% if page.ideas %}{{ part.tile(page.ideas, "The page of ideas: " ~ page.not_built) }}{% else %}<div class="card kpi"><b>0</b><span>ideas</span><small>no run of the exploration yet</small></div>{% endif %}
+{% if page.ideas %}{{ part.tile(page.ideas) }}{% else %}<div class="card kpi"><b>0</b><span>ideas</span><small>no run of the exploration yet</small></div>{% endif %}
 {{ part.tile(page.statements, drawn=page.bar) }}
 {{ part.tile(page.checks) }}
 {{ part.tile(page.feedback) }}
 </div>
+{% if page.top %}
+<section class="card flat gap" id="top">
+<div class="spread"><h2>To work on next, in order</h2><span class="small dim">{{ page.top.of }}</span></div>
+<table class="top3">
+<thead><tr><th></th><th>The idea</th><th>Why it stands here, in a line</th></tr></thead>
+<tbody>
+{% for row in page.top.rows %}
+<tr><td><b class="place">{{ row.place }}</b></td><td>{{ part.named(row.ref) }}</td><td>{{ row.why }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+<div class="more"><a href="{{ page.top.all.href }}">{{ page.top.all.words }}</a></div>
+</section>
+{% endif %}
 <div class="row c2 gap">
 <section class="card" id="question">
 <h2>The question our text answers, as the hub put it</h2>

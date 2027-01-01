@@ -682,3 +682,51 @@ tr[id] { scroll-margin-top: 80px; }
 .act > form > .btn { margin-top: 1px; }
 .points { margin-top: 6px; display: grid; gap: 6px; }
 .points > div { border-left: 2px solid var(--line2); padding-left: 10px; }
+
+/* ---------- the pages of ideas, as built ---------- */
+td form, .theline form, .movedrow form, .pager form { display: inline; }
+table.ranked.below td:nth-child(2) { width: 34%; } table.ranked.below td:nth-child(3) { width: auto; }
+table.ranked.below td:last-child { width: 150px; }
+table.aside td:first-child { width: 36%; } table.aside td:last-child { width: 110px; white-space: nowrap; }
+.movedrow .chip { white-space: normal; }
+/* A column that holds cards is twice as wide as an empty one, as the sketch drew it. */
+.board.stages { display: flex; }
+.board.stages .lane { flex: 1 1 0; min-width: 0; }
+.board.stages .lane.empty { flex-grow: .5; }
+.row.cards { margin-bottom: 0; gap: 10px; }
+.legend.inline { margin-top: 0; }
+.note.stopped { border: 1px solid var(--accent-line); background: var(--accent-soft); border-radius: 8px; padding: 9px 12px; margin-bottom: 14px; font-size: 13.5px; }
+details.stopit > summary { list-style: none; cursor: pointer; }
+details.stopit > summary::-webkit-details-marker { display: none; }
+details.stopit[open] > summary { margin-bottom: 8px; }
+details.stopit textarea { display: block; width: 100%; margin: 4px 0 8px; }
+.act:has(details.stopit[open]) { display: block; }
+.act:has(details.stopit[open]) > span { display: block; margin-top: 8px; }
+/* the map of ideas: a drawing, so its sizes are the drawing's and only its colours are set here */
+.map .heading { font-size: 10.5px; font-weight: 700; fill: var(--ink2); letter-spacing: 1px; }
+.map .link { fill: none; stroke-width: 1.5; stroke: var(--ink2); }
+.map .link.faint { stroke: var(--line2); }
+.map .link.dark { stroke: var(--ink); }
+.map .block { fill: var(--surface); stroke: var(--line2); }
+.map .block.earlier { fill: #fbfaf7; }
+.map .tag { fill: var(--ink); stroke: var(--ink); }
+.map .tag.earlier { fill: var(--surface); stroke: var(--ink2); }
+.map .tagword { font-size: 9.5px; font-weight: 700; fill: #fff; text-anchor: middle; }
+.map .tagword.earlier { fill: var(--ink2); }
+.map .name { font-size: 12.5px; font-weight: 600; fill: var(--ink); }
+.map .name.linked { text-decoration: underline; }
+.map .under { font-size: 11px; fill: var(--ink2); }
+.map .end { text-anchor: end; }
+.map .idea { fill: var(--surface); stroke: var(--line2); }
+.map .idea.dead { fill: var(--sunk); }
+.map .number { font: 600 11.5px var(--mono); fill: var(--ink); }
+.map .dead { fill: var(--ink2); }
+.map rect.idea.dead { fill: var(--sunk); }
+.map .claim { fill: var(--surface); stroke: var(--line2); }
+.map .claim.ringed { stroke: var(--ink); stroke-width: 2; }
+.map .f-checked { fill: var(--checked); } .map .f-partly { fill: var(--partly); } .map .f-hand { fill: var(--hand); }
+.map .f-cited { fill: var(--cited); } .map .f-idea { fill: var(--idea); }
+.map .thetext { fill: var(--ink); }
+.map .texttitle { font-size: 13px; font-weight: 700; fill: #fff; }
+.map .textsub { font-size: 11px; fill: #d6d0c3; }
+.map a:hover .idea, .map a:hover .claim { stroke: var(--accent); }

@@ -44,6 +44,10 @@ PAGES = {
     "for-you": "/for-you",
     "text": "/openings/475edf736ec8/text",
     "summary": "/openings/475edf736ec8/summary",
+    "ideas": "/openings/475edf736ec8/ideas",
+    "ideas-map": "/openings/475edf736ec8/ideas?view=map",
+    "ideas-attempts": "/openings/475edf736ec8/ideas?view=attempts",
+    "idea": "/openings/475edf736ec8/ideas/R-6",
     "statements": "/openings/475edf736ec8/statements",
     "statement": "/openings/475edf736ec8/statements/S1",
     "evidence": "/openings/475edf736ec8/evidence",
@@ -141,6 +145,23 @@ USED = {
         ),
     ),
     "statement-noted": Used("statement", (Go("statement"), *STEP_NOTED)),
+    "ideas-moved": Used(
+        "ideas",
+        (Go("ideas"), Press("▼", "#R-4"), Go("ideas"), Press("Bring back", "#R-8")),
+    ),
+    "idea-stopped": Used(
+        "idea",
+        (
+            Go("idea"),
+            Press("Stop it", "#steer"),
+            Fill(
+                "note",
+                "An example, written for this picture: the hub's own note covers it.",
+                "details.stopit",
+            ),
+            Press("Do it", "details.stopit"),
+        ),
+    ),
     "evidence-asked": Used("evidence", (Go("evidence"), Press("Run all again", "#you-can"))),
     "summary-sent": Used(
         "summary",

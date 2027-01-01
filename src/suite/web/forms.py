@@ -6,7 +6,9 @@ guard read the token by, and a form that is not what the page sent is refused.""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import re
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from urllib.parse import parse_qs
 
 from suite.web.security import TOKEN
@@ -140,6 +142,60 @@ def statements_filter(query: str) -> Filter:
         return held.get(name, [""])[0][:FILTER_MOST]
 
     return Filter(trusted=one("trusted"), idea=one("idea"), search=one("q"))
+
+
+@dataclass(frozen=True)
+class StopPress:
+    """A press that stops something, with the owner's reason, or lifts their stop on it."""
+
+    about: str
+    reason: str = ""
+
+
+def stop_press(body: bytes) -> StopPress:
+    held = fields(body, frozenset({"about"}), frozenset({"note"}))
+    return StopPress(about=held["about"], reason=_note(held))
+
+
+def lift_press(body: bytes) -> StopPress:
+    return StopPress(about=fields(body, frozenset({"about"}))["about"])
+
+
+@dataclass(frozen=True)
+class IdeasAsked:
+    """What the Ideas page is asked to show, as its address says it: which view, what narrows it, and how
+    many rows of each long list."""
+
+    view: str = ""
+    domain: str = ""
+    stage: str = ""
+    search: str = ""
+    shown: Mapping[str, int] = field(default_factory=dict)
+
+
+_A_LONG_LIST = re.compile(r"below|aside\d{1,3}")
+_A_COUNT = re.compile(r"[0-9]{1,5}")
+
+
+def ideas_asked(query: str) -> IdeasAsked:
+    """What the Ideas page is asked to show, read from its address. Like every filter it changes nothing
+    and names no record, so what it does not understand lets everything through."""
+    try:
+        held = parse_qs(query, keep_blank_values=True, errors="strict")
+    except ValueError:
+        return IdeasAsked()
+
+    def one(name: str) -> str:
+        return held.get(name, [""])[0][:FILTER_MOST]
+
+    shown = {
+        name: int(values[0])
+        for name, values in held.items()
+        if _A_LONG_LIST.fullmatch(name) and _A_COUNT.fullmatch(values[0])
+    }
+    return IdeasAsked(
+        view=one("view"), domain=one("domain"), stage=one("stage"), search=one("q"), shown=shown
+    )
 
 
 def bare_press(body: bytes) -> None:

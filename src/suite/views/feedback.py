@@ -4,7 +4,7 @@ the points they raised, the points on its text, what colleagues suggested, the h
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 
 from suite.domain.asking import Role
@@ -104,10 +104,13 @@ def _s(number: int, one: str, many: str = "") -> str:
     return f"{number} {one if number == 1 else many or one + 's'}"
 
 
-def _raised(work: Work) -> tuple[Raised, ...]:
+def raised_on(work: Work, only: Collection[str] | None = None) -> tuple[Raised, ...]:
+    """The points the looks at statements raised: on every statement, or on those named in `only`."""
     claims = {claim.id: claim for claim in work.claim_set.claims}
     found = []
     for review in work.claim_set.reviews:
+        if only is not None and review.claim not in only:
+            continue
         for one in review.objections:
             mark = {
                 State.OPEN: Mark(BAD, "open"),
@@ -244,7 +247,7 @@ def _tiles(
 
 
 def feedback(work: Work) -> FeedbackPage:
-    raised = _raised(work)
+    raised = raised_on(work)
     current = work.current
     points = () if current is None else current.text.points
     where = {} if current is None else text_view.lines_of(current)

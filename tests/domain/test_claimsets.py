@@ -9,47 +9,22 @@ import pytest
 from suite.domain.asking import Role
 from suite.domain.claims import Covers, Evidence, Kind, Place, Step
 from suite.domain.claimsets import ClaimSet, NotThere, problems
-from suite.domain.ideas import Idea, Ideas
 from suite.domain.keys import Entry
 from suite.domain.numbers import FromOutput, Sources
 from suite.domain.reviews import Objection, Review
 from suite.domain.rounds import Asked, Novelty, Response, Round, Taken
-from tests.support import A_PROOF, A_SCRIPT, WORDING, a_claim, a_claim_set, a_key, a_key_set, a_planted
-
-
-def an_idea(**changes: Any) -> Idea:
-    fields: dict[str, Any] = {
-        "id": "R-1",
-        "title": "Count gears",
-        "operators": ("an operator",),
-        "frames": ("a frame",),
-        "statement": "Count them.",
-        "result": "Counted.",
-        "status": "checked",
-        "trust": ("checked by script",),
-        "known": "not looked up",
-        "evidence": ("count.py",),
-        "next_check": "none",
-        "next_cost": "none",
-        "rank": 1,
-        "rank_reason": "It is the only one.",
-    }
-    return Idea(**(fields | changes))
-
-
-def some_ideas(*ideas: Idea) -> Ideas:
-    return Ideas(
-        opening="made-up",
-        hub="none",
-        title="Widgets",
-        run=1,
-        date="2026-01-02",
-        shape="a draft",
-        frames=("a frame",),
-        status_words=("checked", "by hand"),
-        ranking="rank 1 first",
-        ideas=ideas,
-    )
+from tests.support import (
+    A_PROOF,
+    A_SCRIPT,
+    WORDING,
+    a_claim,
+    a_claim_set,
+    a_key,
+    a_key_set,
+    a_planted,
+    an_idea,
+    some_ideas,
+)
 
 
 def test_a_claim_set_that_holds_together_has_no_problems() -> None:
@@ -140,9 +115,6 @@ def some_sources(text: str, *numbers: FromOutput) -> dict[str, Sources]:
         ({"rounds": (a_round("small/try/1", "large/weak/2"),)},
          "round round-1: an answer is to the point 'large/weak/2', and 'large' is not a colleague of the "
          "round"),
-        ({"ideas": some_ideas(an_idea(), an_idea())}, "the idea 'R-1' is there more than once"),
-        ({"ideas": some_ideas(an_idea(status="proved"))},
-         "idea R-1: its status 'proved' is not one of the file's status words"),
     ],
 )  # fmt: skip
 def test_each_thing_that_does_not_hold_together_is_found_and_named(

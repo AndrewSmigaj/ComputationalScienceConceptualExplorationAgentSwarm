@@ -1,0 +1,108 @@
+{# One idea: Claude's line on it, the attempt on it stage by stage, its statements, what other models said
+   of them, the idea as the record holds it, and what the owner can do (suite.views.idea.IdeaPage). #}
+{% extends "base.html" %}
+{% import "parts.html" as part %}
+{% import "idea_parts.html" as idea %}
+{% block page %}
+<div class="head">
+<h1>{{ page.ref.name }}</h1>
+{% if page.line %}<p class="lead">{{ part.reading(page.line.says) }}{% if page.line.earlier %} {{ part.waits(page.earlier_wording) }}{% endif %}</p>{% else %}<p class="lead dim">{{ page.no_line }}</p>{% endif %}
+{% if page.title != page.ref.name %}<p class="small dim under">Its title in the record: {{ page.title }}</p>{% endif %}
+<div class="meta"><span class="ref">{{ page.ref.number }}</span>{{ idea.came(page.came) }}{% for picture in page.pictures %}{{ part.chip("picture borrowed: " ~ picture) }}{% endfor %}{{ part.stage(page.stage) }}<span class="small dim">{{ page.where }}</span></div>
+</div>
+{{ part.troubles(page.trouble) }}
+{% if page.stop %}<p class="note stopped" id="stopped">{{ part.yours("stopped by you") }} In force since {{ page.stop.since }}; {{ page.stop.read }}. {% if page.stop.reason %}Your reason: {{ page.stop.reason }}{% else %}You gave no reason.{% endif %} <a href="#steer">Undo it below</a></p>{% endif %}
+{% if page.flagged %}<p class="note wrong">The text “<a href="{{ page.text_href }}">{{ page.flagged }}</a>” still rests on a statement of this idea. The text is not withdrawn by this: what happens to it is yours to say on its page.</p>{% endif %}
+<section class="card">
+<h2>The attempt on this idea, stage by stage</h2>
+<ol class="steps">
+{% for stage in page.stages %}
+<li{% if stage.state %} class="{{ stage.state }}"{% endif %}><b>{{ stage.name }}</b><span>{{ stage.small }}</span></li>
+{% endfor %}
+</ol>
+</section>
+<div class="row c21 gap"><div class="stack">
+<section class="card flat" id="statements">
+<div class="spread"><h2>Its statements</h2><span class="small dim">a ring marks a statement the text uses</span></div>
+{% if page.statements %}
+<table>
+<thead><tr><th></th><th>Statement</th><th>How far trusted</th><th class="num">Looks</th><th>Its checks</th></tr></thead>
+<tbody>
+{% for row in page.statements %}
+<tr><td>{{ part.ref(row.ref.number, row.ref.href, row.ref.ringed, row.ref.name) }}</td><td>{{ row.ref.name }}</td><td>{{ part.trust(row.trust) }}</td><td class="num">{{ row.looks }}</td><td>{% for check in row.checks %}<div><span class="checkname">{{ check }}</span></div>{% else %}<span class="dim">none named</span>{% endfor %}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<div class="inset dim">Nothing of this idea is written down as a statement yet, so there is nothing to check or to look at.</div>
+{% endif %}
+</section>
+<section class="card flat" id="feedback">
+<div class="spread"><h2>Feedback on this idea</h2><span class="small dim">{{ page.looks }}</span></div>
+{% if page.raised %}
+<table class="raised">
+<thead><tr><th>On which statement, and who looked</th><th>The point, as Claude recorded it</th><th>What became of it</th></tr></thead>
+<tbody>
+{% for row in page.raised %}
+<tr><td>{{ part.named(row.ref) }}<span class="sub">{{ part.who("model", row.who) }} <span class="nw">{{ row.when }}</span></span></td>
+<td>{{ part.brief(row.point.point) }}</td>
+<td>{{ part.mark(row.point.mark) }} {% if row.point.answer %}{{ part.brief(row.point.answer) }}{% else %}<span class="dim">Not settled yet.</span>{% endif %}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<div class="inset dim">No look at a statement of this idea has raised a point.</div>
+{% endif %}
+<div class="more">{% if page.quiet %}{{ page.quiet }} {% endif %}<a href="{{ page.feedback_href }}">All feedback on this opening</a></div>
+</section>
+<details class="fold card" id="recorded">
+<summary><b class="h">The idea, as recorded</b><span class="sub">its statement, what it gave and its limits, from the record of ideas</span></summary>
+<p class="quote">{{ page.statement }}</p>
+{% if page.result %}<h3>What it gave</h3><p>{{ page.result }}</p>{% endif %}
+{% if page.limits %}<h3>Its limits, as the record notes them</h3>
+<ul class="list small">{% for limit in page.limits %}<li>{{ limit }}</li>{% endfor %}</ul>
+<p class="small dim under">{{ page.limits_are_notes }}</p>{% endif %}
+</details>
+</div><div class="stack">
+<section class="card can" id="steer">
+<span class="tag grey">You can</span>
+<h2>Steer this idea</h2>
+{% if page.place %}
+<div class="acts">
+<div class="act">{{ part.note(page.place, "", page.note_most) }}<span>{{ page.a_note_is }}</span></div>
+{% if page.stop %}
+<div class="act"><form method="post" action="{{ site.LIFT }}"><input type="hidden" name="{{ token_name }}" value="{{ token }}"><input type="hidden" name="about" value="{{ page.about }}"><button class="btn" type="submit">Undo the stop</button></form><span>You stopped this idea on {{ page.stop.since }}. Undoing it puts the idea back where it stood, at once.</span></div>
+{% elif page.can_stop %}
+<div class="act"><details class="stopit"><summary class="btn">Stop it</summary>
+<form method="post" action="{{ site.STOP }}"><input type="hidden" name="{{ token_name }}" value="{{ token }}"><input type="hidden" name="about" value="{{ page.about }}">
+<label class="small" for="stop-reason">Your reason, in a line or two</label>
+<textarea id="stop-reason" name="note" rows="3" maxlength="{{ page.note_most }}"></textarea>
+<button class="btn go small" type="submit">Do it</button></form></details><span>{{ page.stop_it }}</span></div>
+{% endif %}
+</div>
+{% else %}
+<p class="dim">{{ page.no_desk }}</p>
+{% endif %}
+</section>
+<section class="card" id="requests">
+<div class="spread"><h2>Your requests on this idea</h2><span class="small dim">{{ page.requests | length }} sent</span></div>
+{% if page.requests %}
+{{ part.sent_list(page.requests) }}
+{% else %}
+<p class="small dim">Nothing is sent about this idea yet.</p>
+{% endif %}
+{% if page.kept %}<p class="small under">{{ part.waits(page.kept ~ " more kept, not sent") }} <a href="{{ page.yours_href }}">send from For you</a></p>{% endif %}
+</section>
+<section class="card" id="why">
+<h2>{{ page.why_head }}</h2>
+{% if page.reason %}<p class="small dim">{{ page.reason }}</p>{% endif %}
+<p>{{ page.why }}</p>
+{% if page.line and page.line.more %}<h3>If it holds</h3><p>{{ part.reading(page.line.more) }}</p>{% endif %}
+<h3>Next check</h3>
+<p>{{ page.next_check }}</p>
+<p class="small dim">Cost: <b>{{ page.cost }}</b> · {{ page.cost_words }}</p>
+{% if page.known %}<h3>Known already?</h3><p class="small">{{ page.known }}</p>{% endif %}
+</section>
+</div></div>
+<p class="small dim under gap"><a href="{{ page.ideas_href }}">All the ideas of this opening</a></p>
+{% endblock %}

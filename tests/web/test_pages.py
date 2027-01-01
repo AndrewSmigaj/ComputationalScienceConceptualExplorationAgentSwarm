@@ -44,7 +44,7 @@ def test_every_address_the_program_knows_is_a_page_of_the_map(pages: Pages) -> N
     served = [route.path for route in routes if isinstance(route, Route | Mount)]
     assert len(served) == len(routes)
     tabs = {site.opening_path("{name}", tab.key) for tab in site.TABS if tab.built}
-    read = {site.HOME, site.STATIC, site.STATEMENT, *(page.path for page in BUILT), *tabs}
+    read = {site.HOME, site.STATIC, site.STATEMENT, site.IDEA, *(page.path for page in BUILT), *tabs}
     assert set(served) == read | set(site.PRESSES)
     # A press goes to an address of its own, or to the page it is made on: that one is served twice, once
     # to be read and once for what the owner presses on it. Nothing else takes a form.
@@ -66,7 +66,9 @@ def test_the_programs_own_address_leads_to_the_first_built_page(client: TestClie
     "address",
     [
         "/no-such-page",
-        "/openings/widgets/ideas",  # a page of an opening that is not built
+        "/openings/widgets/exploration",  # a page of an opening that is not built
+        "/openings/widgets/ideas/I-9",
+        "/openings/nobody/ideas",
         "/openings/nobody/text",
         "/openings/nobody/summary",
         "/openings/widgets/statements/C9",

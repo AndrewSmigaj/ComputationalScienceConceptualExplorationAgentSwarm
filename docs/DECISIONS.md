@@ -635,7 +635,7 @@ A yes for one action. It does not carry over to the next one.
 
 ## Waiting for the owner
 
-- **The built pages where they differ from the sketches** (steps 4 to 6 of the plan
+- **The built pages where they differ from the sketches** (steps 4 to 7 of the plan
   `docs/plans/interface-1.md`; each is changed, waiting for a decision). The owner is asked once, on the
   page For you; the list with the built pages beside their sketches is `docs/screens/README.md`. In short:
   on the Text page, a line under conditions 6 and 7 says that one word of the text was moved after the
@@ -650,7 +650,14 @@ A yes for one action. It does not carry over to the next one.
   Statements take a press on "Show"; a note at a proof step opens in the row of that step; a look made at
   an earlier wording says so; Feedback's row of parts jumps to each part; over the points on statements
   Feedback says that a point is answered and how, not that it was right; an opening with no text waiting
-  shows in the side bar what its records hold.
+  shows in the side bar what its records hold. On the pages of ideas (step 7): under an idea stand its run,
+  its step and its domains, and not yet where the step started or its techniques (step 8); the filters are
+  Domain, Stage reached and a search; every idea has a page; a second move of an idea replaces the first
+  while Claude has not read it, and a row moved back leaves no request; "Stop it" asks for the reason in a
+  fold and is undone on the idea's page; a stopped idea shows at once under Set aside as stopped by the
+  owner, and the record of ideas changes only when Claude carries it out; "filed under Known techniques"
+  is not built; on Summary the sentence that nothing is running on the ideas is left out until the runs
+  are a record. 34 differences in all.
 - **How hundreds of ideas are filtered down to a handful** (D29, D30): Claude's proposal is drawn on the
   example page of Ideas (`docs/design/interface/captures/ideas-many.png`): an idea is set aside with one
   of five reasons, the candidates stand above a line the owner can move, and the rest is grouped by its

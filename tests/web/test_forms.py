@@ -123,3 +123,41 @@ def test_the_filter_of_the_statements_is_read_from_the_address_and_never_refused
 ) -> None:
     narrowed = forms.statements_filter(query)
     assert (narrowed.trusted, narrowed.idea, narrowed.search) == read
+
+
+def test_a_stop_names_what_it_stops_with_the_owners_reason_and_a_lift_names_it_alone() -> None:
+    stop = forms.stop_press(body(("token", "t"), ("about", "idea:widgets/I-3"), ("note", " Not now. ")))
+    assert (stop.about, stop.reason) == ("idea:widgets/I-3", " Not now. ")
+    assert forms.stop_press(body(("about", "idea:widgets/I-3"))).reason == ""
+    assert forms.lift_press(body(("token", "t"), ("about", "idea:widgets/I-3"))).about == "idea:widgets/I-3"
+    for read, sent in (
+        (forms.stop_press, body(("note", "a reason and nothing it is about"))),
+        (forms.stop_press, body(("about", "a"), ("what", "stop"))),
+        (forms.stop_press, body(("about", "a"), ("about", "b"))),
+        (forms.lift_press, body(("about", "a"), ("note", "a lift takes no note"))),
+        (forms.lift_press, body(("entry", "e-1"))),
+    ):
+        with pytest.raises(NotAForm):
+            read(sent)
+
+
+@pytest.mark.parametrize(
+    ("query", "read"),
+    [
+        ("", ("", "", "", "", {})),
+        ("view=map", ("map", "", "", "", {})),
+        ("domain=weather&stage=in+a+text&q=two+gears", ("", "weather", "in a text", "two gears", {})),
+        ("below=50&aside0=75&aside12=25", ("", "", "", "", {"below": 50, "aside0": 75, "aside12": 25})),
+        # What is no count of a long list is left out, and nothing is refused: the page only reads.
+        ("below=many&aside=50&above=50&aside1=-5&aside2=5e3&aside3=²", ("", "", "", "", {})),
+        ("below=999999&aside1=99999", ("", "", "", "", {"aside1": 99999})),
+        ("view=map&view=attempts&other=1", ("map", "", "", "", {})),
+        ("q=" + "x" * 500, ("", "", "", "x" * 200, {})),
+        ("q=%ff", ("", "", "", "", {})),  # bytes that are no text
+    ],
+)
+def test_what_the_ideas_page_is_asked_to_show_is_read_from_the_address_and_never_refused(
+    query: str, read: tuple[str, str, str, str, dict[str, int]]
+) -> None:
+    asked = forms.ideas_asked(query)
+    assert (asked.view, asked.domain, asked.stage, asked.search, dict(asked.shown)) == read

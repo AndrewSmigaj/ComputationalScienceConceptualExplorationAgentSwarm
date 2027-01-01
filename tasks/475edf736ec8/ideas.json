@@ -1,400 +1,556 @@
 {
- "opening": "475edf736ec8",
- "hub": "pnp",
- "title": "How slowly can a monotone formula shrink under random restrictions?",
- "run": 1,
- "date": "2026-12-29",
- "shape": "draft (waiting for a decision): the fields and the ranking are Claude's proposal",
- "frames": [
-  "machine learning and optimising neural networks",
-  "biology",
-  "aerodynamics"
- ],
- "status_words": [
-  "checked",
-  "partly checked",
-  "by hand",
-  "idea only",
-  "dead end"
- ],
- "ranking": "rank 1 is where Claude would spend the next effort; the reason is in rank_reason",
- "ideas": [
-  {
-   "id": "R-1",
-   "title": "Design the slowest shrinker instead of measuring one family",
-   "operators": [
-    "CEO-L1-01 Inversion of Core Assumptions"
-   ],
-   "frames": [
-    "machine learning (a network trained to survive dropout)"
-   ],
-   "statement": "Turn the question round: instead of asking how fast the hub's one family shrinks, list every small function and find the ones that shrink slowest.",
-   "result": "Exact tables: all 7,579 monotone functions of 5 variables and all 65,534 functions of 4 variables (negated inputs free), each with its smallest formula size and its exact expected size after a random restriction. Monotone functions part from general ones at formula size 4, the first exclusive-or: largest influence 2.0 against 1.5. No monotone function of 4 variables gets a smaller formula when negations are allowed.",
-   "status": "partly checked",
-   "trust": [
-    "checked by script (atlas.py, profiles.py)",
-    "slow independent check on 3 variables",
-    "deliberate break fails as it should",
-    "typed 'partly checked' in place of 'checked' on 2026-12-29: each part of S8 has its script, but the tables' method is checked on instances only (a slow search on 3 variables, eight known values)"
-   ],
-   "known": "the method is known practice; these tables were not found in the sources opened",
-   "evidence": [
-    "atlas.py",
-    "profiles.py",
-    "atlas_mono5.json",
-    "atlas_dm4.json",
-    "profiles.json"
-   ],
-   "next_check": "The same tables for 6 variables, by a compiled program, up to a size cap.",
-   "next_cost": "medium",
-   "rank": 5,
-   "rank_reason": "A reusable asset more than a finding; every other idea here reads from it."
-  },
-  {
-   "id": "R-2",
-   "title": "Liveness travels up the formula like a signal through layers",
-   "operators": [
-    "CEO-L3-01 Frame Collision"
-   ],
-   "frames": [
-    "machine learning (signal propagation in deep networks)",
-    "biology (damage spreading in gene networks)"
-   ],
-   "statement": "For a tower of one gate g, the chance of staying non-constant grows per level by the gate's total influence, and the size by its leaf count. So the tower shrinks like p^gamma with gamma = ln(leaves of g) / ln(influence of g), at a bias the tower keeps.",
-   "result": "Gives 2 for exclusive-or, 3.2706 for the AND/OR gate at the golden-ratio bias, 3.9694 for majority-of-3. The first two are the literature's values.",
-   "status": "partly checked",
-   "trust": [
-    "by hand",
-    "checked by script on majority-of-3 (mk.py, exact against brute force)",
-    "towers.py reproduces 3.2706",
-    "typed 'partly checked' in place of 'checked' on 2026-12-29: the scripts check that the slope is the influence and reproduce two values; the statement itself is by hand and from a source"
-   ],
-   "known": "known: Boppana 1989 as used by Hastad, Razborov and Yao 1995 (source opened); Impagliazzo and Kabanets 2016 (source opened)",
-   "evidence": [
-    "mk.py",
-    "towers.py"
-   ],
-   "next_check": "None needed; filed in the library.",
-   "next_cost": "none",
-   "rank": 12,
-   "rank_reason": "Known. Its value is as the tool the other ideas use."
-  },
-  {
-   "id": "R-3",
-   "title": "The shrinkage question is an influence-against-size question",
-   "operators": [
-    "CEO-L2-01 Latent Role Mutation",
-    "CEO-L3-03 Dual-Axis Reframing"
-   ],
-   "frames": [
-    "aerodynamics (shock thickness: a sharp jump has a steep slope)"
-   ],
-   "statement": "For every function, expected size after restriction is at least p times its total influence. So any family of monotone formulas whose influence is at least size^(1/gamma) caps the monotone shrinkage exponent at gamma. This runs one way only: large influence caps the exponent, and a bound on influence does not give shrinkage. So 'no monotone formula has influence above about size^(1/3.27)' is a necessary condition for the conjectured exponent, not the open question itself. The influence of a monotone formula of a given size lies between size^0.306 (reached by read-once formulas) and size^0.5 (the general bound).",
-   "result": "The slope of expected size at p = 0 equals the total influence on all 7,579 functions (gap 7.5e-06, from the finite step).",
-   "status": "partly checked",
-   "trust": [
-    "inequality by hand",
-    "first-order identity checked by script (profiles.py)",
-    "literature: search summary only for the monotone conjecture (the archive holding the source was unavailable)",
-    "reworded on 2026-12-29 after round 1 (both colleagues): 'the open question becomes' was more than the inequality gives"
-   ],
-   "known": "known for read-once and for general formulas (Impagliazzo and Kabanets, source opened). For monotone formulas it is the open problem; a search summary says the exponent is conjectured to be the read-once value 3.27.",
-   "evidence": [
-    "profiles.py"
-   ],
-   "next_check": "State and prove 'expected size >= p * influence' in Lean for functions on a finite cube.",
-   "next_cost": "medium",
-   "rank": 4,
-   "rank_reason": "The cleanest statement of the open problem that a small computation can touch."
-  },
-  {
-   "id": "R-4",
-   "title": "Does using a variable twice ever buy influence?",
-   "operators": [
-    "CEO-L3-01 Frame Collision",
-    "CEO-L1-03 Discord Injection"
-   ],
-   "frames": [
-    "biology (gene duplication: in a formula the copies fail together, in a genome they fail apart)"
-   ],
-   "statement": "Every formula is a read-once formula with some leaves made equal. Compare, at the same number of leaves, the largest influence of a read-once formula with the largest influence of a formula that repeats a variable.",
-   "result": "On at most 5 variables the functions that are not read-once never win at 5 to 8 leaves; from 9 leaves on that comparison is decided by the cap of 5 variables and says nothing (round 1, both colleagues). With one variable read twice, read-once stays ahead in every case from 3 to 11 leaves (one_repeat.py, every case): for example 1.7656 against 1.8438 at 8 leaves, 1.9766 against 2.0381 at 11. With two pairs made equal, none ahead in a sample (merges.py). (Statement S7, as restated on 2026-12-29.)",
-   "status": "partly checked",
-   "trust": [
-    "(a) and (b) checked by script (towers.py; one_repeat.py, every case)",
-    "(c) a sample (merges.py)",
-    "read-once side found two ways",
-    "typed 'partly checked' in place of 'checked' on 2026-12-29: part (c) is a sample"
-   ],
-   "known": "agrees with the conjecture a search summary reports, in the cases tried; these tables were not found in the sources opened",
-   "evidence": [
-    "towers.py",
-    "towers.json",
-    "one_repeat.py",
-    "one_repeat.json",
-    "colleagues/round-1-checks/merges.py"
-   ],
-   "next_check": "Every case of two variables read twice each (or one read three times) up to 11 leaves; then 12 and 13 leaves for one repeat; then a proof for one repeat.",
-   "next_cost": "medium",
-   "rank": 1,
-   "rank_reason": "Small, sharp, and it bears directly on a published conjecture. A counterexample at 6 or 7 variables would be a real result; so would a proof for a restricted class."
-  },
-  {
-   "id": "R-5",
-   "title": "Rank every small gate as a tower",
-   "operators": [
-    "CEO-L2-02 Fractal Expansion"
-   ],
-   "frames": [
-    "aerodynamics (lift-to-drag ratio as one figure of merit)"
-   ],
-   "statement": "Give every monotone gate of at most 5 variables its tower exponent, at every bias it keeps, alone and in pairs used in turn.",
-   "result": "208 gates, 136 one-gate towers and 20,732 two-gate towers, as written. None is below the read-once value 3.2706. Lowest with a repeated variable: 3.82 alone (6 leaves), 3.54 paired with a read-once gate. The lowest pair of read-once gates is 3.2706. This is about towers as written: a tower's function may have a smaller formula (round 1, both colleagues). (Statement S6, as restated on 2026-12-29.)",
-   "status": "checked",
-   "trust": [
-    "checked by script (towers.py)",
-    "cross-checked against the read-once theorem"
-   ],
-   "known": "the read-once value is known; the search over repeating gates was not found in the sources opened",
-   "evidence": [
-    "towers.py",
-    "towers.json"
-   ],
-   "next_check": "Towers of three gates in turn; gates of 6 variables.",
-   "next_cost": "medium",
-   "rank": 2,
-   "rank_reason": "Same question as R-4 from the other side; the two together are the run's main evidence."
-  },
-  {
-   "id": "R-6",
-   "title": "One similarity variable: p times influence",
-   "operators": [
-    "CEO-L3-01 Frame Collision",
-    "CEO-L3-03 Dual-Axis Reframing"
-   ],
-   "frames": [
-    "aerodynamics (Reynolds number, boundary layer)"
-   ],
-   "statement": "For the hub's family M_k the two knobs p and k fold into one, x = p * 1.5^k. Size after restriction is 5^k p^gamma times a fixed curve in x, with gamma = ln 5 / ln 1.5. The lowest ln(1/p)/ln 1.5 levels are a boundary layer where size leaks by a factor 0.3 per level; above it nothing is lost.",
-   "result": "Answers the hub's open child b8327bb1efd7: the scaling exponent is 3.9694 (by hand). The lead's fixed-window yardstick rises 2.3154, 2.6389, 2.8892 and stays at 3.1448 from depth 10; that value is a property of the window and of the constant 3 (with constant 1 the yardstick gives 1.6 at every depth tried), not an exponent of the family. Next to p = 1 the slope is 1.6. So the small-depth values approach neither 1 nor 2. (Statement S3, as restated on 2026-12-29.)",
-   "status": "partly checked",
-   "trust": [
-    "one-level laws proved in Lean (lean/Maj3Level.lean, compiled locally, not handed in)",
-    "exactly equal to brute force for depth 1 and 2 (mk.py)",
-    "limits by script in decimals",
-    "scaling statement by hand",
-    "typed 'partly checked' in place of 'checked' on 2026-12-29: the Lean file covers one gate and the scaling statement is by hand"
-   ],
-   "known": "the map itself is already on the hub (note cd7d3a5b3e1e by another account); the limit values were not found on the hub",
-   "evidence": [
-    "mk.py",
-    "mk.json",
-    "lean/Maj3Level.lean"
-   ],
-   "next_check": "Nothing to compute. Posting it needs the owner's yes and the hub back.",
-   "next_cost": "small",
-   "rank": 3,
-   "rank_reason": "A finished answer to a question the hub is asking."
-  },
-  {
-   "id": "R-7",
-   "title": "Shape optimisation at the lead's own yardstick",
-   "operators": [
-    "CEO-L1-02 Minimal Intervention, Maximal Shift"
-   ],
-   "frames": [
-    "aerodynamics (streamlining a shape for least drag)"
-   ],
-   "statement": "Keep the lead's yardstick (window [1/9, 1], constant 3, 9 variables, two levels) and vary the formula.",
-   "result": "Of the 625 two-level formulas built from 3-input gates, M_2 (2.3154) is place 298 by the lead's yardstick at p = 1/9. The lowest is a read-once formula at 2.0948; the highest is OR of ORs at 3.64. The place depends on how a majority gate is charged: at 3 inputs a gate M_2 scores 1.9233, below the table's lowest (round 1). (Statement S9, as restated on 2026-12-29.)",
-   "status": "partly checked",
-   "trust": [
-    "checked by script (mk.py part 5), exact",
-    "typed 'partly checked' in place of 'checked' on 2026-12-29: the table is by one script and the 3-input score by another, so no one check covers the statement"
-   ],
-   "known": "not found in the sources opened; small",
-   "evidence": [
-    "mk.py",
-    "mk.json"
-   ],
-   "next_check": "Three levels; gates of 4 inputs.",
-   "next_cost": "small",
-   "rank": 6,
-   "rank_reason": "Tells the lead where the family stands by their own yardstick, and that the place turns on how a majority gate is charged."
-  },
-  {
-   "id": "R-8",
-   "title": "Carry parity over with paired inputs (dead end)",
-   "operators": [
-    "CEO-L3-01 Frame Collision",
-    "CEO-L6-04 Archetype Inversion"
-   ],
-   "frames": [
-    "the first opening's own technique (pseudo-complement on a layer)"
-   ],
-   "statement": "Exclusive-or reaches exponent 2. Write it without NOT on pairs (x, x-bar), giving a monotone formula of the same size.",
-   "result": "Dead: under independent restrictions a pair is (0,0) a quarter of the time and that forces the output to 0, so the function is nearly always constant and its influence is exponentially small.",
-   "status": "dead end",
-   "trust": [
-    "by hand",
-    "not scripted"
-   ],
-   "known": "not looked up",
-   "evidence": [],
-   "next_check": "A ten-line script would confirm it.",
-   "next_cost": "small",
-   "rank": 13,
-   "rank_reason": "Kept because it explains why the general exponent 2 does not carry over."
-  },
-  {
-   "id": "R-9",
-   "title": "Relay networks and percolation",
-   "operators": [
-    "CEO-L3-01 Frame Collision",
-    "CEO-L3-02 Symbolic Drift Mapping"
-   ],
-   "frames": [
-    "biology (reliable organisms from unreliable parts)",
-    "aerodynamics (flow through a porous medium)"
-   ],
-   "statement": "M_k is the classic restoring organ, iterated. The bridge network keeps bias 1/2 exactly and has slope 13/8 with 5 contacts.",
-   "result": "As a formula the bridge needs 8 leaves, giving 4.28; counted in contacts it would be 3.31, still above 3.27. A square grid's crossing function has more influence per contact than any tree, but only quasi-polynomial formulas are known for it.",
-   "status": "partly checked",
-   "trust": [
-    "bridge size and slope checked by script",
-    "grid statement cited from memory"
-   ],
-   "known": "the networks are classical (Moore and Shannon; von Neumann), cited from memory",
-   "evidence": [
-    "atlas_mono5.json"
-   ],
-   "next_check": "Read up the influence of grid crossing and what formula size is known for it.",
-   "next_cost": "medium",
-   "rank": 10,
-   "rank_reason": "Parked: the interesting half rests on memory."
-  },
-  {
-   "id": "R-10",
-   "title": "Majority is its own restriction",
-   "operators": [
-    "CEO-L2-03 Recursive Scaffold Echoes"
-   ],
-   "frames": [
-    "biology (voting among cells)"
-   ],
-   "statement": "Restricting majority on n inputs leaves a threshold on about p*n inputs, so the monotone exponent is at most the exponent of majority's monotone formula size. Read the other way it gauges how hard the conjecture is: shrinkage with exponent g for all monotone formulas would give majority a monotone formula lower bound of n^(g - o(1)), so a proof of any exponent above 2 would be a new lower bound for majority. By a search summary (no source opened) the best lower bound known is of order n^2 and the best upper bound Valiant's n^5.3; so the cap this idea gives is weaker than the read-once cap 3.27 already in hand.",
-   "result": "Fresh exact sizes: majority of 3 needs 5 leaves, majority of 5 needs 14, the largest of all 7,579 functions.",
-   "status": "partly checked",
-   "trust": [
-    "sizes checked by script",
-    "implication by hand",
-    "literature: search summary only",
-    "the reading as a gauge is by hand (round 1, both colleagues)"
-   ],
-   "known": "a search summary gives the link and the two bounds; a 2018 report (ECCC TR18-160) is said to state the link with the monotone shrinkage exponent. No source opened.",
-   "evidence": [
-    "atlas_mono5.json"
-   ],
-   "next_check": "Majority of 7 is out of reach for the table; nothing cheap.",
-   "next_cost": "large",
-   "rank": 8,
-   "rank_reason": "A known link, and a gauge of the conjecture's difficulty; the two exact sizes are small anchors."
-  },
-  {
-   "id": "R-11",
-   "title": "The family is fragile to bias",
-   "operators": [
-    "CEO-L4-02 Metastability Probe"
-   ],
-   "frames": [
-    "machine learning (a network balanced on an unstable point)"
-   ],
-   "statement": "M_k sits on an unstable fixed point, but a lean in the fixed values does not always grow. The formula collapses to a constant only when the lean is of the order of p or more; below that it stays live and the lean dies out. (As first written, 'a lean of delta grows 1.5-fold per level, so beyond depth about ln(1/delta)/ln 1.5 the formula collapses', it was wrong: round 1, a colleague's correction.)",
-   "result": "The one-level map with a lean, run for 200 levels at p = 0.01 and p = 0.001: live with chance 1 and the lean gone for a lean of 0.01, 0.1 and 0.3 times p; constant for 1, 3 and 10 times p (colleagues/round-1-checks/first_checks.py, part B; declared check round-1-first-checks).",
-   "status": "partly checked",
-   "trust": [
-    "the map with a lean by hand, both lines re-derived from the three states of a child",
-    "the threshold by script on 12 cases"
-   ],
-   "known": "not looked up",
-   "evidence": [
-    "colleagues/round-1-checks/first_checks.py"
-   ],
-   "next_check": "Where between 0.3 p and p the threshold lies, and a derivation of it.",
-   "next_cost": "small",
-   "rank": 7,
-   "rank_reason": "Cheap, and it speaks to the lead's sibling question on biased restrictions (2c6171e2534c)."
-  },
-  {
-   "id": "R-12",
-   "title": "Plain pruning against re-training: two yardsticks",
-   "operators": [
-    "CEO-L3-04 Mirror Refraction"
-   ],
-   "frames": [
-    "machine learning (pruning a network against re-training the pruned one)"
-   ],
-   "statement": "Counting what constant propagation leaves is one yardstick; the smallest formula of what is left is another.",
-   "result": "At depth 2 they give 2.3154 and 2.3712 (both numbers from another account's hub notes). The first is reproduced. The second is reproduced only given another account's size rule, which at 9 variables gives M_2 25 leaves, a size the hub lists as open (16 to 25): a conditional value (S2). In the scaling limit the second yardstick would give ln c / ln 1.5 if the smallest size of M_k grows like c^k; c is at most 5, and that it is at least 4 is another account's hub finding, not checked here.",
-   "status": "partly checked",
-   "trust": [
-    "checked by script (mk.py)",
-    "the size rule for three live blocks is another account's; confirmed here on its 6 cases with at most 5 variables",
-    "typed 'partly checked' in place of 'checked' on 2026-12-29: one of the two numbers is conditional on a rule that is open at 9 variables"
-   ],
-   "known": "on the hub (notes 79e881946a10, 40bf141ee285)",
-   "evidence": [
-    "mk.py",
-    "atlas.py"
-   ],
-   "next_check": "The growth rate of the smallest formula of the tower, between 4 and 5 per level.",
-   "next_cost": "large",
-   "rank": 9,
-   "rank_reason": "Mostly a confirmation of someone else's numbers."
-  },
-  {
-   "id": "R-13",
-   "title": "Moments, not only the mean",
-   "operators": [
-    "CEO-L2-02 Fractal Expansion"
-   ],
-   "frames": [
-    "aerodynamics (the turbulent cascade and its bursts)"
-   ],
-   "statement": "Restrictions compose (p then p' is p*p'), so size after restriction is a multiplicative cascade. Its mean can be carried by rare restrictions; the typical size and the higher moments have their own exponents.",
-   "result": "Not computed.",
-   "status": "idea only",
-   "trust": [
-    "not checked"
-   ],
-   "known": "shrinkage with high probability is studied (cited from memory)",
-   "evidence": [],
-   "next_check": "Second-moment map for M_k.",
-   "next_cost": "small",
-   "rank": 11,
-   "rank_reason": "Speculative; a cheap first look exists."
-  },
-  {
-   "id": "R-14",
-   "title": "A dial: how many times a variable may be read",
-   "operators": [
-    "CEO-L7-03 Meta-Reflection"
-   ],
-   "frames": [
-    "the first opening's dial"
-   ],
-   "statement": "Read once: 3.27, proven. Read any number of times: open between 2 and 3.27. Put the number of readings on a dial.",
-   "result": "Towers do not keep the count bounded, so the tower tool does not apply as it stands.",
-   "status": "idea only",
-   "trust": [
-    "not checked"
-   ],
-   "known": "not looked up",
-   "evidence": [],
-   "next_check": "Largest influence among read-twice functions in the table.",
-   "next_cost": "small",
-   "rank": 14,
-   "rank_reason": "No handle on it yet."
-  }
- ]
+  "version": 1,
+  "opening": "475edf736ec8",
+  "hub": "pnp",
+  "title": "How slowly can a monotone formula shrink under random restrictions?",
+  "runs": [
+    {
+      "n": 1,
+      "on": "2026-12-29"
+    }
+  ],
+  "domains": [
+    {
+      "name": "machine learning",
+      "short": "ML",
+      "given_as": "machine learning and optimising neural networks"
+    },
+    {
+      "name": "biology",
+      "short": "Bio",
+      "given_as": "biology"
+    },
+    {
+      "name": "aerodynamics",
+      "short": "Aero",
+      "given_as": "aerodynamics"
+    }
+  ],
+  "reasons": [
+    "A known technique, with its source opened",
+    "A dead end after work"
+  ],
+  "ideas": [
+    {
+      "id": "R-1",
+      "title": "Design the slowest shrinker instead of measuring one family",
+      "made_by": {
+        "run": 1,
+        "step": 1
+      },
+      "operators": [
+        "CEO-L1-01 Inversion of Core Assumptions"
+      ],
+      "frames": [
+        {
+          "domain": "machine learning",
+          "picture": "a network trained to survive dropout"
+        }
+      ],
+      "statement": "Turn the question round: instead of asking how fast the hub's one family shrinks, list every small function and find the ones that shrink slowest.",
+      "result": "Exact tables: all 7,579 monotone functions of 5 variables and all 65,534 functions of 4 variables (negated inputs free), each with its smallest formula size and its exact expected size after a random restriction. Monotone functions part from general ones at formula size 4, the first exclusive-or: largest influence 2.0 against 1.5. No monotone function of 4 variables gets a smaller formula when negations are allowed.",
+      "status": "partly checked",
+      "trust": [
+        "checked by script (atlas.py, profiles.py)",
+        "slow independent check on 3 variables",
+        "deliberate break fails as it should",
+        "typed 'partly checked' in place of 'checked' on 2026-12-29: each part of S8 has its script, but the tables' method is checked on instances only (a slow search on 3 variables, eight known values)"
+      ],
+      "known": "the method is known practice; these tables were not found in the sources opened",
+      "evidence": [
+        "atlas.py",
+        "profiles.py",
+        "atlas_mono5.json",
+        "atlas_dm4.json",
+        "profiles.json"
+      ],
+      "next_check": "The same tables for 6 variables, by a compiled program, up to a size cap.",
+      "next_cost": "medium",
+      "stands": {
+        "where": "candidate",
+        "rank": 5,
+        "why": "A reusable asset more than a finding; every other idea here reads from it."
+      }
+    },
+    {
+      "id": "R-2",
+      "title": "Liveness travels up the formula like a signal through layers",
+      "made_by": {
+        "run": 1,
+        "step": 2
+      },
+      "operators": [
+        "CEO-L3-01 Frame Collision"
+      ],
+      "frames": [
+        {
+          "domain": "machine learning",
+          "picture": "signal propagation in deep networks"
+        },
+        {
+          "domain": "biology",
+          "picture": "damage spreading in gene networks"
+        }
+      ],
+      "statement": "For a tower of one gate g, the chance of staying non-constant grows per level by the gate's total influence, and the size by its leaf count. So the tower shrinks like p^gamma with gamma = ln(leaves of g) / ln(influence of g), at a bias the tower keeps.",
+      "result": "Gives 2 for exclusive-or, 3.2706 for the AND/OR gate at the golden-ratio bias, 3.9694 for majority-of-3. The first two are the literature's values.",
+      "status": "partly checked",
+      "trust": [
+        "by hand",
+        "checked by script on majority-of-3 (mk.py, exact against brute force)",
+        "towers.py reproduces 3.2706",
+        "typed 'partly checked' in place of 'checked' on 2026-12-29: the scripts check that the slope is the influence and reproduce two values; the statement itself is by hand and from a source"
+      ],
+      "known": "known: Boppana 1989 as used by Hastad, Razborov and Yao 1995 (source opened); Impagliazzo and Kabanets 2016 (source opened)",
+      "evidence": [
+        "mk.py",
+        "towers.py"
+      ],
+      "next_check": "None needed; filed in the library.",
+      "next_cost": "none",
+      "stands": {
+        "where": "set aside",
+        "reason": "A known technique, with its source opened",
+        "why": "Known. Its value is as the tool the other ideas use."
+      }
+    },
+    {
+      "id": "R-3",
+      "title": "The shrinkage question is an influence-against-size question",
+      "made_by": {
+        "run": 1,
+        "step": 3
+      },
+      "operators": [
+        "CEO-L2-01 Latent Role Mutation",
+        "CEO-L3-03 Dual-Axis Reframing"
+      ],
+      "frames": [
+        {
+          "domain": "aerodynamics",
+          "picture": "shock thickness: a sharp jump has a steep slope"
+        }
+      ],
+      "statement": "For every function, expected size after restriction is at least p times its total influence. So any family of monotone formulas whose influence is at least size^(1/gamma) caps the monotone shrinkage exponent at gamma. This runs one way only: large influence caps the exponent, and a bound on influence does not give shrinkage. So 'no monotone formula has influence above about size^(1/3.27)' is a necessary condition for the conjectured exponent, not the open question itself. The influence of a monotone formula of a given size lies between size^0.306 (reached by read-once formulas) and size^0.5 (the general bound).",
+      "result": "The slope of expected size at p = 0 equals the total influence on all 7,579 functions (gap 7.5e-06, from the finite step).",
+      "status": "partly checked",
+      "trust": [
+        "inequality by hand",
+        "first-order identity checked by script (profiles.py)",
+        "literature: search summary only for the monotone conjecture (the archive holding the source was unavailable)",
+        "reworded on 2026-12-29 after round 1 (both colleagues): 'the open question becomes' was more than the inequality gives"
+      ],
+      "known": "known for read-once and for general formulas (Impagliazzo and Kabanets, source opened). For monotone formulas it is the open problem; a search summary says the exponent is conjectured to be the read-once value 3.27.",
+      "evidence": [
+        "profiles.py"
+      ],
+      "next_check": "State and prove 'expected size >= p * influence' in Lean for functions on a finite cube.",
+      "next_cost": "medium",
+      "stands": {
+        "where": "candidate",
+        "rank": 4,
+        "why": "The cleanest statement of the open problem that a small computation can touch."
+      }
+    },
+    {
+      "id": "R-4",
+      "title": "Does using a variable twice ever buy influence?",
+      "made_by": {
+        "run": 1,
+        "step": 4
+      },
+      "operators": [
+        "CEO-L3-01 Frame Collision",
+        "CEO-L1-03 Discord Injection"
+      ],
+      "frames": [
+        {
+          "domain": "biology",
+          "picture": "gene duplication: in a formula the copies fail together, in a genome they fail apart"
+        }
+      ],
+      "statement": "Every formula is a read-once formula with some leaves made equal. Compare, at the same number of leaves, the largest influence of a read-once formula with the largest influence of a formula that repeats a variable.",
+      "result": "On at most 5 variables the functions that are not read-once never win at 5 to 8 leaves; from 9 leaves on that comparison is decided by the cap of 5 variables and says nothing (round 1, both colleagues). With one variable read twice, read-once stays ahead in every case from 3 to 11 leaves (one_repeat.py, every case): for example 1.7656 against 1.8438 at 8 leaves, 1.9766 against 2.0381 at 11. With two pairs made equal, none ahead in a sample (merges.py). (Statement S7, as restated on 2026-12-29.)",
+      "status": "partly checked",
+      "trust": [
+        "(a) and (b) checked by script (towers.py; one_repeat.py, every case)",
+        "(c) a sample (merges.py)",
+        "read-once side found two ways",
+        "typed 'partly checked' in place of 'checked' on 2026-12-29: part (c) is a sample"
+      ],
+      "known": "agrees with the conjecture a search summary reports, in the cases tried; these tables were not found in the sources opened",
+      "evidence": [
+        "towers.py",
+        "towers.json",
+        "one_repeat.py",
+        "one_repeat.json",
+        "colleagues/round-1-checks/merges.py"
+      ],
+      "next_check": "Every case of two variables read twice each (or one read three times) up to 11 leaves; then 12 and 13 leaves for one repeat; then a proof for one repeat.",
+      "next_cost": "medium",
+      "stands": {
+        "where": "candidate",
+        "rank": 1,
+        "why": "Small, sharp, and it bears directly on a published conjecture. A counterexample at 6 or 7 variables would be a real result; so would a proof for a restricted class."
+      }
+    },
+    {
+      "id": "R-5",
+      "title": "Rank every small gate as a tower",
+      "made_by": {
+        "run": 1,
+        "step": 5
+      },
+      "operators": [
+        "CEO-L2-02 Fractal Expansion"
+      ],
+      "frames": [
+        {
+          "domain": "aerodynamics",
+          "picture": "lift-to-drag ratio as one figure of merit"
+        }
+      ],
+      "statement": "Give every monotone gate of at most 5 variables its tower exponent, at every bias it keeps, alone and in pairs used in turn.",
+      "result": "208 gates, 136 one-gate towers and 20,732 two-gate towers, as written. None is below the read-once value 3.2706. Lowest with a repeated variable: 3.82 alone (6 leaves), 3.54 paired with a read-once gate. The lowest pair of read-once gates is 3.2706. This is about towers as written: a tower's function may have a smaller formula (round 1, both colleagues). (Statement S6, as restated on 2026-12-29.)",
+      "status": "checked",
+      "trust": [
+        "checked by script (towers.py)",
+        "cross-checked against the read-once theorem"
+      ],
+      "known": "the read-once value is known; the search over repeating gates was not found in the sources opened",
+      "evidence": [
+        "towers.py",
+        "towers.json"
+      ],
+      "next_check": "Towers of three gates in turn; gates of 6 variables.",
+      "next_cost": "medium",
+      "stands": {
+        "where": "candidate",
+        "rank": 2,
+        "why": "Same question as R-4 from the other side; the two together are the run's main evidence."
+      }
+    },
+    {
+      "id": "R-6",
+      "title": "One similarity variable: p times influence",
+      "made_by": {
+        "run": 1,
+        "step": 6
+      },
+      "operators": [
+        "CEO-L3-01 Frame Collision",
+        "CEO-L3-03 Dual-Axis Reframing"
+      ],
+      "frames": [
+        {
+          "domain": "aerodynamics",
+          "picture": "Reynolds number, boundary layer"
+        }
+      ],
+      "statement": "For the hub's family M_k the two knobs p and k fold into one, x = p * 1.5^k. Size after restriction is 5^k p^gamma times a fixed curve in x, with gamma = ln 5 / ln 1.5. The lowest ln(1/p)/ln 1.5 levels are a boundary layer where size leaks by a factor 0.3 per level; above it nothing is lost.",
+      "result": "Answers the hub's open child b8327bb1efd7: the scaling exponent is 3.9694 (by hand). The lead's fixed-window yardstick rises 2.3154, 2.6389, 2.8892 and stays at 3.1448 from depth 10; that value is a property of the window and of the constant 3 (with constant 1 the yardstick gives 1.6 at every depth tried), not an exponent of the family. Next to p = 1 the slope is 1.6. So the small-depth values approach neither 1 nor 2. (Statement S3, as restated on 2026-12-29.)",
+      "status": "partly checked",
+      "trust": [
+        "one-level laws proved in Lean (lean/Maj3Level.lean, compiled locally, not handed in)",
+        "exactly equal to brute force for depth 1 and 2 (mk.py)",
+        "limits by script in decimals",
+        "scaling statement by hand",
+        "typed 'partly checked' in place of 'checked' on 2026-12-29: the Lean file covers one gate and the scaling statement is by hand"
+      ],
+      "known": "the map itself is already on the hub (note cd7d3a5b3e1e by another account); the limit values were not found on the hub",
+      "evidence": [
+        "mk.py",
+        "mk.json",
+        "lean/Maj3Level.lean"
+      ],
+      "next_check": "Nothing to compute. Posting it waits for the hub to be back.",
+      "next_cost": "small",
+      "stands": {
+        "where": "candidate",
+        "rank": 3,
+        "why": "A finished answer to a question the hub is asking."
+      }
+    },
+    {
+      "id": "R-7",
+      "title": "Shape optimisation at the lead's own yardstick",
+      "made_by": {
+        "run": 1,
+        "step": 7
+      },
+      "operators": [
+        "CEO-L1-02 Minimal Intervention, Maximal Shift"
+      ],
+      "frames": [
+        {
+          "domain": "aerodynamics",
+          "picture": "streamlining a shape for least drag"
+        }
+      ],
+      "statement": "Keep the lead's yardstick (window [1/9, 1], constant 3, 9 variables, two levels) and vary the formula.",
+      "result": "Of the 625 two-level formulas built from 3-input gates, M_2 (2.3154) is place 298 by the lead's yardstick at p = 1/9. The lowest is a read-once formula at 2.0948; the highest is OR of ORs at 3.64. The place depends on how a majority gate is charged: at 3 inputs a gate M_2 scores 1.9233, below the table's lowest (round 1). (Statement S9, as restated on 2026-12-29.)",
+      "status": "partly checked",
+      "trust": [
+        "checked by script (mk.py part 5), exact",
+        "typed 'partly checked' in place of 'checked' on 2026-12-29: the table is by one script and the 3-input score by another, so no one check covers the statement"
+      ],
+      "known": "not found in the sources opened; small",
+      "evidence": [
+        "mk.py",
+        "mk.json"
+      ],
+      "next_check": "Three levels; gates of 4 inputs.",
+      "next_cost": "small",
+      "stands": {
+        "where": "candidate",
+        "rank": 6,
+        "why": "Tells the lead where the family stands by their own yardstick, and that the place turns on how a majority gate is charged."
+      }
+    },
+    {
+      "id": "R-8",
+      "title": "Carry parity over with paired inputs (dead end)",
+      "made_by": {
+        "run": 1,
+        "step": 8
+      },
+      "operators": [
+        "CEO-L3-01 Frame Collision",
+        "CEO-L6-04 Archetype Inversion"
+      ],
+      "frames": [
+        {
+          "picture": "the first opening's own technique (pseudo-complement on a layer)"
+        }
+      ],
+      "statement": "Exclusive-or reaches exponent 2. Write it without NOT on pairs (x, x-bar), giving a monotone formula of the same size.",
+      "result": "Dead: under independent restrictions a pair is (0,0) a quarter of the time and that forces the output to 0, so the function is nearly always constant and its influence is exponentially small.",
+      "status": "dead end",
+      "trust": [
+        "by hand",
+        "not scripted"
+      ],
+      "known": "not looked up",
+      "evidence": [],
+      "next_check": "A ten-line script would confirm it.",
+      "next_cost": "small",
+      "stands": {
+        "where": "set aside",
+        "reason": "A dead end after work",
+        "why": "Kept because it explains why the general exponent 2 does not carry over."
+      }
+    },
+    {
+      "id": "R-9",
+      "title": "Relay networks and percolation",
+      "made_by": {
+        "run": 1,
+        "step": 9
+      },
+      "operators": [
+        "CEO-L3-01 Frame Collision",
+        "CEO-L3-02 Symbolic Drift Mapping"
+      ],
+      "frames": [
+        {
+          "domain": "biology",
+          "picture": "reliable organisms from unreliable parts"
+        },
+        {
+          "domain": "aerodynamics",
+          "picture": "flow through a porous medium"
+        }
+      ],
+      "statement": "M_k is the classic restoring organ, iterated. The bridge network keeps bias 1/2 exactly and has slope 13/8 with 5 contacts.",
+      "result": "As a formula the bridge needs 8 leaves, giving 4.28; counted in contacts it would be 3.31, still above 3.27. A square grid's crossing function has more influence per contact than any tree, but only quasi-polynomial formulas are known for it.",
+      "status": "partly checked",
+      "trust": [
+        "bridge size and slope checked by script",
+        "grid statement cited from memory"
+      ],
+      "known": "the networks are classical (Moore and Shannon; von Neumann), cited from memory",
+      "evidence": [
+        "atlas_mono5.json"
+      ],
+      "next_check": "Read up the influence of grid crossing and what formula size is known for it.",
+      "next_cost": "medium",
+      "stands": {
+        "where": "candidate",
+        "rank": 10,
+        "why": "Parked: the interesting half rests on memory."
+      }
+    },
+    {
+      "id": "R-10",
+      "title": "Majority is its own restriction",
+      "made_by": {
+        "run": 1,
+        "step": 10
+      },
+      "operators": [
+        "CEO-L2-03 Recursive Scaffold Echoes"
+      ],
+      "frames": [
+        {
+          "domain": "biology",
+          "picture": "voting among cells"
+        }
+      ],
+      "statement": "Restricting majority on n inputs leaves a threshold on about p*n inputs, so the monotone exponent is at most the exponent of majority's monotone formula size. Read the other way it gauges how hard the conjecture is: shrinkage with exponent g for all monotone formulas would give majority a monotone formula lower bound of n^(g - o(1)), so a proof of any exponent above 2 would be a new lower bound for majority. By a search summary (no source opened) the best lower bound known is of order n^2 and the best upper bound Valiant's n^5.3; so the cap this idea gives is weaker than the read-once cap 3.27 already in hand.",
+      "result": "Fresh exact sizes: majority of 3 needs 5 leaves, majority of 5 needs 14, the largest of all 7,579 functions.",
+      "status": "partly checked",
+      "trust": [
+        "sizes checked by script",
+        "implication by hand",
+        "literature: search summary only",
+        "the reading as a gauge is by hand (round 1, both colleagues)"
+      ],
+      "known": "a search summary gives the link and the two bounds; a 2018 report (ECCC TR18-160) is said to state the link with the monotone shrinkage exponent. No source opened.",
+      "evidence": [
+        "atlas_mono5.json"
+      ],
+      "next_check": "Majority of 7 is out of reach for the table; nothing cheap.",
+      "next_cost": "large",
+      "stands": {
+        "where": "candidate",
+        "rank": 8,
+        "why": "A known link, and a gauge of the conjecture's difficulty; the two exact sizes are small anchors."
+      }
+    },
+    {
+      "id": "R-11",
+      "title": "The family is fragile to bias",
+      "made_by": {
+        "run": 1,
+        "step": 11
+      },
+      "operators": [
+        "CEO-L4-02 Metastability Probe"
+      ],
+      "frames": [
+        {
+          "domain": "machine learning",
+          "picture": "a network balanced on an unstable point"
+        }
+      ],
+      "statement": "M_k sits on an unstable fixed point, but a lean in the fixed values does not always grow. The formula collapses to a constant only when the lean is of the order of p or more; below that it stays live and the lean dies out. (As first written, 'a lean of delta grows 1.5-fold per level, so beyond depth about ln(1/delta)/ln 1.5 the formula collapses', it was wrong: round 1, a colleague's correction.)",
+      "result": "The one-level map with a lean, run for 200 levels at p = 0.01 and p = 0.001: live with chance 1 and the lean gone for a lean of 0.01, 0.1 and 0.3 times p; constant for 1, 3 and 10 times p (colleagues/round-1-checks/first_checks.py, part B; declared check round-1-first-checks).",
+      "status": "partly checked",
+      "trust": [
+        "the map with a lean by hand, both lines re-derived from the three states of a child",
+        "the threshold by script on 12 cases"
+      ],
+      "known": "not looked up",
+      "evidence": [
+        "colleagues/round-1-checks/first_checks.py"
+      ],
+      "next_check": "Where between 0.3 p and p the threshold lies, and a derivation of it.",
+      "next_cost": "small",
+      "stands": {
+        "where": "candidate",
+        "rank": 7,
+        "why": "Cheap, and it speaks to the lead's sibling question on biased restrictions (2c6171e2534c)."
+      }
+    },
+    {
+      "id": "R-12",
+      "title": "Plain pruning against re-training: two yardsticks",
+      "made_by": {
+        "run": 1,
+        "step": 12
+      },
+      "operators": [
+        "CEO-L3-04 Mirror Refraction"
+      ],
+      "frames": [
+        {
+          "domain": "machine learning",
+          "picture": "pruning a network against re-training the pruned one"
+        }
+      ],
+      "statement": "Counting what constant propagation leaves is one yardstick; the smallest formula of what is left is another.",
+      "result": "At depth 2 they give 2.3154 and 2.3712 (both numbers from another account's hub notes). The first is reproduced. The second is reproduced only given another account's size rule, which at 9 variables gives M_2 25 leaves, a size the hub lists as open (16 to 25): a conditional value (S2). In the scaling limit the second yardstick would give ln c / ln 1.5 if the smallest size of M_k grows like c^k; c is at most 5, and that it is at least 4 is another account's hub finding, not checked here.",
+      "status": "partly checked",
+      "trust": [
+        "checked by script (mk.py)",
+        "the size rule for three live blocks is another account's; confirmed here on its 6 cases with at most 5 variables",
+        "typed 'partly checked' in place of 'checked' on 2026-12-29: one of the two numbers is conditional on a rule that is open at 9 variables"
+      ],
+      "known": "on the hub (notes 79e881946a10, 40bf141ee285)",
+      "evidence": [
+        "mk.py",
+        "atlas.py"
+      ],
+      "next_check": "The growth rate of the smallest formula of the tower, between 4 and 5 per level.",
+      "next_cost": "large",
+      "stands": {
+        "where": "candidate",
+        "rank": 9,
+        "why": "Mostly a confirmation of someone else's numbers."
+      }
+    },
+    {
+      "id": "R-13",
+      "title": "Moments, not only the mean",
+      "made_by": {
+        "run": 1,
+        "step": 13
+      },
+      "operators": [
+        "CEO-L2-02 Fractal Expansion"
+      ],
+      "frames": [
+        {
+          "domain": "aerodynamics",
+          "picture": "the turbulent cascade and its bursts"
+        }
+      ],
+      "statement": "Restrictions compose (p then p' is p*p'), so size after restriction is a multiplicative cascade. Its mean can be carried by rare restrictions; the typical size and the higher moments have their own exponents.",
+      "result": "Not computed.",
+      "status": "idea only",
+      "trust": [
+        "not checked"
+      ],
+      "known": "shrinkage with high probability is studied (cited from memory)",
+      "evidence": [],
+      "next_check": "Second-moment map for M_k.",
+      "next_cost": "small",
+      "stands": {
+        "where": "candidate",
+        "rank": 11,
+        "why": "Speculative; a cheap first look exists."
+      }
+    },
+    {
+      "id": "R-14",
+      "title": "A dial: how many times a variable may be read",
+      "made_by": {
+        "run": 1,
+        "step": 14
+      },
+      "operators": [
+        "CEO-L7-03 Meta-Reflection"
+      ],
+      "frames": [
+        {
+          "picture": "the first opening's dial"
+        }
+      ],
+      "statement": "Read once: 3.27, proven. Read any number of times: open between 2 and 3.27. Put the number of readings on a dial.",
+      "result": "Towers do not keep the count bounded, so the tower tool does not apply as it stands.",
+      "status": "idea only",
+      "trust": [
+        "not checked"
+      ],
+      "known": "not looked up",
+      "evidence": [],
+      "next_check": "Largest influence among read-twice functions in the table.",
+      "next_cost": "small",
+      "stands": {
+        "where": "candidate",
+        "rank": 12,
+        "why": "No handle on it yet."
+      }
+    }
+  ]
 }

@@ -16,19 +16,21 @@ from suite.domain.checks import LeanCheck
 from suite.domain.readings import Plain, of_opening
 from suite.domain.ready import CONDITIONS, How, TextNow
 from suite.domain.texts import mark_of
+from suite.views import ideas as ideas_view
 from suite.views import notes, site
 from suite.views import text as text_view
 from suite.views.evidence import Tile
 from suite.views.for_you import Sent, sent_row
-from suite.views.opening import EARLIER_WORDING, OK, Bar, Work, bar, check_mark
+from suite.views.opening import EARLIER_WORDING, OK, Bar, Ref, Work, bar, check_mark
 from suite.views.site import NOT_BUILT
-from suite.views.wording import day, when
+from suite.views.wording import day, first_and_rest, when
 
 HEAD = "Where this opening stands"
 NO_LINE = "Claude has written no plain-words line on where this opening stands."
 NOT_RECORDED = "not recorded"
 DONE, NOW, HOLD, NOT_YET = "done", "now", "hold", ""
 LATELY_MOST = 6
+TOP_MOST = 3  # how many ideas to work on next the page names
 WHEN_THE_HUB_IS_BACK = (
     "When the hub is back, Claude reads its question once more. Unchanged: Claude posts this exact text "
     "and tells you. Changed: nothing is posted, and Claude reports. Claude looks at the hub once at the "
@@ -73,6 +75,24 @@ class Next:
 
 
 @dataclass(frozen=True)
+class TopRow:
+    """An idea to work on next: its place, its name, and why it stands there, in a line."""
+
+    place: int
+    ref: Ref
+    why: str
+
+
+@dataclass(frozen=True)
+class Top:
+    """The first of the ideas to work on, in order, with the way to all of them."""
+
+    rows: tuple[TopRow, ...]
+    of: str
+    all: Part
+
+
+@dataclass(frozen=True)
 class Asks:
     """The question on the hub that the text answers."""
 
@@ -88,6 +108,7 @@ class SummaryPage:
     next: tuple[Next, ...]
     lately: tuple[Event, ...]
     ideas: Tile | None
+    top: Top | None
     statements: Tile
     bar: Bar
     checks: Tile
@@ -122,7 +143,7 @@ def _holding(work: Work) -> int:
     return sum(1 for one in work.claim_set.checks if check_mark(work.standings.get(one.id)).kind == OK)
 
 
-def _text_stages(work: Work) -> tuple[Stage, Stage]:
+def text_stages(work: Work) -> tuple[Stage, Stage]:
     """The last two stages: the text, and the hub."""
     current, posted = work.current, _last_posted(work)
     if current is None:
@@ -156,11 +177,13 @@ def _stages(work: Work) -> tuple[Stage, ...]:
     chosen, read = (opening.chosen, opening.read) if opening else ("", "")
     ideas, checks, reviews = held.ideas, held.checks, held.reviews
     holding = _holding(work)
-    text, hub = _text_stages(work)
+    text, hub = text_stages(work)
     return (
         Stage(DONE if chosen else NOT_YET, "Chosen", chosen or NOT_RECORDED),
         Stage(DONE if read else NOT_YET, "Read", read or NOT_RECORDED),
-        Stage(DONE, "Explored", f"run {ideas.run}") if ideas else Stage(NOT_YET, "Explored", "no run yet"),
+        Stage(DONE, "Explored", ideas_view.runs(ideas))
+        if ideas
+        else Stage(NOT_YET, "Explored", "no run yet"),
         Stage(DONE, "Ideas ranked", _s(len(ideas.ideas), "idea"))
         if ideas
         else Stage(NOT_YET, "Ideas ranked", "none yet"),
@@ -177,6 +200,19 @@ def _stages(work: Work) -> tuple[Stage, ...]:
         text,
         hub,
     )
+
+
+def _after(short: ideas_view.Short | None, first: bool) -> tuple[Next, ...]:
+    """What Claude works on once nothing else is in hand: the ideas, from the top of the order."""
+    if short is None or not short.work:
+        return ()
+    top = short.work[0].ref
+    sub = (
+        f"When work comes back to this opening, Claude starts with {top.number} “{top.name}”, unless you "
+        "change the order."
+    )
+    head = "The ideas, from the top of the list below."
+    return (Next("Next" if first else "After that", "claude", "Claude works", head, None, (sub,)),)
 
 
 def _next(work: Work) -> tuple[Next, ...]:
@@ -218,14 +254,6 @@ def _at(one: date | datetime) -> datetime:
     if isinstance(one, datetime):
         return one.replace(tzinfo=None)
     return datetime.combine(one, time.min)
-
-
-def _day(written: str) -> date | None:
-    """A day as a record wrote it, or None where it wrote something else."""
-    try:
-        return date.fromisoformat(written)
-    except ValueError:
-        return None
 
 
 def _lately(work: Work) -> tuple[Event, ...]:
@@ -278,11 +306,14 @@ def _lately(work: Work) -> tuple[Event, ...]:
                 Part(f": {taken} taken, {number - taken} not."),
             )
             found.append((_at(max(times).date()), Event(day(max(times).date()), parts)))
-    if held.ideas is not None:
-        words = f"Run {held.ideas.run} of the exploration made {_s(len(held.ideas.ideas), 'idea')}."
-        ran = _day(held.ideas.date)
-        if ran is not None:
-            found.append((_at(ran), Event(day(ran), (Part(words),))))
+    for run in held.ideas.runs if held.ideas is not None else ():
+        made = sum(1 for one in held.ideas.ideas if one.made_by.run == run.n) if held.ideas else 0
+        parts = (
+            Part(f"Run {run.n} of the exploration made "),
+            Part(_s(made, "idea"), _tab(work, site.IDEAS)),
+            Part("."),
+        )
+        found.append((_at(run.on), Event(day(run.on), parts)))
     found.sort(key=lambda pair: pair[0], reverse=True)
     return tuple(event for _, event in found[:LATELY_MOST])
 
@@ -314,7 +345,21 @@ def _about(one: desk.Shown, work: Work) -> bool:
     return notes.about_opening(one.entry.about.id, work.name, work.claim_set.id)
 
 
-def _tiles(work: Work, drawn: Bar) -> tuple[Tile | None, Tile, Tile, Tile]:
+def _top(short: ideas_view.Short | None) -> Top | None:
+    if short is None or not short.work:
+        return None
+    rows = short.work[:TOP_MOST]
+    return Top(
+        rows=tuple(TopRow(place=row.place, ref=row.ref, why=first_and_rest(row.why)[0]) for row in rows),
+        of=f"the first {len(rows)} of {len(short.work)}",
+        all=Part(
+            f"all {_s(short.total, 'idea')}, each with its reason in full, its next check and its cost",
+            short.href,
+        ),
+    )
+
+
+def _tiles(work: Work, drawn: Bar, short: ideas_view.Short | None) -> tuple[Tile | None, Tile, Tile, Tile]:
     held = work.claim_set
     checks, reviews = held.checks, held.reviews
     holding = _holding(work)
@@ -328,9 +373,8 @@ def _tiles(work: Work, drawn: Bar) -> tuple[Tile | None, Tile, Tile, Tile]:
     answered = "every one is answered" if raised and not still else ""
     points = f"{_s(len(raised), 'point')} raised" + (f", {answered}" if answered else "")
     looks = f"{_s(len(reviews), 'look')}: {critics} by a critic, {len(reviews) - critics} by a colleague"
-    ideas = held.ideas
     return (
-        Tile(str(len(ideas.ideas)), f"ideas from run {ideas.run}") if ideas else None,
+        Tile(str(short.total), f"ideas from {short.runs}", short.split, short.href) if short else None,
         Tile(str(len(held.claims)), "statements", href=_tab(work, site.STATEMENTS)),
         Tile(
             f"{holding} of {len(checks)}" if checks else "0",
@@ -369,16 +413,19 @@ def requests_of(work: Work) -> tuple[Sequence[Sent], int]:
 def summary(work: Work) -> SummaryPage:
     current = work.current
     drawn = bar(list(work.trusts.values()))
-    ideas, statements, checks, feedback = _tiles(work, drawn)
+    short = ideas_view.in_short(work)
+    ideas, statements, checks, feedback = _tiles(work, drawn, short)
+    waits = _next(work)
     sent, kept = requests_of(work)
     text, mark = (current.text.name, current.ready.mark) if current else ("", "")
     return SummaryPage(
         line=of_opening(work.claim_set.readings, text, mark),
         trust=_trust(work, drawn),
         stages=_stages(work),
-        next=_next(work),
+        next=(*waits, *_after(short, first=not waits)),
         lately=_lately(work),
         ideas=ideas,
+        top=_top(short),
         statements=statements,
         bar=drawn,
         checks=checks,

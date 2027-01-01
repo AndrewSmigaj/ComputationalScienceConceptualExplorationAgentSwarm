@@ -28,6 +28,8 @@ from suite.domain.desk import EMPTY, Desk, Guarded, Named, Press, Shown
 from suite.domain.desk import Entry as DeskEntry
 from suite.domain.desk import Kind as PressKind
 from suite.domain.hub import Found, Look
+from suite.domain.ideas import Domain, Frame, Idea, Ideas, MadeBy, RunMade, Where
+from suite.domain.ideas import Stands as IdeaStands
 from suite.domain.keys import Entry, Key, Mistake, Planted
 from suite.domain.openings import Opening
 from suite.domain.references import Kept, Passage, Reference
@@ -164,6 +166,66 @@ COUNT_PY = "print(3)\n"
 A_PROOF = LeanCheck(
     kind="lean compile", id="gears", what="The gear bound.", file="lean/Gears.lean", theorems=("Gears.bound",)
 )
+
+
+def an_idea(**changes: Any) -> Idea:
+    """A made-up idea: a candidate, made by step 1 of run 1, with one picture from a made-up domain."""
+    fields: dict[str, Any] = {
+        "id": "R-1",
+        "title": "Count gears",
+        "made_by": MadeBy(run=1, step=1),
+        "operators": ("an operator",),
+        "frames": (Frame(domain="clockwork", picture="a frame"),),
+        "statement": "Count them.",
+        "result": "Counted.",
+        "status": "checked",
+        "trust": ("checked by script",),
+        "known": "not looked up",
+        "evidence": ("count.py",),
+        "next_check": "none",
+        "next_cost": "none",
+        "stands": IdeaStands(where=Where.CANDIDATE, rank=1, why="It is the only one."),
+    }
+    return Idea(**(fields | changes))
+
+
+A_DOMAIN = Domain(name="clockwork", short="Clock", given_as="clockwork and its gears")
+A_REASON = "A dead end after work"
+
+
+def some_ideas(*ideas: Idea, **changes: Any) -> Ideas:
+    """A made-up record of ideas: one run, one domain, one reason an idea can be set aside under."""
+    fields: dict[str, Any] = {
+        "version": 1,
+        "opening": "made-up",
+        "hub": "none",
+        "title": "Widgets",
+        "runs": (RunMade(n=1, on=date(2026, 1, 2)),),
+        "domains": (A_DOMAIN,),
+        "reasons": (A_REASON,),
+        "ideas": ideas,
+    }
+    return Ideas(**(fields | changes))
+
+
+def ranked(*ideas: Idea, below: int = 0) -> tuple[Idea, ...]:
+    """The ideas as the kept ideas of a record, in this order: ranked from 1, the last `below` of them
+    below the line."""
+    line = len(ideas) - below
+    return tuple(
+        idea.model_copy(
+            update={
+                "stands": IdeaStands(
+                    where=Where.CANDIDATE if at < line else Where.BELOW, rank=at + 1, why=idea.stands.why
+                )
+            }
+        )
+        for at, idea in enumerate(ideas)
+    )
+
+
+def put_aside(idea: Idea, reason: str = A_REASON, why: str = "It led nowhere.") -> Idea:
+    return idea.model_copy(update={"stands": IdeaStands(where=Where.ASIDE, reason=reason, why=why)})
 
 
 def a_claim_set(**changes: Any) -> ClaimSet:

@@ -426,6 +426,48 @@ of questions to other models. Claude's plain-words lines are a record of the ope
   browser yet; step 9 does that); an opening with hundreds of statements or looks; a check that fails or is
   out of date in the real records (only in the made-up opening); how the pages read on a narrow window.
 
+## The ideas of an opening
+
+The record of ideas (`tasks/<opening>/ideas.json`, version 1) says of each idea which step of which run made
+it and where it stands: a candidate, kept below the line, or set aside under one of the record's own reasons.
+The pages (Ideas with its map and its attempts, and a page for each idea) show it with the owner's word on
+top, and never write it: a move, a move of the line and "Bring back" are requests on the desk, a stop is in
+force from the press, and Claude carries each out with `suite ideas`.
+
+- **The record and every change to it** (`src/suite/domain/ideas.py`, `tests/domain/test_ideas.py`): a record
+  that does not hold together is refused (an idea twice, a rank missing or twice, a candidate ranked after
+  an idea below the line, a reason or a domain the record does not list); the order; a moved row; an idea
+  brought back is the last candidate; the line; setting aside; how far an idea got, as a table of cases.
+- **The real record** (`tests/store/test_claimsets.py`): the 14 ideas are read whole and written back byte
+  for byte, and each was made by the step the exploration log gives it.
+- **Claude's lines on ideas** (`tests/domain/test_readings.py`, `tests/cli/test_readings.py`): a short name,
+  a line and what is gained, tied to the idea's statement as worded; `suite readings` lists them.
+- **The pages as tables of cases on a made-up opening** (`tests/views/test_ideas.py`, `test_idea.py`,
+  `test_idea_map.py`, `test_summary.py`): the order; the counts against the record; a moved row, one taken
+  back, one that no longer fits the record; an idea brought back; the line; a stop and its lifting; the
+  filters; 300 made-up ideas keep the candidates on top, show the rest a part at a time and group those set
+  aside by reason; the map draws every idea, statement and the text once; Summary names the first three.
+- **The presses, served** (`tests/web/test_ideas.py`, `tests/web/test_forms.py`): a move is kept as a request
+  and shown at once; a second move of an idea replaces the first, and a row moved back leaves none; a press
+  the page does not offer, a stop of an idea that is stopped or set aside, a lift with no stop, a wrong token
+  and another origin are refused with nothing kept; what a record or the owner wrote is shown as words.
+- **Nothing acts, and the record is not written** (`tests/web/test_cannot_act.py`): the pages of ideas are
+  served, and an idea is stopped and the stop lifted, with everything that can act replaced by a trap; not
+  one file of the project changes, and the owner's reason is on their desk only.
+- **The command** (`tests/cli/test_ideas.py`): `suite ideas` lists the ideas by where each stands and writes
+  nothing; each change is carried out and leaves the rest standing; a change that does not fit is refused
+  with exit 2 and the record untouched.
+- **The real pages** (`tests/e2e/test_pages.py`): Ideas, its map, its attempts and the page of one idea
+  answer from the real records; an opening with no record of ideas says so.
+- **Shown to fail once** (2027-01-01): fifteen rules were broken in turn and each was caught. Two were not
+  caught at first (a request taken back after Claude had read it still moved its row; an idea could be
+  stopped twice with only the refusal's words differing); a case was added for each, and both are caught.
+- **Measured** (2027-01-01, on a quiet computer): Summary, Ideas, the map, the attempts, one idea and
+  Statements answer in 0.10 to 0.31 s.
+- **Not tested:** a press on these pages driven through the real browser, beyond the two pictured (step 9);
+  the page of hundreds of ideas as a picture (its structure is tested and was read as words; step 9 shows
+  it as an example); a record of ideas with more than one run; how the pages read on a narrow window.
+
 ## The tiers
 
 `python3 tools/verify.py --tier commit|step|plan|release` (the protocol, section 2).
@@ -477,6 +519,7 @@ library that serves the pages is imported outside the web face (`[tool.suite.lib
 | `tests/cli/test_desk.py` | `suite desk`. Claude reads what was sent or stopped, and answers; it cannot speak for the owner. |
 | `tests/cli/test_experiment.py` | the experiment command. One question a call, through the door; the scores and a scoreboard. |
 | `tests/cli/test_hub.py` | the hub command. It says how the last look found the hub, writes down a look, and never looks. |
+| `tests/cli/test_ideas.py` | `suite ideas`. It lists the ideas by where each stands, and writes one change at a time or none. |
 | `tests/cli/test_look.py` | the look command. A look that was asked is a problem until recorded; it counts for one wording. |
 | `tests/cli/test_reading.py` | the commands that only read: validate, checks, numbers, sources. In words and in JSON, with |
 | `tests/cli/test_readings.py` | `suite readings`. It says of each plain-words line whether it still fits what it reads. |
@@ -506,6 +549,7 @@ library that serves the pages is imported outside the web face (`[tool.suite.lib
 | `tests/domain/test_forecasts.py` | a forecast. Our numbers are worked out from formulas; a model's agree only within the band. |
 | `tests/domain/test_formulas.py` | the formula reader. It works out arithmetic and a few named functions, and refuses all else. |
 | `tests/domain/test_hub.py` | the hub's state by the looks taken. The last look says how it stands, and since which look. |
+| `tests/domain/test_ideas.py` | the record of ideas. Where each idea stands, the order, the line, and every change to them. |
 | `tests/domain/test_keys.py` | the answer key. An entry is sound or says all of what was planted; a key must fit its items. |
 | `tests/domain/test_numbers.py` | the number trace. Each decimal of a text has a declared source that gives it as written. |
 | `tests/domain/test_openings.py` | what an opening is called. A title is needed; the short form falls back to it. |
@@ -559,6 +603,9 @@ library that serves the pages is imported outside the web face (`[tool.suite.lib
 | `tests/views/test_for_you.py` | what For you shows of a question and of the owner's desk, and what a press on a card keeps. |
 | `tests/views/test_for_you_page.py` | For you and its presses. Kept is not sent; a guarded yes waits for the owner's message. |
 | `tests/views/test_frame.py` | the frame round a page. What is not built is grey and leads nowhere; the hub's state says when. |
+| `tests/views/test_idea.py` | the page of one idea. The attempt stage by stage, its statements, and the owner's stop on it. |
+| `tests/views/test_idea_map.py` | the map of ideas. Every idea, statement and the text drawn once, joined as the records say. |
+| `tests/views/test_ideas.py` | the Ideas page. The order, the counts against the record, the owner's word on top, hundreds. |
 | `tests/views/test_key.py` | the key and the marks that carry a rule. Every trust word is explained; a stage fills its boxes. |
 | `tests/views/test_notes.py` | the owner's notes. Where one can be left, how each stands in words, and what is counted unsent. |
 | `tests/views/test_opening.py` | what every page of an opening says alike. Statement names, marks, the trust bar, who looked. |
@@ -572,6 +619,7 @@ library that serves the pages is imported outside the web face (`[tool.suite.lib
 | `tests/web/test_cannot_act.py` | no page can act. The pages are served with everything that could act taken away, and answer. |
 | `tests/web/test_for_you.py` | For you, served. Each press is a plain form with the token; it is kept, and the page shows it. |
 | `tests/web/test_forms.py` | the forms of the pages, read. Only the fields a page sends, each once, as text. |
+| `tests/web/test_ideas.py` | the pages of ideas, served. A move is a request, a stop holds at once, no record is written. |
 | `tests/web/test_opening.py` | an opening's pages, served. Inside the frame, no style of their own, what they show escaped. |
 | `tests/web/test_pages.py` | the served pages. Every address answers; words from a record stay words; nothing from outside. |
 | `tests/web/test_security.py` | a press nobody made. Without this run's token, or from another site, a request changes nothing. |

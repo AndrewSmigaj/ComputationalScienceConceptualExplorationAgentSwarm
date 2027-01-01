@@ -1,11 +1,11 @@
-"""Claude's plain words about an opening: where it stands in a line or two, each statement in a sentence
-and under a short name, and a short name for each check (readings.json).
+"""Claude's plain words about an opening: where it stands in a line or two, each statement and each idea
+in a sentence and under a short name, and a short name for each check (readings.json).
 
 Nobody has checked these lines. Each is tied to what it reads: a statement's line to the statement as it
-is worded, a check's name to what the check is declared to run, the opening's line to the exact text on
-its way out. When what a line reads changes, the line stays and is marked as written for an earlier
-wording; it is never shown as if it spoke for the new one. (What a text says and what its question asks
-are kept with the text, suite.domain.texts.)
+is worded, an idea's line to the idea as the record of ideas states it, a check's name to what the check
+is declared to run, the opening's line to the exact text on its way out. When what a line reads
+changes, the line stays and is marked as written for an earlier wording; it is never shown as if it spoke
+for the new one. (What a text says and what its question asks are kept with the text, suite.domain.texts.)
 """
 
 from __future__ import annotations
@@ -19,7 +19,8 @@ from typing import Literal
 from pydantic import Field
 
 from suite.domain.checks import Check, declaration
-from suite.domain.claims import Claim
+from suite.domain.claims import Claim, wording
+from suite.domain.ideas import Idea
 from suite.domain.shapes import Record
 
 
@@ -45,6 +46,14 @@ class OfCheck(Record):
     name: str = Field(min_length=1)
 
 
+class OfIdea(Record):
+    id: str = Field(min_length=1)
+    of: str = Field(min_length=1)  # what stands for the idea as the record states it (claims.wording)
+    name: str = Field(min_length=1)  # a short name for it
+    says: str = Field(min_length=1)  # the idea in plain words
+    gain: str = ""  # what is gained if it holds
+
+
 class Readings(Record):
     """readings.json."""
 
@@ -52,6 +61,7 @@ class Readings(Record):
     opening: OfOpening | None = None
     statements: tuple[OfStatement, ...] = ()
     checks: tuple[OfCheck, ...] = ()
+    ideas: tuple[OfIdea, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -78,6 +88,23 @@ def name_of(readings: Readings | None, claim: Claim) -> str:
     none is written."""
     line = of_statement(readings, claim)
     return line.name if line else claim.title
+
+
+def of_idea(readings: Readings | None, idea: Idea) -> Plain | None:
+    """Claude's line on an idea, with what is gained if it holds as `more`; marked when the idea was
+    stated anew since. None without one."""
+    held = readings.ideas if readings else ()
+    one = next((one for one in held if one.id == idea.id), None)
+    if one is None:
+        return None
+    return Plain(says=one.says, name=one.name, more=one.gain, earlier=one.of != wording(idea.statement))
+
+
+def idea_name(readings: Readings | None, idea: Idea) -> str:
+    """What an idea goes by on every page: Claude's short name for it, or its record's title where none
+    is written."""
+    line = of_idea(readings, idea)
+    return line.name if line else idea.title
 
 
 def of_check(readings: Readings | None, check: Check) -> Plain | None:
@@ -110,7 +137,7 @@ class Fits(StrEnum):
 class Row:
     """One thing Claude's lines are about: what stands for it now, and how its line stands."""
 
-    kind: str  # opening, statement or check
+    kind: str  # opening, statement, check or idea
     id: str
     now: str  # what stands for it as it is now; a line that fits carries this
     fits: Fits
@@ -123,23 +150,32 @@ def _fits(line: Plain | None) -> Fits:
 
 
 def rows(
-    readings: Readings | None, claims: Sequence[Claim], checks: Sequence[Check], text: str, mark: str
+    readings: Readings | None,
+    claims: Sequence[Claim],
+    checks: Sequence[Check],
+    text: str,
+    mark: str,
+    ideas: Sequence[Idea] = (),
 ) -> tuple[Row, ...]:
     """Everything of an opening that a line is written about, each with how its line stands: what Claude
     goes through to keep the lines in step with what they read."""
     opening = [Row("opening", text, mark, _fits(of_opening(readings, text, mark)))] if text else []
     statements = [Row("statement", one.id, one.wording, _fits(of_statement(readings, one))) for one in claims]
     declared = [Row("check", one.id, declaration(one), _fits(of_check(readings, one))) for one in checks]
-    return (*opening, *statements, *declared)
+    found = [Row("idea", one.id, wording(one.statement), _fits(of_idea(readings, one))) for one in ideas]
+    return (*opening, *statements, *declared, *found)
 
 
-def problems(readings: Readings, claims: Sequence[Claim], checks: Sequence[Check]) -> list[str]:
+def problems(
+    readings: Readings, claims: Sequence[Claim], checks: Sequence[Check], ideas: Sequence[Idea] = ()
+) -> list[str]:
     """What in the lines does not hold together: two lines about one thing, or a line about something
     that is not there. A line written for an earlier wording is no problem: it is shown as that."""
     found = []
     for kind, ids, there in (
         ("statement", [one.id for one in readings.statements], {one.id for one in claims}),
         ("check", [one.id for one in readings.checks], {one.id for one in checks}),
+        ("idea", [one.id for one in readings.ideas], {one.id for one in ideas}),
     ):
         twice = sorted(name for name, times in Counter(ids).items() if times > 1)
         found += [f"readings: the {kind} '{name}' has more than one line" for name in twice]

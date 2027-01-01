@@ -32,7 +32,6 @@ from suite.views.opening import (
     last_run,
     looked,
 )
-from suite.views.site import NOT_BUILT
 from suite.views.text import Brief
 from suite.views.wording import first_and_rest
 
@@ -69,14 +68,6 @@ _COVERS = {
 
 
 @dataclass(frozen=True)
-class IdeaRef:
-    """An idea a statement came from. Its page is not built, so it leads nowhere yet."""
-
-    number: str
-    title: str
-
-
-@dataclass(frozen=True)
 class Row:
     ref: Ref
     line: Plain | None  # Claude's plain words on it; None when none is written
@@ -85,7 +76,7 @@ class Row:
     fresh: Mark | None  # how its checks stand, when that is not simply "up to date" or "none to run"
     looked: Mark
     known: str
-    ideas: tuple[IdeaRef, ...]
+    ideas: tuple[Ref, ...]
 
 
 @dataclass(frozen=True)
@@ -111,15 +102,13 @@ class StatementsPage:
     worked_out: str = WORKED_OUT
     ring: str = RING
     earlier_wording: str = EARLIER_WORDING
-    not_built: str = NOT_BUILT
     key: str = f"{site.KEY.path}#trust"
     here: str = ""  # this page's own address, which a filter is sent to
 
 
-def _idea_refs(work: Work, claim: Claim) -> tuple[IdeaRef, ...]:
-    held = work.claim_set.ideas
-    titles = {} if held is None else {idea.id: idea.title for idea in held.ideas}
-    return tuple(IdeaRef(number=name, title=titles.get(name, "")) for name in claim.ideas)
+def _idea_refs(work: Work, claim: Claim) -> tuple[Ref, ...]:
+    """The ideas a statement came from, each by Claude's short name and leading to its page."""
+    return tuple(work.idea_ref(name) for name in claim.ideas)
 
 
 def _row(work: Work, claim: Claim) -> Row:
@@ -186,7 +175,9 @@ def statements(work: Work, trusted: str = ANY, idea: str = ANY, search: str = ""
     drawn = bar([work.trusts[claim.id] for claim in claims])
     held = work.claim_set.ideas
     from_ideas = {
-        one.id: one.title for one in (held.ideas if held else ()) if any(one.id in c.ideas for c in claims)
+        one.id: work.idea_ref(one.id).name
+        for one in (held.ideas if held else ())
+        if any(one.id in c.ideas for c in claims)
     }
     trusted = trusted if trusted in {one.word for one in drawn.segments} else ANY
     idea = idea if idea in from_ideas else ANY
@@ -277,7 +268,7 @@ class StatementPage:
     fresh: Mark
     looked: Mark
     known: str
-    ideas: tuple[IdeaRef, ...]
+    ideas: tuple[Ref, ...]
     statement: str
     proof: tuple[ProofStep, ...]
     holds: tuple[tuple[str, str], ...]
@@ -295,7 +286,6 @@ class StatementPage:
     earlier_look: str = EARLIER_LOOK
     no_line: str = NO_LINE
     not_counted: str = NOT_COUNTED
-    not_built: str = NOT_BUILT
     note_most: int = NOTE_MOST
 
 

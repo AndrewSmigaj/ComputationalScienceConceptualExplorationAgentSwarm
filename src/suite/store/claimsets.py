@@ -110,8 +110,8 @@ class FileClaimSets:
         )
 
     def write(self, claim_set: ClaimSet) -> None:
-        """Write the claims and the declared checks of a claim set. Its ideas are not written: that file's
-        shape is a draft, read as it stands."""
+        """Write the claims and the declared checks of a claim set. Its ideas are written on their own
+        (write_ideas)."""
         folder = self.root / claim_set.id
         write_whole(folder / CLAIMS, written(ClaimsFile(version=1, claims=claim_set.claims)))
         write_whole(folder / CHECKS, written(ChecksFile(version=1, checks=claim_set.checks)))
@@ -124,6 +124,10 @@ class FileClaimSets:
         """Write the opened sources of a claim set as references.json."""
         held = ReferencesFile(version=1, references=tuple(references))
         write_whole(self.root / claim_set_id / REFERENCES, written(held))
+
+    def write_ideas(self, claim_set_id: str, ideas: Ideas) -> None:
+        """Write the record of ideas of a claim set as ideas.json."""
+        write_whole(self.root / claim_set_id / IDEAS, written(ideas))
 
     def write_reviews(self, claim_set_id: str, reviews: Sequence[Review]) -> None:
         """Write the reviews of a claim set as reviews.json."""
