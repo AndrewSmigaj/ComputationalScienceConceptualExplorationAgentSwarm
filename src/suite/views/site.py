@@ -1,0 +1,89 @@
+"""The map of the pages: every page the sketches draw, where it is served, and whether it is built.
+
+The side bar, the tabs of an opening and the routes of the web face are all read from here, so a page is
+switched on in one place. A page with no path is sketched and not built: it is shown grey and leads nowhere.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+NOT_BUILT = "sketched, not built"
+
+
+@dataclass(frozen=True)
+class Page:
+    key: str
+    label: str
+    path: str = ""  # where it is served; empty while the page is sketched and not built
+
+    @property
+    def built(self) -> bool:
+        return bool(self.path)
+
+
+@dataclass(frozen=True)
+class Tab:
+    """One page of an opening. Every opening has the same tabs."""
+
+    key: str
+    label: str
+    built: bool = False
+
+
+TODAY = Page("today", "Today")
+FOR_YOU = Page("for-you", "For you")
+BOARD = Page("hub-board", "Board")
+DIRECTIONS = Page("hub-map", "Directions")
+PROCESS = Page("process", "Process")
+EXPLORATION_TECHNIQUES = Page("exploration-techniques", "Exploration techniques")
+DOMAINS = Page("domains", "Domains")
+KNOWN_TECHNIQUES = Page("techniques", "Known techniques")
+KEY = Page("key", "Marks and words", "/key")
+DECISIONS = Page("decisions", "Decisions")
+DOCUMENTS = Page("documents", "Documents")
+ASKED = Page("lab", "Asked of other models")
+
+# The side bar, top to bottom. The openings stand between the first group and the second.
+FIRST = (TODAY, FOR_YOU)
+OPENINGS = "Openings"
+GROUPS: tuple[tuple[str, tuple[Page, ...]], ...] = (
+    ("The hub", (BOARD, DIRECTIONS)),
+    ("The method", (PROCESS, EXPLORATION_TECHNIQUES, DOMAINS, KNOWN_TECHNIQUES, KEY)),
+    ("The record", (DECISIONS, DOCUMENTS, ASKED)),
+)
+PAGES = (*FIRST, *(page for _, pages in GROUPS for page in pages))
+
+TABS = (
+    Tab("summary", "Summary"),
+    Tab("exploration", "Exploration"),
+    Tab("ideas", "Ideas"),
+    Tab("statements", "Statements"),
+    Tab("evidence", "Evidence"),
+    Tab("feedback", "Feedback"),
+    Tab("text", "Text"),
+)
+
+HOME = "/"
+STATIC = "/static"
+OPENING = "/openings/{name}/{tab}"
+
+
+def group_of(page: Page) -> str:
+    """The heading of the side bar that a page stands under; none for the first pages."""
+    return next((heading for heading, pages in GROUPS if page in pages), "")
+
+
+def first_built(pages: tuple[Page, ...] = PAGES) -> Page | None:
+    """Where the program's own address leads: For you once it is built, until then the first built page."""
+    built = [page for page in pages if page.built]
+    return next((page for page in built if page.key == FOR_YOU.key), built[0] if built else None)
+
+
+def name_of(claim_set_id: str) -> str:
+    """An opening's name in an address: the name of its folder."""
+    return claim_set_id.rsplit("/", 1)[-1]
+
+
+def opening_path(name: str, tab: str) -> str:
+    return OPENING.format(name=name, tab=tab)

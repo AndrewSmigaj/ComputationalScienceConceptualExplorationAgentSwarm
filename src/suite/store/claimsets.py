@@ -11,6 +11,7 @@ from suite.domain.claimsets import ClaimSet
 from suite.domain.ideas import Ideas
 from suite.domain.keys import Key
 from suite.domain.numbers import Sources
+from suite.domain.openings import Opening
 from suite.domain.references import Reference, ReferencesFile
 from suite.domain.reviews import Review, ReviewsFile
 from suite.domain.rounds import Round
@@ -19,6 +20,8 @@ from suite.store.files import write_whole
 
 CLAIMS, CHECKS, IDEAS, REVIEWS = "claims.json", "checks.json", "ideas.json", "reviews.json"
 KEY = "key.json"
+# What an opening is called.
+OPENING = "opening.json"
 # The sources that were opened, with the passages kept from each.
 REFERENCES = "references.json"
 RESULTS = "checks/results.jsonl"
@@ -76,6 +79,7 @@ class FileClaimSets:
             checks=() if checks is None else checks.checks,
             results=self._results(claim_set_id),
             ideas=self._read(Ideas, folder, IDEAS),
+            opening=self._read(Opening, folder, OPENING),
             reviews=() if reviews is None else reviews.reviews,
             rounds=tuple(self._round(folder, name) for name in sorted(files) if _is_a_round(name)),
             key=self._read(Key, folder, KEY),

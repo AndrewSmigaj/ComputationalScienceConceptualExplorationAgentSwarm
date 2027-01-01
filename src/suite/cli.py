@@ -27,6 +27,9 @@ suite round <claim set> <round> --ask-next [--yes <id>] [--dry-run]
 suite clean-start <model> --yes <id> [--dry-run]   ask a model what it was shown at start-up, and judge it
 suite clean-start --run <id>                       judge a stored answer to that question again; ask nothing
 suite clean-runs                                   rewrite stored answers that hold a private string
+suite hub [--found on|off]                         how the hub stood at the last look; with --found, write
+                                                   down what a look just found (the suite never looks)
+suite serve [--port <number>]                      serve the pages on this computer only, until stopped
 
 A command ends with 0 when all is well; with 1 when something does not hold (a problem in the records, a check
 that does not pass, a number without its source, a kept passage that is not in the copy of its source, a start
@@ -41,16 +44,19 @@ import json
 import sys
 from collections import Counter
 from collections.abc import Sequence
+from datetime import datetime
 from typing import Any
 
 from suite import app
 from suite.app import Suite
 from suite.domain import experiments, rounds
+from suite.domain import hub as hub_state
 from suite.domain.asking import RunRecord, Status
 from suite.domain.checks import Outcome, Result, Standing
 from suite.domain.claims import Evidence
 from suite.domain.claimsets import NotThere
 from suite.domain.experiments import Line, Score
+from suite.domain.hub import Found, Look
 from suite.domain.references import FAILS, Held
 from suite.domain.reviews import Finding, Gathered, Numbers, Unmet
 from suite.domain.rounds import Count, Entry, Heard, Try
@@ -61,6 +67,8 @@ from suite.services.lab import Board
 from suite.services.rounds import Sheet
 
 OK, NOT_OK, REFUSED = 0, 1, 2
+# Where the pages are served unless another port is named.
+PAGES_PORT = 8765
 
 
 def put(report: dict[str, Any], as_json: bool) -> None:
@@ -555,6 +563,36 @@ def read_again(suite: Suite, args: argparse.Namespace) -> int:
     return OK
 
 
+def hub(suite: Suite, args: argparse.Namespace) -> int:
+    if args.found:
+        found = Found.ON if args.found == "on" else Found.OFF
+        suite.hub_looks.add(Look(at=datetime.now().astimezone().replace(microsecond=0), found=found))
+    standing = hub_state.standing(suite.hub_looks.looks())
+    if standing is None:
+        put({"hub": "nobody has looked"}, args.json)
+        return OK
+    report = {
+        "hub": standing.found.value,
+        "looked": standing.looked.isoformat(),
+        "found so at each look since": standing.since.isoformat(),
+    }
+    put(report, args.json)
+    return OK
+
+
+def serve(suite: Suite, args: argparse.Namespace) -> int:
+    # Only this command needs what serves the pages, so only it loads those libraries.
+    from suite.web import server
+    from suite.web.app import build
+
+    pages = build(suite.pages, server.origins(args.port))
+    print(
+        f"The pages are at http://localhost:{args.port}/ on this computer only. Stop with Ctrl-C.", flush=True
+    )
+    server.serve(pages, args.port)
+    return OK
+
+
 def parser() -> argparse.ArgumentParser:
     top = argparse.ArgumentParser(prog="suite", description="The research suite.")
     commands = top.add_subparsers(dest="command", required=True)
@@ -683,6 +721,14 @@ def parser() -> argparse.ArgumentParser:
     again.add_argument("run_id", metavar="run", help="a run's id in runs/")
     again.set_defaults(run=read_again)
 
+    seen_hub = commands.add_parser("hub", help="how the hub stood at the last look; nothing is looked at")
+    seen_hub.add_argument("--found", choices=("on", "off"), help="write down what a look just found")
+    seen_hub.set_defaults(run=hub)
+
+    served = commands.add_parser("serve", help="serve the pages on this computer only, until stopped")
+    served.add_argument("--port", type=int, default=PAGES_PORT, help=f"default {PAGES_PORT}")
+    served.set_defaults(run=serve)
+
     answering = (
         whole,
         trusted,
@@ -698,6 +744,7 @@ def parser() -> argparse.ArgumentParser:
         start,
         runs,
         again,
+        seen_hub,
     )
     for command in answering:
         command.add_argument("--json", action="store_true", help="answer in JSON")

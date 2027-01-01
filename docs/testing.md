@@ -10,7 +10,9 @@ How this project is checked, and where everything lives. The rules behind it are
 | fast tests | `tests/<area>/` | `python3 tools/verify.py --tier step` | the suite's logic, contracts and invariants; seconds |
 | slow tests | `tests/slow/` | `python3 tools/verify.py --tier plan` | real Lean compiles through `og lean` and `mlock heavy`; minutes |
 | command-line tests | `tests/cli/` | part of the fast tests | every command on a small made-up opening (`tests/project.py`), wired as the real suite is, with a harmless program in the model's place |
-| e2e checks | `tests/e2e/` | part of the plan tier | the suite started as a real program: on the made-up opening, and by the launcher on the real records |
+| e2e checks | `tests/e2e/` | part of the plan tier | the suite started as a real program: on the made-up opening, and by the launcher on the real records; the pages served for real and opened by the Windows browser |
+| page tests | `tests/views/`, `tests/web/` | part of the fast tests | what each page says, by tables of cases on made-up records; the served pages, asked as a browser asks them; the guard in front of every press |
+| pictures of the pages | `docs/screens/` | `python3 tools/devenv.py run python tools/capture.py` | one picture of every built page, for the owner and Claude to look at the same thing |
 | the real records | `tasks/`, `critic-lab/` | part of the plan tier | `suite validate`, `suite checks`, `suite numbers`: they hold together, every declared check stands, every number has its source |
 | meta tests | `tests/meta/` | part of every tier | the layout itself and the rule that no part of the suite imports one above it |
 | research checks | `tasks/<opening>/checks.json` | `suite check` | the declared, re-runnable checks behind each claim; their results are in `checks/results.jsonl` |
@@ -226,6 +228,43 @@ hold, and with 2 when it refuses (the reason on the error stream).
 - `suite round` ends with 1 when the records do not fit: a run that is not in `runs/` or is not the round's
   question to that colleague, or an answer to a point no colleague made.
 
+## The pages
+
+`suite serve` serves the pages on this computer only (`http://localhost:8765/` unless `--port` names another).
+It is started through `mlock lock`, as anything that holds a port is:
+`mlock lock suite-pages --why "the suite's pages" -- python3 tools/devenv.py run suite serve`.
+
+- **Two parts.** A view (`src/suite/views/`) says what a page says, as a typed record with no HTML in it; it is
+  tested by tables of cases with nothing running. The web face (`src/suite/web/`) lays a view out with a
+  template and adds no words that depend on the records.
+- **The map.** `src/suite/views/site.py` lists every page the sketches draw, with its address once it is built.
+  The side bar, the tabs and the routes are read from it. A page with no address is grey and leads nowhere:
+  "sketched, not built".
+- **A page can never act.** The web face may import the views and nothing else of the suite, and the views only
+  the records and what reads them (`tests/meta/test_layers.py`). The pages are made from what reads and nothing
+  else (`Suite.pages` in `src/suite/app.py`), and `tests/web/test_cannot_act.py` serves every page with each
+  part that could post, ask a model, start an agent or run a check replaced by a trap.
+- **A press nobody made** (`src/suite/web/security.py`, `tests/web/test_security.py`). Every request must name
+  this computer as its host. A request that changes something must come from a page of this program: its
+  origin is the program's own, and its form carries the token of this run. Anything else is refused before any
+  page is made. Every answer carries headers that let a page load nothing from outside, run no script written
+  into it and sit in no frame; no page carries a script or a style of its own.
+- **Words from outside stay words** (`tests/web/test_pages.py`). Every value a template writes is escaped. The
+  test puts text that would be markup, a handler, an address or template code into an opening's name and into
+  a record's error, and finds it on the page as words and as nothing else. No template may switch escaping off
+  or mark a value as safe; a test reads the templates for it.
+- **Kept in mind.** The program reads a record again only when a file has changed
+  (`src/suite/store/remembered.py`): it keeps what it read with each file's size and time of writing. Measured
+  on the real records through `mlock quiet` on 2026-12-31: a page answers in about 65 ms (324 ms the first
+  time), against 145 ms for reading one opening afresh.
+- **The hub's state** in the bar is what Claude's last look found (`hub/looks.json`), with the time. A page
+  never looks. `suite hub --found on|off` writes a look down with the time of the clock; `suite hub` says how
+  the last one found it.
+- **Each new rule was shown to fail once** (2026-12-31): the token, the origin, the browser's own mark of where
+  a request came from, the host, the headers, escaping switched off, one value marked safe, the web face
+  importing the door to other models, the pages made with that door, a record never read again, a page that is
+  not built given an address, and a look written out of order. Each was caught by its tests.
+
 ## The tiers
 
 `python3 tools/verify.py --tier commit|step|plan|release` (the protocol, section 2).
@@ -251,7 +290,8 @@ one place that says so.
 - Create or update it: `python3 tools/devenv.py sync`.
 - Run one of its programs: `python3 tools/devenv.py run pytest tests/meta`.
 - Code in `src/` and `tests/` is Python 3.12 and runs in that environment. The tools in `tools/` are started by
-  the system's Python and are checked as Python 3.10; they are listed in `tools/README.md`.
+  the system's Python and are checked as Python 3.10; they are listed in `tools/README.md`. One of them,
+  `tools/capture.py`, needs a picture library and is run inside the environment.
 
 ## The layer rule
 
@@ -259,7 +299,8 @@ one place that says so.
 `tests/meta/test_layers.py` fails the build when a part imports one its line does not allow, when a part is not
 in the table, or when a part that holds rules only (`[tool.suite.purity]`) reaches for the disk, a process or
 the network. A new part of the suite is a new line in that table. It also fails the build when a part that
-makes what a critic is shown imports a module a critic must never see (`[tool.suite.unseen]`).
+makes what a critic is shown imports a module a critic must never see (`[tool.suite.unseen]`), and when a
+library that serves the pages is imported outside the web face (`[tool.suite.libraries]`).
 
 ## The catalogue
 
@@ -273,6 +314,7 @@ makes what a critic is shown imports a module a critic must never see (`[tool.su
 | `tests/cli/test_check.py` | the check command. It really runs a script, keeps the result, and can be aimed at one claim. |
 | `tests/cli/test_clean_start.py` | clean-start and clean-runs as commands. A start is judged, judged again unsent; records cleaned. |
 | `tests/cli/test_experiment.py` | the experiment command. One question a call, through the door; the scores and a scoreboard. |
+| `tests/cli/test_hub.py` | the hub command. It says how the last look found the hub, writes down a look, and never looks. |
 | `tests/cli/test_look.py` | the look command. A look that was asked is a problem until recorded; it counts for one wording. |
 | `tests/cli/test_reading.py` | the commands that only read: validate, checks, numbers, sources. In words and in JSON, with |
 | `tests/cli/test_round.py` | the round command. One colleague a call, through the door; each point answered; a tally. |
@@ -298,17 +340,21 @@ makes what a critic is shown imports a module a critic must never see (`[tool.su
 | `tests/domain/test_experiments.py` | scoring an experiment. Each answer held against the key or our numbers; unread counts for none. |
 | `tests/domain/test_forecasts.py` | a forecast. Our numbers are worked out from formulas; a model's agree only within the band. |
 | `tests/domain/test_formulas.py` | the formula reader. It works out arithmetic and a few named functions, and refuses all else. |
+| `tests/domain/test_hub.py` | the hub's state by the looks taken. The last look says how it stands, and since which look. |
 | `tests/domain/test_keys.py` | the answer key. An entry is sound or says all of what was planted; a key must fit its items. |
 | `tests/domain/test_numbers.py` | the number trace. Each decimal of a text has a declared source that gives it as written. |
+| `tests/domain/test_openings.py` | what an opening is called. A title is needed; the short form falls back to it. |
 | `tests/domain/test_private.py` | private strings are found whatever their capitals and are gone from anything written down. |
 | `tests/domain/test_references.py` | an opened source and the passages kept from it. Quoted words are found in the kept copy or said |
 | `tests/domain/test_reviews.py` | the shape of a review. It names the wording it is of; an objection says how it was settled. |
 | `tests/domain/test_rounds.py` | the shape of a colleague round and its tally. Each point answered once, with why. |
 | `tests/domain/test_trust.py` | trust status. Four answers from the records; cited needs opened sources; a look can go stale. |
 | `tests/e2e/test_command_line.py` | the suite as a program. Started as the launcher starts it, it reads, runs, refuses and ends. |
-| `tests/meta/test_layers.py` | the layer rule. No forbidden import; pure parts stay pure; a critic's view never imports a key. |
+| `tests/e2e/test_pages.py` | the pages as a real program. It serves on this computer only, and the Windows browser opens it. |
+| `tests/meta/test_layers.py` | the layer rule. No forbidden import; pure parts stay pure; no critic sees a key; no page acts. |
 | `tests/meta/test_layout.py` | the layout. Each test says what it guards and lives in tests/; the generated pages are current. |
 | `tests/meta/test_privacy.py` | the privacy check. A private string in a file git would take is found, and never repeated. |
+| `tests/meta/test_screens.py` | the pictures of the built pages. Every built page has its row in the capture tool and a picture. |
 | `tests/models/test_claude_code.py` | how a second Claude is started. The exact start-up line and environment; reading its output. |
 | `tests/services/test_checking.py` | running checks. Every run is kept with what it read; a changed file makes a pass stale. |
 | `tests/services/test_critique.py` | asking a critic about a claim. Only its recipe's view is sent, through the door, or nothing. |
@@ -324,10 +370,19 @@ makes what a critic is shown imports a module a critic must never see (`[tool.su
 | `tests/slow/test_lean_checks.py` | a real Lean compile with the axiom audit. The real proof passes; one with a step left out fails. |
 | `tests/store/test_claimsets.py` | claim sets on disk. Written and read back unchanged; every file optional; the real folders load. |
 | `tests/store/test_experiments.py` | experiments on disk. One file each, named by its id; written and read back unchanged. |
+| `tests/store/test_hub.py` | the looks at the hub on disk. Only added to, in order; the real record reads. |
 | `tests/store/test_ledger.py` | the log of questions. A record is read back as written; dry runs are kept apart, not counted. |
 | `tests/store/test_library.py` | the technique library on disk. Its one page that lists the techniques is read; none is none. |
 | `tests/store/test_references.py` | references.json and the kept copies on disk. The file is read and written back unchanged; a copy |
+| `tests/store/test_remembered.py` | records kept in mind for the pages. Read again when a file changes, and only then. |
 | `tests/store/test_settings.py` | the settings files. The project's own load; a broken one is refused; no private list is empty. |
+| `tests/views/test_frame.py` | the frame round a page. What is not built is grey and leads nowhere; the hub's state says when. |
+| `tests/views/test_key.py` | the key and the marks that carry a rule. Every trust word is explained; a stage fills its boxes. |
+| `tests/views/test_pages.py` | what the web face asks. One opening that cannot be read does not take the pages down. |
+| `tests/views/test_site.py` | the map of the pages. One key and one address a page; the program's own address leads somewhere. |
+| `tests/web/test_cannot_act.py` | no page can act. The pages are served with everything that could act taken away, and answer. |
+| `tests/web/test_pages.py` | the served pages. Every address answers; words from a record stay words; nothing from outside. |
+| `tests/web/test_security.py` | a press nobody made. Without this run's token, or from another site, a request changes nothing. |
 <!-- catalogue:end -->
 
 ## For the owner: reading a report

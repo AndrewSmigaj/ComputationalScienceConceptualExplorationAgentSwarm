@@ -27,9 +27,12 @@ from suite.services.tracing import Tracing
 from suite.store import settings
 from suite.store.claimsets import FileClaimSets
 from suite.store.experiments import FileExperiments
+from suite.store.hub import FileHubLooks
 from suite.store.kept import FileKept
 from suite.store.ledger import FileLedger
 from suite.store.library import FileLibrary
+from suite.store.remembered import RememberedClaimSets, RememberedHubLooks
+from suite.views.pages import Pages
 
 LAUNCHER = "python3 tools/devenv.py run suite"
 # Every folder directly under one of these is a claim set: the openings.
@@ -44,6 +47,8 @@ RUNS = "runs"
 LIBRARY = "docs/techniques"
 # The copies of the sources that were opened: other people's work, kept here and left out of the history.
 KEPT_SOURCES = "data/sources"
+# What each look at the hub found. Looking is Claude's to do; the suite only keeps what was found.
+HUB_LOOKS = "hub/looks.json"
 # A Lean compile against the whole library takes about two minutes here; this is where it is given up.
 LEAN_SECONDS = 900
 
@@ -151,3 +156,18 @@ class Suite:
         # The kept runs are read straight from their folder, not through the door: saying which looks are
         # recorded needs none of the programs a question to a model needs.
         return Looks(self.claim_sets, self.experiments, FileLedger(self.root / RUNS))
+
+    @cached_property
+    def hub_looks(self) -> FileHubLooks:
+        return FileHubLooks(self.root / HUB_LOOKS, HUB_LOOKS)
+
+    @cached_property
+    def pages(self) -> Pages:
+        # A page reads and never acts, so the pages are handed only what reads: the openings as their
+        # folders hold them, and the looks at the hub. Neither the door to other models nor anything that
+        # runs a check is made for them. Both are kept in mind between two requests.
+        openings = FileClaimSets(self.root, CLAIM_SET_PARENTS)
+        return Pages(
+            openings=RememberedClaimSets(openings, self.root),
+            hub_looks=RememberedHubLooks(self.hub_looks, self.root / HUB_LOOKS),
+        )

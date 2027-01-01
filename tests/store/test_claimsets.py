@@ -271,3 +271,21 @@ def test_the_real_ideas_file_is_read_as_it_stands_with_nothing_lost() -> None:
     ideas = FileClaimSets(PROJECT, ("tasks",)).load("tasks/475edf736ec8").ideas
     on_disk = json.loads((PROJECT / "tasks/475edf736ec8/ideas.json").read_text(encoding="utf-8"))
     assert ideas is not None and json.loads(ideas.model_dump_json()) == on_disk
+
+
+def test_what_an_opening_is_called_is_read_from_its_folder(tmp_path: Path) -> None:
+    folder = a_folder(tmp_path)
+    store = FileClaimSets(tmp_path, ("tasks",))
+    assert store.load("tasks/made-up").opening is None
+    (folder / "opening.json").write_text('{"version": 1, "title": "Gears of a widget"}', encoding="utf-8")
+    opening = store.load("tasks/made-up").opening
+    assert opening is not None and opening.brief == "Gears of a widget"
+    (folder / "opening.json").write_text('{"version": 1}', encoding="utf-8")
+    with pytest.raises(Broken, match=r"tasks/made-up/opening\.json: title"):
+        store.load("tasks/made-up")
+
+
+def test_every_real_opening_says_what_it_is_called() -> None:
+    store = FileClaimSets(PROJECT, ("tasks",))
+    assert store.ids() == list(REAL)
+    assert all(store.load(one).opening is not None for one in REAL)

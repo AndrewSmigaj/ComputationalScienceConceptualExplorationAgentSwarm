@@ -9,6 +9,7 @@ from suite.domain.asking import Answer, Carrier, Question, RunRecord
 from suite.domain.checks import Check, Result, Verdict
 from suite.domain.claimsets import ClaimSet
 from suite.domain.experiments import Experiment
+from suite.domain.hub import Look
 from suite.domain.reviews import Review
 from suite.domain.rounds import Round
 
@@ -129,3 +130,10 @@ class CheckRunner(Protocol):
     raises for a check that fails or cannot be run: the verdict says so."""
 
     def run(self, claim_set_id: str, check: Check, inputs: Sequence[str]) -> Verdict: ...
+
+
+class HubLooks(Protocol):
+    """Every look Claude took at the hub's state, oldest first. Looking is Claude's to do; this only keeps
+    what each look found."""
+
+    def looks(self) -> Sequence[Look]: ...

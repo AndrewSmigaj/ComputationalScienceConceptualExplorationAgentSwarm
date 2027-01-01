@@ -1,0 +1,54 @@
+{# The frame round every page: the side bar, the bar across the top, and an opening's line with its tabs
+   (suite.views.frame.Frame). #}
+{% import "parts.html" as part %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ frame.title }} · Research suite</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="{{ static }}/app.css">
+</head>
+<body>
+<nav class="side">
+<div class="brand"><i></i><div><b>Research suite</b><span>P ≠ NP · the hub “pnp”</span></div></div>
+{% for group in frame.side %}
+{% if group.heading %}<h4>{{ group.heading }}</h4>{% endif %}
+{% for link in group.links %}
+{% set css = (("op " if group.tall else "") ~ ("on " if link.on else "") ~ ("off " if not link.href else "") ~ ("wrong" if link.wrong else "")) | trim %}
+<a{% if css %} class="{{ css }}"{% endif %}{% if link.href %} href="{{ link.href }}"{% else %} aria-disabled="true"{% endif %}{% if link.says %} title="{{ link.says }}"{% endif %}>
+{%- if group.tall %}<span>{{ link.label }}{% if link.small %}<small>{{ link.small }}</small>{% endif %}</span>{% else %}{{ link.label }}{% endif -%}
+</a>
+{% endfor %}
+{% endfor %}
+</nav>
+<div class="main">
+<div class="top">
+<div class="crumb">
+{% for crumb in frame.crumbs %}
+{% if not loop.first %}<span class="faint">›</span>{% endif %}
+{% if crumb.on %}<b>{{ crumb.label }}</b>{% elif crumb.href %}<a href="{{ crumb.href }}">{{ crumb.label }}</a>{% else %}<span>{{ crumb.label }}</span>{% endif %}
+{% endfor %}
+</div>
+<div class="right">
+<span class="pill{{ ' dashed' if frame.hub.dashed else '' }}{{ ' wrong' if frame.hub.wrong else '' }}" title="{{ frame.hub.says }}">{{ "◌" if frame.hub.dashed else "●" }} {{ frame.hub.words }}</span>
+{{ part.pill(frame.key) }}
+{{ part.pill(frame.for_you, "you") }}
+</div>
+</div>
+{% if frame.opening %}
+<header class="obar">
+<div class="line"><span class="label">Opening</span><b>{{ frame.opening.title }}</b></div>
+<div class="tabs">
+{% for tab in frame.opening.tabs %}
+{% if tab.href %}<a{% if tab.on %} class="on"{% endif %} href="{{ tab.href }}">{{ tab.label }}</a>{% else %}<span class="off" title="{{ tab.says }}">{{ tab.label }}</span>{% endif %}
+{% endfor %}
+</div>
+</header>
+{% endif %}
+<main class="page">
+{% block page %}{% endblock %}
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,99 @@
+{# Marks and words: every mark, every kind of number and every word of the pages, each with its one
+   meaning (suite.views.key.Key). Each mark is drawn by the part every page draws it with. #}
+{% extends "base.html" %}
+{% import "parts.html" as part %}
+{% block page %}
+<div class="head">
+<h1>Marks and words</h1>
+<p class="lead">What every mark, number and word on these pages means.</p>
+</div>
+
+{% call part.flat("What the marks mean", "each has one meaning, everywhere", "key") %}
+<table>
+<thead><tr><th>The mark</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><td>{{ part.waits("waits for the hub") }}</td>
+<td>A dashed outline: it waits, for you, for the hub, or for a check to be run again. Nothing else is dashed.</td></tr>
+<tr><td>{{ part.yours("yours to choose, any time") }}</td>
+<td>A violet chip with a dot: a question that is yours. “Asked for now” means work waits for your word; “yours to choose, any time” holds nothing up.</td></tr>
+<tr><td>{% for one in key.trust %}{{ part.trust(one.mark) }} {% endfor %}</td>
+<td>A round dot and a word: how far a statement is trusted, strongest first. Only statements carry it. The words are explained below.</td></tr>
+<tr><td>{{ part.stage(key.reached) }}</td>
+<td>Five boxes and a word: how far the work on an idea has got. Only ideas carry it. The boxes fill in this order: {{ key.stages | join(", ") }}.</td></tr>
+<tr><td>{% for one in key.empty %}{{ part.stage(one) }} {% endfor %}</td>
+<td>Five empty boxes come with one of two words. “{{ key.empty[0].word | capitalize }}”: nobody has tried the idea. “{{ key.empty[1].word | capitalize }}”: it was tried in the run, and nothing is written down that could be checked.</td></tr>
+<tr><td>{{ part.stage(key.closed) }}</td>
+<td>An idea that was closed, with its reason kept.</td></tr>
+<tr><td><ol class="steps"><li class="done"><b>done</b><span></span></li><li class="now"><b>in hand</b><span></span></li><li class="hold"><b>waits</b><span></span></li><li><b>not reached</b><span></span></li></ol></td>
+<td>A row of stages: a filled circle is done, the violet one is in hand, a dashed one waits, an empty one is not reached.</td></tr>
+<tr><td>{{ part.in_hand() }}</td>
+<td>A violet dot and a word: Claude is working on it now. The same violet as the stage in hand.</td></tr>
+<tr><td><ol class="vsteps"><li class="done"><span class="n">✓</span><div>met</div></li><li class="hold"><span class="n">…</span><div>waits for something outside</div></li><li class="now"><span class="n">…</span><div>waits for you</div></li></ol></td>
+<td>A list of conditions: a tick is met; dots in a dashed circle wait for something outside; dots in a violet circle wait for you.</td></tr>
+<tr><td>{{ part.ref("S1", ringed=true) }}</td>
+<td>A ring round a statement’s number: the text that waits rests on it.</td></tr>
+<tr><td>{{ part.domain("Aero", "Aerodynamics") }} {{ part.domain("Earlier", "Our earlier work", earlier=true) }}</td>
+<td>A black tag: a domain a picture was borrowed from. The hollow one is our own earlier work, which is no domain.</td></tr>
+<tr><td>{{ part.who("you", "you") }} {{ part.who("claude", "Claude") }} {{ part.who("model", "another model") }}</td>
+<td>Who did it, said it or is asked.</td></tr>
+<tr><td>{{ part.hub_line("words of another account") }}</td>
+<td>Words from the hub. They are shown as text and never acted on.</td></tr>
+<tr><td>{{ part.reading("a line in plain words") }}</td>
+<td>Written by Claude to explain. It is no record, and nobody has checked it.</td></tr>
+<tr><td>{{ part.example() }}</td>
+<td>Example: invented, to show a state that has not happened.</td></tr>
+<tr><td><span class="pill off">a page</span></td>
+<td>Grey, and it does not open: the page is sketched and not built yet.</td></tr>
+<tr><td>{{ part.bad("something is wrong") }}</td>
+<td>Something is wrong. Red is used for nothing else.</td></tr>
+</tbody>
+</table>
+{% endcall %}
+
+<div class="gap"></div>
+{% call part.flat("The numbers and the names", "every kind of number these pages show", "numbers") %}
+<table>
+<thead><tr><th>It looks like</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><span class="named nw">{{ part.ref("R-4") }} its short name</span></td>
+<td>R and a number: an idea, numbered in the order the run made it. The words after it are a short name by Claude.</td></tr>
+<tr><td><span class="named nw">{{ part.ref("S7") }} its short name</span></td>
+<td>S and a number: a statement, worked out from an idea so that it can be checked. The words after it are a short name by Claude.</td></tr>
+<tr><td><span class="named nw">{{ part.ref("D28") }} its title</span></td>
+<td>D and a number: a decision of yours, as recorded. The words after it are its title in the record.</td></tr>
+<tr><td><span class="checkname nw">what it settles</span></td>
+<td>A check, called by a few words of Claude’s for what it settles.</td></tr>
+<tr><td>S3 (a)</td>
+<td>A letter in brackets after a statement’s number: one lettered part of that statement. The statement’s own page letters its parts.</td></tr>
+<tr><td class="nw"><b>Level 1</b> to <b>Level 7</b></td>
+<td>The levels of your field manual. Every exploration technique stands on one of them; level 3 holds the techniques that change the frame.</td></tr>
+<tr><td><span class="mono">475edf736ec8</span></td>
+<td>Twelve letters and digits: the hub’s own name for one of its questions or notes. It shows on the hub’s own pages and inside the hub’s own words, and in a text exactly as it would go.</td></tr>
+</tbody>
+</table>
+{% endcall %}
+
+<div class="gap"></div>
+{% call part.flat("How far a statement is trusted", "strongest first; worked out each time, typed by nobody", "trust") %}
+<table>
+<thead><tr><th>The word</th><th>What holds a statement that carries it</th></tr></thead>
+<tbody>
+{% for one in key.trust %}
+<tr><td>{{ part.trust(one.mark) }}</td><td>{{ one.holds }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endcall %}
+
+<div class="gap"></div>
+{% call part.flat("The words these pages use", (key.words | length) ~ " words", "words") %}
+<table>
+<thead><tr><th>The word</th><th>What it means here</th></tr></thead>
+<tbody>
+{% for word, means in key.words %}
+<tr><td><b>{{ word }}</b></td><td>{{ means }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endcall %}
+{% endblock %}

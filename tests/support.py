@@ -22,8 +22,11 @@ from suite.domain.asking import (
 from suite.domain.checks import LeanCheck, Outcome, Result, ScriptCheck, Verdict, declaration, fingerprint
 from suite.domain.claims import Claim, Covers, Evidence, Kind, Place
 from suite.domain.claimsets import ClaimSet
+from suite.domain.hub import Found, Look
 from suite.domain.keys import Entry, Key, Mistake, Planted
+from suite.domain.openings import Opening
 from suite.domain.references import Kept, Passage, Reference
+from suite.domain.shapes import Broken
 from suite.models.standin import StandIn
 from suite.services.door import Door
 from suite.store.ledger import FileLedger
@@ -245,3 +248,47 @@ def a_result(**changes: Any) -> Result:
         "verdict": a_verdict(),
     }
     return Result(**(fields | changes))
+
+
+# ---------- what the pages read, in the place of the folders ----------
+
+
+def an_opening(
+    name: str = "made-up", title: str = "How many gears has a widget?", short: str = ""
+) -> ClaimSet:
+    """An opening as the pages need it for their frame: a claim set that says what it is called."""
+    return ClaimSet(id=f"tasks/{name}", opening=Opening(version=1, title=title, short=short))
+
+
+def a_look(hour: int = 7, found: Found = Found.OFF, day: int = 2) -> Look:
+    return Look(at=NOON.replace(day=day, hour=hour), found=found)
+
+
+class SomeOpenings:
+    """Claim sets held in the test, in the place of folders. One named in `broken` cannot be read."""
+
+    def __init__(self, *held: ClaimSet, broken: tuple[str, ...] = ()) -> None:
+        self.held = {one.id: one for one in held}
+        self.broken = broken
+        self.loads = 0
+
+    def ids(self) -> list[str]:
+        return sorted({*self.held, *self.broken})
+
+    def load(self, claim_set_id: str) -> ClaimSet:
+        self.loads += 1
+        if claim_set_id in self.broken:
+            raise Broken(f"{claim_set_id}/claims.json: version: Input should be 1")
+        return self.held[claim_set_id]
+
+
+class SomeLooks:
+    """The looks at the hub held in the test. With `broken` their record cannot be read, and says that."""
+
+    def __init__(self, *looks: Look, broken: str = "") -> None:
+        self.held, self.broken = looks, broken
+
+    def looks(self) -> tuple[Look, ...]:
+        if self.broken:
+            raise Broken(self.broken)
+        return self.held

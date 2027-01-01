@@ -14,6 +14,7 @@ from suite.domain.claims import Claim
 from suite.domain.ideas import Ideas
 from suite.domain.keys import Key
 from suite.domain.numbers import FromOutput, Sources
+from suite.domain.openings import Opening
 from suite.domain.references import Passage, Reference
 from suite.domain.reviews import Review
 from suite.domain.rounds import Round
@@ -30,6 +31,7 @@ class ClaimSet(Record):
     checks: tuple[Check, ...] = ()
     results: tuple[Result, ...] = ()  # every run of a check, in the order they were made
     ideas: Ideas | None = None
+    opening: Opening | None = None  # what the opening is called, where the folder says so
     sources: dict[str, Sources] = {}  # the declared sources of a text's numbers, by the file they are in
     references: tuple[Reference, ...] = ()  # the sources that were opened, with the passages kept from each
     reviews: tuple[Review, ...] = ()  # what other models, asked about a claim, objected to

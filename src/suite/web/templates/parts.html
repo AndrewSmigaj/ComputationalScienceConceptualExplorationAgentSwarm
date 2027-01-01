@@ -1,0 +1,95 @@
+{# The marks every page draws. Each is drawn here and nowhere else, so the key cannot show a mark the
+   pages do not. A value is written as words whatever it holds: nothing in this file marks one as safe. #}
+
+{% macro chip(label, css="", lead="") -%}
+<span class="chip{{ ' ' ~ css if css else '' }}">{% if lead %}<i>{{ lead }}</i>{% endif %}{{ label }}</span>
+{%- endmacro %}
+
+{# Something that waits: for the owner, for the hub, or for a check to be run again. Nothing else is dashed. #}
+{% macro waits(label) -%}
+{{ chip(label, "dashed", "◌") }}
+{%- endmacro %}
+
+{# A question that is the owner's. #}
+{% macro yours(label) -%}
+{{ chip(label, "nowchip", "●") }}
+{%- endmacro %}
+
+{# Something is wrong. The only use of red. #}
+{% macro bad(label) -%}
+<span class="chip bad">{{ label }}</span>
+{%- endmacro %}
+
+{# How far a statement is trusted (suite.views.marks.Trust). #}
+{% macro trust(mark) -%}
+<span class="chip trust"><i class="f-{{ mark.colour }}"></i>{{ mark.word }}</span>
+{%- endmacro %}
+
+{# How far the work on an idea has got (suite.views.marks.Stage). #}
+{% macro stage(mark) -%}
+{% if mark.dead -%}
+<span class="chip stage dead"><i>✕</i>{{ mark.word }}</span>
+{%- else -%}
+<span class="chip stage"><span class="meter">{% for on in mark.boxes %}<i{% if on %} class="on"{% endif %}></i>{% endfor %}</span>{{ mark.word }}</span>
+{%- endif %}
+{%- endmacro %}
+
+{# Something Claude is working on now. It waits for nobody, so it is never dashed. #}
+{% macro in_hand(label="in hand") -%}
+<span class="inhand"><i></i>{{ label }}</span>
+{%- endmacro %}
+
+{% macro done(label) -%}
+<span class="okmark">✓ {{ label }}</span>
+{%- endmacro %}
+
+{# A domain as an ink tag with its name. Our own earlier work, which is no domain, gets a hollow tag. #}
+{% macro domain(tag, label, earlier=false) -%}
+<span class="domain{{ ' earlier' if earlier else '' }}"><i>{{ tag }}</i>{{ label }}</span>
+{%- endmacro %}
+
+{# Who did it, said it or is asked: "you", "claude" or "model". #}
+{% macro who(kind, label) -%}
+<span class="who {{ kind }}"><i>{{ {"you": "Y", "claude": "C", "model": "M"}[kind] }}</i>{{ label }}</span>
+{%- endmacro %}
+
+{# Words of the hub, inside a table or a list. They are shown as text and never acted on. #}
+{% macro hub_line(text) -%}
+<span class="hubw"><i>hub</i>{{ text }}</span>
+{%- endmacro %}
+
+{# A line Claude wrote to explain something. It is no record, and nobody has checked it. #}
+{% macro reading(text, label="Claude’s reading") -%}
+<span class="reading">{% if label %}<i>{{ label }}</i>{% endif %}{{ text }}</span>
+{%- endmacro %}
+
+{# Invented records, shown to say how a state would look. #}
+{% macro example(words="Example") -%}
+<span class="tag sketchy">{{ words }}</span>
+{%- endmacro %}
+
+{# A thing by its number. With an address it opens; without one its page is not built. #}
+{% macro ref(number, href="", ringed=false) -%}
+{% if href -%}
+<a class="ref{{ ' in-text' if ringed else '' }}" href="{{ href }}">{{ number }}</a>
+{%- else -%}
+<span class="ref{{ ' in-text' if ringed else '' }}">{{ number }}</span>
+{%- endif %}
+{%- endmacro %}
+
+{# A pill of the bar that leads to a page; grey while the page is not built. #}
+{% macro pill(link, css="") -%}
+{% if link.href -%}
+<a class="pill{{ ' ' ~ css if css else '' }}" href="{{ link.href }}">{{ link.label }}</a>
+{%- else -%}
+<span class="pill off" title="{{ link.says }}">{{ link.label }}</span>
+{%- endif %}
+{%- endmacro %}
+
+{# A table or a list with its title, flush to the card's edge. #}
+{% macro flat(title, aside="", anchor="") -%}
+<section class="card flat"{% if anchor %} id="{{ anchor }}"{% endif %}>
+<div class="spread"><h2>{{ title }}</h2><span class="small dim">{{ aside }}</span></div>
+{{ caller() }}
+</section>
+{%- endmacro %}

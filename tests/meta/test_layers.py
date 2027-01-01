@@ -1,11 +1,11 @@
-"""Guards: the layer rule. No forbidden import; pure parts stay pure; a critic's view never imports a key."""
+"""Guards: the layer rule. No forbidden import; pure parts stay pure; no critic sees a key; no page acts."""
 
 from __future__ import annotations
 
 import ast
 import tomllib
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import pytest
@@ -24,6 +24,7 @@ class Rules:
     forbidden: frozenset[str]
     blind: frozenset[str] = frozenset()
     unseen: frozenset[str] = frozenset()
+    libraries: dict[str, frozenset[str]] = field(default_factory=dict)  # a library, and the parts it is for
 
 
 def read_rules(pyproject: Path) -> Rules:
@@ -34,6 +35,7 @@ def read_rules(pyproject: Path) -> Rules:
         forbidden=frozenset(table["purity"]["forbidden"]),
         blind=frozenset(table["unseen"]["parts"]),
         unseen=frozenset(table["unseen"]["modules"]),
+        libraries={name: frozenset(parts) for name, parts in table["libraries"].items()},
     )
 
 
@@ -51,6 +53,11 @@ def table_problems(rules: Rules) -> list[str]:
     found += [
         f"the unseen list names '{part}', which the table does not list"
         for part in sorted(rules.blind - rules.layers.keys())
+    ]
+    found += [
+        f"the library '{name}' is for '{part}', which the table does not list"
+        for name, parts in sorted(rules.libraries.items())
+        for part in sorted(parts - rules.layers.keys())
     ]
 
     def reaches(start: str, goal: str, seen: frozenset[str] = frozenset()) -> bool:
@@ -109,6 +116,9 @@ def violations(package_dir: Path, rules: Rules) -> list[str]:
                 and rest[0] not in allowed
             ):
                 found.append(f"{where}: '{part or PACKAGE}' may not import '{rest[0]}' ({name})")
+            if top in rules.libraries and part not in rules.libraries[top]:
+                only = ", ".join(sorted(rules.libraries[top]))
+                found.append(f"{where}: the library '{top}' is for '{only}' alone")
             if part in rules.pure and top in rules.forbidden:
                 found.append(f"{where}: '{part}' holds rules only and may not import '{top}'")
             hidden = next((one for one in sorted(rules.unseen) if f"{name}.".startswith(f"{one}.")), None)
@@ -128,11 +138,14 @@ RULES = Rules(
         "critics": frozenset({"domain"}),
         "store": frozenset({"domain", "ports"}),
         "services": frozenset({"domain", "ports", "critics"}),
+        "views": frozenset({"domain", "ports"}),
+        "web": frozenset({"views"}),
     },
     pure=frozenset({"domain"}),
     forbidden=frozenset({"pathlib", "subprocess"}),
     blind=frozenset({"critics"}),
     unseen=frozenset({"suite.domain.keys", "suite.domain.claimsets"}),
+    libraries={"starlette": frozenset({"web"})},
 )
 
 
@@ -162,6 +175,8 @@ def test_imports_the_table_allows_pass(tmp_path: Path) -> None:
         "services.py": "from . import ports\nfrom .domain import shapes, keys\nimport suite\n",
         "critics/__init__.py": "",
         "critics/views.py": "from suite.domain.claims import Claim\nfrom suite.domain import keyspace\n",
+        "views/pages.py": "from suite.ports import ClaimSets\nfrom suite.domain import claims\n",
+        "web/app.py": "from starlette.routing import Route\nfrom suite.views.pages import Pages\n",
     }
     assert violations(made_up_suite(tmp_path, files), RULES) == []
 
@@ -178,6 +193,14 @@ def test_imports_the_table_allows_pass(tmp_path: Path) -> None:
         ("store/files.py", "from ..services import ask", "store", "services"),
         ("services.py", "from .store.files import read", "services", "store"),
         ("__init__.py", "from .domain import shapes", PACKAGE, "domain"),
+        # A page can never act: neither what a page says nor the page itself reaches anything that could.
+        ("web/app.py", "from suite.services.door import Door", "web", "services"),
+        ("web/app.py", "from suite import services", "web", "services"),
+        ("web/app.py", "from suite.store import files", "web", "store"),
+        ("web/forms.py", "from ..domain import claims", "web", "domain"),
+        ("web/app.py", "from suite import ports", "web", "ports"),
+        ("views/pages.py", "from suite.services import door", "views", "services"),
+        ("views/pages.py", "from suite.store.files import write_whole", "views", "store"),
     ],
 )
 def test_an_import_the_table_forbids_is_reported(
@@ -206,6 +229,30 @@ def test_what_makes_a_critics_view_may_not_import_what_a_critic_must_not_see(
     assert found == [
         f"critics/views.py: 'critics' makes what another model is shown and may not import '{hidden}'"
     ]
+
+
+def test_a_page_is_given_what_it_says_and_nothing_that_acts() -> None:
+    """The real table: the web face rests on the views alone, and the views on the records and on what reads
+    them. Widening either is a change to what a page can do, and has to be made here as well."""
+    rules = read_rules(ROOT / "pyproject.toml")
+    assert rules.layers["web"] == frozenset({"views"})
+    assert rules.layers["views"] == frozenset({"domain", "ports"})
+    assert "views" in rules.pure
+
+
+@pytest.mark.parametrize(
+    ("file", "line"),
+    [
+        ("views/pages.py", "from starlette.responses import HTMLResponse"),
+        ("services.py", "import starlette"),
+        ("domain/claims.py", "from starlette import routing"),
+    ],
+)
+def test_a_library_of_the_pages_outside_the_web_face_is_reported(
+    tmp_path: Path, file: str, line: str
+) -> None:
+    found = violations(made_up_suite(tmp_path, {file: line + "\n"}), RULES)
+    assert found == [f"{file}: the library 'starlette' is for 'web' alone"]
 
 
 def test_a_part_the_table_does_not_list_is_reported(tmp_path: Path) -> None:
@@ -237,6 +284,8 @@ def test_a_table_that_is_not_a_layering_is_reported() -> None:
         "the purity list names 'rules', which the table does not list",
         "the unseen list names 'critics', which the table does not list",
     ]
+    stray = Rules({"domain": frozenset()}, frozenset(), frozenset(), libraries={"jinja2": frozenset({"web"})})
+    assert table_problems(stray) == ["the library 'jinja2' is for 'web', which the table does not list"]
     circle = Rules(
         {"a": frozenset({"b"}), "b": frozenset({"c"}), "c": frozenset({"a"})}, frozenset(), frozenset()
     )

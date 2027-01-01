@@ -38,13 +38,27 @@
 
 ## State
 
-Steps 0 and 1 are done. Step 2 is next: the frame, served (`suite serve`, the layers `views` and `web`, the
-side bar, the key). Nothing of the interface is built yet; step 1 mended the records the pages rest on.
+Steps 0 to 2 are done. Step 3 is next: the desk (what the owner keeps, sends, stops and takes back, kept
+outside the repository; `suite desk`; the line at the start of a turn).
 
-For step 2, measured in step 1: reading the real records from the Windows drive is slow. Validating the
-five claim sets takes 6 to 7 seconds, measured while the computer was quiet. A page that reads an opening
-afresh at every request will not answer in half a second, so the program has to keep what it has read and
-read a file again only when it has changed.
+What is built of the interface: the frame (side bar, bar, an opening's line and tabs) and one page, the key
+("Marks and words"). `python3 tools/devenv.py run suite serve` serves it at `http://localhost:8765/` on this
+computer only; its picture is `docs/screens/key.png`. Every other page is grey, "sketched, not built". The
+owner has not seen it; the first thing for them comes after step 5.
+
+Carried forward, for the steps that need it:
+- **Step 3:** the first form. The guard already refuses a press without this run's token or from another
+  site; `python-multipart` is added when a page first reads a form.
+- **Steps 4 and 6:** each opening's second line in the side bar (where it stands), and the order of the
+  openings: they stand in the order of their folders' names now, and the sketch puts the one in hand first.
+- **Step 6:** how a claim stands is worked out through `Checking.standing`, and `Checking` can also run a
+  check. The pages must be handed something that reads how checks stand and cannot run one. Working it out
+  takes about 0.45 s for the opening, so it is kept in mind like the records. The words of the mathematics
+  of an opening belong on the key and come with the opening's readings.
+- **Step 6 on:** no page carries a style of its own (the headers forbid it), so a bar's sizes are drawn
+  with classes or as a drawing, not with a style written into the page.
+- **Step 9:** the key's part "When something is wrong" in the sketch is a set of example states; they are
+  shown from made-up records then.
 
 ## In flight
 
@@ -55,7 +69,7 @@ Nothing.
 - [x] 0. Records: the approval and the five choices, this log, the settings that name it
 - [x] 1. The records the pages rest on, mended: the five missing looks; a look tied to the wording it saw;
       the word "cited"
-- [ ] 2. The frame, served: `suite serve`, the layers `views` and `web`, the side bar, the key
+- [x] 2. The frame, served: `suite serve`, the layers `views` and `web`, the side bar, the key
 - [ ] 3. The desk: what the owner keeps, sends, stops and takes back; `suite desk`
 - [ ] 4. The text that waits: its record, the ten conditions, the Text page, taking the yes back
 - [ ] 5. For you (after this step the owner can use it)
@@ -140,3 +154,77 @@ was asked of any model.
 
 **Found, for step 2.** Validating the five claim sets takes 6 to 7 seconds (measured quiet); the new check
 adds 0.6 to 0.8 of them. Nearly all of it is reading from the Windows drive.
+
+### 2026-12-31 16:13 — step 2: the frame, served
+
+**Built.** `suite serve` serves the pages on this computer only. The frame is the sketches' own: the side
+bar, the bar across the top (where the page is, the hub's state, the way to the key, For you) and an
+opening's line with its tabs. One page has content, the key. Its picture is `docs/screens/key.png`, taken by
+`tools/capture.py`.
+
+**How it is put together.**
+- `src/suite/views/`: what a page says, as typed records with no HTML. `site.py` is the map of every page
+  the sketches draw, with an address once a page is built; the side bar, the tabs and the routes are read
+  from it, so a page is switched on in one place. `pages.py` is the one thing the web face asks.
+- `src/suite/web/`: the routes, the templates, the style sheet (the sketches' own, carried over) and the
+  guard. A template lays out; every value it writes is escaped.
+- **No page can act**, held three ways: the web face may import the views and nothing else of the suite,
+  and the views only the records and what reads them; the libraries that serve pages may be imported by
+  the web face alone; and the pages are made from what reads and nothing else, which a test proves by
+  serving every page with each part that could act replaced by a trap.
+- **The guard** stands in front of every request: it must name this computer as its host; one that changes
+  something must have the program's own origin and carry the token of this run in a form. Every answer
+  carries headers under which a page loads nothing from outside, runs no script written into it and sits
+  in no frame. No page carries a script or a style of its own.
+- **Kept in mind:** a record is read again only when a file changed (its size or its time of writing).
+- **New records.** `tasks/<opening>/opening.json`: what the opening is called (Claude's working titles, as
+  the sketches had them). `hub/looks.json`: what each look at the hub found, with its time; the five looks
+  so far are written in from the decision log (the one of "about 22:20" as 22:20). `suite hub --found on|off`
+  writes a look down with the time of the clock. The hub was not looked at in this step.
+
+**Against the sketch** (each follows the plan's table of changes, or is said here):
+- Grey means "sketched, not built": every page of the side bar but the key, every tab, For you in the bar.
+- "+ Start one from the hub" and the EXAMPLE opening are not in the side bar (the plan's table).
+- The key holds the marks, the numbers, the five trust words and 38 words. Left for later steps, as listed
+  under State: the example states of "When something is wrong" (step 9) and the words of the mathematics
+  (step 6). The mark REPLAY is left out: no built page uses it.
+- Three entries of the key are worded for the built pages: "Kept, and sent" (kept by the suite, not by the
+  browser), "In force" (with choice 3: a yes to a post, to an agent or to a question to another model counts
+  only once the owner next writes to Claude), and a new one, "An earlier wording" (step 1's rule).
+- The hub's pill says since when every look found it switched off: 29 Dec by the record of looks, where the
+  sketch said 30 Dec.
+- An opening has no second line yet, and the openings stand in the order of their folders' names.
+
+**Checks.**
+- `unit`: the map, the frame, the key and the marks by tables of cases; every built address answers, an
+  address with nothing behind it says so inside the frame; a press without the token, with another run's
+  token, from another origin, under another host, or as anything but a form is refused, and one that is let
+  through reaches its page whole; text that would be markup, a handler, an address or template code, put
+  into an opening's name and into a record's error, is on the page as words and makes nothing; no template
+  switches escaping off, marks a value safe, or carries a script or a style. Twelve rules were broken on
+  purpose once, and each was caught by its tests (listed in `docs/testing.md`, "The pages").
+- `e2e` (`tests/e2e/test_pages.py`): the program started as the launcher starts it serves the made-up
+  project and the real records, refuses a press without the token, ends cleanly when stopped the way Ctrl-C
+  stops it, and cannot be reached under this computer's address on the network. Windows Edge, run without
+  a window, opened the served page and drew the key.
+- `measurement`, through `mlock quiet`, which reported a quiet computer: the program listens 0.61 s after
+  it is started; the key answers in 324 ms the first time, then in 65 ms (median of 20; slowest 97 ms); an
+  address with nothing behind it in 61 ms; the style sheet in 15 ms; the first page after a record was
+  written anew in 79 ms. The bar was half a second.
+- The step tier passed at 16:12: privacy, format, lint, types, the fast suite (81 s). `suite validate` on
+  the real records holds together with the three new files.
+
+**Libraries.** Starlette 1.11.2, Jinja2 3.1.6, Uvicorn 0.58.0. For the tests `httpx2` 2.18.4 in place of
+the plan's `httpx`: the installed Starlette names `httpx2` for its test client and warns that `httpx` is on
+its way out there. `python-multipart` is not added yet (no page reads a form before step 3). Pillow, for the
+picture tool only.
+
+**Not tested.**
+- No page has a form yet. The guard was tried on presses to an address that takes none, and on a made-up
+  page inside its test; the first real form comes in step 3.
+- No page of an opening is built, so the opening's line and its tabs were drawn through the template in a
+  test and never served.
+- The browser opened the page and drew it; there is nothing yet to press.
+- Nobody but Claude has looked at the page. Other widths of the window were not tried.
+- A file written anew to the same size within one tick of the drive's clock would not be noticed; not
+  tried.
