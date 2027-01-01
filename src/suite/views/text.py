@@ -13,8 +13,12 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from suite.domain import desk
-from suite.domain.ready import RECORDED, Condition, How, Stands, TextNow
+from suite.domain.desk import Shown
+from suite.domain.ready import CONDITIONS, RECORDED, Condition, How, Stands, TextNow
 from suite.domain.texts import HOLD, TAKE_BACK, Point, Reading, Sentence, Word, on_the_desk
+from suite.views import notes, site
+from suite.views.for_you import ApprovedRow
+from suite.views.notes import NOTE_MOST, Place
 from suite.views.site import NOT_BUILT
 from suite.views.wording import count, day, first_and_rest, plain, when
 
@@ -54,7 +58,8 @@ LOOKS = {
 }
 READING_THE_LINES = (
     "The numbers at the left are not part of the text: they number its lines in the order they are read. "
-    "A line is one sentence, or two short ones, and where a line begins is Claude’s reading."
+    "A line is one sentence, or two short ones, and where a line begins is Claude’s reading. A note on a "
+    "line goes to Claude with your answers; by itself a note does not hold the post."
 )
 ORDINALS = ("first", "second", "third", "fourth")
 EARLIER_WORDING = "written for an earlier wording"
@@ -67,7 +72,6 @@ STANDS_LABEL, TAKE_BACK_LABEL, HOLD_LABEL = (
     "Hold it: I have a question first",
 )
 STOPS = {TAKE_BACK: TAKE_BACK_LABEL, HOLD: HOLD_LABEL}
-NOTE_MOST = 2000  # the most characters a note on a stop holds
 MORE = ("D21", "D19")  # the decisions behind the owner's word on a text
 
 
@@ -137,6 +141,7 @@ class LineRow:
     ends_part: bool
     hows: tuple[HowKnown, ...]
     goes_on: int = 0  # the line its sentence began on, when nothing new begins here
+    place: Place | None = None  # where a note on the line is left; None when the pages have no desk
 
 
 @dataclass(frozen=True)
@@ -261,7 +266,8 @@ def _choices(how: How) -> tuple[Choice, ...]:
         Choice(
             TAKE_BACK,
             TAKE_BACK_LABEL,
-            "The post is not made. The text goes back to waiting for your yes. Nothing else changes.",
+            "The post is not made. The text goes back to waiting for your yes, and that shows in your "
+            "list. Nothing else changes.",
             on=how is How.TAKEN_BACK,
         ),
         Choice(
@@ -376,8 +382,9 @@ def _how(
     )
 
 
-def _lines(one: TextNow, titles: Mapping[str, str]) -> tuple[LineRow, ...]:
+def _lines(one: TextNow, titles: Mapping[str, str], sheet: Sequence[Shown] | None) -> tuple[LineRow, ...]:
     sentences = {sentence.n: sentence for sentence in one.text.sentences}
+    opening = site.name_of(one.claim_set)
     where = _where(one)
     seen: set[int] = set()
     rows = []
@@ -396,6 +403,11 @@ def _lines(one: TextNow, titles: Mapping[str, str]) -> tuple[LineRow, ...]:
                 ends_part=line.ends_part,
                 hows=hows,
                 goes_on=0 if fresh else where[line.sentences[0]][0],
+                place=None
+                if sheet is None
+                else notes.place(
+                    notes.of_line(opening, one.text.name, one.text.title, line.n), notes.ON_THIS_LINE, sheet
+                ),
             )
         )
         seen.update(line.sentences)
@@ -469,9 +481,12 @@ def _said(reading: Reading | None, mark: str) -> Said | None:
     return Said(lead=reading.lead, parts=reading.parts, stale=reading.of != mark)
 
 
-def waiting(one: TextNow, titles: Mapping[str, str], question_mark: str) -> Waiting:
+def waiting(
+    one: TextNow, titles: Mapping[str, str], question_mark: str, sheet: Sequence[Shown] | None = None
+) -> Waiting:
     """One text as its page shows it. `titles` are the titles of the opening's statements by their numbers,
-    `question_mark` stands for the hub's question as it is kept now."""
+    `question_mark` stands for the hub's question as it is kept now, and `sheet` is the owner's desk as it
+    stands, for the notes left on the text's lines; without it no line takes a note."""
     where = _where(one)
     limit = f" of {count(one.text.limit)}" if one.text.limit else ""
     hand, hand_more = _hand(one)
@@ -492,13 +507,38 @@ def waiting(one: TextNow, titles: Mapping[str, str], question_mark: str) -> Wait
         hand=hand,
         hand_more=hand_more,
         by_word=_by_word(one),
-        lines=_lines(one, titles),
+        lines=_lines(one, titles, sheet),
         lines_aside=f"{len(one.lines)} lines, in the order they are read",
         whole=one.words,
         whole_aside=f"{count(len(one.words))}{limit} characters, as the hub would show it",
         points=tuple(_point(point, where) for point in one.text.points),
         points_aside=_points_aside(one),
         trouble=tuple(trouble),
+    )
+
+
+WHAT_HOLDS = {
+    How.TAKEN_BACK: "You took your yes back, so nothing is posted. The text waits for your yes.",
+    How.ON_HOLD: "Your hold keeps it back until you say yes again.",
+    How.STANDS_AGAIN: "Your yes stands again, and counts from your next message to Claude.",
+    How.WAITS_FOR_HUB: "The hub is switched off, on its side. Claude looks once at the start of each "
+    "working session.",
+    How.MAY_GO: "Every condition is met. Claude posts it in the conversation, never from a page.",
+}
+
+
+def approved(one: TextNow) -> ApprovedRow | None:
+    """A text the owner said yes to, for their list: how it stands, and what holds it. None when there is
+    no yes of theirs on the text as it stands, or it is posted or set aside."""
+    yes = one.text.yes
+    if yes is None or _yes_card(one) is None:
+        return None
+    holds = WHAT_HOLDS.get(one.ready.how, f"{one.ready.met} of {CONDITIONS} conditions are met.")
+    return ApprovedRow(
+        what=f"Posting “{one.text.title}” on the hub",
+        href=site.opening_path(site.name_of(one.claim_set), site.TEXT.key),
+        chip=in_short(one),
+        sub=f"You said yes on {when(yes.at)}. {holds}",
     )
 
 

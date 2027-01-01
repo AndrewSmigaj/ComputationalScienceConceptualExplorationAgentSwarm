@@ -9,13 +9,14 @@ from typing import Protocol
 from suite.domain.asking import Answer, Carrier, Question, RunRecord
 from suite.domain.checks import Check, Result, Verdict
 from suite.domain.claimsets import ClaimSet
-from suite.domain.desk import Desk, Entry, Press
+from suite.domain.desk import Desk, Entry, Press, Sheet
 from suite.domain.experiments import Experiment
 from suite.domain.hub import Look
 from suite.domain.ready import TextNow
 from suite.domain.reviews import Review
 from suite.domain.rounds import Round
 from suite.domain.texts import Text
+from suite.domain.waiting import Waiting
 
 
 class ModelRunner(Protocol):
@@ -178,12 +179,26 @@ class DeskStore(DeskReader, Protocol):
 
 
 class OwnersSide(Protocol):
-    """The owner's side of the desk, as a page is handed it: a press is kept, and an entry is taken back.
-    Nothing here reads for Claude or answers for Claude."""
+    """The owner's side of the desk, as a page is handed it: everything on it is shown, a press is kept,
+    what is kept is sent, and an entry is taken back. Nothing here reads for Claude or answers for Claude."""
+
+    def sheet(self) -> Sheet:
+        """Everything on the desk as it stands, what is kept and not sent included."""
+        ...
 
     def keep(self, press: Press) -> Entry: ...
 
+    def send(self) -> Sequence[Entry]:
+        """Send everything kept, and say what went."""
+        ...
+
     def take_back(self, entry_id: str) -> None: ...
+
+
+class WaitingRead(Protocol):
+    """What waits for the owner's word, in Claude's wording. It is read, never written, by the suite."""
+
+    def read(self) -> Waiting: ...
 
 
 class TextsShown(Protocol):

@@ -14,6 +14,7 @@ Claude is handed in."""
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
 from typing import Any, Literal, Self
@@ -223,6 +224,54 @@ def told(desk: Desk) -> str:
     if back:
         parts.append(f"{back} taken back")
     return "The owner's desk: " + "; ".join(parts) + "." if parts else ""
+
+
+# ---------- the desk as one side is shown it ----------
+
+
+@dataclass(frozen=True)
+class Shown:
+    """One entry as it stands now."""
+
+    entry: Entry
+    stands: Stands
+    # It held something Claude had not been shown before this reading.
+    new: bool
+    # A stop that holds.
+    holds: bool
+    # An answer, a note or a request that Claude may act on.
+    counts: bool
+    # A yes to one of the three that waits for the owner's own message to Claude.
+    waits: bool
+
+
+@dataclass(frozen=True)
+class Sheet:
+    """The desk as one side sees it."""
+
+    shown: tuple[Shown, ...]
+    # When the owner last wrote to Claude in the conversation, as far as the suite is told.
+    wrote: datetime | None
+    # How many entries the owner keeps and has not sent. Claude is shown the number and nothing of them.
+    unsent: int
+
+
+def sheet(desk: Desk, wrote: datetime | None, fresh: tuple[str, ...] = (), with_unsent: bool = True) -> Sheet:
+    """The desk as it stands. `fresh` names the entries that held something new at this reading; without
+    `with_unsent` what the owner keeps and has not sent is counted and not shown."""
+    shown = tuple(
+        Shown(
+            entry=entry,
+            stands=stands(entry),
+            new=entry.id in fresh,
+            holds=in_force(entry, wrote),
+            counts=counts(entry, wrote),
+            waits=waits_for_word(entry, wrote),
+        )
+        for entry in desk.entries
+        if with_unsent or entry.sent is not None
+    )
+    return Sheet(shown=shown, wrote=wrote, unsent=sum(1 for entry in desk.entries if entry.sent is None))
 
 
 # ---------- what happens to the desk ----------

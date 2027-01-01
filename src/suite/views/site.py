@@ -32,7 +32,7 @@ class Tab:
 
 
 TODAY = Page("today", "Today")
-FOR_YOU = Page("for-you", "For you")
+FOR_YOU = Page("for-you", "For you", "/for-you")
 BOARD = Page("hub-board", "Board")
 DIRECTIONS = Page("hub-map", "Directions")
 PROCESS = Page("process", "Process")
@@ -68,6 +68,17 @@ TABS = (
 HOME = "/"
 STATIC = "/static"
 OPENING = "/openings/{name}/{tab}"
+# Where the owner's presses are sent. Each records their word on their desk, and does nothing else.
+ANSWER = f"{FOR_YOU.path}/answer"
+SEND = f"{FOR_YOU.path}/send"
+PICKS = f"{FOR_YOU.path}/picks"
+CLEAR = f"{FOR_YOU.path}/clear"
+TAKE_BACK = f"{FOR_YOU.path}/take-back"
+NOTE = "/notes"
+PRESSES = (ANSWER, SEND, PICKS, CLEAR, TAKE_BACK, NOTE)
+# The parts of For you that a page leads to.
+YOURS = f"{FOR_YOU.path}#yours"
+SENT = f"{FOR_YOU.path}#sent"
 
 
 def group_of(page: Page) -> str:

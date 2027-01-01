@@ -11,11 +11,16 @@ import pytest
 from starlette.testclient import TestClient
 
 from suite.app import Suite
+from suite.domain.shapes import written
 from suite.views import site
 from suite.web.app import build
 from tests.project import Project, a_project
 from tests.texts import MARK, NAME, on_disk
+from tests.waiting import some_questions
 from tests.web.conftest import FORM, ORIGIN, TOKEN, Markup
+
+# Words nobody would write by chance, to look for in every file afterwards.
+OWN_WORDS = "zanzibar-quokka-17"
 
 
 class Reached(AssertionError):
@@ -111,3 +116,43 @@ def test_a_text_is_shown_and_the_owners_stop_is_kept_without_anything_that_acts(
     (stop,) = Suite(project.root, project.home).desk_store.read().entries
     assert stop.about.id == "text:tasks/widgets/answer" and stop.taken_back is None
     assert project.store.load("tasks/widgets").text(NAME) == text
+
+
+def test_answers_and_notes_are_kept_and_sent_without_anything_that_acts_and_stay_out_of_the_project(
+    project: Project, suite: NothingThatActs
+) -> None:
+    """The whole round of the owner's side: choose, note, take Claude's pick, send, take back. Nothing that
+    can act is made, a yes to a question to another model asks none, and the owner's own words are written
+    on their desk and nowhere in the project's folder, which is a public repository."""
+    on_disk(project)
+    questions = project.root / "desk" / "questions.json"
+    questions.parent.mkdir()
+    questions.write_text(written(some_questions()), encoding="utf-8")
+    before = {path: path.read_bytes() for path in project.root.rglob("*") if path.is_file()}
+    client = TestClient(build(suite.pages, (ORIGIN,), TOKEN), base_url=ORIGIN, follow_redirects=False)
+
+    def press(address: str, **fields: str) -> int:
+        sent = urlencode({"token": TOKEN} | fields)
+        return client.post(address, content=sent, headers=FORM | {"origin": ORIGIN}).status_code
+
+    assert press(site.ANSWER, question="look", choice="one-look", note=f"Yes. {OWN_WORDS}") == 303
+    assert press(site.NOTE, place="line:widgets/answer/2", note=f"Plainer. {OWN_WORDS}") == 303
+    assert press(site.NOTE, place="decided:rounded", note=f"Why down? {OWN_WORDS}") == 303
+    assert press(site.PICKS) == 303
+    assert press(site.SEND) == 303
+    assert press(site.TAKE_BACK, entry="d-2") == 303
+    assert press(site.ANSWER, question="colour", choice="red", note=OWN_WORDS) == 303
+    assert press(site.CLEAR) == 303
+    for address in (site.FOR_YOU.path, site.KEY.path, "/openings/widgets/text"):
+        assert client.get(address).status_code == 200
+
+    on_desk = Suite(project.root, project.home).desk_store.read().entries
+    assert [(entry.id, entry.guards is not None) for entry in on_desk] == [
+        ("d-1", True),
+        ("d-3", False),
+        ("d-4", False),
+    ]
+    assert OWN_WORDS in (project.home / "desk" / "desk.json").read_text(encoding="utf-8")
+    after = {path: path.read_bytes() for path in project.root.rglob("*") if path.is_file()}
+    assert after == before  # not one file of the project was written, added or removed
+    assert not [path for path, held in after.items() if OWN_WORDS.encode() in held]

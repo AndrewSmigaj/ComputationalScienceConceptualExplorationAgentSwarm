@@ -123,6 +123,7 @@
 {% for how in line.hows %}
 <div class="how">{% if how.lead %}<span class="faint">{{ how.lead }}</span> {% endif %}{% if how.word %}<b>{{ how.word }}</b>{% else %}<span class="dim">no claim</span>{% endif %}{% if how.rests %} <span class="small">· {% for piece in how.rests %}{% if piece.statement %}{{ part.ref(piece.words, says=piece.statement ~ " · " ~ page.not_built) }}{% else %}{{ piece.words }}{% endif %}{% endfor %}</span>{% endif %}{% if how.holds %} <details class="rest"><summary>what holds it</summary>{{ how.holds }}</details>{% endif %}</div>
 {% endfor %}
+{% if line.place %}{{ part.note(line.place, "tiny", page.note_most) }}{% endif %}
 </td></tr>
 {% endfor %}
 </tbody>

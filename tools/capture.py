@@ -2,14 +2,16 @@
 
     python3 tools/devenv.py run python tools/capture.py [<name> ...] [--small <folder>]
 
-It starts the suite's own program on a free port, pictures the pages and stops the program; on the owner's
-own desk nothing is pressed. Each page is pictured twice: once tall, to find where its content ends, then at
-that height. With --small it also writes reduced copies, cut into pieces, that are quick to look through.
+It starts the suite's own program on a free port, pictures the pages and stops the program. Every picture is
+taken over the real records with an empty desk made for the picture, never the owner's own: what they keep
+and send there is their own words, and a picture goes into a public repository. So a picture shows a page as
+the records make it, with nothing of the owner's on it.
 
-A page can also be pictured as it looks once it has been used (the table USED): the program is then started
-over the real records with an empty desk made for the picture, the presses are made there, and the desk is
-thrown away. It runs inside the suite's environment, because it needs the Pillow library; the browser is the
-one Windows has.
+A page can also be pictured as it looks once it has been used (the table USED): the steps are made on the
+desk made for the picture, which is thrown away with it. Each page is pictured twice: once tall, to find
+where its content ends, then at that height. With --small it also writes reduced copies, cut into pieces,
+that are quick to look through. It runs inside the suite's environment, because it needs the Pillow library;
+the browser is the one Windows has.
 """
 
 from __future__ import annotations
@@ -39,25 +41,93 @@ EDGE = "/mnt/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
 # Every built page, by the name of its picture. A page that is built gets its row here.
 PAGES = {
     "key": "/key",
+    "for-you": "/for-you",
     "text": "/openings/475edf736ec8/text",
 }
 
 
 @dataclass(frozen=True)
-class Used:
-    """A built page as it looks once the owner has used it: what is written into its fields, then pressed."""
+class Fill:
+    """Words written into a field. `within` names the part of the page the field is in."""
+
+    name: str
+    words: str
+    within: str = ""
+
+
+@dataclass(frozen=True)
+class Press:
+    """A press on the button, the link or the fold that shows `words`."""
+
+    words: str
+    within: str = ""
+
+
+@dataclass(frozen=True)
+class Go:
+    """Open another page, by the name of its picture."""
 
     page: str
-    fills: tuple[tuple[str, str], ...] = ()
-    presses: tuple[str, ...] = ()
 
 
-# Every pictured state of a page in use, by the name of its picture. The words written are examples.
+@dataclass(frozen=True)
+class AsClaude:
+    """A command of the suite run on the desk made for the picture, as Claude runs it on the real one."""
+
+    args: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Used:
+    """A built page as it looks once the owner has used the pages: what is done, in order, and the page
+    that is pictured at the end."""
+
+    page: str
+    steps: tuple[Fill | Press | Go | AsClaude, ...]
+    at: str = ""  # the place on the page the picture's address ends with, to show a fold open
+
+
+S17, BUILT, LINE_7 = "#ask-s17-look", "#ask-built-pages", "tr:has(#line-7)"
+# What the owner does before anything is sent. The words written are examples, and say so.
+ANSWERED: tuple[Fill | Press | Go | AsClaude, ...] = (
+    Go("for-you"),
+    Press("Yes, keep them", BUILT),
+    Press("Should another model look at statement S17 now?", S17),
+    Fill("note", "An example, written for this picture: yes, but tell me what it found in two lines.", S17),
+    Press("Yes, one look by Opus 5.5 now", S17),
+    Press("Disagree, or add a note", "#decided-just-before"),
+    Fill("note", "An example, written for this picture: an hour is fine.", "#decided-just-before"),
+    Press("Keep note", "#decided-just-before"),
+    Go("text"),
+    Press("Note on this line", LINE_7),
+    Fill("note", "An example, written for this picture: say what “the usual case” is here.", LINE_7),
+    Press("Keep note", LINE_7),
+)
+# Every pictured state of a page in use, by the name of its picture.
 USED = {
     "text-held": Used(
         "text",
-        fills=(("note", "An example, written for this picture: is part 4 the usual case or the worst one?"),),
-        presses=("Hold it: I have a question first",),
+        (
+            Go("text"),
+            Fill(
+                "note",
+                "An example, written for this picture: is part 4 the usual case or the worst one?",
+                "#your-word",
+            ),
+            Press("Hold it: I have a question first"),
+        ),
+    ),
+    "text-noted": Used("text", ANSWERED),
+    "for-you-answered": Used("for-you", ANSWERED),
+    "for-you-sent": Used(
+        "for-you",
+        (
+            *ANSWERED,
+            Go("for-you"),
+            Press("Send to Claude"),
+            AsClaude(("desk",)),
+            AsClaude(("desk", "--answer", "d-1", "--says", "An example answer: recorded as approved.")),
+        ),
     ),
 }
 # What the program needs from the suite's own folder to show a text as it really stands.
@@ -180,6 +250,24 @@ def take(name: str, address: str, folder: Path | None) -> None:
         print(f"  small: {copy}")
 
 
+def use(
+    page: Browser, steps: tuple[Fill | Press | Go | AsClaude, ...], port: int, env: Mapping[str, str]
+) -> None:
+    """Do each step in order, in the browser or, for Claude's side, with the suite's own command."""
+    for step in steps:
+        if isinstance(step, Go):
+            page.open(f"http://localhost:{port}{PAGES[step.page]}")
+        elif isinstance(step, Fill):
+            page.fill(step.name, step.words, step.within)
+        elif isinstance(step, Press):
+            page.press(step.words, step.within)
+        else:
+            suite = str(Path(sys.executable).with_name("suite"))
+            subprocess.run(
+                [suite, *step.args], env={**env, "SUITE_ROOT": str(ROOT)}, check=True, capture_output=True
+            )
+
+
 def main(argv: list[str]) -> int:
     names = [*PAGES, *USED]
     parser = argparse.ArgumentParser(description="Take a picture of each built page into docs/screens.")
@@ -193,20 +281,17 @@ def main(argv: list[str]) -> int:
     SCREENS.mkdir(parents=True, exist_ok=True)
     as_they_are = [name for name in wanted if name in PAGES]
     if as_they_are:
-        with serving(os.environ) as port:
+        with a_desk_for_the_picture() as home, serving({**os.environ, "SUITE_HOME": str(home)}) as port:
             for name in as_they_are:
                 take(name, f"http://localhost:{port}{PAGES[name]}", args.small)
     for name in (name for name in wanted if name in USED):
         used = USED[name]
-        with a_desk_for_the_picture() as home, serving({**os.environ, "SUITE_HOME": str(home)}) as port:
-            address = f"http://localhost:{port}{PAGES[used.page]}"
-            with Browser() as page:
-                page.open(address)
-                for field, words in used.fills:
-                    page.fill(field, words)
-                for words in used.presses:
-                    page.press(words)
-            take(name, address, args.small)
+        with a_desk_for_the_picture() as home:
+            env = {**os.environ, "SUITE_HOME": str(home)}
+            with serving(env) as port:
+                with Browser() as page:
+                    use(page, used.steps, port, env)
+                take(name, f"http://localhost:{port}{PAGES[used.page]}{used.at}", args.small)
     return 0
 
 

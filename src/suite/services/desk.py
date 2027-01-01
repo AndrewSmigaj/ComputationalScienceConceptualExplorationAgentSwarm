@@ -8,11 +8,10 @@ Claude has read or answered."""
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
 from datetime import datetime
 
 from suite.domain import desk
-from suite.domain.desk import Desk, Entry, Press, Stands
+from suite.domain.desk import Desk, Entry, Press, Sheet
 from suite.ports import DeskStore
 
 
@@ -23,49 +22,6 @@ def line(on_desk: Desk, read_with: str) -> str:
     return f"{said} Read it with: {read_with}\n" if said else ""
 
 
-@dataclass(frozen=True)
-class Shown:
-    """One entry as it stands now."""
-
-    entry: Entry
-    stands: Stands
-    # It held something Claude had not been shown before this reading.
-    new: bool
-    # A stop that holds.
-    holds: bool
-    # An answer, a note or a request that Claude may act on.
-    counts: bool
-    # A yes to one of the three that waits for the owner's own message to Claude.
-    waits: bool
-
-
-@dataclass(frozen=True)
-class Sheet:
-    """The desk as one side sees it."""
-
-    shown: tuple[Shown, ...]
-    # When the owner last wrote to Claude in the conversation, as far as the suite is told.
-    wrote: datetime | None
-    # How many entries the owner keeps and has not sent. Claude is shown the number and nothing of them.
-    unsent: int
-
-
-def _sheet(on_desk: Desk, wrote: datetime | None, fresh: tuple[str, ...], with_unsent: bool) -> Sheet:
-    shown = tuple(
-        Shown(
-            entry=entry,
-            stands=desk.stands(entry),
-            new=entry.id in fresh,
-            holds=desk.in_force(entry, wrote),
-            counts=desk.counts(entry, wrote),
-            waits=desk.waits_for_word(entry, wrote),
-        )
-        for entry in on_desk.entries
-        if with_unsent or entry.sent is not None
-    )
-    return Sheet(shown=shown, wrote=wrote, unsent=sum(1 for entry in on_desk.entries if entry.sent is None))
-
-
 class OwnersDesk:
     """What a page can do with the desk, in the owner's name."""
 
@@ -74,7 +30,7 @@ class OwnersDesk:
 
     def sheet(self) -> Sheet:
         """Everything on the desk, what is kept and not sent included."""
-        return _sheet(self.store.read(), self.store.wrote(), (), with_unsent=True)
+        return desk.sheet(self.store.read(), self.store.wrote())
 
     def keep(self, press: Press) -> Entry:
         """Put a press on the desk. A stop holds from this moment; anything else waits for Send."""
@@ -97,7 +53,7 @@ class ClaudesDesk:
     def read(self) -> Sheet:
         """Show Claude what was sent or stopped, and mark what is new as picked up, in one step."""
         on_desk, fresh = self.store.change(lambda before: self._picked_up(before))
-        return _sheet(on_desk, self.store.wrote(), fresh, with_unsent=False)
+        return desk.sheet(on_desk, self.store.wrote(), fresh, with_unsent=False)
 
     def _picked_up(self, before: Desk) -> tuple[Desk, tuple[Desk, tuple[str, ...]]]:
         after, fresh = desk.pick_up(before, self.now())

@@ -36,6 +36,7 @@ from suite.store.kept import FileKept
 from suite.store.ledger import FileLedger
 from suite.store.library import FileLibrary
 from suite.store.remembered import RememberedClaimSets, RememberedHubLooks
+from suite.store.waiting import FileWaiting, RememberedWaiting
 from suite.views.pages import Pages
 
 LAUNCHER = "python3 tools/devenv.py run suite"
@@ -56,6 +57,8 @@ HUB_LOOKS = "hub/looks.json"
 # The owner's desk: what they keep, send, stop and take back on the pages. It lies in the suite's own folder
 # on the Linux side, never in the project's, which is a public repository.
 DESK = "desk"
+# What waits for the owner's word, in Claude's wording: the questions, never the owner's answers.
+QUESTIONS = "desk/questions.json"
 # How long one look at an opening's folder answers the pages for, in seconds: one page asks an opening a
 # dozen things, and a look at every file of a folder on the Windows drive takes a sixteenth of a second.
 SETTLED = 1.0
@@ -182,6 +185,10 @@ class Suite:
         )
 
     @cached_property
+    def questions(self) -> FileWaiting:
+        return FileWaiting(self.root / QUESTIONS, QUESTIONS)
+
+    @cached_property
     def owners_desk(self) -> OwnersDesk:
         """The owner's side, for the pages. No command of the command line is handed it."""
         return OwnersDesk(self.desk_store, now)
@@ -230,4 +237,7 @@ class Suite:
             private=self.private,
             now=now,
         )
-        return Pages(openings=openings, hub_looks=hub_looks, texts=texts, desk=self.owners_desk)
+        questions = RememberedWaiting(self.questions, self.root / QUESTIONS)
+        return Pages(
+            openings=openings, hub_looks=hub_looks, texts=texts, desk=self.owners_desk, questions=questions
+        )

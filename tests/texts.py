@@ -37,6 +37,7 @@ from suite.services.texts import Texts
 from suite.views.pages import Pages
 from tests.project import BOUNDED, COUNT, COUNTED, SET, Project
 from tests.support import NOON, PRIVATE, MemoryDesk, SomeLooks, a_look, a_result
+from tests.waiting import SomeQuestions
 
 NAME = "answer"
 FILE = f"hand-in/{NAME}/text.txt"
@@ -204,9 +205,12 @@ def the_pages(
     desk: MemoryDesk | None = None,
     looks: SomeLooks | None = None,
     now: Callable[[], datetime] = lambda: NOW,
+    questions: SomeQuestions | None = None,
 ) -> Pages:
     """The pages over the made-up project as the suite wires them, with the check of its opening passing,
-    the hub found on at noon unless other looks are given, and a desk kept in the test."""
+    the hub found on at noon unless other looks are given, a desk kept in the test, and the made-up
+    questions for the owner."""
     desk = desk or MemoryDesk()
     looks = looks or SomeLooks(a_look(12, hub.Found.ON))
-    return Pages(project.store, looks, the_texts(project, desk, looks, now), OwnersDesk(desk, now))
+    texts = the_texts(project, desk, looks, now)
+    return Pages(project.store, looks, texts, OwnersDesk(desk, now), questions or SomeQuestions())

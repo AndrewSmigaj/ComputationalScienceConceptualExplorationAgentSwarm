@@ -32,29 +32,38 @@ STARTS_WITHIN, LOADS_WITHIN = 60.0, 30.0
 # The file in which the browser says which port it listens on for whoever drives it.
 PORT_FILE = "DevToolsActivePort"
 
-# The control a press means: a button or a link that shows `words`. The shortest such control is taken, so
-# "Send" finds the button and not a paragraph that mentions it.
+# The control a press means: a button, a link or the heading of a fold that shows `words`, in the part of the
+# page `within` names (all of it when empty). The shortest such control is taken, so "Send" finds the button
+# and not a paragraph that mentions it. A fold's heading and a link to a place on the same page lead to no
+# new page, and the script says so.
 FIND = """
-(words => {
+((words, within) => {
+  const part = within ? document.querySelector(within) : document;
+  if (!part) return "";
   const shown = one => (one.innerText || one.value || "").replace(/\\s+/g, " ").trim();
-  const found = [...document.querySelectorAll("button, a[href], input[type=submit]")]
+  const found = [...part.querySelectorAll("button, a[href], input[type=submit], summary")]
     .filter(one => shown(one).includes(words))
     .sort((a, b) => shown(a).length - shown(b).length);
-  if (!found.length) return false;
-  window.__pressed = true;
-  found[0].click();
-  return true;
+  if (!found.length) return "";
+  const one = found[0];
+  const stays = one.tagName === "SUMMARY" ||
+    (one.tagName === "A" && one.hash !== "" && one.pathname === location.pathname);
+  if (!stays) window.__pressed = true;
+  one.click();
+  return stays ? "stays" : "goes";
 })
 """
 HOLDS = """
-(name => {
-  const field = document.querySelector(`[name="${name}"]`);
+((name, within) => {
+  const part = within ? document.querySelector(within) : document;
+  const field = part ? part.querySelector(`[name="${name}"]`) : null;
   return field ? field.value : null;
 })
 """
 FILL = """
-((name, words) => {
-  const field = document.querySelector(`[name="${name}"]`);
+((name, words, within) => {
+  const part = within ? document.querySelector(within) : document;
+  const field = part ? part.querySelector(`[name="${name}"]`) : null;
   if (!field) return false;
   field.value = words;
   return true;
@@ -64,6 +73,10 @@ FILL = """
 
 class NotThere(Exception):
     """The page has no such control or field. The message says what was looked for."""
+
+
+def _in(within: str) -> str:
+    return f" in {within}" if within else ""
 
 
 def _windows(path: Path) -> str:
@@ -184,23 +197,27 @@ class Browser:
         time.sleep(0.1)
         self._loaded()
 
-    def fill(self, name: str, words: str) -> None:
-        """Put `words` into the field called `name`."""
-        if not self._value(f"{FILL}({json.dumps(name)}, {json.dumps(words)})"):
-            raise NotThere(f"no field called '{name}'")
+    def fill(self, name: str, words: str, within: str = "") -> None:
+        """Put `words` into the field called `name`. `within` names the part of the page it is in, as a
+        style sheet names parts; the first such field of the whole page when empty."""
+        if not self._value(f"{FILL}({json.dumps(name)}, {json.dumps(words)}, {json.dumps(within)})"):
+            raise NotThere(f"no field called '{name}'{_in(within)}")
 
-    def holds(self, name: str) -> str:
+    def holds(self, name: str, within: str = "") -> str:
         """What the field called `name` holds now."""
-        held = self._value(f"{HOLDS}({json.dumps(name)})")
+        held = self._value(f"{HOLDS}({json.dumps(name)}, {json.dumps(within)})")
         if held is None:
-            raise NotThere(f"no field called '{name}'")
+            raise NotThere(f"no field called '{name}'{_in(within)}")
         return str(held)
 
-    def press(self, words: str) -> None:
-        """Press the button or link that shows `words`, and wait for the page it leads to."""
-        if not self._value(f"{FIND}({json.dumps(words)})"):
-            raise NotThere(f"no button or link shows '{words}'")
-        self._loaded(after_a_press=True)
+    def press(self, words: str, within: str = "") -> None:
+        """Press the button, the link or the heading of a fold that shows `words`, and wait for the page
+        it leads to. A fold's heading and a link to a place on the same page lead to no new page."""
+        led = self._value(f"{FIND}({json.dumps(words)}, {json.dumps(within)})")
+        if not led:
+            raise NotThere(f"no button, link or fold shows '{words}'{_in(within)}")
+        if led == "goes":
+            self._loaded(after_a_press=True)
 
     def words(self) -> str:
         """Everything the page shows, as words."""

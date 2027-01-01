@@ -61,10 +61,12 @@ def test_the_page_shows_the_text_its_conditions_and_the_owners_word(client: Test
     # The exact text, in one block, as its file has it.
     assert WORDS in answer.text.replace("&#39;", "'")
     # The three choices are buttons of one plain form that names the text and the wording it showed.
-    (form,) = made.named("form")
-    assert (form["method"], form["action"]) == ("post", AT)
-    hidden = {one["name"]: one["value"] for one in made.named("input") if one.get("type") == "hidden"}
-    assert hidden == {"token": TOKEN, "text": NAME, "mark": MARK}
+    (form,) = [one for one in made.named("form") if one["action"] == AT]
+    assert form["method"] == "post"
+    hidden = {(one["name"], one["value"]) for one in made.named("input") if one.get("type") == "hidden"}
+    assert {("token", TOKEN), ("text", NAME), ("mark", MARK)} <= hidden
+    # Every other form of the page is the field of a note: on the page, or on one of the text's lines.
+    assert {one["action"] for one in made.named("form")} == {AT, site.NOTE}
     buttons = [one for one in made.named("button") if one.get("name") == "choice"]
     assert [one["value"] for one in buttons] == ["stand", "take-back", "hold"]
     assert ["on" in one["class"].split() for one in buttons] == [True, False, False]
@@ -86,7 +88,8 @@ def test_taking_the_yes_back_is_kept_and_the_page_the_bar_and_the_list_say_so(
     assert "Ready when 8 of 10" in made.text and "waits for you" in made.text
     assert made.text.count("your yes does not stand · not posted") == 2  # the opening's line, and the list
     assert "1 text waits" not in made.text
-    assert [one.get("aria-pressed") for one in made.named("button")] == [None, "true", None]
+    choices = [one for one in made.named("button") if one.get("name") == "choice"]
+    assert [one.get("aria-pressed") for one in choices] == [None, "true", None]
     assert "Not yet." in made.text  # their note, in the field
 
 

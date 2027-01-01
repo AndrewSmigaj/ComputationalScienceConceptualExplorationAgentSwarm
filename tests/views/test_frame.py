@@ -102,7 +102,8 @@ def test_a_page_of_the_side_bar_says_where_it_is() -> None:
     assert drawn.crumbs == (Link("The method"), Link("Marks and words", on=True))
     assert drawn.opening is None
     assert (drawn.hub, drawn.key) == (HUB, Link("Key", href="/key"))
-    assert drawn.for_you == Link("For you", says=NOT_BUILT)
+    assert drawn.for_you == Link("For you", href="/for-you")
+    assert drawn.unsent is None and drawn.note is None
 
 
 def test_an_address_with_nothing_behind_it_still_has_the_frame() -> None:

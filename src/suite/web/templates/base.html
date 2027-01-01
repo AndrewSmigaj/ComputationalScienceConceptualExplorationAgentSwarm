@@ -17,7 +17,7 @@
 {% for link in group.links %}
 {% set css = (("op " if group.tall else "") ~ ("on " if link.on else "") ~ ("off " if not link.href else "") ~ ("wrong" if link.wrong else "")) | trim %}
 <a{% if css %} class="{{ css }}"{% endif %}{% if link.href %} href="{{ link.href }}"{% else %} aria-disabled="true"{% endif %}{% if link.says %} title="{{ link.says }}"{% endif %}>
-{%- if group.tall %}<span>{{ link.label }}{% if link.small %}<small>{{ link.small }}</small>{% endif %}</span>{% else %}{{ link.label }}{% endif -%}
+{%- if group.tall %}<span>{{ link.label }}{% if link.small %}<small>{{ link.small }}</small>{% endif %}</span>{% else %}{{ link.label }}{% if link.count %}<span class="count">{{ link.count }}</span>{% endif %}{% endif -%}
 </a>
 {% endfor %}
 {% endfor %}
@@ -38,9 +38,18 @@
 <span class="{{ hub_css }}" title="{{ frame.hub.says }}">{{ "◌" if frame.hub.dashed else "●" }} {{ frame.hub.words }}</span>
 {% endif %}
 {{ part.pill(frame.key) }}
+{% if frame.note %}<a class="pill" href="#page-note">{{ frame.note.label }}</a>{% endif %}
+{% if frame.unsent %}<a class="pill dashed send" href="{{ frame.unsent.href }}" title="Kept on this computer. Opens the place it is sent from.">◌ {{ frame.unsent.label }}</a>{% endif %}
 {{ part.pill(frame.for_you, "you") }}
 </div>
 </div>
+{% if frame.note %}
+<div class="pagenote{{ ' has' if frame.note.kept else '' }}" id="page-note">
+{% for kept in frame.note.kept %}{{ part.kept_note(kept) }}{% endfor %}
+{{ part.note_field(frame.note, 2000, "A note on this page") }}
+<p class="shut small"><a href="#">Close</a></p>
+</div>
+{% endif %}
 {% if frame.opening %}
 <header class="obar">
 <div class="line"><span class="label">Opening</span><b>{{ frame.opening.title }}</b>{% if frame.opening.stands %}{{ part.waits(frame.opening.stands) }}{% endif %}</div>

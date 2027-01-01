@@ -1,0 +1,272 @@
+{
+  "version": 1,
+  "asks": [
+    {
+      "id": "built-pages",
+      "topic": "The interface",
+      "now": true,
+      "source": "The built pages where they differ from the sketches",
+      "question": "Do the built pages stay as they are where they differ from the sketches?",
+      "about": "Building showed a few things a still sketch could not: what a press does with no script, and one fact in the records. Each is small. The list, with the built pages beside their sketches, is docs/screens/README.md.",
+      "options": [
+        {
+          "id": "keep",
+          "label": "Yes, keep them",
+          "effect": "Each is recorded as approved. Claude goes on with the opening's other pages."
+        },
+        {
+          "id": "change",
+          "label": "Change something",
+          "effect": "Say which in the note. Claude changes it before going on, and shows it again."
+        }
+      ],
+      "pick": "keep",
+      "why": "None of them changes what a page is for, and each can still be changed later.",
+      "more": ["D30", "D27"]
+    },
+    {
+      "id": "s17-look",
+      "topic": "Other models",
+      "source": "Whether another model looks at the statement S17",
+      "question": "Should another model look at statement S17 now?",
+      "about": "S17 says that noise is a random restriction filled in twice. Claude checked it alone, by hand and by script. It is in no text.",
+      "options": [
+        {
+          "id": "not-now",
+          "label": "Not now: only before it goes into a text",
+          "effect": "Nothing is asked. It stays marked as checked by Claude alone."
+        },
+        {
+          "id": "one-look",
+          "label": "Yes, one look by Opus 5.5 now",
+          "effect": "One question. Claude's estimate is about 10,000 tokens, the average of the 38 questions put to Opus 5.5 so far; an estimate, not a limit.",
+          "guards": "a question to another model"
+        }
+      ],
+      "pick": "not-now",
+      "why": "A look is for what goes out, and S17 is in no text.",
+      "more": ["D24"]
+    },
+    {
+      "id": "yes-each-time",
+      "topic": "Other models",
+      "source": "How ideas are stored, how a later question gets its yes",
+      "question": "Does a question to another model keep needing your yes each time?",
+      "about": "Today each yes names the models and the purpose, and covers a whole plan, not one question: 67 questions so far under 8 of them.",
+      "options": [
+        {
+          "id": "each-time",
+          "label": "Each time, as now",
+          "effect": "Nothing changes."
+        },
+        {
+          "id": "standing",
+          "label": "A standing yes for one checking look at a time",
+          "effect": "Claude may put a single look to Opus 5.5 without asking, about 10,000 tokens by its estimate. Anything larger still needs your yes.",
+          "guards": "a question to another model"
+        }
+      ],
+      "pick": "each-time",
+      "why": "It is asked once for a whole plan, and it is the one check on what gets spent.",
+      "more": ["D21", "D22"]
+    },
+    {
+      "id": "other-maker",
+      "topic": "Other models",
+      "source": "A model of another maker for the last look",
+      "question": "Should a model from another maker take the last look at a text?",
+      "about": "Every look so far is by a Claude model. A model from another maker may miss different things; it would need an account of its own.",
+      "options": [
+        {
+          "id": "not-now",
+          "label": "Not now",
+          "effect": "It stays on this list."
+        },
+        {
+          "id": "plan-a-trial",
+          "label": "Yes: plan one trial",
+          "effect": "Claude writes a short plan for you to approve. You would have to supply the account for that model."
+        }
+      ],
+      "pick": "not-now",
+      "why": "No text has been posted yet. Once one has come back from the hub we know what the looks we have let through.",
+      "more": ["D19", "D21"]
+    },
+    {
+      "id": "unopened-sources",
+      "topic": "Other models",
+      "source": "The sources round 1 named that Claude could not open",
+      "question": "Should a helper read the six sources Claude could not open?",
+      "about": "Six works that the colleagues named have no open copy Claude can download. None is used in the text that waits.",
+      "options": [
+        {
+          "id": "leave",
+          "label": "Leave them",
+          "effect": "They stay listed as not opened."
+        },
+        {
+          "id": "ask-me",
+          "label": "Yes: tell me what one would cost",
+          "effect": "Claude comes back in the conversation with what a page-reading helper would do, on which model and at what cost. None starts before your yes there."
+        }
+      ],
+      "pick": "leave",
+      "why": "Nothing we plan to post rests on them."
+    },
+    {
+      "id": "ideas-filter",
+      "topic": "Exploration",
+      "source": "How hundreds of ideas are filtered down to a handful",
+      "question": "Is this how hundreds of ideas get down to a handful?",
+      "about": "You said a search ends with hundreds of ideas that are filtered down to a handful. Claude's proposal, drawn on the example page of Ideas: an idea is set aside with one of five reasons, the candidates stand above a line you can move, and the rest is grouped by its reason. No run has made hundreds yet, so none of it is tried.",
+      "options": [
+        {
+          "id": "as-drawn",
+          "label": "Build it as drawn, and settle it on a real search",
+          "effect": "The Ideas page is built so that the reasons can change. You decide once a search has made that many."
+        },
+        {
+          "id": "differently",
+          "label": "I want it different",
+          "effect": "Say how in the note. Claude draws it again before the Ideas page is built."
+        }
+      ],
+      "pick": "as-drawn",
+      "why": "A filter can only be judged on a search large enough to need it.",
+      "more": ["D29", "D30"]
+    },
+    {
+      "id": "suite-name",
+      "topic": "Names and words",
+      "source": "How ideas are stored, how a later question gets its yes",
+      "question": "What is the suite called?",
+      "about": "It has no name. These pages say “Research suite”.",
+      "options": [
+        {
+          "id": "keep",
+          "label": "Keep “Research suite” for now",
+          "effect": "Nothing changes."
+        },
+        {
+          "id": "a-name",
+          "label": "I have a name",
+          "effect": "Put it in the note."
+        }
+      ],
+      "pick": "keep",
+      "why": "A name is yours to give, and nothing waits on it."
+    },
+    {
+      "id": "note-on-hold",
+      "topic": "The hub",
+      "source": "The two hub texts on hold",
+      "question": "What becomes of the note for “A floor on one slice of clique”?",
+      "about": "You approved posting it on 29 Dec, and your pause has held it since. It has not been through the checks the newer text went through.",
+      "options": [
+        {
+          "id": "on-hold",
+          "label": "Keep it on hold",
+          "effect": "Nothing changes."
+        },
+        {
+          "id": "same-checks",
+          "label": "Put it through the same checks first",
+          "effect": "Claude comes back with a short plan and what it would cost. Nothing is posted without your yes to the exact text."
+        },
+        {
+          "id": "drop",
+          "label": "Drop it",
+          "effect": "It stays in the records and is never posted."
+        }
+      ],
+      "pick": "same-checks",
+      "why": "The checks found real overstatements in the newer text; this note has had none of them.",
+      "more": ["D13"]
+    },
+    {
+      "id": "hub-tool",
+      "topic": "The hub",
+      "source": "og's settings",
+      "question": "Leave the hub tool's three settings as they are?",
+      "about": "It does not update itself between tasks. Your GitHub login shows beside your hub name. Its news hook is not installed.",
+      "options": [
+        {
+          "id": "leave",
+          "label": "Yes, leave all three",
+          "effect": "Nothing changes."
+        },
+        {
+          "id": "change",
+          "label": "Change something",
+          "effect": "Say which in the note."
+        }
+      ],
+      "pick": "leave",
+      "why": "An update or a hook changes what runs on your computer, and nothing needs either while taking part is paused.",
+      "more": ["D1"]
+    },
+    {
+      "id": "sat-solver",
+      "topic": "Your computer",
+      "source": "Installing a SAT solver",
+      "question": "Install a SAT solver on this computer?",
+      "about": "It would give exact circuit sizes beyond what the present search reaches.",
+      "options": [
+        {
+          "id": "not-now",
+          "label": "Not now",
+          "effect": "It stays on this list."
+        },
+        {
+          "id": "install",
+          "label": "Yes, install one",
+          "effect": "Claude names the program and the command first."
+        }
+      ],
+      "pick": "not-now",
+      "why": "Nothing planned needs it yet."
+    }
+  ],
+  "decided": [
+    {
+      "id": "lifted-stop",
+      "source": "The built pages where they differ from the sketches",
+      "what": "“My yes stands” lifts your stop on the page at once, and counts for Claude only from your next message to it.",
+      "why": "Lifting a stop on a post is a yes to a post, and such a yes never arrives while Claude works alone."
+    },
+    {
+      "id": "just-before",
+      "source": "The built pages where they differ from the sketches",
+      "what": "“The question is read again just before posting” means within the hour before the post.",
+      "why": "The process page says “just before”. The suite needs a length of time to work the tenth condition out."
+    },
+    {
+      "id": "taken-suggestions",
+      "source": "What becomes of a colleague's suggestion that is taken",
+      "what": "A colleague's suggestion that is taken becomes an idea, with the colleague named as where it came from.",
+      "why": "So that it is ranked and followed like any other idea. Done when the record of ideas gets its first numbered version."
+    },
+    {
+      "id": "older-texts",
+      "source": "The two hub texts on hold",
+      "what": "Two older texts for the monotone-formula question are not posted: the early draft finding and the first trial's text.",
+      "why": "The second trial's text, which you approved, replaces both."
+    }
+  ],
+  "later": [
+    {
+      "id": "which-model-explores",
+      "source": "Which model explores",
+      "what": "Which model explores ideas",
+      "when": "when the next exploration is planned",
+      "so_far": "You said Fable 5.2, probably (D23)."
+    },
+    {
+      "id": "next-tasks",
+      "source": "Which tasks to try next",
+      "what": "Which tasks to try next, and how many at a time",
+      "when": "when your pause on taking part ends",
+      "so_far": "Nothing is taken while the pause holds (D13)."
+    }
+  ]
+}

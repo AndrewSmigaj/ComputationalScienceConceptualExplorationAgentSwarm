@@ -278,6 +278,10 @@ def in_hand(texts: tuple[Text, ...]) -> Text | None:
     return next((text for text in reversed(texts) if text.in_hand), None)
 
 
+# How a text is named on the owner's desk: this, its claim set and its own name.
+TEXT_ON_DESK = "text:"
+
+
 def on_the_desk(claim_set_id: str, text: Text) -> Named:
     """The text as the owner's desk names it: a stop on it is kept under this name."""
-    return Named(id=f"text:{claim_set_id}/{text.name}", words=text.title)
+    return Named(id=f"{TEXT_ON_DESK}{claim_set_id}/{text.name}", words=text.title)

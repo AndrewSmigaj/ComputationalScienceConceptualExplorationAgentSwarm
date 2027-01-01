@@ -353,6 +353,43 @@ it, the owner's yes and the exact text that yes was for.
 - **Measured** through `mlock quiet` on 2026-12-31, over the real records: the text page answers in 39 ms
   (median of 15; slowest 135 ms), and in about 1 s as the first page after the program starts.
 
+## For you
+
+For you shows what waits for the owner's word and keeps what they press. The questions are a tracked record
+in Claude's wording (`desk/questions.json`); the owner's choices and notes lie on their desk, outside the
+project.
+
+- **The record of questions** (`src/suite/domain/waiting.py`, `tests/domain/test_waiting.py`): a question's
+  pick is one of its choices, and a choice that is a yes to a post, to an agent or to a question to another
+  model is marked so. `tests/store/test_waiting.py` reads the project's own record and holds it against the
+  decision log: every entry begins an entry of "Waiting for the owner", every entry of that list is named,
+  and Claude's pick is never such a yes.
+- **What a press keeps** (`src/suite/views/for_you.py`, `tests/views/test_for_you.py`) is a function of the
+  question, what the desk holds about it, the choice and the note: a table of cases. A question holds one
+  thing not sent (a choice with its note, or a note alone); pressing exactly what was sent keeps nothing.
+- **The presses through the pages** (`tests/views/test_for_you_page.py`): kept is not sent; Send sends
+  nothing twice; "Claude's pick for the rest" leaves out a yes to one of the three and what the owner chose;
+  a stop is not taken back from the list; a note at a place the pages do not have is refused. The rule the
+  desk rests on is held here from the page to Claude's side: a yes given on a page counts only after the
+  owner has written to Claude.
+- **Served** (`tests/web/test_for_you.py`, `tests/web/test_forms.py`): every press is a plain form with the
+  token of the run; without it, from another site or as a link it presses nothing; a form with a field the
+  page does not send is refused; a press leads only to a page of this program; the owner's words and the
+  record's words stay words.
+- **Nothing acts, nothing of the owner's is written into the project** (`tests/web/test_cannot_act.py`): the
+  whole round (choose, note, pick, send, take back, clear) is made with everything that can act replaced by a
+  trap, and afterwards no file of the project has changed or holds the words that were written.
+- **In the real browser** (`tests/e2e/test_for_you.py`): a choice, a folded question, a note on something
+  Claude decided and on a line of the text, Send; `suite desk` shows nothing before Send and each thing
+  after, with the yes to another model waiting for the owner's message; Claude's answer shows on the page.
+- **Shown to fail once** (2026-12-31): eleven rules were broken in turn and each was caught, among them a
+  guarded yes kept as a plain answer, Claude's pick taking such a yes along, a note at a page that is not
+  built, a stop taken back from the list, and a form carrying a field the page does not send. The check
+  against the decision log failed for real before the log's entry was brought up to date.
+- **Not tested:** the pages with more than a handful of entries on the desk; a second browser window pressing
+  at the same moment (the desk's file has one writer at a time, tested in `tests/store/test_desk.py`); how
+  the pages read on a narrow window.
+
 ## The tiers
 
 `python3 tools/verify.py --tier commit|step|plan|release` (the protocol, section 2).
@@ -442,7 +479,9 @@ library that serves the pages is imported outside the web face (`[tool.suite.lib
 | `tests/domain/test_rounds.py` | the shape of a colleague round and its tally. Each point answered once, with why. |
 | `tests/domain/test_texts.py` | the record of a text on its way out. A yes, a look and a reading each name the exact text. |
 | `tests/domain/test_trust.py` | trust status. Four answers from the records; cited needs opened sources; a look can go stale. |
+| `tests/domain/test_waiting.py` | the record of what waits for the owner. A pick is one of the choices; a guarded choice says so. |
 | `tests/e2e/test_command_line.py` | the suite as a program. Started as the launcher starts it, it reads, runs, refuses and ends. |
+| `tests/e2e/test_for_you.py` | For you in the real browser. A choice and a note are kept by a press and reach Claude when sent. |
 | `tests/e2e/test_pages.py` | the pages as a real program. It serves on this computer only, and the Windows browser opens it. |
 | `tests/e2e/test_text.py` | the owner's word on a text, pressed in the real browser. The page and Claude's command agree. |
 | `tests/meta/test_hooks.py` | what is wired to the owner's typing can never hold it up. The command's form; its file is there. |
@@ -475,13 +514,18 @@ library that serves the pages is imported outside the web face (`[tool.suite.lib
 | `tests/store/test_remembered.py` | records kept in mind for the pages. Read again when a file changes, and only then. |
 | `tests/store/test_settings.py` | the settings files. The project's own load; a broken one is refused; no private list is empty. |
 | `tests/store/test_texts.py` | a text's record on disk. Read back as written, from the folder of its name; the real ones load. |
+| `tests/store/test_waiting.py` | the file of what waits for the owner, and that it names every entry of the log's waiting list. |
+| `tests/views/test_for_you.py` | what For you shows of a question and of the owner's desk, and what a press on a card keeps. |
+| `tests/views/test_for_you_page.py` | For you and its presses. Kept is not sent; a guarded yes waits for the owner's message. |
 | `tests/views/test_frame.py` | the frame round a page. What is not built is grey and leads nowhere; the hub's state says when. |
 | `tests/views/test_key.py` | the key and the marks that carry a rule. Every trust word is explained; a stage fills its boxes. |
+| `tests/views/test_notes.py` | the owner's notes. Where one can be left, how each stands in words, and what is counted unsent. |
 | `tests/views/test_pages.py` | what the web face asks. One opening that cannot be read does not take the pages down. |
 | `tests/views/test_site.py` | the map of the pages. One key and one address a page; the program's own address leads somewhere. |
 | `tests/views/test_text.py` | what the Text page says. Every state of the owner's yes and of the ten conditions has its words. |
 | `tests/views/test_text_page.py` | the Text page of an opening and its presses. A press that does not fit the page changes nothing. |
 | `tests/web/test_cannot_act.py` | no page can act. The pages are served with everything that could act taken away, and answer. |
+| `tests/web/test_for_you.py` | For you, served. Each press is a plain form with the token; it is kept, and the page shows it. |
 | `tests/web/test_forms.py` | the forms of the pages, read. Only the fields a page sends, each once, as text. |
 | `tests/web/test_pages.py` | the served pages. Every address answers; words from a record stay words; nothing from outside. |
 | `tests/web/test_security.py` | a press nobody made. Without this run's token, or from another site, a request changes nothing. |

@@ -81,8 +81,13 @@ a.pill:hover { border-color: var(--accent); text-decoration: none; }
 a.pill.send { color: var(--accent); font-weight: 600; }
 a.pill.go { color: var(--ink); }
 /* a note on the whole page is written in a strip under the bar, where it covers no heading */
-.pagenote:empty { display: none; }
-.pagenote { padding: 12px 30px; background: var(--accent-soft); border-bottom: 1px solid var(--accent-line); }
+.pagenote { display: none; padding: 12px 30px; background: var(--accent-soft); border-bottom: 1px solid var(--accent-line); }
+/* It shows while it holds a note, and its field opens when the bar's pill leads to it: no script is needed. */
+.pagenote.has, .pagenote:target { display: block; }
+.pagenote .entry, .pagenote .shut { display: none; }
+.pagenote:target .entry { display: grid; }
+.pagenote:target .shut { display: block; margin-top: 6px; }
+.pagenote .mynote { max-width: 620px; background: var(--surface); margin: 0 0 8px; }
 .pagenote .entry { display: grid; gap: 6px; max-width: 620px; }
 .pagenote .entry b { font-size: 13px; }
 .pagenote .entry .hint { color: var(--ink2); font-size: 11.5px; }
@@ -638,3 +643,22 @@ button.opt:focus-visible { outline: 2px solid var(--accent-line); outline-offset
 .card .outside { margin-top: 8px; }
 .kv.halves { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .flat .inset { padding: 14px 18px; }
+
+/* ---------- the owner's notes and presses, as plain forms ---------- */
+/* the press that opens a note's field is the summary of a fold, drawn as the button it was sketched as */
+.notes > details > summary { list-style: none; cursor: pointer; }
+.notes > details > summary::-webkit-details-marker { display: none; }
+.notes > details[open] > summary { color: var(--accent); border-color: var(--accent-line); }
+.notes.tiny > details > summary.btn { border-color: transparent; background: none; color: var(--ink3); padding: 1px 6px; font-weight: 400; font-size: 11.5px; }
+.notes.tiny > details > summary.btn:hover { color: var(--accent); border-color: var(--accent-line); }
+.notes:has(details[open]) { display: block; max-width: 100%; }
+.notes.tiny:has(details[open]) { max-width: 420px; }
+.mynote form { display: inline; }
+/* a press that stands in a line of words or in a row of presses */
+.railacts form, .acts form, .mine form { display: inline; }
+.mine li form { display: block; margin-top: 4px; }
+.mine li .btn.small { padding: 2px 0; }
+.btn.dis { cursor: default; }
+.keepnote { display: flex; align-items: center; gap: 8px; margin-left: auto; justify-content: flex-end; }
+.tight { margin: -6px 0 8px; }
+.list .mywords { color: var(--ink); background: var(--accent-soft); border-radius: 6px; padding: 4px 8px; margin-top: 4px; }

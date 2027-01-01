@@ -50,3 +50,45 @@ def test_the_owners_word_on_a_text_is_read_with_its_note_as_they_wrote_it() -> N
     assert forms.yes_press(body(("text", "answer"), ("mark", "m"), ("choice", "stand"))).note == ""
     with pytest.raises(NotAForm):
         forms.yes_press(body(("text", "answer"), ("choice", "stand")))
+
+
+def test_a_press_on_a_questions_card_is_a_choice_or_keep_note_never_both() -> None:
+    chosen = forms.answer_press(
+        body(("token", "t"), ("question", "colour"), ("choice", "red"), ("note", "A\r\nB"))
+    )
+    assert chosen == forms.AnswerPress(question="colour", choice="red", note="A\nB")
+    noted = forms.answer_press(body(("question", "colour"), ("keep", "note"), ("note", "")))
+    assert noted == forms.AnswerPress(question="colour", choice="", note="")
+    for sent in (
+        body(("question", "colour"), ("note", "A note.")),  # neither
+        body(("question", "colour"), ("choice", "red"), ("keep", "note")),  # both
+        body(("question", "colour"), ("choice", "")),  # a choice that names nothing
+        body(("question", "colour"), ("keep", "all")),
+        body(("choice", "red")),
+        body(("question", "colour"), ("choice", "red"), ("guards", "")),  # a field the page does not send
+    ):
+        with pytest.raises(NotAForm):
+            forms.answer_press(sent)
+
+
+def test_a_note_names_its_place_and_a_taking_back_its_entry() -> None:
+    assert forms.note_press(body(("place", "page:key"), ("note", "Plainer."))) == forms.NotePress(
+        place="page:key", note="Plainer."
+    )
+    assert forms.take_back_press(body(("entry", "d-3"))) == forms.TakeBackPress(entry="d-3", to_place=False)
+    assert forms.take_back_press(body(("entry", "d-3"), ("back", "place"))).to_place
+    for read, sent in (
+        (forms.note_press, body(("place", "page:key"))),  # a note needs its words
+        (forms.note_press, body(("place", "page:key"), ("note", "x"), ("back", "/elsewhere"))),
+        (forms.take_back_press, body(("entry", "d-3"), ("back", "https://elsewhere.example/"))),
+        (forms.take_back_press, body(("back", "place"))),
+    ):
+        with pytest.raises(NotAForm):
+            read(sent)
+
+
+def test_send_picks_and_clear_carry_nothing_but_the_token() -> None:
+    forms.bare_press(body(("token", "t")))
+    forms.bare_press(b"")
+    with pytest.raises(NotAForm):
+        forms.bare_press(body(("token", "t"), ("entry", "d-1")))

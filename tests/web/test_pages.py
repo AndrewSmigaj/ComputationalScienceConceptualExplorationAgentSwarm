@@ -44,11 +44,15 @@ def test_every_address_the_program_knows_is_a_page_of_the_map(pages: Pages) -> N
     served = [route.path for route in routes if isinstance(route, Route | Mount)]
     assert len(served) == len(routes)
     tabs = {site.opening_path("{name}", tab.key) for tab in site.TABS if tab.built}
-    assert set(served) == {site.HOME, site.STATIC, *(page.path for page in BUILT), *tabs}
-    # One address may be served twice: once to be read, once for what the owner presses on it.
+    read = {site.HOME, site.STATIC, *(page.path for page in BUILT), *tabs}
+    assert set(served) == read | set(site.PRESSES)
+    # A press goes to an address of its own, or to the page it is made on: that one is served twice, once
+    # to be read and once for what the owner presses on it. Nothing else takes a form.
     pressed = [route.path for route in routes if isinstance(route, Route) and "POST" in (route.methods or ())]
-    assert sorted(pressed) == sorted(path for path in set(served) if served.count(path) == 2)
-    assert set(pressed) <= tabs
+    twice = [path for path in set(served) if served.count(path) == 2]
+    assert sorted(pressed) == sorted([*site.PRESSES, *twice]) and set(twice) <= tabs
+    only_read = [route for route in routes if isinstance(route, Route) and route.path not in pressed]
+    assert all(route.methods == {"GET", "HEAD"} for route in only_read)
 
 
 def test_the_programs_own_address_leads_to_the_first_built_page(client: TestClient) -> None:
@@ -79,7 +83,8 @@ def test_the_frame_shows_the_openings_the_hubs_state_and_what_is_not_built(clien
     assert len(grey) == len([page for page in site.PAGES if not page.built])
     # The one opening leads to its first built page.
     assert {"class": "op", "href": "/openings/widgets/text"} in made.named("a")
-    assert {"class": "pill off", "title": site.NOT_BUILT} in made.named("span")  # For you, in the bar
+    # For you, in the bar: the one question for the owner is none of these records'.
+    assert {"class": "pill you", "href": "/for-you"} in made.named("a")
 
 
 def test_the_style_sheet_is_served_from_the_program_itself(client: TestClient) -> None:

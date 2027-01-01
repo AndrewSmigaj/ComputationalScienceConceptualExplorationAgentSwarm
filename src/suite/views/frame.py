@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from suite.domain.hub import Found, Standing
 from suite.views import site
+from suite.views.notes import Place
 from suite.views.site import NOT_BUILT, Page, Tab
 from suite.views.wording import day, when
 
@@ -25,6 +26,7 @@ class Link:
     small: str = ""  # a second line under the label
     says: str = ""  # what a pointer resting on it is told
     wrong: bool = False  # something is wrong with what it stands for
+    count: int = 0  # a number shown beside it, when it is not nought
 
 
 @dataclass(frozen=True)
@@ -58,6 +60,16 @@ class OpeningLine:
 
 
 @dataclass(frozen=True)
+class Yours:
+    """What of the owner's the frame shows on every page."""
+
+    now: int = 0  # questions asked for now that still wait for their word
+    later: int = 0  # questions for when they like that still wait
+    unsent: str = ""  # what they keep and have not sent, counted in words; empty when nothing
+    note: Place | None = None  # where a note on the page being shown is left; None without a desk
+
+
+@dataclass(frozen=True)
 class OpeningBar:
     title: str
     tabs: tuple[Link, ...]
@@ -73,15 +85,30 @@ class Frame:
     key: Link
     for_you: Link
     opening: OpeningBar | None = None
+    unsent: Link | None = None  # what the owner keeps and has not sent, leading to where it is sent from
+    note: Place | None = None  # where a note on this page is left
 
 
-def _link(page: Page, current: str = "") -> Link:
+NEEDS_YOUR_WORD = "needs your word now"
+
+
+def _link(page: Page, current: str = "", yours: Yours | None = None) -> Link:
+    asked = yours.now if yours is not None and page == site.FOR_YOU else 0
     return Link(
         label=page.label,
         href=page.path,
         on=bool(current) and page.key == current,
-        says="" if page.built else NOT_BUILT,
+        says=(NEEDS_YOUR_WORD if asked else "") if page.built else NOT_BUILT,
+        count=asked,
     )
+
+
+def for_you_words(yours: Yours) -> str:
+    """The pill of the bar that leads to For you: how much waits for the owner's word."""
+    parts = [f"{yours.now} now"] if yours.now else []
+    if yours.later:
+        parts.append(f"{yours.later} when you like")
+    return f"{site.FOR_YOU.label}: {' · '.join(parts)}" if parts else site.FOR_YOU.label
 
 
 def first_tab(name: str, tabs: Sequence[Tab] = site.TABS) -> str:
@@ -100,11 +127,15 @@ def _opening_link(one: OpeningLine, current: str, tabs: Sequence[Tab]) -> Link:
 
 
 def side_bar(
-    openings: Sequence[OpeningLine], page: str = "", opening: str = "", tabs: Sequence[Tab] = site.TABS
+    openings: Sequence[OpeningLine],
+    page: str = "",
+    opening: str = "",
+    tabs: Sequence[Tab] = site.TABS,
+    yours: Yours | None = None,
 ) -> tuple[Group, ...]:
     """The side bar with the page being shown marked: `page` is a page's key, `opening` an opening's name."""
     return (
-        Group("", tuple(_link(one, page) for one in site.FIRST)),
+        Group("", tuple(_link(one, page, yours) for one in site.FIRST)),
         Group(site.OPENINGS, tuple(_opening_link(one, opening, tabs) for one in openings), tall=True),
         *(Group(heading, tuple(_link(one, page) for one in pages)) for heading, pages in site.GROUPS),
     )
@@ -132,39 +163,49 @@ def hub_pill(standing: Standing | None, openings: Sequence[OpeningLine] = ()) ->
     return Pill(words=f"{words}{waiting}", says=says, dashed=off, href=href)
 
 
-def _bar(hub: Pill) -> tuple[Pill, Link, Link]:
-    """The right of the bar: the hub's state, the way to the key, and the way to what waits for the owner."""
+def _bar(yours: Yours) -> tuple[Link, Link, Link | None]:
+    """The right of the bar beside the hub's state: the way to the key, the way to what waits for the owner,
+    and what they keep and have not sent."""
     key = Link(label="Key", href=site.KEY.path, says="" if site.KEY.built else NOT_BUILT)
-    return hub, key, _link(site.FOR_YOU)
+    for_you = Link(
+        label=for_you_words(yours),
+        href=site.FOR_YOU.path,
+        says="" if site.FOR_YOU.built else NOT_BUILT,
+    )
+    unsent = Link(label=f"Not sent: {yours.unsent} · send", href=site.YOURS) if yours.unsent else None
+    return key, for_you, unsent
 
 
-def of_page(page: Page, openings: Sequence[OpeningLine], hub: Pill) -> Frame:
+def of_page(page: Page, openings: Sequence[OpeningLine], hub: Pill, yours: Yours = Yours()) -> Frame:
     """The frame round one of the side bar's pages."""
     heading = site.group_of(page)
     group = next((pages for name, pages in site.GROUPS if name == heading), ())
     lead = next((one.path for one in group if one.built and one != page), "")
     crumbs = (*((Link(heading, href=lead),) if heading else ()), Link(page.label, on=True))
-    pill, key, for_you = _bar(hub)
+    key, for_you, unsent = _bar(yours)
     return Frame(
         title=page.label,
-        side=side_bar(openings, page=page.key),
+        side=side_bar(openings, page=page.key, yours=yours),
         crumbs=crumbs,
-        hub=pill,
+        hub=hub,
         key=key,
         for_you=for_you,
+        unsent=unsent,
+        note=yours.note,
     )
 
 
-def of_nowhere(words: str, openings: Sequence[OpeningLine], hub: Pill) -> Frame:
+def of_nowhere(words: str, openings: Sequence[OpeningLine], hub: Pill, yours: Yours = Yours()) -> Frame:
     """The frame round a page that says there is nothing at an address."""
-    pill, key, for_you = _bar(hub)
+    key, for_you, unsent = _bar(yours)
     return Frame(
         title=words,
-        side=side_bar(openings),
+        side=side_bar(openings, yours=yours),
         crumbs=(Link(words, on=True),),
-        hub=pill,
+        hub=hub,
         key=key,
         for_you=for_you,
+        unsent=unsent,
     )
 
 
@@ -174,6 +215,7 @@ def of_opening(
     openings: Sequence[OpeningLine],
     hub: Pill,
     tabs: Sequence[Tab] = site.TABS,
+    yours: Yours = Yours(),
 ) -> Frame:
     """The frame round one page of an opening: the opening's line and its tabs under the bar."""
     drawn = tuple(
@@ -186,13 +228,15 @@ def of_opening(
         for one in tabs
     )
     lead = first_tab(opening.name, tabs)
-    pill, key, for_you = _bar(hub)
+    key, for_you, unsent = _bar(yours)
     return Frame(
         title=f"{tab.label} · {opening.brief}",
-        side=side_bar(openings, opening=opening.name, tabs=tabs),
+        side=side_bar(openings, opening=opening.name, tabs=tabs, yours=yours),
         crumbs=(Link(opening.brief, href=lead), Link(tab.label, on=True)),
-        hub=pill,
+        hub=hub,
         key=key,
         for_you=for_you,
         opening=OpeningBar(title=opening.title, tabs=drawn, stands=opening.stands),
+        unsent=unsent,
+        note=yours.note,
     )

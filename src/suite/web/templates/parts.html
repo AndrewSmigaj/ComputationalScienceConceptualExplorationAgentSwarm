@@ -87,6 +87,35 @@
 {%- endif %}
 {%- endmacro %}
 
+{# One note the owner left (suite.views.notes.KeptNote): their words, how it stands, what Claude answered,
+   and the way to remove it while it is not sent. #}
+{% macro kept_note(kept) -%}
+<div class="mynote"><div>{{ kept.words }}<small>Your note · {{ kept.state }}</small>{% if kept.reply %}<small>{{ who("claude", "Claude:") }} {{ kept.reply }}</small>{% endif %}</div>
+{%- if kept.unsent %}<form method="post" action="{{ site.TAKE_BACK }}"><input type="hidden" name="{{ token_name }}" value="{{ token }}"><input type="hidden" name="entry" value="{{ kept.id }}"><input type="hidden" name="back" value="place"><button type="submit" title="Remove this note">×</button></form>{% endif -%}
+</div>
+{%- endmacro %}
+
+{# The field a note is written in. It is a plain form: the note is kept, and waits to be sent. #}
+{% macro note_field(place, most, heading="") -%}
+<form class="entry" method="post" action="{{ site.NOTE }}">
+<input type="hidden" name="{{ token_name }}" value="{{ token }}">
+<input type="hidden" name="place" value="{{ place.id }}">
+{% if heading %}<b>{{ heading }}</b>{% endif %}
+<textarea name="note" rows="2" maxlength="{{ most }}" placeholder="In your own words" required aria-label="{{ place.words }}: your note"></textarea>
+<div><button class="btn small go" type="submit">Keep note</button></div>
+<small class="hint">Kept on this computer and listed on For you, ready to send with your answers.</small>
+</form>
+{%- endmacro %}
+
+{# A place a note can be left at (suite.views.notes.Place): the notes left there, and the field, which
+   opens in place under the thing it is about. #}
+{% macro note(place, css="", most=2000) -%}
+<div class="notes{{ ' ' ~ css if css else '' }}{{ ' has' if place.kept else '' }}">
+{% for kept in place.kept %}{{ kept_note(kept) }}{% endfor %}
+<details><summary class="btn small">{{ place.label }}</summary>{{ note_field(place, most) }}</details>
+</div>
+{%- endmacro %}
+
 {# A table or a list with its title, flush to the card's edge. #}
 {% macro flat(title, aside="", anchor="") -%}
 <section class="card flat"{% if anchor %} id="{{ anchor }}"{% endif %}>

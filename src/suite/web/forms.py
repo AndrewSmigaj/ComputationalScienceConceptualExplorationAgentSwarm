@@ -42,8 +42,67 @@ class YesPress:
     note: str
 
 
+def _note(held: dict[str, str]) -> str:
+    # A browser sends a text field's line ends as two signs; a note keeps one.
+    return held.get("note", "").replace("\r\n", "\n")
+
+
 def yes_press(body: bytes) -> YesPress:
     held = fields(body, frozenset({"text", "mark", "choice"}), frozenset({"note"}))
-    # A browser sends a text field's line ends as two signs; a note keeps one.
-    note = held.get("note", "").replace("\r\n", "\n")
-    return YesPress(text=held["text"], mark=held["mark"], choice=held["choice"], note=note)
+    return YesPress(text=held["text"], mark=held["mark"], choice=held["choice"], note=_note(held))
+
+
+KEEP_NOTE = "note"  # what the press that keeps a question's note as it is sends
+
+
+@dataclass(frozen=True)
+class AnswerPress:
+    """A press on a question's card, as For you sends it."""
+
+    question: str
+    choice: str  # the choice pressed; empty when the press keeps the note as it is
+    note: str
+
+
+def answer_press(body: bytes) -> AnswerPress:
+    """One of the card's two kinds of press: a choice, or "Keep note". A form that carries both, or
+    neither, is not what the page sends."""
+    held = fields(body, frozenset({"question"}), frozenset({"choice", "keep", "note"}))
+    one_kind = ("choice" in held) != ("keep" in held)
+    if not one_kind or held.get("keep", KEEP_NOTE) != KEEP_NOTE or held.get("choice") == "":
+        raise NotAForm(NOT_THIS_FORM)
+    return AnswerPress(question=held["question"], choice=held.get("choice", ""), note=_note(held))
+
+
+@dataclass(frozen=True)
+class NotePress:
+    """A note left at a place, as every page sends it."""
+
+    place: str
+    note: str
+
+
+def note_press(body: bytes) -> NotePress:
+    held = fields(body, frozenset({"place", "note"}))
+    return NotePress(place=held["place"], note=_note(held))
+
+
+TO_PLACE = "place"  # a taking back that leads to the place the note was left at
+
+
+@dataclass(frozen=True)
+class TakeBackPress:
+    entry: str
+    to_place: bool
+
+
+def take_back_press(body: bytes) -> TakeBackPress:
+    held = fields(body, frozenset({"entry"}), frozenset({"back"}))
+    if held.get("back", TO_PLACE) != TO_PLACE:
+        raise NotAForm(NOT_THIS_FORM)
+    return TakeBackPress(entry=held["entry"], to_place="back" in held)
+
+
+def bare_press(body: bytes) -> None:
+    """A press that carries nothing but the token of this run: Send, Claude's pick for the rest, Clear."""
+    fields(body, frozenset())

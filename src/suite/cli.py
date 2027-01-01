@@ -65,7 +65,8 @@ from suite.domain.asking import RunRecord, Status
 from suite.domain.checks import Outcome, Result, Standing
 from suite.domain.claims import Evidence
 from suite.domain.claimsets import NotThere
-from suite.domain.desk import Kind, Misplaced, NotDone
+from suite.domain.desk import Kind, Misplaced, NotDone, Shown
+from suite.domain.desk import Sheet as DeskSheet
 from suite.domain.experiments import Line, Score
 from suite.domain.hub import Found, Look
 from suite.domain.ready import TextNow
@@ -76,8 +77,6 @@ from suite.domain.shapes import Broken
 from suite.domain.texts import Asked, in_hand
 from suite.domain.trust import Trust
 from suite.services import door, looks, probe, records
-from suite.services.desk import Sheet as DeskSheet
-from suite.services.desk import Shown
 from suite.services.lab import Board
 from suite.services.rounds import Sheet
 

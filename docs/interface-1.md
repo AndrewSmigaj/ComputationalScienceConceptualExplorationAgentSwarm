@@ -43,31 +43,37 @@
 
 ## State
 
-Steps 0 to 4 are done. Step 5 is next: For you (what waits for the owner, what is kept, Send, their
-requests, a note on any page, line or step). After it the owner can use the pages.
+Steps 0 to 5 are done. Step 6 is next: Summary, Statements, one statement, Evidence, Feedback.
 
-What is built of the interface: the frame (side bar, bar, an opening's line and tabs) and two pages, the key
-("Marks and words") and an opening's Text page, with the first form: the owner's yes on a text (it stands,
-it is taken back, it is on hold). `python3 tools/devenv.py run suite serve` serves them at
-`http://localhost:8765/` on this computer only. Pictures: `docs/screens/key.png`, `docs/screens/text.png`
-(the real text as it stands) and `docs/screens/text-held.png` (the same page with a hold in force, pressed
-on a desk made for the picture, never the owner's). Every other page is grey, "sketched, not built". Claude
-asks whether a text may go with `suite text <claim set>`. The owner has not seen any of it; the first thing
-for them comes after step 5.
+**The owner can use the pages now.** `python3 tools/devenv.py run suite serve` serves them at
+`http://localhost:8765/` on this computer only, and the program opens on For you. What is built: the frame
+(side bar, bar, an opening's line and tabs), For you, the key ("Marks and words") and an opening's Text page.
+On For you the owner answers a question with one press, adds notes, and sends them together; what they sent
+shows with how it stands, and can be taken back until Claude has answered. A note can be left on any built
+page, on a line of a text and on something Claude decided. Every other page is grey, "sketched, not built".
+Claude reads the owner's desk with `suite desk` when a turn begins with the desk's line, and asks whether a
+text may go with `suite text <claim set>`.
+
+The built pages beside their sketches, with the short list of where they differ: `docs/screens/README.md`.
+The owner has not seen the built pages yet. The one thing asked of them is on For you: whether the built
+pages stay as they are where they differ from the sketches (Claude's pick: yes).
+
+The questions For you shows are the tracked record `desk/questions.json`, in Claude's wording. **It is kept
+in step with the list "Waiting for the owner" in `docs/DECISIONS.md` by hand**, and a test fails when the two
+drift apart: when an entry of that list is added, answered or reworded, the record is changed with it. When
+the owner answers on the page, Claude writes the decision into the log (W-1) and takes the question out of
+the record.
 
 Carried forward, for the steps that need it:
-- **Step 5, to show the owner with its pictures:** (a) "My yes stands" lifts a stop on the page at once and
-  counts for Claude from their next message (D30, reading f); (b) under conditions 6 and 7 the page says that
-  one word of the text was moved after the last look (new against the sketch; the entry of step 4 says why);
-  (c) the other differences from the sketch listed in that entry.
-- **Step 5:** the Text page's second choice leaves out "and that shows in your list" until For you lists
-  it; "Note on this line" and the sentence on it under "Reading this table" come with the notes; "More on
-  this" shows D21 and D19 as grey numbers until the Decisions page is built (the next plan).
-- **Step 5, before the owner uses the pages:** the program run as a turn begins is not live in this session.
-  No time of the owner's writing was left after their message of 17:43 on 2026-12-31. Claude Code has to be
-  started again for it to load (the conversation can be resumed). Until then a lifted stop on a post goes on
-  holding, which is the safe side. It is live when `~/.local/state/suite/pnp/desk/owner-wrote.txt` holds the
-  time of the owner's latest message.
+- **When the owner next sends from the desk:** the turn begins with the line "The owner's desk: ...". Claude
+  reads `suite desk` first (W-6), answers each entry with `suite desk --answer <id> --says "..."`, and acts on
+  a yes to one of the three only by W-7.
+- **Step 6 on:** a new page gets its place for a note on the page by being built (`page:<opening>/<tab>`);
+  "More on this" on a question shows the decisions' numbers in grey until the Decisions page is built (the
+  next plan).
+- **Seen and not done:** `suite validate` reads the claim sets and not `desk/questions.json`; that record is
+  read by the fast suite at every step. For you has no way yet to show a question's picture or diagram, and
+  none of today's questions needs one.
 - **Step 6:** the text's two readings of Claude's (what it says, what the question asks) are kept in the
   text's own record for now; whether they move into the opening's `readings.json` is decided with that
   record. "What holds it" shows the record's words with the suite's own names of checks until the readings
@@ -78,9 +84,6 @@ Carried forward, for the steps that need it:
   the door's records and is put to the owner with the next plan that touches the door.
 - **Steps 4 and 6:** each opening's second line in the side bar (where it stands), and the order of the
   openings: they stand in the order of their folders' names now, and the sketch puts the one in hand first.
-- **Step 5:** the desk's rule for Claude (read the desk when the line says so; what a yes to one of the
-  three needs) is in this log under "What binds every step". Once the owner can use the pages it needs a
-  home that outlasts this plan: a line in the rules always in view.
 - **Step 6:** how a claim stands is worked out through `Checking.standing`, and `Checking` can also run a
   check. The pages must be handed something that reads how checks stand and cannot run one. Working it out
   takes about 0.45 s for the opening, so it is kept in mind like the records. The words of the mathematics
@@ -102,7 +105,7 @@ Nothing.
 - [x] 2. The frame, served: `suite serve`, the layers `views` and `web`, the side bar, the key
 - [x] 3. The desk: what the owner keeps, sends, stops and takes back; `suite desk`
 - [x] 4. The text that waits: its record, the ten conditions, the Text page, taking the yes back
-- [ ] 5. For you (after this step the owner can use it)
+- [x] 5. For you (after this step the owner can use it)
 - [ ] 6. Summary, Statements, one statement, Evidence, Feedback
 - [ ] 7. Ideas: the record of ideas in its first numbered version; the page
 - [ ] 8. Exploration: a run's steps as a record; the page
@@ -397,3 +400,58 @@ differs, all of it waiting to be shown to the owner with step 5's pictures:
 - Two presses at the same moment; a text of hundreds of lines; any browser but Edge; use by keyboard alone
   or with a screen reader.
 - Whether the turn-start program runs: it is not live in this session (State).
+
+### 2026-12-31 19:28 — step 5: For you
+
+**What is built.** The page For you, the owner's notes on every built page, and the bar's two new pills
+("For you: 1 now · 9 when you like", "Not sent: … · send"). The program now opens on For you.
+
+**How it is put together.**
+- `desk/questions.json` is what waits for the owner, in Claude's wording: ten questions (one asked for
+  now), four things Claude decided, two that come up later. Its shape is `src/suite/domain/waiting.py`; each
+  entry names the entry of the decision log's waiting list it comes from.
+- The owner's answer is an entry on their desk under the question's name, with the choice in words; a
+  choice that is a yes to a post, to an agent or to a question to another model carries that mark, so the
+  desk's own rule makes it wait for their message. Nothing new was needed in the desk for this.
+- `src/suite/views/for_you.py` works out each card from the question and the desk, and what a press keeps;
+  `src/suite/views/notes.py` names the places a note can be left at. A form names a place by its short name
+  only; the pages work out the words and the address to go back to, so a form cannot send the browser
+  elsewhere or put words of its own beside a note.
+- Six addresses take a form: an answer, a note, Send, Claude's pick for the rest, Clear all, and taking one
+  thing back. Each answers with the page that shows what it did.
+- `tools/browser.py` can now act inside a named part of a page and open a fold; `tools/capture.py` takes
+  every picture on an empty desk made for the picture, and can run Claude's own command on that desk.
+
+**Where the built pages differ from the sketches** (each changed, waiting for a decision): the fourteen
+points of `docs/screens/README.md`, asked as one question on For you. The waiting list's first entry was
+rewritten to match.
+
+**Checked.**
+- 107 new tests in 6 files, four more in two older files, and five older files mended; the fast suite
+  passes whole (1,273 tests).
+- 11 critical rules broken in turn, each caught by its tests (`docs/testing.md`, "For you"). The check of
+  the record against the decision log failed for real before the log's entry was brought up to date.
+- In the Windows browser, on a made-up project (`tests/e2e/test_for_you.py`, and the Text page's test run
+  again): a choice with a note, a folded question with a yes to another model, a note on something Claude
+  decided and on a line of the text, Send; `suite desk` shows a number and nothing else before Send, and
+  afterwards each thing, with the yes waiting for the owner's own message; Claude's answer shows on the page;
+  a sent note is taken back.
+- Pictures taken and looked at: `for-you.png`, `for-you-answered.png`, `for-you-sent.png`, `text-noted.png`
+  (and `key.png`, `text.png`, `text-held.png` again, for the bar). The sketches of For you were looked at
+  before building.
+- The owner's own desk was not touched: its record and its line for Claude last changed at 16:48.
+- The program run as a turn begins is live: the time of the owner's message of 18:47 was written.
+- Measured through `mlock quiet` (the computer stayed quiet), over the real records with two answers and two
+  notes kept: For you answers in 34 ms (median of 15, slowest 194 ms), the Text page in 36 ms (slowest
+  227 ms), the key in 25 ms.
+- The step tier passed at 19:27: privacy, format, lint, types, the fast suite (90 s).
+
+**Not tested.**
+- The owner has not used the pages: whether the questions read well to them, and whether a press does what
+  they expect, is not known. Step 10's critic is the first outside look.
+- A desk with more than a handful of entries; two browser windows pressing at the same moment; a narrow
+  window; any browser but Edge; use by keyboard alone or with a screen reader.
+- The built For you was compared with its sketch by eye, from reduced pictures, not point by point; step 9
+  sets every page against its sketch.
+- A real turn that begins with the desk's line: nothing was sent from the owner's own desk, so Claude has
+  not yet read a real entry.

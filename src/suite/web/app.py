@@ -8,7 +8,7 @@ model stay words.
 from __future__ import annotations
 
 import secrets
-from collections.abc import Collection
+from collections.abc import Awaitable, Callable, Collection
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
@@ -38,7 +38,7 @@ def templates(token: str) -> Environment:
         trim_blocks=True,
         lstrip_blocks=True,
     )
-    made.globals.update(static=site.STATIC, token_name=TOKEN, token=token)
+    made.globals.update(static=site.STATIC, token_name=TOKEN, token=token, site=site)
     return made
 
 
@@ -65,6 +65,44 @@ def build(pages: Pages, origins: Collection[str], token: str = "") -> Starlette:
     def key(request: Request) -> Response:
         return page("key.html", frame=pages.frame(site.KEY), key=pages.key())
 
+    def for_you(request: Request) -> Response:
+        frame, said = pages.for_you()
+        return page("for_you.html", frame=frame, page=said)
+
+    def pressed(press: Callable[[bytes], str]) -> Callable[[Request], Awaitable[Response]]:
+        """An address a form of the owner's is sent to. `press` reads the form, hands the press to the
+        pages and says which page shows what it did; the browser is sent there. A press that does not fit
+        changes nothing, and the page says why."""
+
+        async def taken(request: Request) -> Response:
+            body = await request.body()
+            try:
+                back = await run_in_threadpool(press, body)
+            except (forms.NotAForm, PressRefused) as wrong:
+                return page("refused.html", 409, words=str(wrong))
+            return RedirectResponse(back, status_code=303)
+
+        return taken
+
+    def answer(body: bytes) -> str:
+        press = forms.answer_press(body)
+        return pages.press_answer(press.question, press.choice, press.note)
+
+    def note(body: bytes) -> str:
+        press = forms.note_press(body)
+        return pages.press_note(press.place, press.note)
+
+    def take_back(body: bytes) -> str:
+        press = forms.take_back_press(body)
+        return pages.press_take_back(press.entry, press.to_place)
+
+    def bare(press: Callable[[], str]) -> Callable[[bytes], str]:
+        def taken(body: bytes) -> str:
+            forms.bare_press(body)
+            return press()
+
+        return taken
+
     def text(request: Request) -> Response:
         frame, said = pages.text(request.path_params["name"])
         return page("text.html", frame=frame, page=said, action=request.url.path)
@@ -72,17 +110,27 @@ def build(pages: Pages, origins: Collection[str], token: str = "") -> Starlette:
     async def press_text(request: Request) -> Response:
         """The owner's word on a text. The press is kept, and the page is shown again as it then stands."""
         name = request.path_params["name"]
-        try:
-            press = forms.yes_press(await request.body())
-            await run_in_threadpool(pages.press_text, name, press.text, press.mark, press.choice, press.note)
-        except (forms.NotAForm, PressRefused) as wrong:
-            return page("refused.html", 409, words=str(wrong))
-        return RedirectResponse(f"{request.url.path}#your-word", status_code=303)
+
+        def yes(body: bytes) -> str:
+            press = forms.yes_press(body)
+            return pages.press_text(name, press.text, press.mark, press.choice, press.note)
+
+        return await pressed(yes)(request)
+
+    def post(path: str, press: Callable[[bytes], str]) -> Route:
+        return Route(path, pressed(press), methods=["POST"])
 
     return Starlette(
         routes=[
             Route(site.HOME, home),
             Route(site.KEY.path, key),
+            Route(site.FOR_YOU.path, for_you),
+            post(site.ANSWER, answer),
+            post(site.SEND, bare(pages.press_send)),
+            post(site.PICKS, bare(pages.press_picks)),
+            post(site.CLEAR, bare(pages.press_clear)),
+            post(site.TAKE_BACK, take_back),
+            post(site.NOTE, note),
             Route(text_at, text, methods=["GET"]),
             Route(text_at, press_text, methods=["POST"]),
             Mount(site.STATIC, StaticFiles(directory=STATIC), name="static"),

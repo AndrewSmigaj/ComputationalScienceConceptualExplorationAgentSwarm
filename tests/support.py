@@ -7,6 +7,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+from suite.domain import desk as desk_rules
 from suite.domain.asking import (
     Answer,
     Carrier,
@@ -23,7 +24,8 @@ from suite.domain.asking import (
 from suite.domain.checks import LeanCheck, Outcome, Result, ScriptCheck, Verdict, declaration, fingerprint
 from suite.domain.claims import Claim, Covers, Evidence, Kind, Place
 from suite.domain.claimsets import ClaimSet
-from suite.domain.desk import EMPTY, Desk, Guarded, Named, Press
+from suite.domain.desk import EMPTY, Desk, Guarded, Named, Press, Shown
+from suite.domain.desk import Entry as DeskEntry
 from suite.domain.desk import Kind as PressKind
 from suite.domain.hub import Found, Look
 from suite.domain.keys import Entry, Key, Mistake, Planted
@@ -344,3 +346,35 @@ class Clock:
     def __call__(self) -> datetime:
         self.at += timedelta(minutes=1)
         return self.at
+
+
+class ADesk:
+    """A desk that a test fills step by step, each step a minute after the last, from noon: what the owner
+    does on the pages, what Claude does from the command line, and the owner writing to Claude."""
+
+    def __init__(self) -> None:
+        self.desk, self.clock = EMPTY, Clock()
+        self.wrote: datetime | None = None
+
+    def keep(self, press: Press) -> DeskEntry:
+        self.desk, entry = desk_rules.keep(self.desk, press, self.clock())
+        return entry
+
+    def send(self) -> None:
+        self.desk, _ = desk_rules.send(self.desk, self.clock())
+
+    def take_back(self, entry_id: str) -> None:
+        self.desk = desk_rules.take_back(self.desk, entry_id, self.clock())
+
+    def read(self) -> None:
+        self.desk, _ = desk_rules.pick_up(self.desk, self.clock())
+
+    def answer(self, entry_id: str, says: str) -> None:
+        self.desk = desk_rules.reply(self.desk, entry_id, says, self.clock())
+
+    def writes(self) -> None:
+        self.wrote = self.clock()
+
+    @property
+    def shown(self) -> tuple[Shown, ...]:
+        return desk_rules.sheet(self.desk, self.wrote).shown

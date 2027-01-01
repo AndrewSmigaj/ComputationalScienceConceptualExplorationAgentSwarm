@@ -1,0 +1,153 @@
+{# For you: what waits for the owner's word, what they keep and have not sent, and what they sent with how
+   each stands (suite.views.for_you.ForYou). Every press is a plain form; none does more than record. #}
+{% extends "base.html" %}
+{% import "parts.html" as part %}
+{% block page %}
+<div class="head">
+<h1>For you</h1>
+<p class="lead">{{ page.lead }}</p>
+</div>
+{% if page.trouble %}<p class="note wrong">{{ page.trouble }}</p>{% endif %}
+{% if not page.desk %}<p class="note held">{{ page.no_desk }}</p>{% endif %}
+<div class="tools"><span class="small dim">On this page:</span>
+<a href="#now">Asked for now · {{ page.now | length }}</a> ·
+<a href="#later">When you like · {{ page.later | length }}</a> ·
+<a href="#decided">Claude decided · {{ page.decided | length }}</a> ·
+<a href="#parked">Comes up later · {{ page.parked | length }}</a> ·
+<a href="#approved">Approved, not yet done · {{ page.approved | length }}</a> ·
+<a href="#sent">Sent to Claude · {{ page.sent | length }}</a>
+</div>
+
+{% macro card_form(card) %}
+<form method="post" action="{{ site.ANSWER }}">
+<input type="hidden" name="{{ token_name }}" value="{{ token }}">
+<input type="hidden" name="question" value="{{ card.id }}">
+<p class="about">{{ card.about }}</p>
+<div class="opts">
+{% for choice in card.choices %}
+<button class="opt{{ ' on' if choice.on else '' }}" type="submit" name="choice" value="{{ choice.value }}"{% if choice.on %} aria-pressed="true"{% endif %}><i class="dot"></i><span><b>{{ choice.label }}</b>{% if choice.pick %}<span class="pick">{{ part.who("claude", "Claude would pick this") }}</span>{% endif %}<small>{{ choice.effect }}</small>{% if choice.why %}<small class="why">Why: {{ choice.why }}</small>{% endif %}{% if choice.guarded %}<small>{{ choice.guarded }}</small>{% endif %}</span></button>
+{% endfor %}
+</div>
+<label class="notefield"><span>Note, if you like</span><textarea name="note" rows="1" maxlength="{{ page.note_most }}" placeholder="In your own words">{{ card.note }}</textarea></label>
+<p class="small dim under keepnote"><button class="btn small" type="submit" name="keep" value="note">Keep note</button> Pressing a choice keeps the note with it.</p>
+{% if card.foot %}<p class="sendline small">{{ card.foot }}{% if card.unsent %} <a href="#yours">Send what is kept ({{ page.unsent }})</a>{% endif %}</p>{% endif %}
+{% if card.reply %}<p class="note said">{{ part.who("claude", "Claude answered:") }} {{ card.reply }}</p>{% endif %}
+{% if card.more %}
+<div class="askfoot small dim"><b>More on this</b>{% for number in card.more %}<div><span class="ref off" title="{{ page.not_built }}">{{ number }}</span></div>{% endfor %}</div>
+{% endif %}
+</form>
+{% endmacro %}
+
+{% macro small_press(action, label, entry="", css="btn small quiet", says="") -%}
+<form method="post" action="{{ action }}"><input type="hidden" name="{{ token_name }}" value="{{ token }}">{% if entry %}<input type="hidden" name="entry" value="{{ entry }}">{% endif %}<button class="{{ css }}" type="submit"{% if says %} title="{{ says }}"{% endif %}>{{ label }}</button></form>
+{%- endmacro %}
+
+<div class="row c21"><div class="stack">
+<h3 class="band" id="now">Asked for now · {{ page.now | length }}</h3>
+{% for card in page.now %}
+<section class="card ask{{ ' answered' if card.answered else '' }}" id="ask-{{ card.id }}">
+<div class="askhead"><span class="tag">{{ card.topic }}</span>{{ part.yours("asked for now") }}<span class="askstate">{{ card.state }}</span></div>
+<h2>{{ card.question }}</h2>
+{{ card_form(card) }}
+</section>
+{% else %}
+<p class="small dim">Nothing is asked for now.</p>
+{% endfor %}
+
+<h3 class="band" id="later">When you like · {{ page.later | length }}</h3>
+{% for card in page.later %}
+<details class="fold card ask{{ ' answered' if card.answered else '' }}" id="ask-{{ card.id }}"{% if card.unsent %} open{% endif %}>
+<summary><span class="askhead"><span class="tag">{{ card.topic }}</span><span class="askstate">{{ card.state }}</span></span><b class="q">{{ card.question }}</b>{% if card.chose %}<span class="sub">{{ part.who("you", "you chose:") }} {{ card.chose }}</span>{% else %}<span class="sub">{{ part.who("claude", "would pick:") }} {{ card.would_pick }}</span>{% endif %}</summary>
+{{ card_form(card) }}
+</details>
+{% else %}
+<p class="small dim">Nothing else waits for you.</p>
+{% endfor %}
+
+<section class="card" id="decided">
+<div class="spread"><h2>Claude decided these · {{ page.decided | length }}</h2><span class="small dim">not yours to have to judge; say so if you disagree</span></div>
+{% if page.decided %}
+<ul class="list">
+{% for row in page.decided %}
+<li id="decided-{{ row.id }}"><b>{{ row.what }}</b><span class="sub">{{ row.why }}</span>{% if page.desk %}{{ part.note(row.place, most=page.note_most) }}{% endif %}</li>
+{% endfor %}
+</ul>
+{% else %}
+<p class="small dim">Nothing.</p>
+{% endif %}
+</section>
+
+<section class="card" id="parked">
+<div class="spread"><h2>Comes up later · {{ page.parked | length }}</h2><span class="small dim">nothing to do now</span></div>
+{% if page.parked %}
+<ul class="list">
+{% for row in page.parked %}
+<li><div class="spread"><b>{{ row.what }}</b>{{ part.waits(row.when) }}</div>{% if row.so_far %}<span class="sub">{{ row.so_far }}</span>{% endif %}</li>
+{% endfor %}
+</ul>
+{% else %}
+<p class="small dim">Nothing.</p>
+{% endif %}
+</section>
+
+<section class="card" id="approved">
+<div class="spread"><h2>Approved, not yet done · {{ page.approved | length }}</h2><span class="small dim">you said yes; something else holds it</span></div>
+{% if page.approved %}
+<ul class="list">
+{% for row in page.approved %}
+<li><div class="spread"><a href="{{ row.href }}"><b>{{ row.what }}</b></a>{{ part.waits(row.chip) }}</div><span class="sub">{{ row.sub }}</span></li>
+{% endfor %}
+</ul>
+{% else %}
+<p class="small dim">Nothing.</p>
+{% endif %}
+</section>
+
+<section class="card" id="sent">
+<div class="spread"><h2>Sent to Claude · {{ page.sent | length }}</h2><span class="small dim">how each stands; what Claude has not answered can be taken back</span></div>
+{% if page.sent %}
+<ul class="list small">
+{% for one in page.sent %}
+<li{% if one.mark == "back" %} class="dim"{% endif %}><div class="spread"><b>{{ one.head }}</b>
+{%- if one.mark == "answered" %}{{ part.done(one.state) }}
+{%- elif one.mark == "picked" %}{{ part.chip(one.state, lead="●") }}
+{%- elif one.mark == "stop" %}{{ part.chip(one.state, "nowchip", "●") }}
+{%- elif one.mark == "back" %}<span class="small dim">{{ one.state }}</span>
+{%- else %}{{ part.waits(one.state) }}{% endif %}</div>
+{% if one.what %}<span class="sub">{{ one.what }}</span>{% endif %}
+{% if one.note %}<span class="sub mywords">{{ one.note }}</span>{% endif %}
+{% if one.reply %}<span class="sub">{{ part.who("claude", "Claude:") }} {{ one.reply }}</span>{% endif %}
+<span class="sub acts"><span class="nw">{{ one.sub }}</span>{% if one.can_take_back %} · {{ small_press(site.TAKE_BACK, "Take it back", one.id) }}{% endif %}{% if one.href %} · <a href="{{ one.href }}">change it on its page</a>{% endif %}</span></li>
+{% endfor %}
+</ul>
+{% else %}
+<p class="small dim">Nothing is sent yet.</p>
+{% endif %}
+</section>
+</div>
+
+<section class="card yours rail" id="yours">
+<span class="tag">Yours to send</span>
+<h2>Your answers and notes</h2>
+<p class="small dim tight">From every page, each note with where you left it. Kept as you go.</p>
+{% if page.mine %}
+<ol class="mine">
+{% for one in page.mine %}
+<li{% if one.is_note %} class="n"{% endif %}><b>{{ one.head }}</b>{% if one.choice %}<span>→ {{ one.choice }}</span>{% endif %}{% if one.note %}<em>{{ one.note }}</em>{% endif %}{% if one.guarded %}<span class="small dim">{{ one.guarded }}</span>{% endif %}{{ small_press(site.TAKE_BACK, "Remove", one.id) }}</li>
+{% endfor %}
+</ol>
+{% else %}
+<p class="small dim">Nothing chosen or noted yet.</p>
+{% endif %}
+{% if page.desk %}
+<div class="railacts">
+{% if page.mine %}{{ small_press(site.SEND, "Send to Claude", css="btn go") }}{% else %}<span class="btn dis">Send to Claude</span>{% endif %}
+{% if page.rest %}{{ small_press(site.PICKS, "Take Claude’s pick for the rest", css="btn") }}{% else %}<span class="btn dis">Take Claude’s pick for the rest</span>{% endif %}
+{% if page.mine %}{{ small_press(site.CLEAR, "Clear all", says="Removes every choice and every note that is kept and not sent") }}{% endif %}
+</div>
+{% if page.left_out %}<p class="small dim">Claude’s pick is left out of that press for {{ page.left_out }} question{{ "" if page.left_out == 1 else "s" }}: there it is a yes to a post, to an agent or to a question to another model, and such a yes is given one at a time.</p>{% endif %}
+<p class="small dim">{{ page.sending }}</p>
+{% endif %}
+</section>
+</div>
+{% endblock %}
