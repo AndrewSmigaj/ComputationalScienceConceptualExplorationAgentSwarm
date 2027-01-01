@@ -18,6 +18,10 @@ class Opening(Record):
     version: Literal[1]
     title: str = Field(min_length=1)
     short: str = ""  # the same in a few words, for a list of openings; the title where there is none
+    # The two stages of the work that leave no record of their own, each in a few words, written down by
+    # Claude when it is done: how the question was picked, and what of it was read before work began.
+    chosen: str = ""
+    read: str = ""
 
     @property
     def brief(self) -> str:

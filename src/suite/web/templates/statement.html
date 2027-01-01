@@ -1,0 +1,83 @@
+{# One statement: Claude's line on it, the statement as recorded, its proof step by step, what holds it, its
+   checks and who looked (suite.views.statements.StatementPage). #}
+{% extends "base.html" %}
+{% import "parts.html" as part %}
+{% block page %}
+<div class="head">
+<h1>{{ page.ref.name }}</h1>
+{% if page.line %}<p class="lead">{{ part.reading(page.line.says) }}{% if page.line.earlier %} {{ part.waits(page.earlier_wording) }}{% endif %}</p>{% else %}<p class="lead dim">{{ page.no_line }}</p>{% endif %}
+{% if page.title != page.ref.name %}<p class="small dim under">Its title in the record: {{ page.title }}</p>{% endif %}
+<div class="meta">{{ part.ref(page.ref.number, "", page.ref.ringed) }}{% if page.ref.ringed %}<span class="small dim">{{ page.the_ring }}</span>{% endif %}{{ part.trust(page.trust) }}{{ part.mark(page.fresh) }}{% if page.looked.kind == "plain" %}{{ part.chip(page.looked.words) }}{% else %}{{ part.mark(page.looked) }}{% endif %}{{ part.chip("known already: " ~ page.known) }}{% for idea in page.ideas %}<span>from the idea <span class="named">{{ part.ref(idea.number, says=page.not_built) }} {{ idea.title }}</span></span>{% endfor %}</div>
+</div>
+{{ part.troubles(page.trouble) }}
+{% for wrong in page.differs %}<p class="note wrong">{{ wrong }}</p>{% endfor %}
+<div class="row c21"><div class="stack">
+<section class="card">
+<h2>The statement, as recorded</h2>
+<p class="quote">{{ page.statement }}</p>
+</section>
+<section class="card" id="proof">
+<div class="spread"><h2>The proof, in numbered steps</h2><span class="small dim">a critic points at a step by its number</span></div>
+{% if page.proof %}
+<ol class="proof">
+{% for step in page.proof %}
+<li id="step-{{ step.n }}"><b>{{ step.n }}</b><span>{{ step.text }}</span>{% if step.place %}{{ part.note(step.place, "tiny", page.note_most) }}{% endif %}</li>
+{% endfor %}
+</ol>
+{% else %}
+<p class="dim">No proof in numbered steps is recorded for it.</p>
+{% endif %}
+</section>
+</div><div class="stack">
+<section class="card" id="holds">
+<h2>What holds it</h2>
+<p class="small">{% for head, words in page.holds %}<b>{{ head }}</b> {{ words }} {% endfor %}</p>
+{% if page.evidence %}
+<h3>Part by part</h3>
+<ul class="list small">
+{% for one in page.evidence %}
+<li><b>{{ one.kind }}</b> {{ part.chip(one.covers) }}
+{% if one.what %}<span class="sub">{{ one.what }}</span>{% endif %}
+{% if one.more %}<span class="sub">{{ one.more }}</span>{% endif %}
+{% if one.check %}<span class="sub">The check: {% if one.check_href %}<a class="checkname" href="{{ one.check_href }}">{{ one.check }}</a>{% else %}<span class="checkname">{{ one.check }}</span>{% endif %}</span>{% endif %}
+{% if one.source %}<span class="sub">The source: {% if one.source_href %}<a href="{{ one.source_href }}">{{ one.source }}</a>{% else %}{{ one.source }}{% endif %}</span>{% endif %}</li>
+{% endfor %}
+</ul>
+{% endif %}
+<p class="small dim under">As it was typed by hand where the statement was written down: {{ page.label }}</p>
+</section>
+{% if page.outside %}
+<section class="card">
+<h2>Says the same, and does not count</h2>
+<ul class="list small">{% for source in page.outside %}<li>{{ part.hub_line(source) }}</li>{% endfor %}</ul>
+<p class="small dim under">{{ page.not_counted }}</p>
+</section>
+{% endif %}
+<section class="card" id="checks">
+<div class="spread"><h2>Its checks</h2><span class="small dim"><a href="{{ page.evidence_href }}">Evidence: all checks</a></span></div>
+{% if page.checks %}
+<ul class="list small">
+{% for check in page.checks %}
+<li class="spread"><span><a class="checkname" href="{{ check.href }}">{{ check.name }}</a></span><span class="nw">{{ part.mark(check.mark) }} <span class="small dim">{{ check.when }}</span></span></li>
+{% endfor %}
+</ul>
+{% else %}
+<p class="small dim">No check is named for it.</p>
+{% endif %}
+</section>
+<section class="card" id="looks">
+<div class="spread"><h2>Who looked</h2><span class="small dim">{{ page.looks_aside }}</span></div>
+{% if page.looks %}
+<ul class="feed">
+{% for look in page.looks %}
+<li><time>{{ look.when }}</time><div>{{ part.who("model", look.who) }}<span class="sub">{{ look.sub }}{% if look.earlier %} {{ part.waits(page.earlier_look) }}{% endif %}</span>
+{% if look.points %}<div class="points">{% for point in look.points %}<div><span class="small">{{ part.brief(point.point) }}</span> {{ part.mark(point.mark) }}{% if point.answer %}<span class="sub">{{ part.brief(point.answer) }}</span>{% endif %}</div>{% endfor %}</div>{% endif %}
+</div></li>
+{% endfor %}
+</ul>
+{% else %}
+<p class="small dim">No other model has looked at it.</p>
+{% endif %}
+</section>
+</div></div>
+{% endblock %}

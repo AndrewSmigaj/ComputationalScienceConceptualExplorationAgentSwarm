@@ -38,9 +38,7 @@
 </form>
 {% endmacro %}
 
-{% macro small_press(action, label, entry="", css="btn small quiet", says="") -%}
-<form method="post" action="{{ action }}"><input type="hidden" name="{{ token_name }}" value="{{ token }}">{% if entry %}<input type="hidden" name="entry" value="{{ entry }}">{% endif %}<button class="{{ css }}" type="submit"{% if says %} title="{{ says }}"{% endif %}>{{ label }}</button></form>
-{%- endmacro %}
+{% set small_press = part.small_press %}
 
 <div class="row c21"><div class="stack">
 <h3 class="band" id="now">Asked for now · {{ page.now | length }}</h3>
@@ -106,20 +104,7 @@
 <section class="card" id="sent">
 <div class="spread"><h2>Sent to Claude · {{ page.sent | length }}</h2><span class="small dim">how each stands; what Claude has not answered can be taken back</span></div>
 {% if page.sent %}
-<ul class="list small">
-{% for one in page.sent %}
-<li{% if one.mark == "back" %} class="dim"{% endif %}><div class="spread"><b>{{ one.head }}</b>
-{%- if one.mark == "answered" %}{{ part.done(one.state) }}
-{%- elif one.mark == "picked" %}{{ part.chip(one.state, lead="●") }}
-{%- elif one.mark == "stop" %}{{ part.chip(one.state, "nowchip", "●") }}
-{%- elif one.mark == "back" %}<span class="small dim">{{ one.state }}</span>
-{%- else %}{{ part.waits(one.state) }}{% endif %}</div>
-{% if one.what %}<span class="sub">{{ one.what }}</span>{% endif %}
-{% if one.note %}<span class="sub mywords">{{ one.note }}</span>{% endif %}
-{% if one.reply %}<span class="sub">{{ part.who("claude", "Claude:") }} {{ one.reply }}</span>{% endif %}
-<span class="sub acts"><span class="nw">{{ one.sub }}</span>{% if one.can_take_back %} · {{ small_press(site.TAKE_BACK, "Take it back", one.id) }}{% endif %}{% if one.href %} · <a href="{{ one.href }}">change it on its page</a>{% endif %}</span></li>
-{% endfor %}
-</ul>
+{{ part.sent_list(page.sent) }}
 {% else %}
 <p class="small dim">Nothing is sent yet.</p>
 {% endif %}

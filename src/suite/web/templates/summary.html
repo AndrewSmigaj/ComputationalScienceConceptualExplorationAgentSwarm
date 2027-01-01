@@ -1,0 +1,82 @@
+{# Where an opening stands: Claude's line on it, the eight stages, what is next, what happened lately, the
+   counts that lead to its other pages, the hub's question, and what the owner asked for on it
+   (suite.views.summary.SummaryPage). #}
+{% extends "base.html" %}
+{% import "parts.html" as part %}
+{% block page %}
+<div class="head"><h1>{{ page.head }}</h1></div>
+{{ part.troubles(page.trouble) }}
+<section class="card">
+<div class="spread"><h2>What it found so far</h2>{% if page.text_href %}<span class="small dim"><a href="{{ page.text_href }}">the text, line by line</a></span>{% endif %}</div>
+{% if page.line %}
+<p class="big">{{ part.reading(page.line.says) }}{% if page.line.earlier %} {{ part.waits(page.earlier_wording) }}{% endif %}</p>
+{% if page.line.more %}<p class="under">{{ part.reading(page.line.more, "") }}</p>{% endif %}
+{% else %}
+<p class="dim">{{ page.no_line }}</p>
+{% endif %}
+<p class="small dim under"><b>How far to trust it.</b> {{ page.trust }}</p>
+</section>
+<div class="gap"></div>
+<section class="card">
+<div class="spread"><h2>Eight stages, from picking the question to the hub</h2><span class="small dim"><span class="off" title="{{ page.not_built }}">the steps behind each stage</span></span></div>
+<ol class="steps">
+{% for stage in page.stages %}
+<li{% if stage.state %} class="{{ stage.state }}"{% endif %}><b>{{ stage.name }}</b><span>{{ stage.small }}</span></li>
+{% endfor %}
+</ol>
+</section>
+<div class="row c21 gap">
+<section class="card" id="next">
+<h2>Next</h2>
+{% if page.next %}
+<dl class="kv next">
+{% for one in page.next %}
+<dt>{{ one.label }}<span class="whose">{% if one.whose == "hub" %}{{ part.waits(one.whose_words) }}{% else %}{{ part.who(one.whose, one.whose_words) }}{% endif %}</span></dt>
+<dd><b>{{ one.head }}</b>{% if one.link %} <a href="{{ one.link.href }}">{{ one.link.words }}</a>{% endif %}{% for sub in one.subs %}{% if sub %}<span class="sub">{{ sub }}</span>{% endif %}{% endfor %}</dd>
+{% endfor %}
+</dl>
+{% else %}
+<p class="dim">No text of this opening is on its way out, so nothing waits here.</p>
+{% endif %}
+</section>
+<section class="card" id="lately">
+<div class="spread"><h2>Lately on this opening</h2><span class="small dim"><a href="{{ page.feedback.href }}">all feedback</a></span></div>
+{% if page.lately %}
+<ul class="feed">
+{% for event in page.lately %}
+<li><time>{{ event.when }}</time><div>{% for piece in event.parts %}{% if piece.href %}<a href="{{ piece.href }}">{{ piece.words }}</a>{% else %}{{ piece.words }}{% endif %}{% endfor %}</div></li>
+{% endfor %}
+</ul>
+{% else %}
+<p class="dim">Nothing is recorded yet.</p>
+{% endif %}
+</section>
+</div>
+<div class="row c4 stretch">
+{% if page.ideas %}{{ part.tile(page.ideas, "The page of ideas: " ~ page.not_built) }}{% else %}<div class="card kpi"><b>0</b><span>ideas</span><small>no run of the exploration yet</small></div>{% endif %}
+{{ part.tile(page.statements, drawn=page.bar) }}
+{{ part.tile(page.checks) }}
+{{ part.tile(page.feedback) }}
+</div>
+<div class="row c2 gap">
+<section class="card" id="question">
+<h2>The question our text answers, as the hub put it</h2>
+{% if page.asks %}
+{% if page.asks.reading %}<p class="under">{{ part.reading(page.asks.reading.lead) }}{% if page.asks.reading.stale %} {{ part.waits(page.earlier_wording) }}{% endif %}</p>{% endif %}
+<div class="outside"><b>From the hub: another account’s words, shown as text only</b><pre>{{ page.asks.words }}</pre></div>
+{% else %}
+<p class="dim">No text of this opening is on its way out, so no question of the hub is kept with one.</p>
+{% endif %}
+</section>
+<section class="card" id="requests">
+<div class="spread"><h2>Your requests on this opening</h2><span class="small dim">{{ page.requests | length }} sent</span></div>
+{% if page.requests %}
+{{ part.sent_list(page.requests) }}
+{% else %}
+<p class="small dim">Nothing is sent about this opening yet.</p>
+{% endif %}
+{% if page.kept %}<p class="small under">{{ part.waits(page.kept ~ " more kept, not sent") }} <a href="{{ page.yours_href }}">send from For you</a></p>{% endif %}
+<p class="small dim under">{{ page.about_requests }}</p>
+</section>
+</div>
+{% endblock %}

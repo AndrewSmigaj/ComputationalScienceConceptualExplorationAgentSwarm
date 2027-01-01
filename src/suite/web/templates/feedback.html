@@ -1,0 +1,101 @@
+{# Everything anyone said about an opening's work: the points raised on its statements and on its text, the
+   looks that found nothing, the owner's own notes, the hub, and what colleagues suggested
+   (suite.views.feedback.FeedbackPage). #}
+{% extends "base.html" %}
+{% import "parts.html" as part %}
+{% block page %}
+<div class="head"><h1>Feedback</h1><p class="lead">{{ page.lead }}</p></div>
+{{ part.troubles(page.trouble) }}
+<div class="row c5 stretch">{% for tile in page.tiles %}{{ part.tile(tile) }}{% endfor %}</div>
+<div class="tools"><span class="seg">{% for anchor, label in page.jumps %}<a class="seg-jump" href="#{{ anchor }}">{{ label }}</a>{% endfor %}</span><span class="grow"></span><span class="small dim">Each row starts with one line; “more” opens what follows it</span></div>
+<section class="card flat" id="on-statements">
+<div class="spread"><h2>Points raised on statements</h2><span class="small dim">{{ page.raised_aside }}</span></div>
+{% if page.same %}<p class="same"><b>The same in every row:</b> {{ page.same }}</p>{% endif %}
+{% if page.raised %}
+<table class="raised">
+<thead><tr><th>On which statement, and who looked</th><th>The point, as Claude recorded it</th><th>What became of it</th></tr></thead>
+<tbody>
+{% for row in page.raised %}
+<tr><td>{{ part.named(row.ref) }}<span class="sub">{{ part.who("model", row.who) }} <span class="nw">{{ row.when }}</span></span></td>
+<td>{{ part.brief(row.point.point) }}</td>
+<td>{% if not page.same %}{{ part.mark(row.point.mark) }} {% endif %}{% if row.point.answer %}{{ part.brief(row.point.answer) }}{% else %}<span class="dim">Not settled yet.</span>{% endif %}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+<div class="more">{{ page.a_point_is }}</div>
+{% else %}
+<div class="inset dim">No look at a statement has raised a point.</div>
+{% endif %}
+</section>
+<div class="gap"></div>
+<section class="card flat" id="on-text">
+<div class="spread"><h2>Points raised on the text</h2><span class="small dim">{{ page.text_aside }}</span></div>
+{% if page.text_points %}
+<table>
+<thead><tr><th>The point a look raised</th><th>Which look</th><th>How it was tested</th><th>What changed in the text</th></tr></thead>
+<tbody>
+{% for row in page.text_points %}
+<tr><td>{{ part.brief(row.point) }}{% if row.verdict %}<span class="sub"><b>When tested:</b> {{ row.verdict }}</span>{% endif %}</td>
+<td>{% for look, means in row.looks %}<b>{{ look }}</b><span class="sub">{{ means }}</span>{% endfor %}</td>
+<td>{{ part.brief(row.tested) }}</td>
+<td>{{ part.brief(row.changed) }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% if page.text_more %}<div class="more"><a href="{{ page.text_href }}">{{ page.text_more }}</a></div>{% endif %}
+{% else %}
+<div class="inset dim">No point on a text of this opening is recorded.</div>
+{% endif %}
+</section>
+<div class="row c2 gap">
+{% call part.flat_fold("Looks that found nothing", page.quiet_aside, "quiet") %}
+{% if page.quiet %}
+<table>
+<thead><tr><th>Statement</th><th class="num">Looks that found nothing</th><th>Latest</th></tr></thead>
+<tbody>
+{% for row in page.quiet %}
+<tr><td>{{ part.named(row.ref) }}</td><td class="num">{{ row.looks }}</td><td><span class="small nw">{{ row.latest }}</span></td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<div class="inset dim">None.</div>
+{% endif %}
+{% endcall %}
+<div class="stack">
+<section class="card" id="yours">
+<h2>From you</h2>
+{% if page.yours %}
+<p class="small dim tight under">{{ page.from_you }}</p>
+{{ part.note(page.yours, "", page.note_most) }}
+{% else %}
+<p class="small dim">These pages were started without your desk, so a note cannot be kept here.</p>
+{% endif %}
+</section>
+<section class="card" id="hub">
+<h2>From the hub</h2>
+<p class="dim">{{ page.hub }}</p>
+</section>
+</div>
+</div>
+<div id="colleagues">
+{% for round in page.rounds %}
+{% call part.flat_fold(round.title, round.aside) %}
+<table>
+<thead><tr><th>Who, and which of their points</th><th>Taken?</th><th>New?</th><th>Claude’s answer</th></tr></thead>
+<tbody>
+{% for row in round.rows %}
+<tr><td>{{ part.who("model", row.who) }}<span class="sub nw">{{ row.which }}</span></td>
+<td>{% if row.not_taken %}<b>{{ row.taken }}</b>{% else %}{{ row.taken }}{% endif %}</td>
+<td><span class="small">{{ row.new }}</span></td>
+<td>{{ part.brief(row.answer) }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endcall %}
+<div class="gap"></div>
+{% else %}
+<section class="card"><h2>Colleagues</h2><p class="dim">No colleague was asked about this opening.</p></section>
+{% endfor %}
+</div>
+{% endblock %}

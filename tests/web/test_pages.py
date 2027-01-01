@@ -44,7 +44,7 @@ def test_every_address_the_program_knows_is_a_page_of_the_map(pages: Pages) -> N
     served = [route.path for route in routes if isinstance(route, Route | Mount)]
     assert len(served) == len(routes)
     tabs = {site.opening_path("{name}", tab.key) for tab in site.TABS if tab.built}
-    read = {site.HOME, site.STATIC, *(page.path for page in BUILT), *tabs}
+    read = {site.HOME, site.STATIC, site.STATEMENT, *(page.path for page in BUILT), *tabs}
     assert set(served) == read | set(site.PRESSES)
     # A press goes to an address of its own, or to the page it is made on: that one is served twice, once
     # to be read and once for what the owner presses on it. Nothing else takes a form.
@@ -63,7 +63,15 @@ def test_the_programs_own_address_leads_to_the_first_built_page(client: TestClie
 
 
 @pytest.mark.parametrize(
-    "address", ["/no-such-page", "/openings/widgets/summary", "/openings/nobody/text", "/static/no.css"]
+    "address",
+    [
+        "/no-such-page",
+        "/openings/widgets/ideas",  # a page of an opening that is not built
+        "/openings/nobody/text",
+        "/openings/nobody/summary",
+        "/openings/widgets/statements/C9",
+        "/static/no.css",
+    ],
 )
 def test_an_address_with_nothing_behind_it_says_so_inside_the_frame(client: TestClient, address: str) -> None:
     answer = client.get(address)
@@ -82,7 +90,7 @@ def test_the_frame_shows_the_openings_the_hubs_state_and_what_is_not_built(clien
     assert grey and all("href" not in one and one["title"] == site.NOT_BUILT for one in grey)
     assert len(grey) == len([page for page in site.PAGES if not page.built])
     # The one opening leads to its first built page.
-    assert {"class": "op", "href": "/openings/widgets/text"} in made.named("a")
+    assert {"class": "op", "href": "/openings/widgets/summary"} in made.named("a")
     # For you, in the bar: the one question for the owner is none of these records'.
     assert {"class": "pill you", "href": "/for-you"} in made.named("a")
 

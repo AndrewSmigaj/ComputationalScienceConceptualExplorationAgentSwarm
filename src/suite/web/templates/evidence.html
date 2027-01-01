@@ -1,0 +1,68 @@
+{# The checks a machine runs and the sources that were opened (suite.views.evidence.EvidencePage). The two
+   presses ask Claude to run checks; this page runs nothing. #}
+{% extends "base.html" %}
+{% import "parts.html" as part %}
+{% block page %}
+<div class="head"><h1>Evidence</h1><p class="lead">{{ page.lead }}</p></div>
+{{ part.troubles(page.trouble) }}
+<div class="row c4 stretch">{% for tile in page.tiles %}{{ part.tile(tile) }}{% endfor %}</div>
+<section class="card can" id="you-can">
+<span class="tag grey">You can</span>
+<h2>Run the checks again</h2>
+<div class="acts">
+{% for offer in page.offers %}
+<div class="act">
+{% if offer.entry %}
+<span class="btn dis">{{ offer.label }}</span><span>{{ part.waits("asked · " ~ offer.state) }} {{ part.small_press(site.TAKE_BACK, "Take it back", offer.entry, back=true) }}<small class="then">It goes to Claude when you send what you keep, from For you. Until then nothing changes.</small></span>
+{% elif offer.off %}
+<span class="btn dis">{{ offer.label }}</span><span>{{ offer.says }}</span>
+{% else %}
+<form method="post" action="{{ site.REQUEST }}"><input type="hidden" name="{{ token_name }}" value="{{ token }}"><input type="hidden" name="about" value="{{ offer.about }}"><input type="hidden" name="what" value="{{ offer.what }}"><button class="btn" type="submit">{{ offer.label }}</button></form><span>{{ offer.says }}<small class="then">{{ offer.then }}</small>{% if offer.reply %}<small class="then">{{ part.who("claude", "Claude, last time:") }} {{ offer.reply }}</small>{% endif %}</span>
+{% endif %}
+</div>
+{% endfor %}
+</div>
+</section>
+<div class="gap"></div>
+<section class="card flat" id="checks">
+<div class="spread"><h2>Checks</h2><span class="small dim"><a href="{{ site.KEY.path }}#wrong">how a failing or out-of-date check looks</a></span></div>
+{% if page.same %}<p class="same"><b>The same in every row:</b> {{ page.same }}</p>{% endif %}
+{% if page.checks %}
+<table class="checks">
+<thead><tr><th>Check</th><th>Kind</th><th>What it settles</th><th>Statements it supports</th><th>Last run</th><th class="num">Took</th></tr></thead>
+<tbody>
+{% for check in page.checks %}
+<tr id="check-{{ check.id }}"><td><span class="checkname">{{ check.name }}</span>{% if check.earlier %} {{ part.waits(page.earlier_wording) }}{% endif %}<span class="sub"><span class="ref off" title="{{ page.not_built }}">{{ page.its_file }}</span></span></td>
+<td>{{ check.kind }}</td>
+<td>{{ check.settles }}</td>
+<td>{% for ref in check.supports %}{{ part.ref(ref.number, ref.href, ref.ringed, ref.name) }} {% endfor %}</td>
+<td>{% if not page.same %}{{ part.mark(check.mark) }} {% endif %}<span class="small nw">{{ check.last }}</span></td>
+<td class="num">{{ check.took }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+<div class="more">Point at a statement’s number to see its name.</div>
+{% else %}
+<div class="inset dim">This opening declares no check.</div>
+{% endif %}
+</section>
+<div class="gap"></div>
+<section class="card flat" id="sources">
+<div class="spread"><h2>Sources opened</h2><span class="small dim">each read, and the passages it is cited for kept</span></div>
+{% if page.sources %}
+<table>
+<thead><tr><th>Work</th><th>Read on</th><th class="num">Passages kept</th><th>Which statements rest on it</th></tr></thead>
+<tbody>
+{% for source in page.sources %}
+<tr id="source-{{ source.id }}"><td>{{ source.work }}{% if not source.kept %}<span class="sub">No copy of it could be kept on this computer.</span>{% endif %}</td>
+<td><span class="nw">{{ source.read_on }}</span></td>
+<td class="num">{{ source.passages }}</td>
+<td>{% for ref in source.rests %}<div>{{ part.named(ref) }}</div>{% endfor %}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<div class="inset dim">No source was opened for this opening.</div>
+{% endif %}
+</section>
+{% endblock %}

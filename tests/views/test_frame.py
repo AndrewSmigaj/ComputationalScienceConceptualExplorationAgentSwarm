@@ -8,8 +8,8 @@ import pytest
 
 from suite.domain import hub
 from suite.domain.hub import Found, Look
-from suite.views import frame, site
-from suite.views.frame import Link, OpeningLine, Pill
+from suite.views import frame, notes, site
+from suite.views.frame import Link, OpeningLine, Pill, Yours
 from suite.views.site import NOT_BUILT, Tab
 from tests.support import a_look
 
@@ -128,3 +128,42 @@ def test_a_page_of_an_opening_carries_the_openings_line_and_its_tabs() -> None:
     )
     side = links(drawn.side)
     assert side["Gears of a widget"].on and not side["Sprockets"].on
+
+
+def test_the_page_of_one_thing_under_a_tab_leads_back_to_the_tabs_list() -> None:
+    drawn = frame.of_opening(
+        WIDGETS, SOME_BUILT[1], (WIDGETS,), HUB, tabs=SOME_BUILT, leaf="I-3 Count the gears"
+    )
+    assert drawn.title == "I-3 Count the gears · Gears of a widget"
+    assert drawn.crumbs == (
+        Link("Gears of a widget", href="/openings/widgets/ideas"),
+        Link("Ideas", href="/openings/widgets/ideas"),
+        Link("I-3 Count the gears", on=True),
+    )
+    assert drawn.opening is not None and [tab.label for tab in drawn.opening.tabs if tab.on] == ["Ideas"]
+
+
+def test_a_page_with_its_own_place_for_notes_gets_a_way_there_and_no_strip() -> None:
+    place = notes.place(notes.of_tab("widgets", "Gears", "text", "Text"), notes.ON_THIS_PAGE, ())
+    plain = frame.of_opening(
+        WIDGETS, SOME_BUILT[2], (WIDGETS,), HUB, tabs=SOME_BUILT, yours=Yours(note=place)
+    )
+    assert plain.note == place and plain.note_link is None
+    own = Yours(note=place, note_at="#yours")
+    drawn = frame.of_opening(WIDGETS, SOME_BUILT[2], (WIDGETS,), HUB, tabs=SOME_BUILT, yours=own)
+    assert drawn.note is None and drawn.note_link == Link(notes.ON_THIS_PAGE, href="#yours")
+
+
+def test_an_opening_without_a_text_on_its_way_says_how_much_it_holds() -> None:
+    assert [frame.no_text_words(number) for number in (0, 1, 4)] == [
+        "No statement yet",
+        "1 statement · no text on its way out",
+        "4 statements · no text on its way out",
+    ]
+    quiet = OpeningLine(name="quiet", title="Quiet", brief="Quiet", small=frame.no_text_words(4))
+    going = OpeningLine(name="going", title="Going", brief="Going", stands="text approved", small="unused")
+    side = links(frame.of_nowhere("x", (quiet, going), HUB).side)
+    assert (side["Quiet"].small, side["Going"].small) == (
+        "4 statements · no text on its way out",
+        "Text approved",
+    )

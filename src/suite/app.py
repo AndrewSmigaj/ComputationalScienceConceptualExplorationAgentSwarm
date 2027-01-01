@@ -36,6 +36,7 @@ from suite.store.kept import FileKept
 from suite.store.ledger import FileLedger
 from suite.store.library import FileLibrary
 from suite.store.remembered import RememberedClaimSets, RememberedHubLooks
+from suite.store.runs import FileRuns, RememberedRuns
 from suite.store.waiting import FileWaiting, RememberedWaiting
 from suite.views.pages import Pages
 
@@ -62,6 +63,8 @@ QUESTIONS = "desk/questions.json"
 # How long one look at an opening's folder answers the pages for, in seconds: one page asks an opening a
 # dozen things, and a look at every file of a folder on the Windows drive takes a sixteenth of a second.
 SETTLED = 1.0
+# What a model's title begins with in config/models.toml; the pages name a model without it.
+MAKER = "Claude "
 # A Lean compile against the whole library takes about two minutes here; this is where it is given up.
 LEAN_SECONDS = 900
 
@@ -238,6 +241,16 @@ class Suite:
             now=now,
         )
         questions = RememberedWaiting(self.questions, self.root / QUESTIONS)
+        # Of the log of questions to other models the pages are handed a reader that takes from each
+        # record when it was asked, of which model and in which role, and opens nothing a model printed.
+        models = settings.models(self.root / "config" / "models.toml")
         return Pages(
-            openings=openings, hub_looks=hub_looks, texts=texts, desk=self.owners_desk, questions=questions
+            openings=openings,
+            hub_looks=hub_looks,
+            texts=texts,
+            desk=self.owners_desk,
+            questions=questions,
+            standings=openings.standings,
+            runs=RememberedRuns(FileRuns(self.root / RUNS, RUNS), self.root / RUNS),
+            titles={one.name: one.title.removeprefix(MAKER) for one in models.values()},
         )

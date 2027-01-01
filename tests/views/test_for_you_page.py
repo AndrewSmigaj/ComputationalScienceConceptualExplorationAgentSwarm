@@ -330,7 +330,7 @@ def test_notes_stand_side_by_side_and_show_where_they_were_left(pages: Pages, de
     [
         "page:today",  # a page of the map that is not built
         "page:nowhere",
-        "page:widgets/summary",  # a page of the opening that is not built
+        "page:widgets/ideas",  # a page of the opening that is not built
         "page:nobody/text",
         "line:widgets/answer/99",
         "line:widgets/answer/two",

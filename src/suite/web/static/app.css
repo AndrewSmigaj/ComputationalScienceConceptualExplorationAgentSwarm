@@ -662,3 +662,23 @@ button.opt:focus-visible { outline: 2px solid var(--accent-line); outline-offset
 .keepnote { display: flex; align-items: center; gap: 8px; margin-left: auto; justify-content: flex-end; }
 .tight { margin: -6px 0 8px; }
 .list .mywords { color: var(--ink); background: var(--accent-soft); border-radius: 6px; padding: 4px 8px; margin-top: 4px; }
+
+/* ---------- the opening's pages, built ---------- */
+/* the trust bar as a drawing: its sizes are numbers of the drawing, so no page carries a style of its own */
+svg.bar { display: block; width: 100%; border-radius: 4px; }
+svg.bar rect { fill: var(--line2); stroke: var(--surface); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+svg.bar .f-checked { fill: var(--checked); } svg.bar .f-partly { fill: var(--partly); }
+svg.bar .f-hand { fill: var(--hand); } svg.bar .f-cited { fill: var(--cited); } svg.bar .f-idea { fill: var(--idea); }
+/* a filter that works: a real field inside the sketch's drawn one */
+.field select, .field input { border: 0; background: none; font: inherit; color: var(--ink); outline: none; min-width: 0; }
+.field input { width: 100%; }
+.field:focus-within { border-color: var(--accent); }
+.tools .btn { align-self: stretch; }
+a.seg-jump { text-decoration: none; }
+.kpi[title] > b { color: var(--ink2); }
+.proof li { scroll-margin-top: 80px; }
+.proof li:target, tr:target > td { background: var(--accent-soft); }
+tr[id] { scroll-margin-top: 80px; }
+.act > form > .btn { margin-top: 1px; }
+.points { margin-top: 6px; display: grid; gap: 6px; }
+.points > div { border-left: 2px solid var(--line2); padding-left: 10px; }

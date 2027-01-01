@@ -11,6 +11,7 @@ import pytest
 from starlette.testclient import TestClient
 
 from suite.app import Suite
+from suite.domain.desk import Kind
 from suite.domain.shapes import written
 from suite.views import site
 from suite.web.app import build
@@ -92,7 +93,13 @@ def test_every_page_is_served_without_anything_that_acts_being_made(suite: Nothi
     client = TestClient(build(suite.pages, (ORIGIN,), TOKEN), base_url=ORIGIN)
     addresses = [site.HOME, *(page.path for page in site.PAGES if page.built), "/static/app.css"]
     assert [client.get(address).status_code for address in addresses] == [200] * len(addresses)
-    assert client.get("/openings/widgets/text").status_code == 200  # an opening with no text yet
+    # Every built page of an opening, and the page of one statement: an opening with no text yet, whose
+    # one check nobody has run.
+    of_opening = [site.opening_path("widgets", tab.key) for tab in site.TABS if tab.built]
+    of_opening.append(site.statement_path("widgets", "C2"))
+    assert len(of_opening) == 6
+    assert [client.get(address).status_code for address in of_opening] == [200] * len(of_opening)
+    assert "never run" in Markup(client.get("/openings/widgets/evidence").text).text
     assert "widgets" in client.get(site.KEY.path).text  # the made-up opening, read from its folder
     press = client.post(site.KEY.path, content=f"token={TOKEN}", headers={"content-type": "text/plain"})
     assert press.status_code == 415
@@ -116,6 +123,30 @@ def test_a_text_is_shown_and_the_owners_stop_is_kept_without_anything_that_acts(
     (stop,) = Suite(project.root, project.home).desk_store.read().entries
     assert stop.about.id == "text:tasks/widgets/answer" and stop.taken_back is None
     assert project.store.load("tasks/widgets").text(NAME) == text
+
+
+def test_asking_for_the_checks_to_be_run_keeps_a_request_and_runs_none(
+    project: Project, suite: NothingThatActs
+) -> None:
+    client = TestClient(build(suite.pages, (ORIGIN,), TOKEN), base_url=ORIGIN, follow_redirects=False)
+    for what in ("run-stale", "run-all"):
+        sent = urlencode({"token": TOKEN, "about": "checks:widgets", "what": what})
+        pressed = client.post(site.REQUEST, content=sent, headers=FORM | {"origin": ORIGIN})
+        assert (pressed.status_code, pressed.headers["location"]) == (
+            303,
+            "/openings/widgets/evidence#you-can",
+        )
+    # Two requests lie on the owner's desk, not sent. No check ran: its table was not written, no result
+    # was added, and the page still says so.
+    kept = Suite(project.root, project.home).desk_store.read().entries
+    assert [(one.kind, one.what and one.what.id, one.sent, one.guards) for one in kept] == [
+        (Kind.REQUEST, "run-stale", None, None),
+        (Kind.REQUEST, "run-all", None, None),
+    ]
+    assert not (project.folder / "gears.json").exists()
+    assert not (project.folder / "checks" / "results.jsonl").exists()
+    page = Markup(client.get("/openings/widgets/evidence").text).text
+    assert page.count("asked · not sent") == 2 and "never run" in page
 
 
 def test_answers_and_notes_are_kept_and_sent_without_anything_that_acts_and_stay_out_of_the_project(

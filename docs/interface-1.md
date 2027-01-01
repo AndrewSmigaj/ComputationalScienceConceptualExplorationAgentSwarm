@@ -43,11 +43,12 @@
 
 ## State
 
-Steps 0 to 5 are done. Step 6 is next: Summary, Statements, one statement, Evidence, Feedback.
+Steps 0 to 6 are done. Step 7 is next: Ideas (the record of ideas in its first numbered version; the page).
 
 **The owner can use the pages now.** `python3 tools/devenv.py run suite serve` serves them at
 `http://localhost:8765/` on this computer only, and the program opens on For you. What is built: the frame
-(side bar, bar, an opening's line and tabs), For you, the key ("Marks and words") and an opening's Text page.
+(side bar, bar, an opening's line and tabs), For you, the key ("Marks and words") and, of an opening, Summary,
+Statements with a page for each statement, Evidence, Feedback and Text. Ideas and Exploration are grey.
 On For you the owner answers a question with one press, adds notes, and sends them together; what they sent
 shows with how it stands, and can be taken back until Claude has answered. A note can be left on any built
 page, on a line of a text and on something Claude decided. Every other page is grey, "sketched, not built".
@@ -74,20 +75,21 @@ Carried forward, for the steps that need it:
 - **Seen and not done:** `suite validate` reads the claim sets and not `desk/questions.json`; that record is
   read by the fast suite at every step. For you has no way yet to show a question's picture or diagram, and
   none of today's questions needs one.
-- **Step 6:** the text's two readings of Claude's (what it says, what the question asks) are kept in the
-  text's own record for now; whether they move into the opening's `readings.json` is decided with that
-  record. "What holds it" shows the record's words with the suite's own names of checks until the readings
-  bring a few words for each. The numbers of statements on the Text page are grey until a statement has its
-  page.
+- **Step 7 (Ideas):** an idea's short name and Claude's line on it go into `readings.json` beside the
+  statements' (the record's shape has no place for ideas yet). On Summary: where the Ideas tile leads and
+  its small line, the table "To work on next", the row "After that" under Next. Statements' filter "From
+  idea" names an idea by its number and the ideas record's title until then.
+- **Step 8 (Exploration):** on Summary, "N domains, M steps" under Explored (it says "run 1" now) and "What
+  is tried next in the search".
+- **Seen and not done in step 6:** the text's two readings of Claude's stay in the text's own record (they
+  are read with the text and tied to it there). "What holds it" on the Text page still shows the record's
+  words with the suite's own names of checks. The wider question of the hub that an opening hangs under is
+  in no record, so Summary does not show it. Feedback's filter "Statement: any" is not built.
 - **Seen and not mended:** the used go-ahead `hand-in-trial-2` still stands in `config/yes.toml`, and the
   door to other models would still accept it. No question is asked under it; taking it out is a change to
   the door's records and is put to the owner with the next plan that touches the door.
-- **Steps 4 and 6:** each opening's second line in the side bar (where it stands), and the order of the
-  openings: they stand in the order of their folders' names now, and the sketch puts the one in hand first.
-- **Step 6:** how a claim stands is worked out through `Checking.standing`, and `Checking` can also run a
-  check. The pages must be handed something that reads how checks stand and cannot run one. Working it out
-  takes about 0.45 s for the opening, so it is kept in mind like the records. The words of the mathematics
-  of an opening belong on the key and come with the opening's readings.
+- **Step 9:** the words of the mathematics of an opening belong on the key; they are not there yet. No
+  press on an opening's pages is driven through the real browser yet.
 - **Step 6 on:** no page carries a style of its own (the headers forbid it), so a bar's sizes are drawn
   with classes or as a drawing, not with a style written into the page.
 - **Step 9:** the key's part "When something is wrong" in the sketch is a set of example states; they are
@@ -106,7 +108,7 @@ Nothing.
 - [x] 3. The desk: what the owner keeps, sends, stops and takes back; `suite desk`
 - [x] 4. The text that waits: its record, the ten conditions, the Text page, taking the yes back
 - [x] 5. For you (after this step the owner can use it)
-- [ ] 6. Summary, Statements, one statement, Evidence, Feedback
+- [x] 6. Summary, Statements, one statement, Evidence, Feedback
 - [ ] 7. Ideas: the record of ideas in its first numbered version; the page
 - [ ] 8. Exploration: a run's steps as a record; the page
 - [ ] 9. Every page against its sketch; the plan tier
@@ -455,3 +457,56 @@ rewritten to match.
   sets every page against its sketch.
 - A real turn that begins with the desk's line: nothing was sent from the owner's own desk, so Claude has
   not yet read a real entry.
+
+### 2026-12-31 20:29 — step 6: Summary, Statements, one statement, Evidence, Feedback
+
+Built: five pages of an opening, read from its records. The owner can now go from the side bar to an
+opening's Summary, through its statements to one statement with its proof, checks and looks, to Evidence
+(checks and sources) and to Feedback (points raised, looks that found nothing, colleagues' suggestions).
+
+What was decided in building (Claude's, implementation):
+
+- **Claude's plain-words lines are a record**, `tasks/<opening>/readings.json`: one line for the opening
+  (tied to the exact text it was written for), a short name and a line for each statement (tied to the
+  statement's wording), a name for each check (tied to its declaration). A line whose tie no longer holds
+  is shown with the dashed mark "written for an earlier wording". `suite readings` lists every line with
+  whether it fits and ends with 1 while one does not. The real opening's lines were taken from the sketch's
+  and fit: 34 of 34.
+- **Two stage words are written in the opening's record** (`opening.json`): how it was chosen and how much
+  was read. For the opening in hand: "picked with you" and "the whole thread", as the sketch had them and
+  as its exploration log records. An opening without them says "not recorded".
+- **Who looked and when comes from the log of questions**, read lightly: when, which model, which role.
+  What a model printed is never opened by a page.
+- **A press that asks Claude for something is a request** kept on the desk: one address for all of them
+  (`/requests`), and each page says which it offers as things stand. Evidence offers "Run what is out of
+  date" and "Run all again". Neither is a yes to a post, an agent or a question to another model. A page
+  still runs nothing.
+- **New places for a note:** a statement, a step of its proof, and the page of each new tab.
+- **The side bar** puts an opening with a text waiting first and says of the others what their records
+  hold.
+- The Text page's statement numbers now lead to the statements' pages, by the names every page uses.
+
+Where the built pages differ from the sketches: seven more entries (15 to 21) in `docs/screens/README.md`,
+each changed (waiting for a decision) under the one question already on For you; the waiting list and the
+question's words are brought up to date with them. What is not built yet on these pages is listed there
+with the step that brings it. One thing was built and taken out again to stay with the sketch (a fold on
+Evidence showing the passage kept from each source); it stands in that page as a suggestion.
+
+Checks carried out (the plan's decision: `unit`, a line for an earlier wording shown to fail once, the real
+opening and the two older ones load):
+
+- Tables of cases on a made-up opening for every view, the presses through the pages, the served pages and
+  the forms; the guard that no page can act covers the new pages and the request for checks.
+- Shown to fail once: ten rules broken in turn, each caught (the list is in `docs/testing.md`, "An
+  opening's pages").
+- The real records: every built page of the three real openings answers and says of nothing that it cannot
+  be read (`tests/e2e/test_pages.py`).
+- Measured on a quiet computer: each built page answers in 0.03 to 0.17 s.
+- Pictures of all fifteen states retaken into `docs/screens/`, and looked at.
+
+Not tested: a press on these pages driven through the real browser (step 9); an opening with hundreds of
+statements or looks; a failing or out-of-date check in the real records (in the made-up opening only); a
+narrow window.
+
+No agent was started, no model was asked, the hub was not looked at, nothing was posted, and the owner's
+own desk was not touched.

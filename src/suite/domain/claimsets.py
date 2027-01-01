@@ -15,6 +15,8 @@ from suite.domain.ideas import Ideas
 from suite.domain.keys import Key
 from suite.domain.numbers import FromOutput, Sources
 from suite.domain.openings import Opening
+from suite.domain.readings import Readings
+from suite.domain.readings import problems as problems_of_readings
 from suite.domain.references import Passage, Reference
 from suite.domain.reviews import Review
 from suite.domain.rounds import Round
@@ -38,6 +40,7 @@ class ClaimSet(Record):
     reviews: tuple[Review, ...] = ()  # what other models, asked about a claim, objected to
     rounds: tuple[Round, ...] = ()  # its colleague rounds: who was asked, and the answer to each point
     texts: tuple[Text, ...] = ()  # its texts on their way out to the hub, in the order of their names
+    readings: Readings | None = None  # Claude's plain words about it, each tied to what it reads
     key: Key | None = None  # the answer key to another claim set's items, if this folder holds one
     files: frozenset[str] = frozenset()  # every file of the folder, as paths from it
     headings: dict[str, tuple[str, ...]] = {}  # the headings of each Markdown file among them
@@ -236,7 +239,9 @@ def problems(claim_set: ClaimSet) -> tuple[str, ...]:
     """What in a claim set does not hold together: a name used twice, or a pointer to something that is not
     there. Empty when it does. Each file's own shape is checked when it is read, not here."""
     of_ideas = [] if claim_set.ideas is None else _of_ideas(claim_set.ideas)
+    held = claim_set.readings
+    of_readings = [] if held is None else problems_of_readings(held, claim_set.claims, claim_set.checks)
     of_key = [] if claim_set.key is None else _of_key(claim_set, claim_set.key)
     of_records = (*_of_claims(claim_set), *_of_checks(claim_set), *_of_sources(claim_set))
     of_looks = (*_of_references(claim_set), *_of_reviews(claim_set), *_of_rounds(claim_set))
-    return (*of_records, *of_looks, *_of_texts(claim_set), *of_key, *of_ideas)
+    return (*of_records, *of_looks, *_of_texts(claim_set), *of_key, *of_ideas, *of_readings)

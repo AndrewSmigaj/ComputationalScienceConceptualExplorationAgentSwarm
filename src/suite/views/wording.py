@@ -24,6 +24,17 @@ def count(number: int) -> str:
     return f"{number:,}"
 
 
+def took(seconds: float) -> str:
+    """How long something ran, as every page writes it: 4 s, 44 min, 1 h 12 min."""
+    whole = round(seconds)
+    if whole < 60:
+        return f"{max(whole, 1)} s" if seconds > 0 else "0 s"
+    minutes = round(seconds / 60)
+    if minutes < 60:
+        return f"{minutes} min"
+    return f"{minutes // 60} h {minutes % 60} min" if minutes % 60 else f"{minutes // 60} h"
+
+
 def plain(entry: str) -> str:
     """A record's entry as running words: without the marks its file sets round a name, on one line."""
     return " ".join(entry.replace("**", "").replace("`", "").split())

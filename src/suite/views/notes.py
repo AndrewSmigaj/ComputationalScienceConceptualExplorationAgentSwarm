@@ -1,8 +1,9 @@
 """A note of the owner's: the places one can be left at, and how each note left there stands.
 
-A place is a page, a line of a text, a question, or something Claude decided. Its name on the owner's desk
-says what kind it is, and the words beside it are what the owner and Claude are both shown. A note is kept
-on the desk, outside the project's folder; nothing of it is written here."""
+A place is a page, a line of a text, a statement, a step of its proof, a question, or something Claude
+decided. Its name on the owner's desk says what kind it is, and the words beside it are what the owner and
+Claude are both shown. A note is kept on the desk, outside the project's folder; nothing of it is written
+here."""
 
 from __future__ import annotations
 
@@ -15,6 +16,10 @@ from suite.views.wording import when
 
 NOTE_MOST = 2000  # the most characters a note holds
 PAGE, LINE = "page:", "line:"
+# A statement of an opening, and one step of its proof.
+STATEMENT, STEP = "statement:", "step:"
+# What a request about the checks of an opening is kept under.
+CHECKS = "checks:"
 ON_THIS_PAGE = "✎ Note on this page"
 ON_THIS_LINE = "✎ Note on this line"
 WAITS_FOR_YOUR_MESSAGE = "counts from your next message to Claude"
@@ -58,6 +63,13 @@ def of_tab(opening: str, brief: str, tab: str, label: str) -> Named:
 def of_line(opening: str, text: str, title: str, n: int) -> Named:
     """One line of a text on its way out, as a place."""
     return Named(id=f"{LINE}{opening}/{text}/{n}", words=f"“{title}”, line {n}")
+
+
+def about_opening(about: str, opening: str, claim_set_id: str) -> bool:
+    """Whether something on the desk is about one opening: a page of it, a line of its text, a statement,
+    a step, its checks or its text. `about` is the name the desk keeps the thing under."""
+    _, _, rest = about.partition(":")
+    return rest == opening or rest.startswith((f"{opening}/", f"{claim_set_id}/"))
 
 
 def stands(shown: Shown) -> str:

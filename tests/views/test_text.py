@@ -162,7 +162,7 @@ def test_the_text_is_shown_line_by_line_with_how_each_is_known() -> None:
         HowKnown(
             "",
             "computed, size 3",
-            (Piece("C1", statement="The gear count"),),
+            (Piece("C1", statement="The gear count", href="/openings/widgets/statements/C1"),),
             "Check count: the gears of the widget of size 3.",
         ),
     )
@@ -171,7 +171,10 @@ def test_the_text_is_shown_line_by_line_with_how_each_is_known() -> None:
         HowKnown(
             "",
             "argued",
-            (Piece("C2", statement="The gear bound"), Piece(", steps 1 and 2")),
+            (
+                Piece("C2", statement="The gear bound", href="/openings/widgets/statements/C2"),
+                Piece(", steps 1 and 2"),
+            ),
             "The proof in C2. Line 2 is its first case.",
         ),
     )
@@ -326,6 +329,11 @@ def test_statement_numbers_stand_apart_in_running_words_and_sentences_are_said_a
         Piece(", not S99, XS1 or W-12"),
     )
     assert view.pieces("no statements here", {}) == (Piece("no statements here"),)
+    # With the opening named, a statement's number leads to the statement's own page.
+    assert view.pieces("S1 and more", titles, "gears") == (
+        Piece("S1", statement="One", href="/openings/gears/statements/S1"),
+        Piece(" and more"),
+    )
     where = {1: [2], 4: [5, 7], 6: [8]}
     assert view.in_lines("Sentence 1, sentences 4 and 6, sentences 1 to 6.", where) == (
         "Line 2, lines 5 and 8, lines 2 to 8."

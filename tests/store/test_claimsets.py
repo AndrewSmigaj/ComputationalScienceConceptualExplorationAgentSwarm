@@ -11,6 +11,8 @@ from suite.domain.asking import Role
 from suite.domain.checks import Outcome, fingerprint
 from suite.domain.claimsets import problems
 from suite.domain.numbers import FromFormula, Given, Sources
+from suite.domain.readings import OfCheck, OfOpening, OfStatement, Readings
+from suite.domain.readings import problems as problems_of_readings
 from suite.domain.reviews import Review, ReviewsFile
 from suite.domain.rounds import Asked, Novelty, Response, Round, Taken
 from suite.domain.shapes import Broken, written
@@ -289,3 +291,44 @@ def test_every_real_opening_says_what_it_is_called() -> None:
     store = FileClaimSets(PROJECT, ("tasks",))
     assert store.ids() == list(REAL)
     assert all(store.load(one).opening is not None for one in REAL)
+
+
+def test_claudes_plain_words_lines_and_the_two_stage_words_are_read_from_the_folder(tmp_path: Path) -> None:
+    folder = a_folder(tmp_path)
+    store = FileClaimSets(tmp_path, ("tasks",))
+    store.write(a_claim_set())
+    assert store.load("tasks/made-up").readings is None
+    lines = Readings(
+        version=1,
+        opening=OfOpening(text="answer", of="a-mark", plain="It is answered.", found="About 3."),
+        statements=(
+            OfStatement(id="C1", of=WORDING, name="The gear bound", says="No more gears than parts."),
+        ),
+        checks=(OfCheck(id="count", of="as declared then", name="Every small widget"),),
+    )
+    (folder / "readings.json").write_text(written(lines), encoding="utf-8")
+    held = store.load("tasks/made-up")
+    assert held.readings == lines and problems(held) == ()
+    # Writing the claim set again leaves the lines where they are: they are Claude's to write.
+    store.write(a_claim_set())
+    assert store.load("tasks/made-up").readings == lines
+    (folder / "readings.json").write_text('{"version": 2}', encoding="utf-8")
+    with pytest.raises(Broken, match=r"tasks/made-up/readings\.json: version"):
+        store.load("tasks/made-up")
+    (folder / "readings.json").unlink()
+    (folder / "opening.json").write_text(
+        '{"version": 1, "title": "Gears", "chosen": "picked with you", "read": "the whole thread"}',
+        encoding="utf-8",
+    )
+    opening = store.load("tasks/made-up").opening
+    assert opening is not None and (opening.chosen, opening.read) == ("picked with you", "the whole thread")
+
+
+def test_the_real_openings_lines_are_about_things_that_are_there() -> None:
+    store = FileClaimSets(PROJECT, ("tasks",))
+    with_lines = [one for one in REAL if store.load(one).readings is not None]
+    assert "tasks/475edf736ec8" in with_lines
+    for one in with_lines:
+        held = store.load(one)
+        assert held.readings is not None
+        assert problems_of_readings(held.readings, held.claims, held.checks) == []

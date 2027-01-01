@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from datetime import datetime
 from typing import Protocol
 
@@ -15,6 +15,7 @@ from suite.domain.hub import Look
 from suite.domain.ready import TextNow
 from suite.domain.reviews import Review
 from suite.domain.rounds import Round
+from suite.domain.runs import Run
 from suite.domain.texts import Text
 from suite.domain.waiting import Waiting
 
@@ -199,6 +200,15 @@ class WaitingRead(Protocol):
     """What waits for the owner's word, in Claude's wording. It is read, never written, by the suite."""
 
     def read(self) -> Waiting: ...
+
+
+class RunsRead(Protocol):
+    """The log of questions to models as a page is handed it: when each was asked, of which model, in which
+    role. Nothing here asks a model, and nothing of what was sent or printed is handed over."""
+
+    def runs(self) -> Mapping[str, Run]:
+        """Every question that was really tried, by its id."""
+        ...
 
 
 class TextsShown(Protocol):

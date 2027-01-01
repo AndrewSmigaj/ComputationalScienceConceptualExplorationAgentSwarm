@@ -96,6 +96,10 @@ def build(pages: Pages, origins: Collection[str], token: str = "") -> Starlette:
         press = forms.take_back_press(body)
         return pages.press_take_back(press.entry, press.to_place)
 
+    def ask(body: bytes) -> str:
+        press = forms.request_press(body)
+        return pages.press_request(press.about, press.what)
+
     def bare(press: Callable[[], str]) -> Callable[[bytes], str]:
         def taken(body: bytes) -> str:
             forms.bare_press(body)
@@ -106,6 +110,29 @@ def build(pages: Pages, origins: Collection[str], token: str = "") -> Starlette:
     def text(request: Request) -> Response:
         frame, said = pages.text(request.path_params["name"])
         return page("text.html", frame=frame, page=said, action=request.url.path)
+
+    def summary(request: Request) -> Response:
+        frame, said = pages.summary(request.path_params["name"])
+        return page("summary.html", frame=frame, page=said)
+
+    def statements(request: Request) -> Response:
+        narrowed = forms.statements_filter(request.url.query)
+        frame, said = pages.statements(
+            request.path_params["name"], narrowed.trusted, narrowed.idea, narrowed.search
+        )
+        return page("statements.html", frame=frame, page=said)
+
+    def statement(request: Request) -> Response:
+        frame, said = pages.statement(request.path_params["name"], request.path_params["claim"])
+        return page("statement.html", frame=frame, page=said)
+
+    def evidence(request: Request) -> Response:
+        frame, said = pages.evidence(request.path_params["name"])
+        return page("evidence.html", frame=frame, page=said)
+
+    def feedback(request: Request) -> Response:
+        frame, said = pages.feedback(request.path_params["name"])
+        return page("feedback.html", frame=frame, page=said)
 
     async def press_text(request: Request) -> Response:
         """The owner's word on a text. The press is kept, and the page is shown again as it then stands."""
@@ -120,6 +147,9 @@ def build(pages: Pages, origins: Collection[str], token: str = "") -> Starlette:
     def post(path: str, press: Callable[[bytes], str]) -> Route:
         return Route(path, pressed(press), methods=["POST"])
 
+    def tab(one: site.Tab, shows: Callable[[Request], Response]) -> Route:
+        return Route(site.opening_path("{name}", one.key), shows, methods=["GET"])
+
     return Starlette(
         routes=[
             Route(site.HOME, home),
@@ -131,6 +161,12 @@ def build(pages: Pages, origins: Collection[str], token: str = "") -> Starlette:
             post(site.CLEAR, bare(pages.press_clear)),
             post(site.TAKE_BACK, take_back),
             post(site.NOTE, note),
+            post(site.REQUEST, ask),
+            tab(site.SUMMARY, summary),
+            tab(site.STATEMENTS, statements),
+            Route(site.statement_path("{name}", "{claim}"), statement, methods=["GET"]),
+            tab(site.EVIDENCE, evidence),
+            tab(site.FEEDBACK, feedback),
             Route(text_at, text, methods=["GET"]),
             Route(text_at, press_text, methods=["POST"]),
             Mount(site.STATIC, StaticFiles(directory=STATIC), name="static"),

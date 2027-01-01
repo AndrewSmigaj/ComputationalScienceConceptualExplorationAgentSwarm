@@ -54,20 +54,26 @@ GROUPS: tuple[tuple[str, tuple[Page, ...]], ...] = (
 )
 PAGES = (*FIRST, *(page for _, pages in GROUPS for page in pages))
 
+SUMMARY = Tab("summary", "Summary", built=True)
+STATEMENTS = Tab("statements", "Statements", built=True)
+EVIDENCE = Tab("evidence", "Evidence", built=True)
+FEEDBACK = Tab("feedback", "Feedback", built=True)
 TEXT = Tab("text", "Text", built=True)
 TABS = (
-    Tab("summary", "Summary"),
+    SUMMARY,
     Tab("exploration", "Exploration"),
     Tab("ideas", "Ideas"),
-    Tab("statements", "Statements"),
-    Tab("evidence", "Evidence"),
-    Tab("feedback", "Feedback"),
+    STATEMENTS,
+    EVIDENCE,
+    FEEDBACK,
     TEXT,
 )
 
 HOME = "/"
 STATIC = "/static"
 OPENING = "/openings/{name}/{tab}"
+# One statement of an opening, under the tab that lists them.
+STATEMENT = f"/openings/{{name}}/{STATEMENTS.key}/{{claim}}"
 # Where the owner's presses are sent. Each records their word on their desk, and does nothing else.
 ANSWER = f"{FOR_YOU.path}/answer"
 SEND = f"{FOR_YOU.path}/send"
@@ -75,7 +81,8 @@ PICKS = f"{FOR_YOU.path}/picks"
 CLEAR = f"{FOR_YOU.path}/clear"
 TAKE_BACK = f"{FOR_YOU.path}/take-back"
 NOTE = "/notes"
-PRESSES = (ANSWER, SEND, PICKS, CLEAR, TAKE_BACK, NOTE)
+REQUEST = "/requests"
+PRESSES = (ANSWER, SEND, PICKS, CLEAR, TAKE_BACK, NOTE, REQUEST)
 # The parts of For you that a page leads to.
 YOURS = f"{FOR_YOU.path}#yours"
 SENT = f"{FOR_YOU.path}#sent"
@@ -99,3 +106,7 @@ def name_of(claim_set_id: str) -> str:
 
 def opening_path(name: str, tab: str) -> str:
     return OPENING.format(name=name, tab=tab)
+
+
+def statement_path(name: str, claim: str) -> str:
+    return STATEMENT.format(name=name, claim=claim)

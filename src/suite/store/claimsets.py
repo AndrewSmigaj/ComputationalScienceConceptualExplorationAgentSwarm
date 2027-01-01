@@ -12,6 +12,7 @@ from suite.domain.ideas import Ideas
 from suite.domain.keys import Key
 from suite.domain.numbers import Sources
 from suite.domain.openings import Opening
+from suite.domain.readings import Readings
 from suite.domain.references import Reference, ReferencesFile
 from suite.domain.reviews import Review, ReviewsFile
 from suite.domain.rounds import Round
@@ -25,6 +26,8 @@ KEY = "key.json"
 OPENING = "opening.json"
 # The sources that were opened, with the passages kept from each.
 REFERENCES = "references.json"
+# Claude's plain words about the opening, each tied to what it reads.
+READINGS = "readings.json"
 RESULTS = "checks/results.jsonl"
 # The declared sources of the numbers of a text: findings/<name>.sources.json
 FINDINGS, SOURCES = "findings/", ".sources.json"
@@ -91,6 +94,7 @@ class FileClaimSets:
             rounds=tuple(self._round(folder, name) for name in sorted(files) if _is_a_round(name)),
             texts=tuple(self._text(folder, name) for name in sorted(files) if _is_a_text(name)),
             key=self._read(Key, folder, KEY),
+            readings=self._read(Readings, folder, READINGS),
             references=() if references is None else references.references,
             sources={
                 name: read_as(Sources, (folder / name).read_text(encoding="utf-8"), f"{claim_set_id}/{name}")

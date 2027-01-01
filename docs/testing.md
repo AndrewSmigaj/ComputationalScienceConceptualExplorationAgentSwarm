@@ -390,6 +390,42 @@ project.
   at the same moment (the desk's file has one writer at a time, tested in `tests/store/test_desk.py`); how
   the pages read on a narrow window.
 
+## An opening's pages
+
+Summary, Statements, one statement, Evidence and Feedback are read from the opening's records and the log
+of questions to other models. Claude's plain-words lines are a record of the opening
+(`tasks/<opening>/readings.json`), each tied to the exact wording it was written for.
+
+- **A line and what it reads** (`src/suite/domain/readings.py`, `tests/domain/test_readings.py`): a line
+  written for an earlier wording of a statement, an earlier declaration of a check or another text is marked
+  so, and a line about something that is not there is a fault of the record. `suite readings`
+  (`tests/cli/test_readings.py`) lists every line with whether it fits, and ends with 1 while one does not.
+- **The log of questions, read lightly** (`src/suite/store/runs.py`, `tests/store/test_runs.py`): only when,
+  which model and in which role. What a model printed and the folders beside the records are never opened.
+- **What every page of an opening says alike** (`src/suite/views/opening.py`, `tests/views/test_opening.py`):
+  a statement's short name, its marks, the trust bar, who looked and when.
+- **Each page as a table of cases on a made-up opening** (`tests/opening.py`; `tests/views/test_summary.py`,
+  `test_statements.py`, `test_evidence.py`, `test_feedback.py`): the eight stages and what is next, state by
+  state; the filters; a proof's steps with their notes; checks that pass, fail or are out of date; points
+  open and answered; an opening that holds nothing says so.
+- **The presses** (`tests/views/test_opening_pages.py`, `tests/web/test_opening.py`,
+  `tests/web/test_forms.py`): a request ("Run all again") is kept on the desk and waits to be sent; one the
+  page does not offer as things stand is refused and nothing is kept; a note at a statement or a step that
+  is not there is refused; a form with a field the page does not send is refused.
+- **Nothing acts** (`tests/web/test_cannot_act.py`): the six pages are served and a request for checks is
+  kept with everything that can act replaced by a trap. No check runs and no file of the project changes.
+- **The real records** (`tests/e2e/test_pages.py`, `tests/store/test_claimsets.py`): every built page of the
+  opening in hand and of the two older ones answers and says of nothing that it cannot be read; the real
+  lines are about things that are there.
+- **Shown to fail once** (2026-12-31): ten rules were broken in turn and each was caught. Among them: a line
+  for an earlier wording shown as current (for a statement, a check and the opening), a page not drawing
+  the mark, a request kept while it is switched off, a note at a step the proof does not have, and the
+  log's reader looking into the folders beside the records.
+- **Measured** (2026-12-31, on a quiet computer): each of the seven built pages answers in 0.03 to 0.17 s.
+- **Not tested:** the pages in the real browser beyond the pictures (no press on them is driven through the
+  browser yet; step 9 does that); an opening with hundreds of statements or looks; a check that fails or is
+  out of date in the real records (only in the made-up opening); how the pages read on a narrow window.
+
 ## The tiers
 
 `python3 tools/verify.py --tier commit|step|plan|release` (the protocol, section 2).
@@ -443,6 +479,7 @@ library that serves the pages is imported outside the web face (`[tool.suite.lib
 | `tests/cli/test_hub.py` | the hub command. It says how the last look found the hub, writes down a look, and never looks. |
 | `tests/cli/test_look.py` | the look command. A look that was asked is a problem until recorded; it counts for one wording. |
 | `tests/cli/test_reading.py` | the commands that only read: validate, checks, numbers, sources. In words and in JSON, with |
+| `tests/cli/test_readings.py` | `suite readings`. It says of each plain-words line whether it still fits what it reads. |
 | `tests/cli/test_round.py` | the round command. One colleague a call, through the door; each point answered; a tally. |
 | `tests/cli/test_status.py` | status and show. Each claim's four answers beside the typed label; a changed file shows stale. |
 | `tests/cli/test_text.py` | `suite text`. Claude asks whether a text may go, and writes down the question read and the post. |
@@ -473,6 +510,7 @@ library that serves the pages is imported outside the web face (`[tool.suite.lib
 | `tests/domain/test_numbers.py` | the number trace. Each decimal of a text has a declared source that gives it as written. |
 | `tests/domain/test_openings.py` | what an opening is called. A title is needed; the short form falls back to it. |
 | `tests/domain/test_private.py` | private strings are found whatever their capitals and are gone from anything written down. |
+| `tests/domain/test_readings.py` | Claude's plain-words lines. A line is current only while what it reads stands as it was worded. |
 | `tests/domain/test_ready.py` | whether a text may go. Each of the ten conditions is worked out; a changed text ends the yes. |
 | `tests/domain/test_references.py` | an opened source and the passages kept from it. Quoted words are found in the kept copy or said |
 | `tests/domain/test_reviews.py` | the shape of a review. It names the wording it is of; an objection says how it was settled. |
@@ -512,21 +550,29 @@ library that serves the pages is imported outside the web face (`[tool.suite.lib
 | `tests/store/test_library.py` | the technique library on disk. Its one page that lists the techniques is read; none is none. |
 | `tests/store/test_references.py` | references.json and the kept copies on disk. The file is read and written back unchanged; a copy |
 | `tests/store/test_remembered.py` | records kept in mind for the pages. Read again when a file changes, and only then. |
+| `tests/store/test_runs.py` | the log of questions as the pages read it. When, which model, which role; nothing a model said. |
 | `tests/store/test_settings.py` | the settings files. The project's own load; a broken one is refused; no private list is empty. |
 | `tests/store/test_texts.py` | a text's record on disk. Read back as written, from the folder of its name; the real ones load. |
 | `tests/store/test_waiting.py` | the file of what waits for the owner, and that it names every entry of the log's waiting list. |
+| `tests/views/test_evidence.py` | the Evidence page. How each check stands, what can be asked of Claude, and the sources opened. |
+| `tests/views/test_feedback.py` | the Feedback page. Every point a look raised with what became of it, the open ones first. |
 | `tests/views/test_for_you.py` | what For you shows of a question and of the owner's desk, and what a press on a card keeps. |
 | `tests/views/test_for_you_page.py` | For you and its presses. Kept is not sent; a guarded yes waits for the owner's message. |
 | `tests/views/test_frame.py` | the frame round a page. What is not built is grey and leads nowhere; the hub's state says when. |
 | `tests/views/test_key.py` | the key and the marks that carry a rule. Every trust word is explained; a stage fills its boxes. |
 | `tests/views/test_notes.py` | the owner's notes. Where one can be left, how each stands in words, and what is counted unsent. |
+| `tests/views/test_opening.py` | what every page of an opening says alike. Statement names, marks, the trust bar, who looked. |
+| `tests/views/test_opening_pages.py` | an opening's pages over its folder, and their presses. A press not offered changes nothing. |
 | `tests/views/test_pages.py` | what the web face asks. One opening that cannot be read does not take the pages down. |
 | `tests/views/test_site.py` | the map of the pages. One key and one address a page; the program's own address leads somewhere. |
+| `tests/views/test_statements.py` | the Statements page and one statement's page. A line for an earlier wording is marked. |
+| `tests/views/test_summary.py` | the Summary page. The eight stages and what is next follow the records, state by state. |
 | `tests/views/test_text.py` | what the Text page says. Every state of the owner's yes and of the ten conditions has its words. |
 | `tests/views/test_text_page.py` | the Text page of an opening and its presses. A press that does not fit the page changes nothing. |
 | `tests/web/test_cannot_act.py` | no page can act. The pages are served with everything that could act taken away, and answer. |
 | `tests/web/test_for_you.py` | For you, served. Each press is a plain form with the token; it is kept, and the page shows it. |
 | `tests/web/test_forms.py` | the forms of the pages, read. Only the fields a page sends, each once, as text. |
+| `tests/web/test_opening.py` | an opening's pages, served. Inside the frame, no style of their own, what they show escaped. |
 | `tests/web/test_pages.py` | the served pages. Every address answers; words from a record stay words; nothing from outside. |
 | `tests/web/test_security.py` | a press nobody made. Without this run's token, or from another site, a request changes nothing. |
 | `tests/web/test_text.py` | the Text page, served. A press is a plain form; it is kept, and the page shows how things stand. |

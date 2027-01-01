@@ -136,3 +136,60 @@
 {% macro brief(entry, label="more") -%}
 {{ entry.first }}{% if entry.rest %} <details class="rest"><summary>{{ label }}</summary>{{ entry.rest }}</details>{% endif %}
 {%- endmacro %}
+
+{# A state in a few words, drawn as its kind says (suite.views.opening.Mark). #}
+{% macro mark(one) -%}
+{% if one.kind == "ok" %}{{ done(one.words) }}{% elif one.kind == "waits" %}{{ waits(one.words) }}{% elif one.kind == "bad" %}{{ bad(one.words) }}{% elif one.kind == "dim" %}<span class="small dim">{{ one.words }}</span>{% else %}<span class="small">{{ one.words }}</span>{% endif %}
+{%- endmacro %}
+
+{# A statement by its number and its short name (suite.views.opening.Ref). #}
+{% macro named(one) -%}
+<span class="named">{{ ref(one.number, one.href, one.ringed, one.name) }} {{ one.name }}</span>
+{%- endmacro %}
+
+{# How far the statements are trusted, as a bar with its legend (suite.views.opening.Bar). The bar is a
+   drawing, so its sizes are numbers of the drawing and no page carries a style of its own. #}
+{% macro bar(one, thick=false) -%}
+{% if one.total %}
+<svg class="bar{{ ' thick' if thick else '' }}" viewBox="0 0 {{ one.total }} 1" preserveAspectRatio="none" role="img" aria-label="{{ one.says }}">{% for piece in one.segments %}<rect class="f-{{ piece.colour }}" x="{{ piece.start }}" y="0" width="{{ piece.count }}" height="1"><title>{{ piece.count }} {{ piece.word }}</title></rect>{% endfor %}</svg>
+<div class="legend">{% for piece in one.segments %}<span><i class="f-{{ piece.colour }}"></i>{{ piece.count }} {{ piece.word }}</span>{% endfor %}</div>
+{% endif %}
+{%- endmacro %}
+
+{# A count that leads to the page it counts (suite.views.evidence.Tile). Without an address it leads nowhere;
+   `says` is then told to a pointer. `drawn` is a bar to stand under it. #}
+{% macro tile(one, says="", drawn=none) -%}
+{% if one.href %}<a class="card kpi" href="{{ one.href }}">{% else %}<div class="card kpi"{% if says %} title="{{ says }}"{% endif %}>{% endif %}
+<b>{{ one.big }}</b><span>{{ one.label }}</span>{% if drawn %}<div class="tilebar">{{ bar(drawn) }}</div>{% endif %}{% if one.small %}<small>{{ one.small }}</small>{% endif %}
+{% if one.href %}</a>{% else %}</div>{% endif %}
+{%- endmacro %}
+
+{# A press that carries nothing but which entry of the desk it is about. `back` leads to the place the entry
+   was left at. #}
+{% macro small_press(action, label, entry="", css="btn small quiet", says="", back=false) -%}
+<form method="post" action="{{ action }}"><input type="hidden" name="{{ token_name }}" value="{{ token }}">{% if entry %}<input type="hidden" name="entry" value="{{ entry }}">{% endif %}{% if back %}<input type="hidden" name="back" value="place">{% endif %}<button class="{{ css }}" type="submit"{% if says %} title="{{ says }}"{% endif %}>{{ label }}</button></form>
+{%- endmacro %}
+
+{# What the owner sent, one row each, with how it stands and the way to take it back
+   (suite.views.for_you.Sent). #}
+{% macro sent_list(rows) -%}
+<ul class="list small">
+{% for one in rows %}
+<li{% if one.mark == "back" %} class="dim"{% endif %}><div class="spread"><b>{{ one.head }}</b>
+{%- if one.mark == "answered" %}{{ done(one.state) }}
+{%- elif one.mark == "picked" %}{{ chip(one.state, lead="●") }}
+{%- elif one.mark == "stop" %}{{ chip(one.state, "nowchip", "●") }}
+{%- elif one.mark == "back" %}<span class="small dim">{{ one.state }}</span>
+{%- else %}{{ waits(one.state) }}{% endif %}</div>
+{% if one.what %}<span class="sub">{{ one.what }}</span>{% endif %}
+{% if one.note %}<span class="sub mywords">{{ one.note }}</span>{% endif %}
+{% if one.reply %}<span class="sub">{{ who("claude", "Claude:") }} {{ one.reply }}</span>{% endif %}
+<span class="sub acts"><span class="nw">{{ one.sub }}</span>{% if one.can_take_back %} · {{ small_press(site.TAKE_BACK, "Take it back", one.id) }}{% endif %}{% if one.href %} · <a href="{{ one.href }}">change it on its page</a>{% endif %}</span></li>
+{% endfor %}
+</ul>
+{%- endmacro %}
+
+{# What a page could not read, said at its top. #}
+{% macro troubles(lines) -%}
+{% for wrong in lines %}<p class="note wrong">{{ wrong }}</p>{% endfor %}
+{%- endmacro %}

@@ -121,7 +121,8 @@ class Piece:
     """A run of words, or the number of a statement standing among them."""
 
     words: str
-    statement: str = ""  # the statement's title, when the words are a statement's number
+    statement: str = ""  # what the statement goes by, when the words are a statement's number
+    href: str = ""  # and the statement's own page
 
 
 @dataclass(frozen=True)
@@ -330,7 +331,7 @@ def _no_yes(one: TextNow) -> str:
     }.get(one.ready.how, "")
 
 
-def _where(one: TextNow) -> dict[int, list[int]]:
+def lines_of(one: TextNow) -> dict[int, list[int]]:
     """For each sentence, by the number its record gives it, the lines of the page it stands on."""
     found: dict[int, list[int]] = {}
     for line in one.lines:
@@ -353,23 +354,31 @@ def in_lines(entry: str, where: Mapping[int, Sequence[int]]) -> str:
     return re.sub(r"\b([Ss])entences? (\d+)(?: (and|to) (\d+))?", said, entry)
 
 
-def pieces(words: str, titles: Mapping[str, str]) -> tuple[Piece, ...]:
-    """Running words in which the number of every statement of the opening stands apart, with its title.
-    `titles` are the statements' titles by their numbers."""
+def pieces(words: str, titles: Mapping[str, str], opening: str = "") -> tuple[Piece, ...]:
+    """Running words in which the number of every statement of the opening stands apart, with what the
+    statement goes by and, when the opening is named, the way to its page. `titles` are what the
+    statements go by, by their numbers."""
     if not titles:
         return (Piece(words=words),) if words else ()
+
+    def statement(number: str) -> Piece:
+        href = site.statement_path(opening, number) if opening else ""
+        return Piece(words=number, statement=titles[number], href=href)
+
     numbers = "|".join(re.escape(number) for number in sorted(titles, key=len, reverse=True))
     parts = re.split(rf"(?<![\w-])({numbers})(?![\w-])", words)
     # Split on one group, the parts are words and numbers by turns, beginning with words.
     return tuple(
-        Piece(words=part, statement=titles[part]) if index % 2 else Piece(words=part)
-        for index, part in enumerate(parts)
-        if part
+        statement(part) if index % 2 else Piece(words=part) for index, part in enumerate(parts) if part
     )
 
 
 def _how(
-    sentence: Sentence, which: str, where: Mapping[int, Sequence[int]], titles: Mapping[str, str]
+    sentence: Sentence,
+    which: str,
+    where: Mapping[int, Sequence[int]],
+    titles: Mapping[str, str],
+    opening: str,
 ) -> HowKnown:
     word = "; ".join(
         f"{one.word.value}, {one.reach}" if one.reach else one.word.value for one in sentence.known
@@ -377,7 +386,7 @@ def _how(
     return HowKnown(
         lead=f"its {which} sentence:" if which else "",
         word=word,
-        rests=pieces(in_lines(plain(sentence.rests), where), titles),
+        rests=pieces(in_lines(plain(sentence.rests), where), titles, opening),
         holds=in_lines(plain(sentence.holds), where),
     )
 
@@ -385,14 +394,20 @@ def _how(
 def _lines(one: TextNow, titles: Mapping[str, str], sheet: Sequence[Shown] | None) -> tuple[LineRow, ...]:
     sentences = {sentence.n: sentence for sentence in one.text.sentences}
     opening = site.name_of(one.claim_set)
-    where = _where(one)
+    where = lines_of(one)
     seen: set[int] = set()
     rows = []
     for line in one.lines:
         fresh = [n for n in line.sentences if n not in seen]
         several = len(line.sentences) > 1
         hows = tuple(
-            _how(sentences[n], ORDINALS[place] if several and place < len(ORDINALS) else "", where, titles)
+            _how(
+                sentences[n],
+                ORDINALS[place] if several and place < len(ORDINALS) else "",
+                where,
+                titles,
+                opening,
+            )
             for place, n in enumerate(line.sentences)
             if n in fresh
         )
@@ -415,7 +430,7 @@ def _lines(one: TextNow, titles: Mapping[str, str], sheet: Sequence[Shown] | Non
 
 
 def _by_word(one: TextNow) -> tuple[tuple[str, tuple[int, ...]], ...]:
-    where = _where(one)
+    where = lines_of(one)
 
     def on(sentences: Sequence[Sentence]) -> tuple[int, ...]:
         return tuple(sorted({line for sentence in sentences for line in where.get(sentence.n, ())}))
@@ -449,7 +464,7 @@ def _brief(entry: str, where: Mapping[int, Sequence[int]]) -> Brief:
     return Brief(first=first, rest=rest)
 
 
-def _point(point: Point, where: Mapping[int, Sequence[int]]) -> PointRow:
+def point_row(point: Point, where: Mapping[int, Sequence[int]]) -> PointRow:
     return PointRow(
         point=_brief(point.point, where),
         verdict=in_lines(plain(point.verdict), where),
@@ -459,7 +474,7 @@ def _point(point: Point, where: Mapping[int, Sequence[int]]) -> PointRow:
     )
 
 
-def _points_aside(one: TextNow) -> str:
+def points_aside(one: TextNow) -> str:
     points = one.text.points
     if not points:
         return f"{len(one.text.looks)} looks by another model; no point is recorded"
@@ -475,7 +490,7 @@ def _points_aside(one: TextNow) -> str:
     return said + (f"; {still} not tested yet" if still else "")
 
 
-def _said(reading: Reading | None, mark: str) -> Said | None:
+def said(reading: Reading | None, mark: str) -> Said | None:
     if reading is None:
         return None
     return Said(lead=reading.lead, parts=reading.parts, stale=reading.of != mark)
@@ -484,10 +499,10 @@ def _said(reading: Reading | None, mark: str) -> Said | None:
 def waiting(
     one: TextNow, titles: Mapping[str, str], question_mark: str, sheet: Sequence[Shown] | None = None
 ) -> Waiting:
-    """One text as its page shows it. `titles` are the titles of the opening's statements by their numbers,
+    """One text as its page shows it. `titles` are what the opening's statements go by, by their numbers,
     `question_mark` stands for the hub's question as it is kept now, and `sheet` is the owner's desk as it
     stands, for the notes left on the text's lines; without it no line takes a note."""
-    where = _where(one)
+    where = lines_of(one)
     limit = f" of {count(one.text.limit)}" if one.text.limit else ""
     hand, hand_more = _hand(one)
     trouble = [one.miscut] if one.miscut else []
@@ -499,11 +514,11 @@ def waiting(
         title=one.text.title,
         met=f"{one.ready.met} of {len(one.ready.conditions)}",
         steps=tuple(_step(condition, one.ready.how) for condition in one.ready.conditions),
-        asks=None if one.text.answers is None else _said(one.text.answers.asks, question_mark),
+        asks=None if one.text.answers is None else said(one.text.answers.asks, question_mark),
         question=one.question,
         yes=_yes_card(one),
         no_yes=_no_yes(one),
-        says=_said(one.text.says, one.ready.mark),
+        says=said(one.text.says, one.ready.mark),
         hand=hand,
         hand_more=hand_more,
         by_word=_by_word(one),
@@ -511,8 +526,8 @@ def waiting(
         lines_aside=f"{len(one.lines)} lines, in the order they are read",
         whole=one.words,
         whole_aside=f"{count(len(one.words))}{limit} characters, as the hub would show it",
-        points=tuple(_point(point, where) for point in one.text.points),
-        points_aside=_points_aside(one),
+        points=tuple(point_row(point, where) for point in one.text.points),
+        points_aside=points_aside(one),
         trouble=tuple(trouble),
     )
 

@@ -635,7 +635,7 @@ A yes for one action. It does not carry over to the next one.
 
 ## Waiting for the owner
 
-- **The built pages where they differ from the sketches** (steps 4 and 5 of the plan
+- **The built pages where they differ from the sketches** (steps 4 to 6 of the plan
   `docs/plans/interface-1.md`; each is changed, waiting for a decision). The owner is asked once, on the
   page For you; the list with the built pages beside their sketches is `docs/screens/README.md`. In short:
   on the Text page, a line under conditions 6 and 7 says that one word of the text was moved after the
@@ -646,7 +646,11 @@ A yes for one action. It does not carry over to the next one.
   owner's yes shows under "Approved, not yet done" however the yes stands. A note on a page opens in a
   strip under the bar. Two readings of Claude's are shown there under "Claude decided": "My yes stands"
   lifts a stop at once and counts for Claude from the owner's next message (D30, reading f), and "just
-  before posting" means within the hour before.
+  before posting" means within the hour before. On the opening's other pages (step 6): the filters of
+  Statements take a press on "Show"; a note at a proof step opens in the row of that step; a look made at
+  an earlier wording says so; Feedback's row of parts jumps to each part; over the points on statements
+  Feedback says that a point is answered and how, not that it was right; an opening with no text waiting
+  shows in the side bar what its records hold.
 - **How hundreds of ideas are filtered down to a handful** (D29, D30): Claude's proposal is drawn on the
   example page of Ideas (`docs/design/interface/captures/ideas-many.png`): an idea is set aside with one
   of five reasons, the candidates stand above a line the owner can move, and the rest is grouped by its

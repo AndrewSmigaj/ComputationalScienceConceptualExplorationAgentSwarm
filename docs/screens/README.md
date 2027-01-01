@@ -16,8 +16,16 @@ an example.
 | Text, with a hold in force | [text-held.png](text-held.png) | [the sketch](../design/interface/captures/text-in-use.png) |
 | Text, with a note on a line | [text-noted.png](text-noted.png) | [the sketch](../design/interface/captures/text-in-use.png) |
 | Marks and words (the key) | [key.png](key.png) | [the sketch](../design/interface/captures/states.png) |
+| Summary of an opening | [summary.png](summary.png) | [the sketch](../design/interface/captures/opening.png) |
+| Summary, after a request and a note were sent | [summary-sent.png](summary-sent.png) | [the sketch](../design/interface/captures/opening.png) |
+| Statements | [statements.png](statements.png) | [the sketch](../design/interface/captures/statements.png) |
+| One statement | [statement.png](statement.png) | [the sketch](../design/interface/captures/statement.png) |
+| One statement, with a note at a proof step | [statement-noted.png](statement-noted.png) | [the sketch](../design/interface/captures/statement.png) |
+| Evidence | [evidence.png](evidence.png) | [the sketch](../design/interface/captures/checks.png) |
+| Evidence, after "Run all again" was pressed | [evidence-asked.png](evidence-asked.png) | [the sketch](../design/interface/captures/checks.png) |
+| Feedback | [feedback.png](feedback.png) | [the sketch](../design/interface/captures/feedback.png) |
 
-Every other page is grey in the side bar: sketched, not built.
+Ideas and Exploration are the next two steps. Every other page is grey in the side bar: sketched, not built.
 
 ## Where the built pages differ from the sketches
 
@@ -57,6 +65,34 @@ not listed is as in the sketch, or changed (approved, 2026-12-31) by the plan's 
 
 13. **"Note on this page"** in the bar opens a strip under the bar. The notes left on the page show there.
 14. **"Not sent: …"** in the bar leads to what is kept, on For you.
+
+**The opening's pages** (Summary, Statements, one statement, Evidence, Feedback)
+
+15. **Statements: the three filters take a press on "Show".** The sketch changed the list as you chose, with
+    a script.
+16. **One statement: "✎ Note" at a proof step** opens a field in the row of that step, as "Note on this
+    line" does on Text.
+17. **One statement: a look made at an earlier wording** of the statement says "of an earlier wording".
+    The sketch had no such look to show.
+18. **Feedback: the row "All · On statements · On the text · Colleagues · The hub · Yours"** jumps to that
+    part of the page. The sketch hid the other parts with a script.
+19. **Feedback: over the points on statements** the line reads "the point is answered; what became of it is
+    in the last column", and the column is headed "What became of it". The sketch said each point was right
+    and its statement reworded. The records say that a point is answered and how, not whether it was right.
+20. **Side bar: an opening with no text waiting** shows what its records hold ("4 statements · no text on
+    its way out"). The sketch's lines there ("Note written · on hold") are in no record.
+21. **The numbers are the records'.** 40 looks by other models, where the sketch, drawn earlier, counted 35.
+
+Not built yet on these pages, each with the step that brings it:
+
+- Summary: the table "To work on next", the row "After that" under Next, and where the Ideas tile leads
+  (step 7, Ideas).
+- Summary: "3 domains, 14 steps" under Explored (it says "run 1" now) and "What is tried next in the search"
+  (step 8, Exploration).
+- Summary: the wider question of the hub that the opening hangs under. No record holds it yet.
+- Feedback: the filter "Statement: any".
+
+A suggestion, not built: on Evidence, each source could open to show the passage kept from it.
 
 ## Two readings of Claude's that the pages show
 

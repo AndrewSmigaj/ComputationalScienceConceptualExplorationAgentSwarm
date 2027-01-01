@@ -43,7 +43,10 @@ def test_the_page_shows_the_text_in_hand_inside_the_openings_frame(project: Proj
     assert page.text is not None
     assert (page.text.name, page.text.mark, page.text.met) == (NAME, MARK, "9 of 10")
     # The statements' titles come from the opening, and the question's reading is held against the question.
-    assert page.text.lines[1].hows[0].rests == (view.Piece("C1", statement="The gear count"),)
+    # What a statement goes by comes from the opening, and its number leads to its own page.
+    assert page.text.lines[1].hows[0].rests == (
+        view.Piece("C1", statement="The gear count", href="/openings/widgets/statements/C1"),
+    )
     assert page.text.asks is not None and not page.text.asks.stale
     (project.folder / "hand-in" / "question.txt").write_text("Another question?\n", encoding="utf-8")
     _, asked_anew = the_pages(project).text("widgets")

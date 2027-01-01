@@ -57,6 +57,7 @@ class OpeningLine:
     trouble: str = ""
     stands: str = ""  # where it stands, in a few words: how its text on the way out stands
     waits: bool = False  # a text of it is approved and on its way
+    small: str = ""  # what its row of the side bar says under its name, when no text of it is on its way
 
 
 @dataclass(frozen=True)
@@ -67,6 +68,8 @@ class Yours:
     later: int = 0  # questions for when they like that still wait
     unsent: str = ""  # what they keep and have not sent, counted in words; empty when nothing
     note: Place | None = None  # where a note on the page being shown is left; None without a desk
+    # The part of the page that takes its notes, when the page has one of its own and needs no strip.
+    note_at: str = ""
 
 
 @dataclass(frozen=True)
@@ -87,9 +90,17 @@ class Frame:
     opening: OpeningBar | None = None
     unsent: Link | None = None  # what the owner keeps and has not sent, leading to where it is sent from
     note: Place | None = None  # where a note on this page is left
+    note_link: Link | None = None  # the way to the part of the page that takes its notes, when it has one
 
 
 NEEDS_YOUR_WORD = "needs your word now"
+
+
+def no_text_words(statements: int) -> str:
+    """What an opening's row of the side bar says when no text of it is on its way out."""
+    if not statements:
+        return "No statement yet"
+    return f"{statements} statement{'' if statements == 1 else 's'} · no text on its way out"
 
 
 def _link(page: Page, current: str = "", yours: Yours | None = None) -> Link:
@@ -120,7 +131,7 @@ def _opening_link(one: OpeningLine, current: str, tabs: Sequence[Tab]) -> Link:
     if one.trouble:
         return Link(label=one.brief, small=one.trouble, wrong=True)
     href = first_tab(one.name, tabs)
-    stands = one.stands[:1].upper() + one.stands[1:]
+    stands = one.stands[:1].upper() + one.stands[1:] or one.small
     return Link(
         label=one.brief, href=href, on=one.name == current, small=stands, says="" if href else NOT_BUILT
     )
@@ -216,8 +227,10 @@ def of_opening(
     hub: Pill,
     tabs: Sequence[Tab] = site.TABS,
     yours: Yours = Yours(),
+    leaf: str = "",
 ) -> Frame:
-    """The frame round one page of an opening: the opening's line and its tabs under the bar."""
+    """The frame round one page of an opening: the opening's line and its tabs under the bar. `leaf` names
+    one thing of the tab that has a page of its own, a statement say; the tab then leads back to its list."""
     drawn = tuple(
         Link(
             label=one.label,
@@ -229,14 +242,17 @@ def of_opening(
     )
     lead = first_tab(opening.name, tabs)
     key, for_you, unsent = _bar(yours)
+    here = site.opening_path(opening.name, tab.key)
+    crumbs = (Link(tab.label, href=here), Link(leaf, on=True)) if leaf else (Link(tab.label, on=True),)
     return Frame(
-        title=f"{tab.label} · {opening.brief}",
+        title=f"{leaf or tab.label} · {opening.brief}",
         side=side_bar(openings, opening=opening.name, tabs=tabs, yours=yours),
-        crumbs=(Link(opening.brief, href=lead), Link(tab.label, on=True)),
+        crumbs=(Link(opening.brief, href=lead), *crumbs),
         hub=hub,
         key=key,
         for_you=for_you,
         opening=OpeningBar(title=opening.title, tabs=drawn, stands=opening.stands),
         unsent=unsent,
-        note=yours.note,
+        note=None if yours.note_at else yours.note,
+        note_link=Link(label=yours.note.label, href=yours.note_at) if yours.note and yours.note_at else None,
     )

@@ -92,3 +92,34 @@ def test_send_picks_and_clear_carry_nothing_but_the_token() -> None:
     forms.bare_press(b"")
     with pytest.raises(NotAForm):
         forms.bare_press(body(("token", "t"), ("entry", "d-1")))
+
+
+def test_a_request_names_what_it_is_asked_of_and_what_is_asked() -> None:
+    press = forms.request_press(body(("token", "t"), ("about", "checks:widgets"), ("what", "run-all")))
+    assert (press.about, press.what) == ("checks:widgets", "run-all")
+    for sent in (
+        body(("about", "checks:widgets")),
+        body(("what", "run-all")),
+        body(("about", "a"), ("what", "b"), ("note", "and a note")),
+        body(("about", "a"), ("about", "b"), ("what", "c")),
+    ):
+        with pytest.raises(NotAForm):
+            forms.request_press(sent)
+
+
+@pytest.mark.parametrize(
+    ("query", "read"),
+    [
+        ("", ("", "", "")),
+        ("trusted=by+hand&idea=I-2&q=gears+of+a+widget", ("by hand", "I-2", "gears of a widget")),
+        ("trusted=&idea=&q=", ("", "", "")),
+        ("q=first&q=second&other=1", ("", "", "first")),  # nothing is refused: the page only reads
+        ("q=" + "x" * 500, ("", "", "x" * 200)),
+        ("q=%ff", ("", "", "")),  # bytes that are no text
+    ],
+)
+def test_the_filter_of_the_statements_is_read_from_the_address_and_never_refused(
+    query: str, read: tuple[str, str, str]
+) -> None:
+    narrowed = forms.statements_filter(query)
+    assert (narrowed.trusted, narrowed.idea, narrowed.search) == read

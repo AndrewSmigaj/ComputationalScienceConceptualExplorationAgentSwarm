@@ -1,0 +1,52 @@
+{# The statements of an opening: how far they are trusted, which of them the text on its way out rests on,
+   and each with what holds it (suite.views.statements.StatementsPage). #}
+{% extends "base.html" %}
+{% import "parts.html" as part %}
+{% block page %}
+<div class="head"><h1>Statements</h1><p class="lead">{{ page.lead }}</p></div>
+{{ part.troubles(page.trouble) }}
+<div class="row c21">
+<section class="card">
+<h2>How far the statements are trusted</h2>
+{{ part.bar(page.bar, thick=true) }}
+<p class="small dim under">{{ page.worked_out }} <a href="{{ page.key }}">What each word means</a></p>
+</section>
+<section class="card">
+<h2>The text that waits rests on these</h2>
+{% if page.in_text %}
+{% for ref in page.in_text %}<div>{{ part.named(ref) }}</div>{% endfor %}
+<p class="small dim under">{{ page.ring }}</p>
+{% else %}
+<p class="dim">No text of this opening is on its way out.</p>
+{% endif %}
+</section>
+</div>
+<form class="tools" method="get" action="{{ page.here }}">
+<label class="field">How far trusted <select name="trusted">{% for option in page.trusted %}<option value="{{ option.value }}"{% if option.on %} selected{% endif %}>{{ option.label }}</option>{% endfor %}</select></label>
+<label class="field">From idea <select name="idea">{% for option in page.ideas %}<option value="{{ option.value }}"{% if option.on %} selected{% endif %}>{{ option.label }}</option>{% endfor %}</select></label>
+<label class="field grow"><input type="search" name="q" value="{{ page.search }}" maxlength="200" placeholder="Search the statements…" aria-label="Search the statements"></label>
+<button class="btn small" type="submit">Show</button>
+{% if page.filtered %}<a class="small" href="{{ page.here }}">show all</a>{% endif %}
+</form>
+<section class="card flat" id="list">
+<div class="spread"><h2>{{ page.heading }}</h2><span class="small dim"><a href="{{ site.KEY.path }}#wrong">how a statement looks when something is wrong</a></span></div>
+{% if page.checks %}<p class="same"><b>Checks:</b> {{ page.checks }}</p>{% endif %}
+{% if page.rows %}
+<table class="claims">
+<thead><tr><th></th><th>Statement <span class="reading inhead"><i>Claude’s reading</i></span></th><th>How far trusted, and what holds it</th><th>Looked at by another model?</th><th>Known already?</th><th>From the idea</th></tr></thead>
+<tbody>
+{% for row in page.rows %}
+<tr id="{{ row.ref.number }}"><td>{{ part.ref(row.ref.number, row.ref.href, row.ref.ringed, row.ref.name) }}</td>
+<td><b>{{ row.ref.name }}</b>{% if row.line %}<span class="sub">{{ part.reading(row.line.says, "") }}{% if row.line.earlier %} {{ part.waits(page.earlier_wording) }}{% endif %}</span>{% endif %}</td>
+<td>{{ part.trust(row.trust) }}<span class="sub">{% for head, words in row.holds %}<b>{{ head }}</b> {{ words }} {% endfor %}</span>{% if row.fresh %}<span class="sub">{{ part.mark(row.fresh) }}</span>{% endif %}</td>
+<td>{{ part.mark(row.looked) }}</td>
+<td><span class="small">{{ row.known }}</span></td>
+<td>{% for idea in row.ideas %}<div><span class="named">{{ part.ref(idea.number, says=page.not_built) }} {{ idea.title }}</span></div>{% endfor %}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<div class="inset dim">{% if page.filtered %}No statement fits. <a href="{{ page.here }}">Show all</a>{% else %}No statement is written yet.{% endif %}</div>
+{% endif %}
+</section>
+{% endblock %}

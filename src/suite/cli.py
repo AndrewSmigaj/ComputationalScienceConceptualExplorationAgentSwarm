@@ -6,6 +6,8 @@ suite show <claim set> <claim>                     one claim: what it says, what
 suite look <claim set> <claim> <run>               write a critic's look at a claim, from its kept run, into
                                                    the reviews of the claim set; nothing is asked
 suite checks [<claim set> ...]                     where each declared check stands; nothing is run
+suite readings [<claim set> ...]                   how Claude's plain-words lines on an opening stand against
+                                                   what they read; ends with 1 when a line does not fit
 suite check <claim set> [<check> ...] [--claim <claim>] [--stale]
                                                    run checks (all when none is named) and keep the results
 suite numbers [<claim set> ...]                    trace each number of the texts to its declared source
@@ -61,6 +63,7 @@ from suite import app
 from suite.app import Suite
 from suite.domain import experiments, rounds
 from suite.domain import hub as hub_state
+from suite.domain import readings as plain_lines
 from suite.domain.asking import RunRecord, Status
 from suite.domain.checks import Outcome, Result, Standing
 from suite.domain.claims import Evidence
@@ -230,6 +233,27 @@ def checks(suite: Suite, args: argparse.Namespace) -> int:
         for one in standings:
             print("\n".join(standing_lines(one)))
     return OK if all(one.holds for standings in table.values() for one in standings) else NOT_OK
+
+
+def readings(suite: Suite, args: argparse.Namespace) -> int:
+    """How Claude's plain-words lines on an opening stand against what they read: each thing a line is
+    about, what stands for it as it is now, and whether its line fits. Nothing is written."""
+    found = {}
+    for name in args.claim_sets or suite.claim_sets.ids():
+        held = suite.claim_sets.load(name)
+        going = in_hand(tuple(one.text for one in suite.texts.of(name)))
+        now = next((one for one in suite.texts.of(name) if going and one.text.name == going.name), None)
+        text, mark = (now.text.name, now.ready.mark) if now else ("", "")
+        found[name] = plain_lines.rows(held.readings, held.claims, held.checks, text, mark)
+    if args.json:
+        reports = {name: [vars(row) for row in rows] for name, rows in found.items()}
+        print(json.dumps({"claim_sets": reports}, indent=2))
+    for name, rows in () if args.json else found.items():
+        fit = sum(row.fits is plain_lines.Fits.YES for row in rows)
+        print(f"{name}: {fit} of {len(rows)} lines fit what they read")
+        for row in rows:
+            print(f"  {row.kind} {row.id}: {row.fits.value} · now {row.now}")
+    return OK if all(row.fits is plain_lines.Fits.YES for rows in found.values() for row in rows) else NOT_OK
 
 
 def standing_lines(one: Standing) -> list[str]:
@@ -793,6 +817,12 @@ def parser() -> argparse.ArgumentParser:
     any_claim_sets(stand)
     stand.set_defaults(run=checks)
 
+    lines = commands.add_parser(
+        "readings", help="how Claude's plain-words lines stand against what they read; nothing is written"
+    )
+    any_claim_sets(lines)
+    lines.set_defaults(run=readings)
+
     one = commands.add_parser("check", help="run checks of a claim set and keep the results")
     one.add_argument("claim_set", metavar="claim-set", help="such as tasks/475edf736ec8")
     one.add_argument("checks", nargs="*", metavar="check", help="a check's id in checks.json; all if none")
@@ -911,6 +941,7 @@ def parser() -> argparse.ArgumentParser:
         claim,
         seen,
         stand,
+        lines,
         one,
         traced,
         quoted,

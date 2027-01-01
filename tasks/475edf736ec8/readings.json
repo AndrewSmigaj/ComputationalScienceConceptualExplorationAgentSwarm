@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "opening": {
+    "text": "trial-2",
+    "of": "c7a0ea15ca63845647ced9dd9a5f4f8b448a6fe1bfebefb58aad7437bac4a05d",
+    "plain": "The hub's question is answered, in a text that waits to be posted. Most of the answer is argued by hand; one rule in it is proved by machine, for a single gate.",
+    "found": "The hub asked how fast its family of formulas shrinks in the limit, and how that sits beside the known values. Our text answers: about 3.97 for the family as it is written, and still at least 3.42 against its smallest formula; about 2.71 for the simpler tree that reads each input once, which is a known number about noise turned over; and no conflict with the known general value 2, which is a worst case."
+  },
+  "statements": [
+    {
+      "id": "S1",
+      "of": "72e5101f6a3073b8d74514974100182c2ebc345faf74fae53943fb0a4802ea3a",
+      "name": "The family's one-level map",
+      "says": "Going one level up the family, two things each follow a fixed formula: the chance that it is left not constant, and the average number of leaves left. Proved in Lean for one gate; from one gate to the whole family it is argued by hand."
+    },
+    {
+      "id": "S2",
+      "of": "ccce92636b6cabfcdf473bc3256919e49ed87e74ed42118470faf742fff8927a",
+      "name": "The hub's numbers",
+      "says": "The hub's two sharp numbers come out again in our computation. Its third number comes out only if a size rule of another account holds."
+    },
+    {
+      "id": "S3",
+      "of": "3365333da8eaaa9ed5b5774120ed9f5a07259533d4dd122a9fee23a54a7f46be",
+      "name": "The family's exponent",
+      "says": "How fast the family shrinks, as it is written: its exponent is ln 5 / ln 1.5, about 3.97, on the scale where the share of inputs kept falls by a factor 1.5 with each level."
+    },
+    {
+      "id": "S4",
+      "of": "87b585ce332a72bd63b72b8980d0ab85c308b6b1d511dcf73f875e6e17477c17",
+      "name": "A tower's influence against its size",
+      "says": "For a tower built from one gate, at a bias the gate keeps: how strongly the tower depends on its inputs grows by one fixed factor per level, and its size by another. The statement sets the two against each other."
+    },
+    {
+      "id": "S5",
+      "of": "1a42ea8e2baaec5dc4daf5677f2497f90ccb41e1b6c3fa7fccfb5fd52f9a80de",
+      "name": "Size left is at least p times influence",
+      "says": "What is left of any function after inputs are fixed at random is, on average, at least the share kept times how strongly the function depends on its inputs."
+    },
+    {
+      "id": "S6",
+      "of": "ead43581b3fcdd3ed8f92ef79e43e84efc67a6311ccbe7be67eeec3e6e7c4ad8",
+      "name": "No small tower beats read-once",
+      "says": "Among towers built from the 208 small gates (up to 5 inputs), one gate or two in turn, none shrinks more slowly, as written, than the best formula that reads each input once."
+    },
+    {
+      "id": "S7",
+      "of": "e271b17c2ebceaded4aed1a1badda9e65ff317c3574489ea524e5343e6b591c6",
+      "name": "Reading twice buys no influence",
+      "says": "In the cases tried, a formula that reads an input twice never depends on its inputs more strongly than the best formula of the same size that reads each input once."
+    },
+    {
+      "id": "S8",
+      "of": "f0a6e28ab8bc1571fbc389b0d96fa4f1f0a959fb9e0410be0b4d0b5b22587ccd",
+      "name": "Where monotone parts from general",
+      "says": "On 4 inputs, functions without NOT first fall behind general ones at size 4 in how strongly they can depend on their inputs. Allowing NOT never makes the formula of such a function smaller there. Majority of 5 needs 14 leaves."
+    },
+    {
+      "id": "S9",
+      "of": "bfe92550ad3454f1e3720fd10842e2123d419c366df81b44b57ae70a0ad13cae",
+      "name": "The family among two-level formulas",
+      "says": "By the lead's own measure at one setting, the family stands in the middle of the 625 two-level formulas of its kind (place 298). The place depends on how a majority gate is counted, and it is not the family's exponent."
+    },
+    {
+      "id": "S10",
+      "of": "32658b2a58e462b4042af46a9033896111f26001c7b0ce004b73e04ff0a921ef",
+      "name": "Paired-input parity is a dead end",
+      "says": "Writing exclusive-or without NOT on paired inputs does not give a slow shrinker: the function is nearly always constant."
+    },
+    {
+      "id": "S11",
+      "of": "343fff691307aedb08ac03b32b0050ce01ab4c919ba72daaee06e2fca80ff829",
+      "name": "The lead's fixed-window measure",
+      "says": "The lead's fixed-window measure, worked out on the family at every depth from 2 to 40: 2.3154 at depth 2 and 3.1448 from depth 7 on. It is a property of the window and the constant, not the family's exponent."
+    },
+    {
+      "id": "S12",
+      "of": "0920824c94465c899fc709e741476524a11341e1871ee8a721f0954bdc1779d1",
+      "name": "The read-once tree's one-level map",
+      "says": "The same one-level formulas for the tree in which each majority is one gate and every input is read once."
+    },
+    {
+      "id": "S13",
+      "of": "70b738a8f4765fb8acfc83dec1be53c94cd27492d4a0f3b5702f0f15b1b4d3eb",
+      "name": "Source: the shrinkage exponent is 2",
+      "says": "What the opened sources say: for formulas with AND, OR and NOT the shrinkage exponent is 2."
+    },
+    {
+      "id": "S14",
+      "of": "ccce887ff19559aecbbf416bce338941a3595ed2006194a7ad5bd28dd6d123db",
+      "name": "Source: read-once formulas",
+      "says": "What the opened source says: formulas that read each input once shrink with an exponent of about 3.27, and a bound on the slope that the authors credit to Boppana."
+    },
+    {
+      "id": "S15",
+      "of": "723536563c00540946c0bb00c5d6bf69505740f669ce14ed1cdcbf0988f85ecd",
+      "name": "Source: recursive majority of three",
+      "says": "What the opened sources say: recursive majority of three needs a formula of at least 4^k leaves, and it is sensitive to noise at the rate n^-a."
+    },
+    {
+      "id": "S16",
+      "of": "dbbefea80be28dd1032cd1f6145266f35c49ad274cbb813334acc159ec4afca5",
+      "name": "Our exponents beside the sources",
+      "says": "It ties our numbers to the sources. The read-once exponent 2.7095 is the known noise exponent turned over, and the family's own exponent lies between 3.4190 and 3.9694."
+    },
+    {
+      "id": "S17",
+      "of": "79b059ace2c1bb270fc8410e3f26948bd8f69ac1d20556be18ca27c9744dd11d",
+      "name": "Noise as a restriction",
+      "says": "Noise is the same as fixing inputs at random and filling the free ones twice. So the family's sensitivity to noise at rate d is at most half its chance of being left not constant at p = 2d."
+    }
+  ],
+  "checks": [
+    {
+      "id": "maj3-level",
+      "of": "0eaae539f38e00a69b2795b48213fd05da648b2bfe752c26b00dcd82ef579e3d",
+      "name": "One gate's two laws, in Lean"
+    },
+    {
+      "id": "mk",
+      "of": "4076b9dc295286652d19eb1de6e00623557250f94338c4c0e51a357d6107302b",
+      "name": "The family against brute force"
+    },
+    {
+      "id": "atlas-check",
+      "of": "02a0519c141ba238a592d5562163fb099ee7dc8ce1c1285dbe3eeb0327471f94",
+      "name": "The size tables against a slow search"
+    },
+    {
+      "id": "atlas-mono5",
+      "of": "f5cd64ef0bef673a253357b6c6c85ab37487ba9e2e60172a85eee8c901c609fb",
+      "name": "Smallest formulas on 5 inputs, without NOT"
+    },
+    {
+      "id": "atlas-dm4",
+      "of": "2650f4222147c77ff7a9d4bc69b294bc8e06e1fbe22d333ca5a56ffb40caf54f",
+      "name": "Smallest formulas on 4 inputs"
+    },
+    {
+      "id": "profiles",
+      "of": "a92f5325d711c32bfc391c6b8d471e8b4862ae69cee354e6ae17b69513e364cc",
+      "name": "Shrinkage and influence of every small function"
+    },
+    {
+      "id": "towers",
+      "of": "51122b87fe3776233169259a3bf00a97310761f0c98e4ca4d12407a75f914920",
+      "name": "Every small gate as a tower"
+    },
+    {
+      "id": "one-repeat",
+      "of": "aef9b088150e3bfadc04af3542054507167da16853c4b4e84d5f74a279dbfe48",
+      "name": "Every formula with one input read twice"
+    },
+    {
+      "id": "round-1-first-checks",
+      "of": "6e6c0209be583f829b3a6d479efe534bd63cedf83259b75527aa81b0d8c66a38",
+      "name": "The colleagues' first points, tested"
+    },
+    {
+      "id": "round-1-merges",
+      "of": "cef1beb176007443861e1a5fd2d0d74d002831b462374c6a5f7298cd809afb7a",
+      "name": "A sample of formulas near read-once"
+    },
+    {
+      "id": "round-1-amplitude",
+      "of": "c24626ea3219edad574dcf054f3366dc9795b4045d3d7a99b5f899de497b4b1a",
+      "name": "The limit curve, to 40 digits"
+    },
+    {
+      "id": "argued-steps",
+      "of": "c646d0aa420e8dee2f065ab27bee0432e36736891a0d23032b64582607ea9d6f",
+      "name": "The steps of the hand arguments a script can settle"
+    },
+    {
+      "id": "yardstick-by-depth",
+      "of": "f0ec50f549131a9ec0a3606f87503894af07cb82df7a9a83c664e3019a959fbe",
+      "name": "The lead's measure at every depth from 2 to 40"
+    },
+    {
+      "id": "majority-gate-tree",
+      "of": "87a1131fdae7bfc1ece8f363f1ae56750781a94ea9f42f6276de09c20090bf38",
+      "name": "The read-once tree at depth 1 and 2, every case"
+    },
+    {
+      "id": "sources-bridge",
+      "of": "d7a89fc7126b1567357752b003f9e26ccc923f62a9b0cc25ef042a65a2c79601",
+      "name": "Our numbers beside the sources'"
+    },
+    {
+      "id": "noise-link",
+      "of": "cc994488e63b89eae5a513873e3675237961d18dfec9cf041be5ebd6205a2481",
+      "name": "Noise against restrictions, every small case"
+    }
+  ]
+}

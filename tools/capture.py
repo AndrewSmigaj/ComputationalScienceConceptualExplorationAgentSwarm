@@ -43,6 +43,11 @@ PAGES = {
     "key": "/key",
     "for-you": "/for-you",
     "text": "/openings/475edf736ec8/text",
+    "summary": "/openings/475edf736ec8/summary",
+    "statements": "/openings/475edf736ec8/statements",
+    "statement": "/openings/475edf736ec8/statements/S1",
+    "evidence": "/openings/475edf736ec8/evidence",
+    "feedback": "/openings/475edf736ec8/feedback",
 }
 
 
@@ -87,7 +92,7 @@ class Used:
     at: str = ""  # the place on the page the picture's address ends with, to show a fold open
 
 
-S17, BUILT, LINE_7 = "#ask-s17-look", "#ask-built-pages", "tr:has(#line-7)"
+S17, BUILT, LINE_7, STEP_2 = "#ask-s17-look", "#ask-built-pages", "tr:has(#line-7)", "#step-2"
 # What the owner does before anything is sent. The words written are examples, and say so.
 ANSWERED: tuple[Fill | Press | Go | AsClaude, ...] = (
     Go("for-you"),
@@ -102,6 +107,12 @@ ANSWERED: tuple[Fill | Press | Go | AsClaude, ...] = (
     Press("Note on this line", LINE_7),
     Fill("note", "An example, written for this picture: say what “the usual case” is here.", LINE_7),
     Press("Keep note", LINE_7),
+)
+# A note left on a step of a statement's proof.
+STEP_NOTED: tuple[Fill | Press | Go | AsClaude, ...] = (
+    Press("✎ Note", STEP_2),
+    Fill("note", "An example, written for this picture: why is one gate enough here?", STEP_2),
+    Press("Keep note", STEP_2),
 )
 # Every pictured state of a page in use, by the name of its picture.
 USED = {
@@ -127,6 +138,20 @@ USED = {
             Press("Send to Claude"),
             AsClaude(("desk",)),
             AsClaude(("desk", "--answer", "d-1", "--says", "An example answer: recorded as approved.")),
+        ),
+    ),
+    "statement-noted": Used("statement", (Go("statement"), *STEP_NOTED)),
+    "evidence-asked": Used("evidence", (Go("evidence"), Press("Run all again", "#you-can"))),
+    "summary-sent": Used(
+        "summary",
+        (
+            Go("statement"),
+            *STEP_NOTED,
+            Go("evidence"),
+            Press("Run all again", "#you-can"),
+            Go("for-you"),
+            Press("Send to Claude"),
+            AsClaude(("desk",)),
         ),
     ),
 }

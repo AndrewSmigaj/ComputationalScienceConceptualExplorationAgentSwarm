@@ -38,7 +38,7 @@
 <span class="{{ hub_css }}" title="{{ frame.hub.says }}">{{ "◌" if frame.hub.dashed else "●" }} {{ frame.hub.words }}</span>
 {% endif %}
 {{ part.pill(frame.key) }}
-{% if frame.note %}<a class="pill" href="#page-note">{{ frame.note.label }}</a>{% endif %}
+{% if frame.note %}<a class="pill" href="#page-note">{{ frame.note.label }}</a>{% elif frame.note_link %}<a class="pill" href="{{ frame.note_link.href }}">{{ frame.note_link.label }}</a>{% endif %}
 {% if frame.unsent %}<a class="pill dashed send" href="{{ frame.unsent.href }}" title="Kept on this computer. Opens the place it is sent from.">◌ {{ frame.unsent.label }}</a>{% endif %}
 {{ part.pill(frame.for_you, "you") }}
 </div>

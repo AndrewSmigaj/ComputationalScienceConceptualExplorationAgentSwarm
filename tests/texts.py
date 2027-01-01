@@ -3,7 +3,7 @@ changed. As `some_facts` makes them, every condition is met and the text may go.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -32,6 +32,7 @@ from suite.domain.texts import (
     exact,
     mark_of,
 )
+from suite.ports import RunsRead
 from suite.services.desk import OwnersDesk
 from suite.services.texts import Texts
 from suite.views.pages import Pages
@@ -206,11 +207,22 @@ def the_pages(
     looks: SomeLooks | None = None,
     now: Callable[[], datetime] = lambda: NOW,
     questions: SomeQuestions | None = None,
+    runs: RunsRead | None = None,
+    titles: Mapping[str, str] | None = None,
 ) -> Pages:
     """The pages over the made-up project as the suite wires them, with the check of its opening passing,
     the hub found on at noon unless other looks are given, a desk kept in the test, and the made-up
-    questions for the owner."""
+    questions for the owner. Without `runs` the log of questions to other models holds none."""
     desk = desk or MemoryDesk()
     looks = looks or SomeLooks(a_look(12, hub.Found.ON))
     texts = the_texts(project, desk, looks, now)
-    return Pages(project.store, looks, texts, OwnersDesk(desk, now), questions or SomeQuestions())
+    return Pages(
+        project.store,
+        looks,
+        texts,
+        OwnersDesk(desk, now),
+        questions or SomeQuestions(),
+        standings=lambda _: tuple(PASSES.values()),
+        runs=runs,
+        titles=titles,
+    )

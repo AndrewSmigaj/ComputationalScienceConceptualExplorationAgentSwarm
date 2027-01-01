@@ -305,7 +305,7 @@ def _stop(one: Shown) -> Sent:
     )
 
 
-def _sent(one: Shown) -> Sent:
+def sent_row(one: Shown) -> Sent:
     entry = one.entry
     if entry.kind is Kind.STOP:
         return _stop(one)
@@ -377,7 +377,7 @@ def for_you(
         parked=tuple(LaterRow(what=one.what, when=one.when, so_far=one.so_far) for one in record.later),
         approved=tuple(approved),
         mine=kept,
-        sent=tuple(_sent(one) for one in gone),
+        sent=tuple(sent_row(one) for one in gone),
         unsent=len(kept),
         rest=len(taken),
         left_out=left_out,

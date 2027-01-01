@@ -103,6 +103,45 @@ def take_back_press(body: bytes) -> TakeBackPress:
     return TakeBackPress(entry=held["entry"], to_place="back" in held)
 
 
+@dataclass(frozen=True)
+class RequestPress:
+    """A press that asks Claude for something a page offers."""
+
+    about: str  # the thing it is asked of, by its name on the desk
+    what: str  # what is asked
+
+
+def request_press(body: bytes) -> RequestPress:
+    held = fields(body, frozenset({"about", "what"}))
+    return RequestPress(about=held["about"], what=held["what"])
+
+
+@dataclass(frozen=True)
+class Filter:
+    """What narrows the list of statements, as its page's own form sends it in the address."""
+
+    trusted: str = ""
+    idea: str = ""
+    search: str = ""
+
+
+FILTER_MOST = 200  # the most characters a search holds; more is cut
+
+
+def statements_filter(query: str) -> Filter:
+    """A filter read from an address. It changes nothing and names no record, so one that is not what the
+    page sends is not refused: what it does not understand lets everything through."""
+    try:
+        held = parse_qs(query, keep_blank_values=True, errors="strict")
+    except ValueError:
+        return Filter()
+
+    def one(name: str) -> str:
+        return held.get(name, [""])[0][:FILTER_MOST]
+
+    return Filter(trusted=one("trusted"), idea=one("idea"), search=one("q"))
+
+
 def bare_press(body: bytes) -> None:
     """A press that carries nothing but the token of this run: Send, Claude's pick for the rest, Clear."""
     fields(body, frozenset())
