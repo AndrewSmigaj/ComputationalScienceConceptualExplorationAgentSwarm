@@ -20,6 +20,7 @@ from starlette.responses import HTMLResponse, RedirectResponse, Response
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
+from suite.views import exploration as exploration_view
 from suite.views import ideas as ideas_view
 from suite.views import site
 from suite.views.pages import NoSuchPage, Pages, PressRefused
@@ -140,7 +141,12 @@ def build(pages: Pages, origins: Collection[str], token: str = "") -> Starlette:
             template = "ideas_board.html"
         else:
             query = ideas_view.Query(
-                domain=asked.domain, stage=asked.stage, search=asked.search, shown=asked.shown
+                start=asked.start,
+                domain=asked.domain,
+                technique=asked.technique,
+                stage=asked.stage,
+                search=asked.search,
+                shown=asked.shown,
             )
             frame, said = pages.ideas(name, query)
             template = "ideas.html"
@@ -152,7 +158,25 @@ def build(pages: Pages, origins: Collection[str], token: str = "") -> Starlette:
 
     def stop(body: bytes) -> str:
         press = forms.stop_press(body)
-        return pages.press_stop(press.about, press.reason)
+        return pages.press_stop(press.about, press.reason, press.what)
+
+    def _building(asked: forms.StepAsked) -> exploration_view.Building:
+        return exploration_view.Building(start=asked.start, chain=asked.chain, domains=asked.domains)
+
+    def exploration(request: Request) -> Response:
+        """How the search on an opening has gone, with the step its address says is being built."""
+        asked = _building(forms.step_asked(request.url.query))
+        frame, said = pages.exploration(request.path_params["name"], asked)
+        template = "exploration.html" if said is not None else "exploration_none.html"
+        return page(template, frame=frame, page=said)
+
+    def step(body: bytes) -> str:
+        press = forms.step_press(body)
+        return pages.press_step(press.opening, _building(press.step))
+
+    def step_out(body: bytes) -> str:
+        press = forms.step_out_press(body)
+        return pages.press_step_out(press.opening, press.line)
 
     def lift(body: bytes) -> str:
         return pages.press_lift(forms.lift_press(body).about)
@@ -195,9 +219,12 @@ def build(pages: Pages, origins: Collection[str], token: str = "") -> Starlette:
             post(site.REQUEST, ask),
             post(site.STOP, stop),
             post(site.LIFT, lift),
+            post(site.STEP, step),
+            post(site.STEP_OUT, step_out),
             tab(site.SUMMARY, summary),
             tab(site.STATEMENTS, statements),
             Route(site.statement_path("{name}", "{claim}"), statement, methods=["GET"]),
+            tab(site.EXPLORATION, exploration),
             tab(site.IDEAS, ideas),
             Route(site.IDEA, idea, methods=["GET"]),
             tab(site.EVIDENCE, evidence),

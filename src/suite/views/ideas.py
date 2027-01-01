@@ -11,20 +11,24 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 
 from suite.domain import desk
+from suite.domain import explorations as search_rules
 from suite.domain import ideas as rules
 from suite.domain.desk import Kind, Named, Shown
-from suite.domain.ideas import Cost, Domain, Idea, Ideas, NotDone, Stage
+from suite.domain.ideas import Cost, Idea, Ideas, NotDone, Stage
 from suite.domain.readings import Plain
 from suite.views import marks, notes, requests, site
+from suite.views import search as said
 from suite.views import text as text_view
 from suite.views.opening import Ref, Work
+from suite.views.search import OUR_OWN, Came, Tag, came
 from suite.views.statements import Option
-from suite.views.wording import when
+from suite.views.wording import capital, when
 
 RANKED, MAP, ATTEMPTS = "", "map", "attempts"
 VIEWS = ((RANKED, "Ranked"), (MAP, "Map"), (ATTEMPTS, "Attempts"))
 ANY = ""
 EARLIER = "earlier"  # the value of the filter by domain that stands for our own earlier work
+FROM_OPENING = "opening"  # the value of the filter by start that stands for the opening itself
 # What a request about where an idea stands asks for, as the desk keeps it.
 CANDIDATE, BELOW, ABOVE, BENEATH = "candidate", "below", "above:", "beneath:"
 STOP = "stop"
@@ -66,27 +70,6 @@ A_COLUMN_IS = (
     "only partly checked. The dots on each card show that."
 )
 DONE_FOR_NOW = (Stage.IN_A_TEXT, Stage.ON_THE_HUB)
-
-
-@dataclass(frozen=True)
-class Tag:
-    """Where a picture was borrowed from: one of the owner's domains, or our own earlier work."""
-
-    tag: str
-    name: str
-    says: str
-    earlier: bool = False
-
-
-OUR_OWN = Tag("Earlier", "Our earlier work", "borrowed from our own earlier work; not a domain", earlier=True)
-
-
-@dataclass(frozen=True)
-class Came:
-    """The step that made an idea, and where the step borrowed its picture."""
-
-    words: str
-    tags: tuple[Tag, ...]
 
 
 @dataclass(frozen=True)
@@ -139,6 +122,8 @@ class Row:
     yours: Yours | None = None
     text: str = ""  # the text that rests on it, by its title
     text_stands: str = ""
+    began: str = ""  # how many steps of the search started from it
+    start_href: str = ""  # where a step that starts from it is built
 
 
 @dataclass(frozen=True)
@@ -191,7 +176,9 @@ class Query:
     """What narrows the page and how much of its long lists is shown, as its address says it."""
 
     view: str = RANKED
+    start: str = ANY  # where the step that made an idea started: the opening, or an idea
     domain: str = ANY
+    technique: str = ANY  # a technique of the chain that made an idea, by its code
     stage: str = ANY
     search: str = ""
     shown: Mapping[str, int] = field(default_factory=dict)
@@ -203,7 +190,9 @@ class IdeasPage:
     boxes: tuple[Box, ...]
     under: str
     views: tuple[Link, ...]
+    starts: tuple[Option, ...]  # empty where no run of the search is recorded
     domains: tuple[Option, ...]
+    techniques: tuple[Option, ...]  # empty where no run of the search is recorded
     stages: tuple[Option, ...]
     search: str
     filtered: bool
@@ -339,32 +328,6 @@ def arranged(work: Work, without: str = "") -> Arranged | None:
 # ---------- one idea as a row ----------
 
 
-def tags(record: Ideas, idea: Idea) -> tuple[Tag, ...]:
-    """Where an idea's pictures were borrowed from, each place once, in the order written."""
-    by_name = {one.name: one for one in record.domains}
-    found: list[Tag] = []
-    for frame in idea.frames:
-        domain = by_name.get(frame.domain)
-        tag = OUR_OWN if domain is None else tag_of(domain)
-        if tag not in found:
-            found.append(tag)
-    return tuple(found)
-
-
-def tag_of(domain: Domain) -> Tag:
-    """One of the owner's domains as the pages tag it."""
-    return Tag(domain.short, _capital(domain.name), domain.given_as)
-
-
-def _capital(words: str) -> str:
-    return words[:1].upper() + words[1:]
-
-
-def came(record: Ideas, idea: Idea) -> Came:
-    made = idea.made_by
-    return Came(words=f"run {made.run} · step {made.step}", tags=tags(record, idea))
-
-
 def chips(work: Work, idea_id: str) -> tuple[Chip, ...]:
     return tuple(
         Chip(ref=work.ref(one.id), trust=marks.trust(work.trusts[one.id].in_a_word))
@@ -398,7 +361,7 @@ def _row(work: Work, shown: Arranged, idea: Idea, position: int = 0, presses: Se
     return Row(
         ref=work.idea_ref(idea.id),
         line=line,
-        came=came(shown.ideas, idea),
+        came=came(work, idea),
         why=idea.stands.why,
         gain=line.more if line else "",
         cost=idea.next_cost.value,
@@ -413,6 +376,8 @@ def _row(work: Work, shown: Arranged, idea: Idea, position: int = 0, presses: Se
         yours=owners_word(shown.yours.get(idea.id)),
         text=current.text.title if rests and current else "",
         text_stands=text_view.in_short(current) if rests and current else "",
+        began=said.began(work, idea.id),
+        start_href=said.start_href(work, idea.id) if work.search else "",
     )
 
 
@@ -547,8 +512,12 @@ def in_short(work: Work) -> Short | None:
     )
 
 
-def _matches(row: Row, idea: Idea, record: Ideas, query: Query) -> bool:
+def _matches(row: Row, idea: Idea, made: search_rules.Placed | None, query: Query) -> bool:
     if query.stage and row.stage.word != query.stage:
+        return False
+    if query.start and (made is None or (made.step.start or FROM_OPENING) != query.start):
+        return False
+    if query.technique and (made is None or query.technique not in made.step.codes()):
         return False
     borrowed = {frame.domain or EARLIER for frame in idea.frames}
     if query.domain and query.domain not in borrowed:
@@ -563,7 +532,9 @@ def _asking(query: Query, **changed: int) -> tuple[tuple[str, str], ...]:
     The web face writes it into the address."""
     held: dict[str, object] = {
         "view": query.view,
+        "start": query.start,
         "domain": query.domain,
+        "technique": query.technique,
         "stage": query.stage,
         "q": query.search,
         **query.shown,
@@ -588,9 +559,34 @@ def _listed(rows: Sequence[Row], key: str, query: Query, anchor: str, where: str
     )
 
 
+def _start_options(work: Work, chosen: str) -> tuple[Option, ...]:
+    """Where the steps of the search started; nothing to choose where no run is recorded."""
+    steps = work.search
+    if not steps:
+        return ()
+    ideas = search_rules.starts(steps)
+    return (
+        Option(ANY, "anywhere", on=not chosen),
+        Option(FROM_OPENING, said.THE_OPENING, on=chosen == FROM_OPENING),
+        *(Option(one, f"{one} {work.idea_ref(one).name}".strip(), on=chosen == one) for one in ideas),
+    )
+
+
+def _technique_options(work: Work, chosen: str) -> tuple[Option, ...]:
+    """The techniques the steps of the search chained, by the levels of the manual."""
+    used = sorted({code for one in work.search for code in one.step.codes()})
+    if not used:
+        return ()
+    names = said.technique_names(work)
+    return (
+        Option(ANY, "any", on=not chosen),
+        *(Option(code, names.get(code, code), on=chosen == code) for code in used),
+    )
+
+
 def _domain_options(record: Ideas, chosen: str) -> tuple[Option, ...]:
     used = {frame.domain or EARLIER for idea in record.ideas for frame in idea.frames}
-    named_ = [(one.name, _capital(one.name)) for one in record.domains if one.name in used]
+    named_ = [(one.name, capital(one.name)) for one in record.domains if one.name in used]
     if EARLIER in used:
         named_.append((EARLIER, OUR_OWN.name))
     return (
@@ -642,6 +638,36 @@ def _boxes(work: Work, record: Ideas, sections: _Sections, here: str) -> tuple[B
     )
 
 
+def _under(record: Ideas, sections: _Sections) -> str:
+    """What is said under the strip of counts while no line is drawn."""
+    if sections.below:
+        return ""
+    return (
+        f"No line is drawn: with {_n(len(record.ideas))}, every one that was not set aside after work "
+        "is a candidate. A search is meant to make hundreds and keep a handful."
+    )
+
+
+@dataclass(frozen=True)
+class Counted:
+    """The strip of counts, with what is said under it and how many ideas are still to work on."""
+
+    boxes: tuple[Box, ...]
+    under: str
+    to_work_on: int
+
+
+def counted(work: Work) -> Counted | None:
+    """The count from the ideas found down to those in a text, as every page of the search shows it;
+    None when the opening has no record of ideas."""
+    shown = arranged(work)
+    if shown is None:
+        return None
+    every = _sections(work, shown)
+    here = site.opening_path(work.name, site.IDEAS.key)
+    return Counted(_boxes(work, shown.ideas, every, here), _under(shown.ideas, every), len(every.work))
+
+
 def ideas(work: Work, query: Query | None = None) -> IdeasPage | None:
     """The ranked list of an opening's ideas; None when it has no record of ideas. A filter that names
     nothing lets everything through."""
@@ -653,18 +679,23 @@ def ideas(work: Work, query: Query | None = None) -> IdeasPage | None:
     by_id = {one.id: one for one in record.ideas}
     stages_used = {work.stage(one).value for one in record.ideas}
     domains = _domain_options(record, query.domain)
+    starts = _start_options(work, query.start)
+    techniques = _technique_options(work, query.technique)
     query = Query(
         view=RANKED,
+        start=query.start if query.start in {one.value for one in starts} else ANY,
         domain=query.domain if query.domain in {one.value for one in domains} else ANY,
+        technique=query.technique if query.technique in {one.value for one in techniques} else ANY,
         stage=query.stage if query.stage in stages_used else ANY,
         search=query.search.strip(),
         shown=query.shown,
     )
-    filtered = bool(query.domain or query.stage or query.search)
+    filtered = bool(query.start or query.domain or query.technique or query.stage or query.search)
+    made = {one.id: search_rules.maker(work.search, one.id) for one in record.ideas}
     every = _sections(work, shown)
 
     def through(rows: Sequence[Row]) -> tuple[Row, ...]:
-        return tuple(row for row in rows if _matches(row, by_id[row.ref.number], record, query))
+        return tuple(row for row in rows if _matches(row, by_id[row.ref.number], made[row.ref.number], query))
 
     def still(rows: Sequence[Row]) -> tuple[Row, ...]:
         # A move is said against the rows next to it, so a filtered list offers none.
@@ -689,14 +720,11 @@ def ideas(work: Work, query: Query | None = None) -> IdeasPage | None:
             "is yours to change."
         ),
         boxes=_boxes(work, record, every, here),
-        under=""
-        if every.below
-        else (
-            f"No line is drawn: with {_n(len(record.ideas))}, every one that was not set aside after work "
-            "is a candidate. A search is meant to make hundreds and keep a handful."
-        ),
+        under=_under(record, every),
         views=views(here, RANKED),
+        starts=tuple(replace(one, on=one.value == query.start) for one in starts),
         domains=domains,
+        techniques=tuple(replace(one, on=one.value == query.technique) for one in techniques),
         stages=(
             Option(ANY, "any", on=not query.stage),
             *(
@@ -812,7 +840,7 @@ def _foot(row: Row, of: int, where: str) -> str:
 
 def _card(work: Work, record: Ideas, row: Row, foot: str) -> Card:
     idea = next(one for one in record.ideas if one.id == row.ref.number)
-    return Card(ref=row.ref, tags=tags(record, idea), statements=row.statements, foot=foot)
+    return Card(ref=row.ref, tags=said.borrowed(work, idea), statements=row.statements, foot=foot)
 
 
 def attempts(work: Work, domain: str = ANY) -> BoardPage | None:
@@ -844,7 +872,7 @@ def attempts(work: Work, domain: str = ANY) -> BoardPage | None:
     for stage in rules.STAGES[1:]:
         words = (stage.value, Stage.NOT_WORKED_ON.value) if stage is Stage.NO_STATEMENT else (stage.value,)
         cards = tuple(_card(work, record, row, foot) for row, foot in kept if row.stage.word in words)
-        lanes.append(Lane(name=_capital(stage.value), note=LANE_NOTES[stage], cards=cards))
+        lanes.append(Lane(name=capital(stage.value), note=LANE_NOTES[stage], cards=cards))
     aside = [row for _, rows in every.aside for row in through(rows)]
     current = work.current
     hub = "Nothing is on the hub yet" if not work.posted else "What was posted stands in the last column"

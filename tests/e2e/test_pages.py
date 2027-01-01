@@ -133,6 +133,7 @@ def test_every_built_page_of_the_three_real_openings_loads() -> None:
     from the records as they stand, and says of nothing that it cannot be read."""
     pages = (
         "summary",
+        "exploration",
         "ideas",
         "ideas?view=map",
         "ideas?view=attempts",
@@ -157,6 +158,17 @@ def test_every_built_page_of_the_three_real_openings_loads() -> None:
     assert "Candidates to work on" in answers["475edf736ec8/ideas"][1]
     assert 'class="map"' in answers["475edf736ec8/ideas?view=map"][1]
     assert "No run of the exploration has made ideas" in answers["ac06f268fe5f/ideas"][1]
+    # The search: the run's 14 steps as the tree has them, and the techniques counted against the real
+    # manual, which the suite reads where it lies.
+    searched = answers["475edf736ec8/exploration"][1]
+    assert "14 steps: 11 from the opening, 3 from an idea already found" in searched
+    assert (
+        "13 of 26" in searched and "5 of 6" in searched and "What is tried next on this opening?" in searched
+    )
+    assert (
+        "No run of the exploration is recorded for this opening yet."
+        in answers["ac06f268fe5f/exploration"][1]
+    )
     # The older openings say what they lack instead of showing nothing.
     assert "No statement is written yet" in answers["ac06f268fe5f/statements"][1]
     assert "This opening declares no check." in answers["ac06f268fe5f/evidence"][1]

@@ -189,6 +189,28 @@
 </ul>
 {%- endmacro %}
 
+{# A question's choices, its note and how the owner's answer stands (suite.views.for_you.Card). Every choice
+   is a press that keeps it; nothing is sent. `send` is where what is kept is sent from. #}
+{% macro ask_form(card, note_most, unsent, not_built, send="#yours") -%}
+<form method="post" action="{{ site.ANSWER }}">
+<input type="hidden" name="{{ token_name }}" value="{{ token }}">
+<input type="hidden" name="question" value="{{ card.id }}">
+<p class="about">{{ card.about }}</p>
+<div class="opts">
+{% for choice in card.choices %}
+<button class="opt{{ ' on' if choice.on else '' }}" type="submit" name="choice" value="{{ choice.value }}"{% if choice.on %} aria-pressed="true"{% endif %}{% if choice.off %} disabled title="{{ choice.off }}"{% endif %}><i class="dot"></i><span><b>{{ choice.label }}</b>{% if choice.cost %}<span class="cost">{{ choice.cost }}</span>{% endif %}{% if choice.pick %}<span class="pick">{{ who("claude", "Claude would pick this") }}</span>{% endif %}<small>{{ choice.effect }}</small>{% if choice.why %}<small class="why">Why: {{ choice.why }}</small>{% endif %}{% if choice.guarded %}<small>{{ choice.guarded }}</small>{% endif %}{% if choice.on and card.items %}<span class="own">{% for item in card.items %}<span class="ownitem plain">{{ item }}</span>{% endfor %}</span>{% endif %}</span></button>
+{% endfor %}
+</div>
+<label class="notefield"><span>Note, if you like</span><textarea name="note" rows="1" maxlength="{{ note_most }}" placeholder="In your own words">{{ card.note }}</textarea></label>
+<p class="small dim under keepnote"><button class="btn small" type="submit" name="keep" value="note">Keep note</button> Pressing a choice keeps the note with it.</p>
+{% if card.foot %}<p class="sendline small">{{ card.foot }}{% if card.unsent %} <a href="{{ send }}">Send what is kept ({{ unsent }})</a>{% endif %}</p>{% endif %}
+{% if card.reply %}<p class="note said">{{ who("claude", "Claude answered:") }} {{ card.reply }}</p>{% endif %}
+{% if card.more %}
+<div class="askfoot small dim"><b>More on this</b>{% for number in card.more %}<div><span class="ref off" title="{{ not_built }}">{{ number }}</span></div>{% endfor %}</div>
+{% endif %}
+</form>
+{%- endmacro %}
+
 {# What a page could not read, said at its top. #}
 {% macro troubles(lines) -%}
 {% for wrong in lines %}<p class="note wrong">{{ wrong }}</p>{% endfor %}

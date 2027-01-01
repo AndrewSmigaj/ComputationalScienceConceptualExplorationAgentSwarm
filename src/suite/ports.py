@@ -11,6 +11,7 @@ from suite.domain.checks import Check, Result, Verdict
 from suite.domain.claimsets import ClaimSet
 from suite.domain.desk import Desk, Entry, Press, Sheet
 from suite.domain.experiments import Experiment
+from suite.domain.explorations import Exploration, Technique
 from suite.domain.hub import Look
 from suite.domain.ideas import Ideas
 from suite.domain.ready import TextNow
@@ -115,6 +116,22 @@ class IdeaClaimSets(ClaimSets, Protocol):
 
     def write_ideas(self, claim_set_id: str, ideas: Ideas) -> None:
         """Write the record of ideas of a claim set, whole."""
+        ...
+
+
+class ExploredClaimSets(ClaimSets, Protocol):
+    """Claim sets whose runs of the exploration can be written."""
+
+    def write_exploration(self, claim_set_id: str, run: Exploration) -> None:
+        """Write the record of one run of the exploration of a claim set, whole."""
+        ...
+
+
+class Manual(Protocol):
+    """The owner's manual of exploration techniques."""
+
+    def techniques(self) -> Sequence[Technique]:
+        """The techniques it names, in the order of their codes; none when there is no manual."""
         ...
 
 

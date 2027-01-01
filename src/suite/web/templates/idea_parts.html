@@ -13,8 +13,20 @@
 {%- endmacro %}
 
 {# The step that made an idea (suite.views.ideas.Came). #}
+{# One technique of a chain (suite.views.search.Tech): the frame collision carries its domains. #}
+{% macro tech(one, says) -%}
+<span class="tech{{ ' collide' if one.collide else '' }}{{ ' unwritten' if one.unwritten else '' }}"{% if one.unwritten %} title="{{ says }}"{% endif %}>{{ one.name }}{% if one.unwritten %}<sup>†</sup>{% endif %}{% for each in one.tags %} {% if not loop.first %}<span class="x">×</span> {% endif %}{{ tag(each) }}{% endfor %}</span>
+{%- endmacro %}
+
+{# A step's chain of techniques, in order (suite.views.search.Chain). #}
+{% macro chain(one) -%}
+<span class="chain">{% for link in one.links %}{% if not loop.first %}<i class="then">then</i>{% endif %}{{ tech(link, one.unwritten_says) }}{% endfor %}{% if one.on %} <span class="faint small">on</span>{% for each in one.on %} {{ tag(each) }}{% endfor %}{% endif %}</span>
+{%- endmacro %}
+
+{# The step that made an idea (suite.views.search.Came): where it started and its chain, where the run is
+   recorded; else the step's number and the places it borrowed from. #}
 {% macro came(one) -%}
-<span class="cameby">{{ one.words }}{% for each in one.tags %} · {{ tag(each) }}{% endfor %}</span>
+<span class="cameby">{{ one.words }}{% if one.chain %} · from {% if one.start %}{{ part.named(one.start) }}{% else %}the opening{% endif %} · {{ chain(one.chain) }}{% else %}{% for each in one.tags %} · {{ tag(each) }}{% endfor %}{% endif %}</span>
 {%- endmacro %}
 
 {# The statements an idea was worked into, each by its number (suite.views.ideas.Chip). #}

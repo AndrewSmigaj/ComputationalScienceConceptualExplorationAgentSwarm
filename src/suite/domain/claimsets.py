@@ -11,6 +11,8 @@ from collections.abc import Iterable
 
 from suite.domain.checks import Check, Result, ScriptCheck, named
 from suite.domain.claims import Claim
+from suite.domain.explorations import Exploration
+from suite.domain.explorations import problems as problems_of_search
 from suite.domain.ideas import Ideas
 from suite.domain.keys import Key
 from suite.domain.numbers import FromOutput, Sources
@@ -34,6 +36,8 @@ class ClaimSet(Record):
     checks: tuple[Check, ...] = ()
     results: tuple[Result, ...] = ()  # every run of a check, in the order they were made
     ideas: Ideas | None = None
+    explorations: tuple[Exploration, ...] = ()  # the runs of the search on it, in the order of their numbers
+    told: dict[int, dict[int, str]] = {}  # what each run's log tells of its steps, by run and by step
     opening: Opening | None = None  # what the opening is called, where the folder says so
     sources: dict[str, Sources] = {}  # the declared sources of a text's numbers, by the file they are in
     references: tuple[Reference, ...] = ()  # the sources that were opened, with the passages kept from each
@@ -225,6 +229,25 @@ def _of_texts(claim_set: ClaimSet) -> list[str]:
     return found
 
 
+def _of_logs(claim_set: ClaimSet) -> list[str]:
+    """Where a run names a log that does not tell its steps: the file is not there, or a step that is
+    written has no numbered item under the heading."""
+    found = []
+    for run in claim_set.explorations:
+        if not run.log:
+            continue
+        if run.log not in claim_set.files:
+            found.append(f"run {run.run}: its log '{run.log}' is not in the folder")
+            continue
+        told = claim_set.told.get(run.run, {})
+        found += [
+            f"run {run.run}, step {step.n}: '{run.log}' tells nothing of it under '{run.log_section}'"
+            for step in run.steps
+            if not step.in_hand and step.n not in told
+        ]
+    return found
+
+
 def problems(claim_set: ClaimSet) -> tuple[str, ...]:
     """What in a claim set does not hold together: a name used twice, or a pointer to something that is not
     there. Empty when it does. Each file's own shape is checked when it is read, not here: the record of
@@ -237,4 +260,5 @@ def problems(claim_set: ClaimSet) -> tuple[str, ...]:
     of_key = [] if claim_set.key is None else _of_key(claim_set, claim_set.key)
     of_records = (*_of_claims(claim_set), *_of_checks(claim_set), *_of_sources(claim_set))
     of_looks = (*_of_references(claim_set), *_of_reviews(claim_set), *_of_rounds(claim_set))
-    return (*of_records, *of_looks, *_of_texts(claim_set), *of_key, *of_readings)
+    of_search = (*problems_of_search(claim_set.explorations, claim_set.ideas), *_of_logs(claim_set))
+    return (*of_records, *of_looks, *_of_texts(claim_set), *of_key, *of_readings, *of_search)

@@ -32,7 +32,7 @@ from suite.domain.texts import (
     exact,
     mark_of,
 )
-from suite.ports import RunsRead
+from suite.ports import Manual, RunsRead
 from suite.services.desk import OwnersDesk
 from suite.services.texts import Texts
 from suite.views.pages import Pages
@@ -209,6 +209,7 @@ def the_pages(
     questions: SomeQuestions | None = None,
     runs: RunsRead | None = None,
     titles: Mapping[str, str] | None = None,
+    manual: Manual | None = None,
 ) -> Pages:
     """The pages over the made-up project as the suite wires them, with the check of its opening passing,
     the hub found on at noon unless other looks are given, a desk kept in the test, and the made-up
@@ -225,4 +226,5 @@ def the_pages(
         standings=lambda _: tuple(PASSES.values()),
         runs=runs,
         titles=titles,
+        manual=manual,
     )

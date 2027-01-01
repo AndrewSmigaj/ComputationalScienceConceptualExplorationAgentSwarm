@@ -15,7 +15,8 @@ from suite.domain.desk import Kind
 from suite.domain.shapes import written
 from suite.views import site
 from suite.web.app import build
-from tests.project import Project, a_project
+from tests import opening, search
+from tests.project import SET, Project, a_project
 from tests.texts import MARK, NAME, on_disk
 from tests.waiting import some_questions
 from tests.web.conftest import FORM, ORIGIN, TOKEN, Markup
@@ -69,8 +70,22 @@ class NothingThatActs(Suite):
     def text_keeper(self) -> NoReturn:
         _reached("what writes down that a text was posted")
 
+    @cached_property
+    def searching(self) -> NoReturn:
+        _reached("what writes the steps of a run")
 
-TRAPS = ("door", "checking", "critique", "rounds", "lab", "tracing", "claudes_desk", "text_keeper")
+
+TRAPS = (
+    "door",
+    "checking",
+    "critique",
+    "rounds",
+    "lab",
+    "tracing",
+    "claudes_desk",
+    "text_keeper",
+    "searching",
+)
 
 
 @pytest.fixture
@@ -101,7 +116,7 @@ def test_every_page_is_served_without_anything_that_acts_being_made(suite: Nothi
         f"{site.opening_path('widgets', site.IDEAS.key)}?view={view}" for view in ("map", "attempts")
     ]
     of_opening.append(site.idea_path("widgets", "I-2"))
-    assert len(of_opening) == 10
+    assert len(of_opening) == 11
     assert [client.get(address).status_code for address in of_opening] == [200] * len(of_opening)
     assert "never run" in Markup(client.get("/openings/widgets/evidence").text).text
     assert "widgets" in client.get(site.KEY.path).text  # the made-up opening, read from its folder
@@ -217,6 +232,45 @@ def test_moving_and_stopping_an_idea_is_kept_on_the_desk_and_the_record_of_ideas
     assert "Stopped by you" not in Markup(client.get("/openings/widgets/ideas").text).text
     # The owner's reason is on their desk and nowhere in the project: not one file of it was written,
     # the record of ideas included.
+    assert OWN_WORDS in (project.home / "desk" / "desk.json").read_text(encoding="utf-8")
+    after = {path: path.read_bytes() for path in project.root.rglob("*") if path.is_file()}
+    assert after == before
+    assert not [path for path, held in after.items() if OWN_WORDS.encode() in held]
+
+
+def test_a_step_is_chosen_and_a_run_held_on_the_desk_and_no_record_of_the_search_is_written(
+    project: Project, suite: NothingThatActs
+) -> None:
+    opening.on_disk(project)
+    search.on_disk(project)
+    run = search.going(search.IN_HAND).model_copy(update={"log": "log.md", "log_section": search.SECTION})
+    project.store.write_exploration(SET, run)
+    before = {path: path.read_bytes() for path in project.root.rglob("*") if path.is_file()}
+    client = TestClient(build(suite.pages, (ORIGIN,), TOKEN), base_url=ORIGIN, follow_redirects=False)
+
+    def press(address: str, *fields: tuple[str, str]) -> int:
+        sent = urlencode([("token", TOKEN), *fields])
+        return client.post(address, content=sent, headers=FORM | {"origin": ORIGIN}).status_code
+
+    here = "/openings/widgets/exploration"
+    assert client.get(f"{here}?technique={search.COLLIDE}&domain=weather").status_code == 200
+    assert (
+        press(site.STEP, ("opening", "widgets"), ("technique", search.COLLIDE), ("domain", "weather")) == 303
+    )
+    assert press(site.STOP, ("about", "run:widgets/1"), ("what", "pause")) == 303
+    assert press(site.STOP, ("about", "run:widgets/1"), ("what", "stop"), ("note", OWN_WORDS)) == 303
+    assert press(site.NOTE, ("place", "run:widgets/1"), ("note", OWN_WORDS)) == 303
+    page = Markup(client.get(here).text).text
+    assert (
+        "Stopped by you" in page and OWN_WORDS in page and "From the opening: Two Pictures (weather)" in page
+    )
+    assert press(site.LIFT, ("about", "run:widgets/1")) == 303
+    assert (
+        press(site.STEP_OUT, ("opening", "widgets"), ("line", "From the opening: Two Pictures (weather)"))
+        == 303
+    )
+    # The step in hand is still in hand and the run still going: holding a run and choosing a step are the
+    # owner's words on their desk, and what they do to the run is Claude's to carry out.
     assert OWN_WORDS in (project.home / "desk" / "desk.json").read_text(encoding="utf-8")
     after = {path: path.read_bytes() for path in project.root.rglob("*") if path.is_file()}
     assert after == before

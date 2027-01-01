@@ -12,6 +12,7 @@ from dataclasses import dataclass
 
 from suite.domain import desk
 from suite.domain.desk import Kind, Named, Shown, Stands
+from suite.domain.explorations import RUN_ON_DESK
 from suite.views.wording import when
 
 NOTE_MOST = 2000  # the most characters a note holds
@@ -22,6 +23,8 @@ STATEMENT, STEP = "statement:", "step:"
 CHECKS = "checks:"
 # One idea of an opening: a note on it, a request about where it stands, a stop.
 IDEA = "idea:"
+# One run of the search on an opening: a note on it while it is going, a pause, a stop.
+RUN = RUN_ON_DESK
 ON_THIS_PAGE = "✎ Note on this page"
 ON_THIS_LINE = "✎ Note on this line"
 WAITS_FOR_YOUR_MESSAGE = "counts from your next message to Claude"

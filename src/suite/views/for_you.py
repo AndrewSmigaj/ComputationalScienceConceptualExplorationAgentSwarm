@@ -49,10 +49,12 @@ class Choice:
     value: str
     label: str
     effect: str
+    cost: str = ""  # what taking it costs, in a few words
     pick: bool = False  # Claude would take this one
     why: str = ""  # and why
     on: bool = False  # the owner's choice as it stands
     guarded: str = ""  # said when taking it is a yes to one of the three
+    off: str = ""  # why it cannot be pressed as things stand; empty when it can
 
 
 @dataclass(frozen=True)
@@ -74,6 +76,7 @@ class Card:
     foot: str
     reply: str  # what Claude answered to what was sent
     more: tuple[str, ...]
+    items: tuple[str, ...] = ()  # what the owner put into the choice that stands, one line each
 
 
 @dataclass(frozen=True)
@@ -174,11 +177,14 @@ def held(ask: Ask, sheet: Sequence[Shown]) -> Held:
     )
 
 
-def pressed(ask: Ask, has: Held, choice: str, note: str) -> tuple[tuple[str, ...], desk.Press | None]:
+def pressed(
+    ask: Ask, has: Held, choice: str, note: str, items: Sequence[str] | None = None
+) -> tuple[tuple[str, ...], desk.Press | None]:
     """What a press on a question's card does to the desk: the entries that give way, and what is kept.
     `choice` is the id of the choice pressed, or empty when the press keeps the note as it is: the note
     then goes with the choice that stands. A question holds one thing of the owner's that is not sent: a
-    choice with its note, or a note alone."""
+    choice with its note, or a note alone. `items` is what the owner put into a choice of their own; when
+    the press names none, the choice keeps those it has for as long as it stays the choice."""
     gone = [has.note.entry.id] if has.note else []
     words = note.strip()
     current = has.unsent or has.standing
@@ -187,11 +193,16 @@ def pressed(ask: Ask, has: Held, choice: str, note: str) -> tuple[tuple[str, ...
     if option is None:
         # A note alone. A choice the question no longer has carries nothing.
         return tuple(gone), notes.press(waiting.on_the_desk(ask), words) if words else None
+    if items is None:
+        had = current.entry if current else None
+        items = had.items if had is not None and had.what is not None and had.what.id == option.id else ()
+    put = tuple(items)
     sent = has.standing.entry if has.standing else None
-    if sent is not None and sent.what is not None and (sent.what.id, sent.note) == (option.id, words):
+    same = (option.id, words, put)
+    if sent is not None and sent.what is not None and (sent.what.id, sent.note, sent.items) == same:
         # Exactly this was sent already: nothing new is kept, and a change that was not sent goes.
         return (*gone, *([has.unsent.entry.id] if has.unsent else [])), None
-    return tuple(gone), waiting.answer(ask, option, words)
+    return tuple(gone), waiting.answer(ask, option, words, put)
 
 
 # ---------- the cards ----------
@@ -236,6 +247,7 @@ def card(ask: Ask, sheet: Sequence[Shown]) -> Card:
                 value=option.id,
                 label=option.label,
                 effect=option.effect,
+                cost=option.cost,
                 pick=option.id == ask.pick,
                 why=ask.why if option.id == ask.pick else "",
                 on=option.id == taken,
@@ -252,6 +264,7 @@ def card(ask: Ask, sheet: Sequence[Shown]) -> Card:
         foot=_foot(has),
         reply=reply.says if reply else "",
         more=ask.more,
+        items=stands.entry.items if stands else (),
     )
 
 
@@ -263,6 +276,12 @@ def decided_place(decided: Decided) -> desk.Named:
 # ---------- what is kept, and what was sent ----------
 
 
+def _chosen(entry: desk.Entry) -> str:
+    """The choice an entry holds, with what the owner put into it."""
+    words = entry.what.words if entry.what else ""
+    return f"{words}: {'; '.join(entry.items)}" if entry.items else words
+
+
 def _mine(one: Shown) -> Mine:
     entry = one.entry
     if entry.kind is Kind.NOTE:
@@ -270,7 +289,7 @@ def _mine(one: Shown) -> Mine:
     return Mine(
         id=entry.id,
         head=entry.about.words,
-        choice=entry.what.words if entry.what else "",
+        choice=_chosen(entry),
         note=entry.note,
         guarded=GUARDED_KEPT.format(what=entry.guards.value) if entry.guards else "",
     )
@@ -278,6 +297,9 @@ def _mine(one: Shown) -> Mine:
 
 def _where_changed(entry: desk.Entry) -> str:
     """The page a stop is changed on."""
+    if entry.about.id.startswith(notes.RUN):
+        name = entry.about.id.removeprefix(notes.RUN).rsplit("/", 1)[0]
+        return site.opening_path(name, site.EXPLORATION.key) + "#going"
     if not entry.about.id.startswith(TEXT_ON_DESK):
         return ""
     claim_set_id = entry.about.id.removeprefix(TEXT_ON_DESK).rsplit("/", 1)[0]
@@ -312,7 +334,7 @@ def sent_row(one: Shown) -> Sent:
     head, what = {
         Kind.NOTE: (f"Note on {entry.about.words}", ""),
         Kind.REQUEST: (entry.what.words if entry.what else "", entry.about.words),
-    }.get(entry.kind, (entry.about.words, f"→ {entry.what.words}" if entry.what else ""))
+    }.get(entry.kind, (entry.about.words, f"→ {_chosen(entry)}" if entry.what else ""))
     mark = {
         Stands.SENT: "sent",
         Stands.PICKED_UP: "picked",

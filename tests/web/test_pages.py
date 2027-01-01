@@ -66,7 +66,7 @@ def test_the_programs_own_address_leads_to_the_first_built_page(client: TestClie
     "address",
     [
         "/no-such-page",
-        "/openings/widgets/exploration",  # a page of an opening that is not built
+        "/openings/widgets/no-such-tab",  # no page of an opening
         "/openings/widgets/ideas/I-9",
         "/openings/nobody/ideas",
         "/openings/nobody/text",

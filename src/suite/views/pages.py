@@ -18,8 +18,9 @@ from suite.domain.shapes import Broken
 from suite.domain.texts import in_hand, mark_of
 from suite.domain.trust import status
 from suite.domain.waiting import Waiting
-from suite.ports import ClaimSets, HubLooks, OwnersSide, RunsRead, TextsShown, WaitingRead
+from suite.ports import ClaimSets, HubLooks, Manual, OwnersSide, RunsRead, TextsShown, WaitingRead
 from suite.views import evidence as evidence_view
+from suite.views import exploration as exploration_view
 from suite.views import feedback as feedback_view
 from suite.views import for_you as for_you_view
 from suite.views import frame, key, notes, requests, site
@@ -30,6 +31,7 @@ from suite.views import statements as statements_view
 from suite.views import summary as summary_view
 from suite.views import text as text_view
 from suite.views.evidence import EvidencePage
+from suite.views.exploration import Building, ExplorationPage
 from suite.views.feedback import FeedbackPage
 from suite.views.for_you import ApprovedRow, ForYou
 from suite.views.frame import Frame, OpeningLine, Pill, Yours
@@ -67,6 +69,10 @@ REASON_TOO_LONG = f"A reason holds at most {notes.NOTE_MOST:,} characters. Nothi
 STOPPED_ALREADY = "You have stopped this idea already. Nothing was changed."
 ASIDE_ALREADY = "This idea is set aside already, so there is nothing to stop. Nothing was changed."
 NO_SUCH_STOP = "There is no stop of yours to lift here. Nothing was changed."
+NO_SUCH_OPENING = "There is no such opening. Nothing was changed."
+NO_SUCH_RUN = "This opening has no such run. Nothing was changed."
+RUN_NOT_GOING = "This run is not going, so there is nothing to pause or stop. Nothing was changed."
+HELD_ALREADY = "You have done this already, and it holds. Nothing was changed."
 NOTHING_CHANGED = "Nothing was changed."
 NO_STANDINGS = "How the checks stand could not be worked out, so every check shows as never run"
 NO_RUNS = "The log of questions to other models cannot be read, so who looked and when is missing"
@@ -118,10 +124,12 @@ class Pages:
         standings: Callable[[str], Sequence[Standing]] | None = None,
         runs: RunsRead | None = None,
         titles: Mapping[str, str] | None = None,
+        manual: Manual | None = None,
     ) -> None:
         """`standings` says where the declared checks of an opening stand and can run none; `runs` is the
         log of questions to other models, of which only when, whom and in which role is read; `titles`
-        are the models' titles by their full names."""
+        are the models' titles by their full names; `manual` is the owner's manual of exploration
+        techniques."""
         self._openings, self._hub_looks = openings, hub_looks
         self._texts: TextsShown = texts or NoTexts()
         self._desk = desk
@@ -129,6 +137,7 @@ class Pages:
         self._standings = standings or (lambda _: ())
         self._runs: RunsRead = runs or NoRuns()
         self._titles = dict(titles or {})
+        self._manual = manual
 
     def frame(self, page: Page) -> Frame:
         lines = self._lines()
@@ -195,6 +204,7 @@ class Pages:
             titles=self._titles,
             sheet=sheet,
             trouble=tuple(trouble),
+            techniques=() if self._manual is None else tuple(self._manual.techniques()),
         )
 
     def summary(self, name: str) -> tuple[Frame, SummaryPage]:
@@ -246,6 +256,13 @@ class Pages:
         sheet = self._sheet()
         around = self._opening_frame(name, site.IDEAS.key, sheet)
         return around, ideas_view.attempts(self._work(name, sheet), domain)
+
+    def exploration(self, name: str, asked: Building | None = None) -> tuple[Frame, ExplorationPage | None]:
+        """How the search on one opening has gone, and what is tried next; no page where no run is
+        recorded. `asked` is the step the page's address says is being built."""
+        sheet = self._sheet()
+        around = self._opening_frame(name, site.EXPLORATION.key, sheet)
+        return around, exploration_view.exploration(self._work(name, sheet), asked)
 
     def idea(self, name: str, idea_id: str) -> tuple[Frame, IdeaPage]:
         """One idea: the attempt on it, its statements, what was said of them, and what the owner can do."""
@@ -334,15 +351,64 @@ class Pages:
         """The owner pressed on a question's card: a choice, which is kept with the note beside it, or
         "Keep note", which keeps the note with the choice that stands, or alone. Nothing is sent."""
         desk = self._needs_desk()
-        ask = self._record()[0].ask(question)
-        if ask is None:
-            raise PressRefused(NO_SUCH_QUESTION)
+        sheet = desk.sheet().shown
+        ask, back, work = self._asked(question, sheet)
         if choice and ask.option(choice) is None:
             raise PressRefused(NOT_A_CHOICE)
         if len(note) > notes.NOTE_MOST:
             raise PressRefused(NOTE_TOO_LONG)
-        self._keep(desk, *for_you_view.pressed(ask, for_you_view.held(ask, desk.sheet().shown), choice, note))
-        return f"{site.FOR_YOU.path}#ask-{ask.id}"
+        if (
+            work is not None
+            and choice == exploration_view.MY_STEPS
+            and not exploration_view.chosen(work, ask)
+        ):
+            raise PressRefused(f"{exploration_view.BUILD_FIRST} {NOTHING_CHANGED}")
+        self._keep(desk, *for_you_view.pressed(ask, for_you_view.held(ask, sheet), choice, note))
+        return back
+
+    def _asked(self, question: str, sheet: Sequence[Shown]) -> tuple[waiting.Ask, str, Work | None]:
+        """A question by its name: one of the list that waits for the owner, or what is tried next on
+        one opening. With it, the address that shows the answer, and the opening where it is the
+        opening's own question."""
+        ask = self._record()[0].ask(question)
+        if ask is not None:
+            return ask, f"{site.FOR_YOU.path}#ask-{ask.id}", None
+        names = (site.name_of(one) for one in self._openings.ids())
+        name = next((one for one in names if exploration_view.ask_id(one) == question), None)
+        work = self._work_of(name, sheet) if name is not None else None
+        if name is None or work is None or not work.claim_set.explorations:
+            raise PressRefused(NO_SUCH_QUESTION)
+        back = f"{site.opening_path(name, site.EXPLORATION.key)}#tried-next"
+        return exploration_view.question(work), back, work
+
+    def _work_of(self, name: str, sheet: Sequence[Shown] | None) -> Work | None:
+        try:
+            return self._work(name, sheet)
+        except NoSuchPage:
+            return None
+
+    def press_step(self, name: str, asked: Building) -> str:
+        """The owner added a step they built to the steps of their choice. It becomes a line of their
+        answer to what is tried next, kept until they send it. No step is started by it."""
+        return self._press_steps(name, lambda work: exploration_view.add_step(work, asked))
+
+    def press_step_out(self, name: str, line: str) -> str:
+        """The owner took one of the steps of their choice out again."""
+        return self._press_steps(name, lambda work: exploration_view.remove_step(work, line))
+
+    def _press_steps(
+        self, name: str, change: Callable[[Work], tuple[Sequence[str], desk_rules.Press | None]]
+    ) -> str:
+        desk = self._needs_desk()
+        work = self._work_of(name, desk.sheet().shown)
+        if work is None:
+            raise PressRefused(NO_SUCH_OPENING)
+        try:
+            gone, press = change(work)
+        except exploration_view.NotDone as wrong:
+            raise PressRefused(f"{wrong} {NOTHING_CHANGED}") from None
+        self._keep(desk, gone, press)
+        return f"{site.opening_path(name, site.EXPLORATION.key)}#tried-next"
 
     def press_picks(self) -> str:
         """Claude's pick is kept for every question the owner has no choice on. Nothing is sent. A pick
@@ -438,13 +504,26 @@ class Pages:
         name, _, idea_id = about.removeprefix(notes.IDEA).partition("/")
         return name, idea_id
 
-    def press_stop(self, about: str, reason: str) -> str:
-        """The owner stopped an idea, with their reason. The stop is in force from the press: the idea
-        shows with those set aside, and Claude is told as its next turn begins. Nothing is deleted."""
+    def press_stop(self, about: str, reason: str, what: str = "") -> str:
+        """The owner stopped an idea, or paused or stopped a run that is going, with their reason. The
+        stop is in force from the press, and Claude is told as its next turn begins. Nothing is
+        deleted. `what` says which of a run's two holds it is."""
         desk = self._needs_desk()
-        name, idea_id = self._idea_named(about)
         if len(reason) > notes.NOTE_MOST:
             raise PressRefused(REASON_TOO_LONG)
+        if about.startswith(notes.RUN):
+            name, run, work = self._run_named(about, desk.sheet().shown)
+            going = exploration_view.going(work)
+            if what not in exploration_view.HOLDS:
+                raise PressRefused(NOT_A_CHOICE)
+            if going is None or going.run != run:
+                raise PressRefused(RUN_NOT_GOING)
+            held = exploration_view.held_run(work, run)
+            if held is not None and held.entry.what is not None and held.entry.what.id == what:
+                raise PressRefused(HELD_ALREADY)
+            desk.keep(exploration_view.stop_press(work, run, what, reason))
+            return f"{site.opening_path(name, site.EXPLORATION.key)}#going"
+        name, idea_id = self._idea_named(about)
         work = self._work(name, desk.sheet().shown)
         said = idea_view.idea(work, idea_id)
         if said is None:
@@ -456,10 +535,25 @@ class Pages:
         desk.keep(ideas_view.stop_press(work, idea_id, reason))
         return f"{site.idea_path(name, idea_id)}#steer"
 
+    def _run_named(self, about: str, sheet: Sequence[Shown]) -> tuple[str, int, Work]:
+        """The opening and the run that a name on the desk stands for; refused when there is none."""
+        found = exploration_view.run_of(about)
+        work = self._work_of(found[0], sheet) if found else None
+        if found is None or work is None or found[1] not in {one.run for one in work.claim_set.explorations}:
+            raise PressRefused(NO_SUCH_RUN)
+        return found[0], found[1], work
+
     def press_lift(self, about: str) -> str:
-        """The owner lifted their stop on an idea. It holds back none of the three things that are theirs
-        alone to allow, so the stop ends with the press."""
+        """The owner lifted their stop on an idea, or their pause or stop on a run. It holds back none
+        of the three things that are theirs alone to allow, so the stop ends with the press."""
         desk = self._needs_desk()
+        if about.startswith(notes.RUN):
+            name, run, work = self._run_named(about, desk.sheet().shown)
+            held = exploration_view.held_run(work, run)
+            if held is None:
+                raise PressRefused(NO_SUCH_STOP)
+            desk.take_back(held.entry.id)
+            return f"{site.opening_path(name, site.EXPLORATION.key)}#going"
         name, idea_id = self._idea_named(about)
         stop = ideas_view.stopped(self._work(name, desk.sheet().shown), idea_id)
         if stop is None:
@@ -524,9 +618,9 @@ class Pages:
         raise PressRefused(NO_SUCH_PLACE)
 
     def _place_in_an_opening(self, place: str) -> tuple[Named, str] | None:
-        """A statement, a step of its proof, an idea, or the checks of an opening, as a place on the
-        desk."""
-        kinds = (notes.STATEMENT, notes.STEP, notes.CHECKS, notes.IDEA)
+        """A statement, a step of its proof, an idea, a run of the search, or the checks of an opening,
+        as a place on the desk."""
+        kinds = (notes.STATEMENT, notes.STEP, notes.CHECKS, notes.IDEA, notes.RUN)
         kind = next((one for one in kinds if place.startswith(one)), "")
         name, _, rest = place.removeprefix(kind).partition("/")
         if not kind:
@@ -538,6 +632,10 @@ class Pages:
         if kind == notes.CHECKS:
             back = f"{site.opening_path(name, site.EVIDENCE.key)}#you-can"
             return (evidence_view.about_checks(name, work.brief), back) if not rest else None
+        if kind == notes.RUN:
+            runs = {str(one.run) for one in work.claim_set.explorations}
+            back = f"{site.opening_path(name, site.EXPLORATION.key)}#going"
+            return (exploration_view.run_named(work, int(rest)), back) if rest in runs else None
         if kind == notes.IDEA:
             held = work.claim_set.ideas
             if held is None or rest not in {one.id for one in held.ideas}:

@@ -129,10 +129,14 @@ def test_a_stop_names_what_it_stops_with_the_owners_reason_and_a_lift_names_it_a
     stop = forms.stop_press(body(("token", "t"), ("about", "idea:widgets/I-3"), ("note", " Not now. ")))
     assert (stop.about, stop.reason) == ("idea:widgets/I-3", " Not now. ")
     assert forms.stop_press(body(("about", "idea:widgets/I-3"))).reason == ""
+    # A run has two holds, so a stop on one says which.
+    held = forms.stop_press(body(("about", "run:widgets/1"), ("what", "pause")))
+    assert (held.about, held.what, held.reason) == ("run:widgets/1", "pause", "")
     assert forms.lift_press(body(("token", "t"), ("about", "idea:widgets/I-3"))).about == "idea:widgets/I-3"
     for read, sent in (
         (forms.stop_press, body(("note", "a reason and nothing it is about"))),
-        (forms.stop_press, body(("about", "a"), ("what", "stop"))),
+        (forms.stop_press, body(("about", "a"), ("entry", "e-1"))),
+        (forms.stop_press, body(("about", "a"), ("what", "stop"), ("what", "pause"))),
         (forms.stop_press, body(("about", "a"), ("about", "b"))),
         (forms.lift_press, body(("about", "a"), ("note", "a lift takes no note"))),
         (forms.lift_press, body(("entry", "e-1"))),
@@ -161,3 +165,56 @@ def test_what_the_ideas_page_is_asked_to_show_is_read_from_the_address_and_never
 ) -> None:
     asked = forms.ideas_asked(query)
     assert (asked.view, asked.domain, asked.stage, asked.search, dict(asked.shown)) == read
+
+
+def test_the_ideas_page_is_also_asked_where_a_step_started_and_for_a_technique() -> None:
+    asked = forms.ideas_asked("start=I-2&technique=CEO-L3-01&domain=weather")
+    assert (asked.start, asked.technique, asked.domain) == ("I-2", "CEO-L3-01", "weather")
+    assert (forms.ideas_asked("").start, forms.ideas_asked("").technique) == ("", "")
+
+
+def test_the_step_being_built_is_read_from_the_address_in_the_order_pressed_and_never_refused() -> None:
+    asked = forms.step_asked("start=I-2&technique=CEO-L3-01&technique=CEO-L1-01&domain=weather&other=1")
+    assert asked == forms.StepAsked(start="I-2", chain=("CEO-L3-01", "CEO-L1-01"), domains=("weather",))
+    assert forms.step_asked("") == forms.StepAsked() == forms.step_asked("%ff=%ff&technique")
+    many = forms.step_asked("&".join(f"technique=T{n}" for n in range(60)))
+    assert len(many.chain) == forms.STEP_PARTS_MOST
+    assert len(forms.step_asked("start=" + "x" * 500).start) == forms.FILTER_MOST
+
+
+def test_a_press_that_adds_a_step_names_each_technique_and_domain_in_a_field_of_its_own() -> None:
+    sent = body(
+        ("token", "t"),
+        ("opening", "widgets"),
+        ("start", ""),
+        ("technique", "CEO-L3-01"),
+        ("technique", "CEO-L1-01"),
+        ("domain", "weather"),
+    )
+    press = forms.step_press(sent)
+    assert press.opening == "widgets"
+    assert press.step == forms.StepAsked(chain=("CEO-L3-01", "CEO-L1-01"), domains=("weather",))
+    assert forms.step_press(body(("opening", "widgets"))).step == forms.StepAsked()
+    for wrong in (
+        body(("technique", "CEO-L3-01")),
+        body(("opening", "a"), ("opening", "b")),
+        body(("opening", "a"), ("start", "I-1"), ("start", "I-2")),
+        body(("opening", "a"), ("line", "a step in words")),
+        body(("opening", "a"), *((("technique", "T"),) * (forms.STEP_PARTS_MOST + 1))),
+    ):
+        with pytest.raises(NotAForm):
+            forms.step_press(wrong)
+
+
+def test_a_press_that_takes_a_step_out_names_the_opening_and_the_steps_line() -> None:
+    press = forms.step_out_press(
+        body(("token", "t"), ("opening", "widgets"), ("line", "From the opening: X"))
+    )
+    assert (press.opening, press.line) == ("widgets", "From the opening: X")
+    for wrong in (
+        body(("opening", "widgets")),
+        body(("line", "x")),
+        body(("opening", "a"), ("line", "x"), ("n", "1")),
+    ):
+        with pytest.raises(NotAForm):
+            forms.step_out_press(wrong)

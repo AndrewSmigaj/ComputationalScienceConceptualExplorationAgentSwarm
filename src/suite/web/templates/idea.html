@@ -14,7 +14,7 @@
 {% if page.stop %}<p class="note stopped" id="stopped">{{ part.yours("stopped by you") }} In force since {{ page.stop.since }}; {{ page.stop.read }}. {% if page.stop.reason %}Your reason: {{ page.stop.reason }}{% else %}You gave no reason.{% endif %} <a href="#steer">Undo it below</a></p>{% endif %}
 {% if page.flagged %}<p class="note wrong">The text “<a href="{{ page.text_href }}">{{ page.flagged }}</a>” still rests on a statement of this idea. The text is not withdrawn by this: what happens to it is yours to say on its page.</p>{% endif %}
 <section class="card">
-<h2>The attempt on this idea, stage by stage</h2>
+<div class="spread"><h2>The attempt on this idea, stage by stage</h2>{% if page.came.href %}<span class="small dim"><a href="{{ page.came.href }}">{{ page.came.in_log }}</a></span>{% endif %}</div>
 <ol class="steps">
 {% for stage in page.stages %}
 <li{% if stage.state %} class="{{ stage.state }}"{% endif %}><b>{{ stage.name }}</b><span>{{ stage.small }}</span></li>

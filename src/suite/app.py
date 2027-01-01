@@ -23,6 +23,7 @@ from suite.services.door import Door
 from suite.services.lab import Lab
 from suite.services.looks import Looks
 from suite.services.rounds import Rounds
+from suite.services.searching import Searching
 from suite.services.sourcing import Sourcing
 from suite.services.status import Status
 from suite.services.texts import Keeper, Texts
@@ -35,6 +36,7 @@ from suite.store.hub import FileHubLooks
 from suite.store.kept import FileKept
 from suite.store.ledger import FileLedger
 from suite.store.library import FileLibrary
+from suite.store.manual import FileManual, RememberedManual
 from suite.store.remembered import RememberedClaimSets, RememberedHubLooks
 from suite.store.runs import FileRuns, RememberedRuns
 from suite.store.waiting import FileWaiting, RememberedWaiting
@@ -51,6 +53,8 @@ EXPERIMENTS = "critic-lab/experiments"
 RUNS = "runs"
 # The technique library: one page a technique, and one page that lists them all.
 LIBRARY = "docs/techniques"
+# The owner's manual of exploration techniques: the search's techniques are read from it, by their codes.
+MANUAL = "docs/conceptual_exploration_field_manual.md"
 # The copies of the sources that were opened: other people's work, kept here and left out of the history.
 KEPT_SOURCES = "data/sources"
 # What each look at the hub found. Looking is Claude's to do; the suite only keeps what was found.
@@ -218,6 +222,16 @@ class Suite:
         )
 
     @cached_property
+    def searching(self) -> Searching:
+        """The runs of the search, for the command line: Claude begins and writes their steps here."""
+        return Searching(
+            openings=self.claim_sets,
+            desk=self.desk_store,
+            manual=FileManual(self.root / MANUAL),
+            today=lambda: now().date(),
+        )
+
+    @cached_property
     def text_keeper(self) -> Keeper:
         """What Claude writes down about a text, for the command line. No page is handed it."""
         return Keeper(self.claim_sets, now)
@@ -253,4 +267,5 @@ class Suite:
             standings=openings.standings,
             runs=RememberedRuns(FileRuns(self.root / RUNS, RUNS), self.root / RUNS),
             titles={one.name: one.title.removeprefix(MAKER) for one in models.values()},
+            manual=RememberedManual(FileManual(self.root / MANUAL), self.root / MANUAL),
         )

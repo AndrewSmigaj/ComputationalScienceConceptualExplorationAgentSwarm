@@ -1,0 +1,253 @@
+{
+  "version": 1,
+  "run": 1,
+  "on": "2026-12-29",
+  "log": "exploration-log.md",
+  "log_section": "The steps (step 5)",
+  "steps": [
+    {
+      "n": 1,
+      "chain": [
+        {
+          "technique": "CEO-L3-01",
+          "written": false
+        },
+        {
+          "technique": "CEO-L1-01"
+        }
+      ],
+      "domains": [
+        "machine learning"
+      ],
+      "made": [
+        "R-1"
+      ]
+    },
+    {
+      "n": 2,
+      "chain": [
+        {
+          "technique": "CEO-L3-01"
+        }
+      ],
+      "domains": [
+        "machine learning",
+        "biology"
+      ],
+      "made": [
+        "R-2"
+      ]
+    },
+    {
+      "n": 3,
+      "start": "R-2",
+      "chain": [
+        {
+          "technique": "CEO-L3-01",
+          "written": false
+        },
+        {
+          "technique": "CEO-L2-01"
+        },
+        {
+          "technique": "CEO-L3-03"
+        }
+      ],
+      "domains": [
+        "aerodynamics"
+      ],
+      "made": [
+        "R-3"
+      ]
+    },
+    {
+      "n": 4,
+      "start": "R-3",
+      "chain": [
+        {
+          "technique": "CEO-L3-01"
+        },
+        {
+          "technique": "CEO-L1-03"
+        }
+      ],
+      "domains": [
+        "biology"
+      ],
+      "made": [
+        "R-4"
+      ]
+    },
+    {
+      "n": 5,
+      "start": "R-2",
+      "chain": [
+        {
+          "technique": "CEO-L3-01",
+          "written": false
+        },
+        {
+          "technique": "CEO-L2-02"
+        }
+      ],
+      "domains": [
+        "aerodynamics"
+      ],
+      "made": [
+        "R-5"
+      ]
+    },
+    {
+      "n": 6,
+      "chain": [
+        {
+          "technique": "CEO-L3-01"
+        },
+        {
+          "technique": "CEO-L3-03"
+        }
+      ],
+      "domains": [
+        "aerodynamics"
+      ],
+      "made": [
+        "R-6"
+      ]
+    },
+    {
+      "n": 7,
+      "chain": [
+        {
+          "technique": "CEO-L3-01",
+          "written": false
+        },
+        {
+          "technique": "CEO-L1-02"
+        }
+      ],
+      "domains": [
+        "aerodynamics"
+      ],
+      "made": [
+        "R-7"
+      ]
+    },
+    {
+      "n": 8,
+      "chain": [
+        {
+          "technique": "CEO-L3-01"
+        },
+        {
+          "technique": "CEO-L6-04"
+        }
+      ],
+      "earlier": true,
+      "made": [
+        "R-8"
+      ]
+    },
+    {
+      "n": 9,
+      "chain": [
+        {
+          "technique": "CEO-L3-01"
+        },
+        {
+          "technique": "CEO-L3-02"
+        }
+      ],
+      "domains": [
+        "biology",
+        "aerodynamics"
+      ],
+      "made": [
+        "R-9"
+      ]
+    },
+    {
+      "n": 10,
+      "chain": [
+        {
+          "technique": "CEO-L3-01",
+          "written": false
+        },
+        {
+          "technique": "CEO-L2-03"
+        }
+      ],
+      "domains": [
+        "biology"
+      ],
+      "made": [
+        "R-10"
+      ]
+    },
+    {
+      "n": 11,
+      "chain": [
+        {
+          "technique": "CEO-L3-01",
+          "written": false
+        },
+        {
+          "technique": "CEO-L4-02"
+        }
+      ],
+      "domains": [
+        "machine learning"
+      ],
+      "made": [
+        "R-11"
+      ]
+    },
+    {
+      "n": 12,
+      "chain": [
+        {
+          "technique": "CEO-L3-01",
+          "written": false
+        },
+        {
+          "technique": "CEO-L3-04"
+        }
+      ],
+      "domains": [
+        "machine learning"
+      ],
+      "made": [
+        "R-12"
+      ]
+    },
+    {
+      "n": 13,
+      "chain": [
+        {
+          "technique": "CEO-L3-01",
+          "written": false
+        },
+        {
+          "technique": "CEO-L2-02"
+        }
+      ],
+      "domains": [
+        "aerodynamics"
+      ],
+      "made": [
+        "R-13"
+      ]
+    },
+    {
+      "n": 14,
+      "chain": [
+        {
+          "technique": "CEO-L7-03"
+        }
+      ],
+      "earlier": true,
+      "made": [
+        "R-14"
+      ]
+    }
+  ]
+}

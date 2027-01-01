@@ -17,6 +17,7 @@ from suite.domain.checks import Check, Outcome, Standing
 from suite.domain.claims import Claim, Covers, Evidence, Kind
 from suite.domain.claimsets import ClaimSet
 from suite.domain.desk import Shown
+from suite.domain.explorations import Placed, Technique, steps_of
 from suite.domain.ideas import Idea, Reached, Stage
 from suite.domain.readings import Plain
 from suite.domain.ready import TextNow
@@ -84,6 +85,7 @@ class Work:
     titles: Mapping[str, str]  # each model's title, by its full name
     sheet: Sequence[Shown] | None  # the owner's desk as it stands; None when the pages have none
     trouble: tuple[str, ...] = ()  # what could not be read, said on the page
+    techniques: Sequence[Technique] = ()  # the exploration techniques of the owner's manual
 
     @property
     def brief(self) -> str:
@@ -100,6 +102,11 @@ class Work:
     def in_text(self) -> tuple[str, ...]:
         """The statements the text on its way out rests on, in the order of the text."""
         return () if self.current is None else self.current.text.claims()
+
+    @property
+    def search(self) -> tuple[Placed, ...]:
+        """Every step of the search on the opening, in the order they were taken."""
+        return steps_of(self.claim_set.explorations)
 
     def line(self, claim: Claim) -> Plain | None:
         return readings.of_statement(self.claim_set.readings, claim)

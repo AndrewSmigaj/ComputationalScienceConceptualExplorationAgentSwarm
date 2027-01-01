@@ -60,9 +60,10 @@ EVIDENCE = Tab("evidence", "Evidence", built=True)
 FEEDBACK = Tab("feedback", "Feedback", built=True)
 TEXT = Tab("text", "Text", built=True)
 IDEAS = Tab("ideas", "Ideas", built=True)
+EXPLORATION = Tab("exploration", "Exploration", built=True)
 TABS = (
     SUMMARY,
-    Tab("exploration", "Exploration"),
+    EXPLORATION,
     IDEAS,
     STATEMENTS,
     EVIDENCE,
@@ -88,7 +89,11 @@ REQUEST = "/requests"
 # A press that stops something, and the press that lifts such a stop. A stop is in force from the press.
 STOP = "/stops"
 LIFT = f"{STOP}/lift"
-PRESSES = (ANSWER, SEND, PICKS, CLEAR, TAKE_BACK, NOTE, REQUEST, STOP, LIFT)
+# A step of the search that the owner builds goes into their answer to what is tried next, and comes out
+# of it again. Neither starts a step.
+STEP = "/steps"
+STEP_OUT = f"{STEP}/out"
+PRESSES = (ANSWER, SEND, PICKS, CLEAR, TAKE_BACK, NOTE, REQUEST, STOP, LIFT, STEP, STEP_OUT)
 # The parts of For you that a page leads to.
 YOURS = f"{FOR_YOU.path}#yours"
 SENT = f"{FOR_YOU.path}#sent"

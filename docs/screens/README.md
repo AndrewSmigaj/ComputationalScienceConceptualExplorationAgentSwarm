@@ -30,8 +30,12 @@ an example.
 | Evidence | [evidence.png](evidence.png) | [the sketch](../design/interface/captures/checks.png) |
 | Evidence, after "Run all again" was pressed | [evidence-asked.png](evidence-asked.png) | [the sketch](../design/interface/captures/checks.png) |
 | Feedback | [feedback.png](feedback.png) | [the sketch](../design/interface/captures/feedback.png) |
+| Exploration, as it stands | [exploration.png](exploration.png) | [the sketch](../design/interface/captures/exploration.png) |
+| Exploration, with a step being built | [exploration-building.png](exploration-building.png) | [the sketch](../design/interface/captures/exploration-in-use.png) |
+| Exploration, with two steps chosen | [exploration-chosen.png](exploration-chosen.png) | [the sketch](../design/interface/captures/exploration-in-use.png) |
+| Exploration, reached from an idea: the log opened at its step | [exploration-log.png](exploration-log.png) | [the sketch](../design/interface/captures/exploration-in-use.png) |
 
-Exploration is the next step. Every other page is grey in the side bar: sketched, not built.
+Every page of an opening is built. Every other page is grey in the side bar: sketched, not built.
 
 ## Where the built pages differ from the sketches
 
@@ -91,11 +95,10 @@ not listed is as in the sketch, or changed (approved, 2026-12-31) by the plan's 
 
 **The ideas of an opening** (Ideas, its map, its attempts, one idea)
 
-22. **Under an idea: "run 1 · step 6" and the domains its pictures were borrowed from.** The sketch also says
-    where the step started and which techniques it chained. No record holds those until the steps of a run
-    are a record (step 8).
-23. **The filters are Domain, Stage reached and a search, and take a press on "Show".** The sketch's "Started
-    from" and "Technique" come with step 8.
+22. *Closed by step 8 (2027-01-01):* under an idea now stand its step, where the step started and the
+    techniques it chained, as in the sketch.
+23. **The filters take a press on "Show".** The sketch changed the list as you chose, with a script. "Started
+    from" and "Technique" came with step 8 and work the same way.
 24. **Every idea has a page of its own**, so every idea's name is a link. The sketch drew one.
 25. **The top row has no ▲ and the bottom row no ▼.** With a filter on, no row can be moved, and the page
     says so: the order is the order of all of them.
@@ -112,21 +115,44 @@ not listed is as in the sketch, or changed (approved, 2026-12-31) by the plan's 
     sketch's link there, "how this page holds that size", leads to an example page (step 9).
 31. **The map has no "Run 1" chooser** (there is one run), and the text's title takes two lines in its box.
 32. **An idea's number inside a reason is plain words.** The sketch made it a link.
-33. **Summary, "After that":** the sketch's sentence "Nothing is running on them now." is left out. The
-    suite cannot know it before the runs are a record (step 8).
+33. *Closed by step 8 (2027-01-01):* Summary says "Nothing is running on them now.", or that a run is going.
 34. **The numbers are the records'.** 18 looks at the statements of R-6, where the sketch counted 16.
+
+**Exploration** (and what it brought to Summary and Ideas)
+
+35. **The run is named in words** ("Run 1 · 29 Dec"), where the sketch drew a chooser: there is one run. The
+    sketch's chip "counted on 31 Dec 2026" is left out: the page counts from the records each time it opens.
+36. **Building a step: every press loads the page again.** "Set" stands beside "Start from", and each
+    technique and domain is a link. The sketch changed the page in place, with a script. What is built so
+    far is in the page's address, which is how "Start a step here" and "Start a step from it" lead in.
+37. **"Steps of my choice" cannot be pressed before a step is chosen.** It says "Build a step below, or press
+    + on a collision not tried: it becomes your answer." Adding the first step makes it your answer.
+38. **Taking another choice drops the steps you chose**, and the strip "Chosen:" says so. The sketch said
+    there what your answer had been before.
+39. **The "×" that takes a step out** is in the strip "Chosen:" only. The sketch also drew it inside the
+    choice.
+40. **A step that was taken before says so** under the builder ("This was step 1, which made R-1. A step can
+    be tried again: another picture from the same domain is a new step."). The sketch did not draw it.
+41. **Four sentences that name a day are left out or reworded:** "Run 1 took 14 of them in one day" and "as
+    you decided on 29 Dec" (the question), "by your account of 31 Dec" (under the tree it reads "by your
+    account of the search"), and on Summary "the work is on the suite itself, by your decision of 29 Dec".
+    The pages read no record that holds those days.
+42. **The line under the five counts** is the one on Ideas (30).
+43. **A run that is going shows on this page itself**, under "While run 1 is going", with "Pause after this
+    step", "Stop the run" and a note to the run. The sketch drew it as a page of its own, reached by "How a
+    run looks while it is going"; that link is left out. "Stop the run" asks for your reason in a fold with
+    "Do it", as "Stop it" does on an idea (27). Built and tested; its picture comes with step 9, from
+    made-up records marked EXAMPLE, because no run is going.
+44. **The row of the log an idea's page leads to is marked**, and the log opens at it. The sketch did not say.
 
 Not built yet on these pages, each with the step that brings it:
 
-- Ideas: where a step started and its chain of techniques, the filters "Started from" and "Technique",
-  "Start a step from it", "N steps started from it", the link "step 6 of run 1, in the log" and the run
-  chooser on the map (step 8, Exploration).
 - Ideas: the page with hundreds of ideas as an example, with the card "How the filter works" (step 9). The
   page itself is built for that size and tested on 300 made-up ideas; how the filter works is not decided.
 - Ideas: "filed under Known techniques". No step of this plan brings the record it needs.
 - Text: a line saying that an idea the text rests on was stopped (step 9). The idea's own page says it now.
-- Summary: "3 domains, 14 steps" under Explored (it says "run 1" now) and "What is tried next in the search"
-  (step 8, Exploration).
+- Exploration: the pictures of a run going, paused and stopped, and the sketch's example page with hundreds
+  of steps (step 9). The run chooser comes with a second run.
 - Summary: the wider question of the hub that the opening hangs under. No record holds it yet.
 - Feedback: the filter "Statement: any".
 

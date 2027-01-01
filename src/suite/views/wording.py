@@ -24,6 +24,16 @@ def count(number: int) -> str:
     return f"{number:,}"
 
 
+def capital(words: str) -> str:
+    """Words with their first letter a capital, the rest as written."""
+    return words[:1].upper() + words[1:]
+
+
+def n_of(number: int, one: str) -> str:
+    """A number of things as every page writes it: 1 step, 3 steps."""
+    return f"{count(number)} {one}" if number == 1 else f"{count(number)} {one}s"
+
+
 def took(seconds: float) -> str:
     """How long something ran, as every page writes it: 4 s, 44 min, 1 h 12 min."""
     whole = round(seconds)

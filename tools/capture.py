@@ -52,6 +52,13 @@ PAGES = {
     "statement": "/openings/475edf736ec8/statements/S1",
     "evidence": "/openings/475edf736ec8/evidence",
     "feedback": "/openings/475edf736ec8/feedback",
+    "exploration": "/openings/475edf736ec8/exploration",
+    # Reached from an idea's page: the run's log opens at the step that made the idea.
+    "exploration-log": "/openings/475edf736ec8/exploration#step-1-6",
+    # A step as far as it is built is in the address: a start, a chain of two techniques, one domain.
+    "exploration-building": (
+        "/openings/475edf736ec8/exploration?start=R-2&technique=CEO-L3-01&technique=CEO-L1-01&domain=biology"
+    ),
 }
 
 
@@ -145,6 +152,15 @@ USED = {
         ),
     ),
     "statement-noted": Used("statement", (Go("statement"), *STEP_NOTED)),
+    "exploration-chosen": Used(
+        "exploration-building",
+        (
+            Go("exploration-building"),
+            Press("Add this step", "#build"),
+            Go("exploration-building"),
+            Press("+", "#collisions"),
+        ),
+    ),
     "ideas-moved": Used(
         "ideas",
         (Go("ideas"), Press("▼", "#R-4"), Go("ideas"), Press("Bring back", "#R-8")),

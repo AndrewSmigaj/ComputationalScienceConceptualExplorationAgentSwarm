@@ -32,7 +32,7 @@
 <dl class="kv next">
 {% for one in page.next %}
 <dt>{{ one.label }}<span class="whose">{% if one.whose == "hub" %}{{ part.waits(one.whose_words) }}{% else %}{{ part.who(one.whose, one.whose_words) }}{% endif %}</span></dt>
-<dd><b>{{ one.head }}</b>{% if one.link %} <a href="{{ one.link.href }}">{{ one.link.words }}</a>{% endif %}{% for sub in one.subs %}{% if sub %}<span class="sub">{{ sub }}</span>{% endif %}{% endfor %}</dd>
+<dd>{% if one.href %}<a href="{{ one.href }}"><b>{{ one.head }}</b></a>{% else %}<b>{{ one.head }}</b>{% endif %}{% if one.after %} {{ one.after }}{% endif %}{% if one.link %} <a href="{{ one.link.href }}">{{ one.link.words }}</a>{% endif %}{% for sub in one.subs %}{% if sub %}<span class="sub">{{ sub }}</span>{% endif %}{% endfor %}</dd>
 {% endfor %}
 </dl>
 {% else %}

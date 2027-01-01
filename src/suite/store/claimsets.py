@@ -8,6 +8,7 @@ from pathlib import Path
 from suite.domain.checks import ChecksFile, Result, fingerprint
 from suite.domain.claims import ClaimsFile
 from suite.domain.claimsets import ClaimSet
+from suite.domain.explorations import Exploration, log_steps
 from suite.domain.ideas import Ideas
 from suite.domain.keys import Key
 from suite.domain.numbers import Sources
@@ -33,6 +34,8 @@ RESULTS = "checks/results.jsonl"
 FINDINGS, SOURCES = "findings/", ".sources.json"
 # One colleague round a file: colleagues/<id>.json
 ROUNDS = "colleagues/"
+# One run of the exploration a file: exploration/run-<n>.json
+RUNS, RUN = "exploration/", "run-{n}.json"
 # One text on its way out a folder: hand-in/<name>/text.json
 TEXTS, TEXT = "hand-in/", "/text.json"
 NOT_RECORDS = "__pycache__"
@@ -45,6 +48,10 @@ def headings_of(markdown: str) -> tuple[str, ...]:
 
 def _is_a_round(name: str) -> bool:
     return name.startswith(ROUNDS) and name.endswith(".json") and "/" not in name[len(ROUNDS) :]
+
+
+def _is_a_run(name: str) -> bool:
+    return name.startswith(RUNS) and name.endswith(".json") and "/" not in name[len(RUNS) :]
 
 
 def _is_a_text(name: str) -> bool:
@@ -83,12 +90,15 @@ class FileClaimSets:
         checks = self._read(ChecksFile, folder, CHECKS)
         reviews = self._read(ReviewsFile, folder, REVIEWS)
         references = self._read(ReferencesFile, folder, REFERENCES)
+        runs = sorted((self._run(folder, name) for name in files if _is_a_run(name)), key=lambda one: one.run)
         return ClaimSet(
             id=claim_set_id,
             claims=() if claims is None else claims.claims,
             checks=() if checks is None else checks.checks,
             results=self._results(claim_set_id),
             ideas=self._read(Ideas, folder, IDEAS),
+            explorations=tuple(runs),
+            told={run.run: self._told(folder, run) for run in runs if run.log in files},
             opening=self._read(Opening, folder, OPENING),
             reviews=() if reviews is None else reviews.reviews,
             rounds=tuple(self._round(folder, name) for name in sorted(files) if _is_a_round(name)),
@@ -128,6 +138,10 @@ class FileClaimSets:
     def write_ideas(self, claim_set_id: str, ideas: Ideas) -> None:
         """Write the record of ideas of a claim set as ideas.json."""
         write_whole(self.root / claim_set_id / IDEAS, written(ideas))
+
+    def write_exploration(self, claim_set_id: str, run: Exploration) -> None:
+        """Write the record of one run of the exploration as exploration/run-<its number>.json."""
+        write_whole(self.root / claim_set_id / f"{RUNS}{RUN.format(n=run.run)}", written(run))
 
     def write_reviews(self, claim_set_id: str, reviews: Sequence[Review]) -> None:
         """Write the reviews of a claim set as reviews.json."""
@@ -178,6 +192,22 @@ class FileClaimSets:
             where = f"{folder.relative_to(self.root).as_posix()}/{name}"
             raise Broken(f"{where} holds the round '{held.id}'; a round's file is named by its id")
         return held
+
+    def _run(self, folder: Path, name: str) -> Exploration:
+        held = self._read(Exploration, folder, name)
+        assert held is not None  # the file was just listed
+        if f"{RUNS}{RUN.format(n=held.run)}" != name:
+            where = f"{folder.relative_to(self.root).as_posix()}/{name}"
+            raise Broken(f"{where} holds run {held.run}; a run's file is named by its number")
+        return held
+
+    @staticmethod
+    def _told(folder: Path, run: Exploration) -> dict[int, str]:
+        """What a run's log tells of each of its steps; nothing where the file is no text."""
+        try:
+            return log_steps((folder / run.log).read_text(encoding="utf-8"), run.log_section)
+        except UnicodeDecodeError:
+            return {}
 
     def _text(self, folder: Path, name: str) -> Text:
         held = self._read(Text, folder, name)

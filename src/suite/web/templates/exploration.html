@@ -1,0 +1,181 @@
+{# The Exploration of an opening: how its search has gone, what is untried, and what is tried next
+   (suite.views.exploration.ExplorationPage). A press here keeps the owner's word on their desk: a choice of
+   the question, a step of their own as one line of that choice, or a hold on a run that is going. None
+   starts a step. #}
+{% extends "base.html" %}
+{% import "parts.html" as part %}
+{% import "idea_parts.html" as idea %}
+
+{# The link that sets where the step being built starts. #}
+{% macro start_here(query, says) -%}
+<a class="startbtn" href="{{ page.here }}{% if query %}?{{ query | urlencode }}{% endif %}#build" title="{{ says }}">Start a step here</a>
+{%- endmacro %}
+
+{# A step of the tree with the steps that started from its ideas (suite.views.exploration.Node). #}
+{% macro node(one) -%}
+<li><div class="node" id="{{ one.anchor }}"><span class="stepno">{{ one.label }}</span>{{ idea.chain(one.chain) }}
+{%- if one.in_hand %}<span class="made">{{ part.in_hand() }}</span><span class="nodeend"></span>
+{%- elif not one.made %}<span class="made"><i class="arrow">→</i><span class="dim">no idea</span></span><span class="nodeend"></span>
+{%- else %}<span class="made">{% for made in one.made %}{% if not loop.first %}<br>{% endif %}<i class="arrow">→</i>{{ part.named(made.ref) }} {{ part.stage(made.stage) }}{% endfor %}</span><span class="nodeend">{% for made in one.made %}{% if made.began %}<span class="began">{{ made.began }}</span>{% endif %}{{ start_here(made.start, "Build a step that starts from " ~ made.ref.number ~ " " ~ made.ref.name) }}{% endfor %}</span>
+{%- endif %}</div>
+{%- if one.under %}<ul>{% for child in one.under %}{{ node(child) }}{% endfor %}</ul>{% endif %}</li>
+{%- endmacro %}
+
+{# The fields of a press that is about one step: each of its parts a field of its own. #}
+{% macro step_fields(fields) -%}
+<input type="hidden" name="{{ token_name }}" value="{{ token }}">{% for name, value in fields %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+{%- endmacro %}
+
+{% block page %}
+<div class="head"><h1>Exploration</h1><p class="lead">{{ page.lead }}</p>
+<p class="asksyou">{{ part.who("you", "Yours on this page:") }} what is tried next, in <a href="#tried-next">the question below</a>. {{ page.yours }}</p></div>
+{{ part.troubles(page.trouble) }}
+<div class="tools">{% for run in page.runs %}<span class="chip">{{ run.label }}</span><span class="dim small">{{ run.counts }}</span>{% endfor %}</div>
+{% if page.boxes %}
+<div class="funnel">
+{% for box in page.boxes %}<a href="{{ box.href }}"><b>{{ box.big }}</b><span>{{ box.label }}</span><small>{{ box.small }}</small></a>{% endfor %}
+</div>
+{% if page.under %}<p class="small dim under">{{ page.under }}</p>{% endif %}
+{% endif %}
+<div class="row c4 stretch">{% for tile in page.figures %}{{ part.tile(tile) }}{% endfor %}</div>
+<p class="small dim under">{{ page.not_a_share }}</p>
+
+{% if page.going %}
+{% set going = page.going %}
+<section class="card can" id="going">
+<span class="tag grey">You can</span>
+<div class="spread"><h2>While run {{ going.run }} is going</h2><span class="small dim">a pause or a stop is in force from the press</span></div>
+<p>{{ going.in_hand }}</p>
+{% if going.hold %}<p class="note stopped">{{ part.yours(going.hold.words) }} In force since {{ going.hold.since }}. {% if going.hold.reason %}Your reason: {{ going.hold.reason }}{% endif %}</p>{% endif %}
+{% if page.desk %}
+<div class="acts">
+{% if going.note %}<div class="act">{{ part.note(going.note, "", page.note_most) }}<span>Read before the next step starts. A steer changes the steps still to come, never one that is written.</span></div>{% endif %}
+{% if going.hold %}
+<div class="act"><form method="post" action="{{ site.LIFT }}"><input type="hidden" name="{{ token_name }}" value="{{ token }}"><input type="hidden" name="about" value="{{ going.about }}"><button class="btn" type="submit">{{ going.hold.lift }}</button></form><span>It ends your hold at once, and the run may go on.</span></div>
+{% endif %}
+{% for what, label in page.holds %}
+{% if what == "pause" %}
+<div class="act"><form method="post" action="{{ site.STOP }}"><input type="hidden" name="{{ token_name }}" value="{{ token }}"><input type="hidden" name="about" value="{{ going.about }}"><input type="hidden" name="what" value="{{ what }}"><button class="btn" type="submit">{{ label }}</button></form><span>The run stops when the step in hand ends, and waits for you. Nothing is lost.</span></div>
+{% else %}
+<div class="act"><details class="stopit"><summary class="btn">{{ label }}</summary>
+<form method="post" action="{{ site.STOP }}"><input type="hidden" name="{{ token_name }}" value="{{ token }}"><input type="hidden" name="about" value="{{ going.about }}"><input type="hidden" name="what" value="{{ what }}">
+<label class="small" for="stop-reason">Your reason, in a line or two</label>
+<textarea id="stop-reason" name="note" rows="3" maxlength="{{ page.note_most }}"></textarea>
+<button class="btn go small" type="submit">Do it</button></form></details><span>The log is closed at the step in hand. The ideas made so far are kept and ranked.</span></div>
+{% endif %}
+{% endfor %}
+</div>
+{% endif %}
+<p class="small dim">{{ going.rules }}</p>
+</section>
+<div class="gap"></div>
+{% endif %}
+
+<section class="card ask{{ ' answered' if page.card.answered else '' }}" id="tried-next">
+<div class="askhead"><span class="tag">{{ page.card.topic }}</span>{{ part.chip("yours to choose, any time", "nowchip", "●") }}<span class="askstate">{{ page.card.state }}</span></div>
+<h2>{{ page.card.question }}</h2>
+{% if page.desk %}{{ part.ask_form(page.card, page.note_most, page.unsent, page.not_built, page.send_href) }}{% else %}<p class="about">{{ page.card.about }}</p>{% endif %}
+</section>
+<div class="choosing">
+<div class="ownstatus{{ ' has' if page.choosing.steps else '' }}" id="chosen">
+{% if page.choosing.steps %}
+<b>Chosen:</b> <span class="own">{% for line in page.choosing.steps %}<form class="ownitem" method="post" action="{{ site.STEP_OUT }}">{{ step_fields(page.choosing.fields) }}<input type="hidden" name="line" value="{{ line }}">{{ line }}<button type="submit" title="Take this step out" aria-label="Take this step out">×</button></form>{% endfor %}</span>
+<span class="said">{{ page.choosing.words }}{% if page.choosing.state %} <span class="dim">· {{ page.choosing.state }}</span>{% endif %}</span>
+{% else %}{{ page.choosing.words }}{% endif %}
+</div>
+
+{% set b = page.builder %}
+<section class="card can" id="build">
+<span class="tag grey">You can</span>
+<div class="spread"><h2>Build a step of your own</h2><span class="small dim">it goes into the question above, under “Steps of my choice”</span></div>
+{% if b.trouble %}<p class="note held">{{ b.trouble }}</p>{% endif %}
+<div class="brow"><span class="bnum">1</span><div><b>Start from</b><span class="sub">the opening, or any idea already found. Starting from an idea is how the search goes deeper.</span></div>
+<form method="get" action="{{ page.here }}#build">{% for name, value in b.carried %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}<select name="start" aria-label="Start from">{% for option in b.starts %}<option value="{{ option.value }}"{% if option.on %} selected{% endif %}>{{ option.label }}</option>{% endfor %}</select> <button class="btn small" type="submit">Set</button></form></div>
+<div class="brow"><span class="bnum">2</span><div><b>Techniques</b><span class="sub">one, or several chained in the order you press them. Press one again to take it out.</span></div>
+<div class="techs">{% for level in b.levels %}<div class="lvl"><code>{{ level.name }}</code>{% for pick in level.picks %}<a class="pickchip{{ ' on' if pick.on else '' }}{{ ' collision' if pick.collision else '' }}" href="{{ page.here }}{% if pick.query %}?{{ pick.query | urlencode }}{% endif %}#build"{% if pick.on %} data-order="{{ pick.order }}" aria-pressed="true"{% endif %}>{{ pick.label }}</a>{% endfor %}</div>{% endfor %}</div></div>
+{% if b.domains %}
+<div class="brow"><span class="bnum">3</span><div><b>Domains to collide</b><span class="sub">one: set against the starting point itself. Two: set against each other.</span></div>
+<div class="techs"><div class="lvl">{% for pick in b.domains %}{% if pick.off %}<span class="pickchip off" title="A frame collision collides one domain or two.">{{ idea.tag(pick.tag) }}</span>{% else %}<a class="pickchip{{ ' on' if pick.on else '' }}" href="{{ page.here }}{% if pick.query %}?{{ pick.query | urlencode }}{% endif %}#build"{% if pick.on %} aria-pressed="true"{% endif %}>{{ idea.tag(pick.tag) }}</a>{% endif %}{% endfor %}</div></div></div>
+{% else %}
+<p class="bneed small faint">{{ b.need }}</p>
+{% endif %}
+<div class="bfoot"><p class="bline{{ '' if b.whole else ' none' }}">{% if b.whole %}<b>This step:</b> {% endif %}{{ b.line }}{% if b.was %}<span class="was">{{ b.was }}</span>{% endif %}</p>
+{% if not page.desk %}<span class="btn dis small">Add this step</span>
+{% elif b.added %}<form method="post" action="{{ site.STEP_OUT }}">{{ step_fields(page.choosing.fields) }}<input type="hidden" name="line" value="{{ b.line }}"><button class="btn go small" type="submit">✓ Added. Take it out</button></form>
+{% elif b.whole %}<form method="post" action="{{ site.STEP }}">{{ step_fields(b.step) }}<button class="btn go small" type="submit">Add this step</button></form>
+{% else %}<span class="btn dis small">Add this step</span>{% endif %}</div>
+</section>
+<div class="gap"></div>
+
+<section class="card flat" id="tree">
+<div class="spread"><h2>The search so far</h2><span class="small dim">{{ page.tree.aside }}</span></div>
+<ul class="searchtree"><li><div class="node root"><span class="stepno">start</span><span><b>The opening</b> <span class="dim">{{ page.tree.title }}</span></span><span></span><span class="nodeend">{% if page.tree.began %}<span class="began">{{ page.tree.began }}</span>{% endif %}{{ start_here(page.tree.start, "Build a step that starts from the opening") }}</span></div>
+<ul>{% for one in page.tree.nodes %}{{ node(one) }}{% endfor %}</ul></li></ul>
+<p class="small dim treekey"><b>Reading a line:</b> {{ page.tree.reading }}{% if page.tree.unwritten %} <span class="tech collide unwritten">Frame Collision<sup>†</sup></span> {{ page.tree.unwritten_says }}{% endif %}</p>
+</section>
+<div class="gap"></div>
+
+{% set u = page.untried %}
+{% if u.rows %}
+<section class="card flat" id="collisions">
+<div class="spread"><h2>What is untried: your domains, collided from the opening</h2><span class="small dim">{{ u.collisions_aside }}</span></div>
+<table class="grid collisions">
+<thead><tr><th>Frame collisions from the opening</th>{% for tag in u.tags %}<th class="l">{{ idea.tag(tag) }}</th>{% endfor %}</tr></thead>
+<tbody>
+{% for row in u.rows %}
+<tr><td class="op">{{ idea.tag(row.tag) }}</td>
+{% for cell in row.cells %}
+{% if cell.blank %}<td class="cell blank"></td>
+{% else %}<td class="cell">{% if cell.label %}<span class="celllabel">{{ cell.label }}</span>{% endif %}
+{% for tried in cell.tried %}<div>{% if tried.ref %}{{ part.named(tried.ref) }}{% else %}<span class="dim">no idea</span>{% endif %}<span class="sub"><a href="#{{ tried.anchor }}">{{ tried.words }}</a></span></div>{% endfor %}
+{% if not cell.tried %}{% if cell.chosen %}{{ part.chip("✓ chosen", "nowchip") }}{% elif page.desk %}<form method="post" action="{{ site.STEP }}">{{ step_fields(cell.step) }}<button class="try" type="submit" title="{{ cell.line }}" aria-label="Choose this step: {{ cell.line }}">+</button></form>{% else %}<span class="dim small">not tried</span>{% endif %}{% endif %}</td>
+{% endif %}
+{% endfor %}</tr>
+{% endfor %}
+</tbody>
+</table>
+<table class="starts">
+<thead><tr><th>Started from an idea already found</th><th>Collisions tried from it</th><th>Not tried</th><th></th></tr></thead>
+<tbody>
+{% for row in u.starts %}
+<tr><td>{{ part.named(row.ref) }}</td><td>{{ row.tried }}</td><td>{{ row.open }}</td><td>{{ start_here(row.start, "Build a step that starts from " ~ row.ref.number ~ " " ~ row.ref.name) }}</td></tr>
+{% endfor %}
+{% if u.never %}<tr><td><b>{{ u.never }}</b> never started from</td><td><span class="faint">none</span></td><td>{{ u.never_open }}</td><td><a class="small" href="#build">build a step</a></td></tr>{% endif %}
+</tbody>
+</table>
+<div class="more">{{ u.again }} Your library: <span class="ref off" title="{{ page.not_built }}">Domains</span></div>
+</section>
+<div class="gap"></div>
+{% endif %}
+
+<details class="fold card flat" id="techniques">
+<summary><b class="h">What is untried: the techniques</b><span class="sub">{{ u.techniques_aside }}</span></summary>
+<table class="grid">
+<thead><tr><th>Exploration technique, by level of your manual</th><th class="num">Steps</th><th>Chained with</th><th>Ideas made, and how far each got</th></tr></thead>
+<tbody>
+{% for level in u.levels %}
+{% for row in level.rows %}
+<tr><td class="op"><code>{{ level.level }}</code>{{ row.name }}</td><td class="num">{{ row.steps }}{% if row.unwritten %}<span class="sub">{{ row.unwritten }}</span>{% endif %}</td><td class="small">{% if row.chained == "alone" %}<span class="faint">alone</span>{% else %}{{ row.chained }}{% endif %}</td><td>{% for ref, stage in row.made %}<span class="imark">{{ part.named(ref) }} <span class="faint">· {{ stage }}</span></span>{% endfor %}</td></tr>
+{% endfor %}
+{% if level.unused %}<tr class="untried"><td colspan="4"><code>{{ level.level }}</code>not used yet: {{ level.unused | join(", ") }}</td></tr>{% endif %}
+{% endfor %}
+</tbody>
+</table>
+<div class="more">They are described in your field manual. Across every opening: <span class="ref off" title="{{ page.not_built }}">Exploration techniques</span></div>
+</details>
+{% for log in u.logs %}
+<div class="gap"></div>
+<details class="fold card flat" id="log-{{ loop.index }}">
+<summary><b class="h">{{ log.title }}</b><span class="sub">{{ log.aside }}</span></summary>
+<table class="runlog">
+<thead><tr><th>Step</th><th>The techniques and domains, what went in, what came out</th><th>Made</th></tr></thead>
+<tbody>
+{% for row in log.rows %}
+<tr id="{{ row.anchor }}"><td>{{ row.n }}</td><td>{{ row.told }}</td><td>{% if row.in_hand %}{{ part.in_hand() }}{% endif %}{% for ref in row.made %}<div>{{ part.named(ref) }}</div>{% endfor %}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</details>
+{% endfor %}
+</div>
+{% endblock %}

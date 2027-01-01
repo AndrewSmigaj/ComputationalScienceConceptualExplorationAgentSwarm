@@ -16,6 +16,7 @@ from suite.domain.checks import LeanCheck
 from suite.domain.readings import Plain, of_opening
 from suite.domain.ready import CONDITIONS, How, TextNow
 from suite.domain.texts import mark_of
+from suite.views import exploration as exploration_view
 from suite.views import ideas as ideas_view
 from suite.views import notes, site
 from suite.views import text as text_view
@@ -23,12 +24,13 @@ from suite.views.evidence import Tile
 from suite.views.for_you import Sent, sent_row
 from suite.views.opening import EARLIER_WORDING, OK, Bar, Ref, Work, bar, check_mark
 from suite.views.site import NOT_BUILT
-from suite.views.wording import day, first_and_rest, when
+from suite.views.wording import day, first_and_rest, n_of, when
 
 HEAD = "Where this opening stands"
 NO_LINE = "Claude has written no plain-words line on where this opening stands."
 NOT_RECORDED = "not recorded"
 DONE, NOW, HOLD, NOT_YET = "done", "now", "hold", ""
+A_RUN_GOES = "A run is going: it can be paused or stopped on that page."
 LATELY_MOST = 6
 TOP_MOST = 3  # how many ideas to work on next the page names
 WHEN_THE_HUB_IS_BACK = (
@@ -72,6 +74,8 @@ class Next:
     head: str
     link: Part | None
     subs: tuple[str, ...]
+    href: str = ""  # where the head itself leads, when it is the thing to do
+    after: str = ""  # said in the same line, after the head
 
 
 @dataclass(frozen=True)
@@ -181,9 +185,7 @@ def _stages(work: Work) -> tuple[Stage, ...]:
     return (
         Stage(DONE if chosen else NOT_YET, "Chosen", chosen or NOT_RECORDED),
         Stage(DONE if read else NOT_YET, "Read", read or NOT_RECORDED),
-        Stage(DONE, "Explored", ideas_view.runs(ideas))
-        if ideas
-        else Stage(NOT_YET, "Explored", "no run yet"),
+        _explored(work),
         Stage(DONE, "Ideas ranked", _s(len(ideas.ideas), "idea"))
         if ideas
         else Stage(NOT_YET, "Ideas ranked", "none yet"),
@@ -202,17 +204,45 @@ def _stages(work: Work) -> tuple[Stage, ...]:
     )
 
 
-def _after(short: ideas_view.Short | None, first: bool) -> tuple[Next, ...]:
+def _explored(work: Work) -> Stage:
+    """How far the search went: the domains it had and the steps it took, where its runs are recorded."""
+    ideas, steps = work.claim_set.ideas, work.search
+    if ideas is None:
+        return Stage(NOT_YET, "Explored", "no run yet")
+    if not steps:
+        return Stage(DONE, "Explored", ideas_view.runs(ideas))
+    going = any(one.going for one in work.claim_set.explorations)
+    words = f"{n_of(len(ideas.domains), 'domain')}, {n_of(len(steps), 'step')}"
+    return Stage(NOW if going else DONE, "Explored", words)
+
+
+def _tried_next(work: Work) -> tuple[Next, ...]:
+    """The owner's own question on the search, which nobody is asking: what is tried next."""
+    if not work.claim_set.explorations:
+        return ()
+    going = exploration_view.going(work)
+    steps = exploration_view.chosen(work)
+    sub = A_RUN_GOES if going else exploration_view.NOTHING_RUNS
+    chose = f"You chose {n_of(len(steps), 'step')} of your own." if steps else ""
+    href = f"{_tab(work, site.EXPLORATION)}#tried-next"
+    head = "What is tried next in the search"
+    return (Next("Yours, any time", "you", "you choose", head, None, (sub, chose), href=href),)
+
+
+def _after(work: Work, short: ideas_view.Short | None, first: bool) -> tuple[Next, ...]:
     """What Claude works on once nothing else is in hand: the ideas, from the top of the order."""
     if short is None or not short.work:
         return ()
+    going = next((one for one in work.claim_set.explorations if one.going), None)
+    after = f"Run {going.run} of the search is going." if going else "Nothing is running on them now."
     top = short.work[0].ref
     sub = (
         f"When work comes back to this opening, Claude starts with {top.number} “{top.name}”, unless you "
         "change the order."
     )
     head = "The ideas, from the top of the list below."
-    return (Next("Next" if first else "After that", "claude", "Claude works", head, None, (sub,)),)
+    label = "Next" if first else "After that"
+    return (Next(label, "claude", "Claude works", head, None, (sub,), after=after),)
 
 
 def _next(work: Work) -> tuple[Next, ...]:
@@ -422,7 +452,7 @@ def summary(work: Work) -> SummaryPage:
         line=of_opening(work.claim_set.readings, text, mark),
         trust=_trust(work, drawn),
         stages=_stages(work),
-        next=(*waits, *_after(short, first=not waits)),
+        next=(*waits, *_tried_next(work), *_after(work, short, first=not waits)),
         lately=_lately(work),
         ideas=ideas,
         top=_top(short),

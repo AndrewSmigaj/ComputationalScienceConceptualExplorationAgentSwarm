@@ -43,13 +43,15 @@
 
 ## State
 
-Steps 0 to 7 are done. Step 8 is next: Exploration (a run's steps as a record; the page).
+Steps 0 to 8 are done. Step 9 is next: every page against its sketch, the presses through the real
+browser, the example states from made-up records, and the plan tier.
 
 **The owner can use the pages now.** `python3 tools/devenv.py run suite serve` serves them at
 `http://localhost:8765/` on this computer only, and the program opens on For you. What is built: the frame
-(side bar, bar, an opening's line and tabs), For you, the key ("Marks and words") and, of an opening, Summary,
-Ideas (ranked, as a map and by attempt, with a page for each idea), Statements with a page for each
-statement, Evidence, Feedback and Text. Exploration is grey.
+(side bar, bar, an opening's line and tabs), For you, the key ("Marks and words") and every page of an
+opening: Summary, Exploration (the search as a tree, what is untried, what is tried next, a step of the
+owner's own), Ideas (ranked, as a map and by attempt, with a page for each idea), Statements with a page
+for each statement, Evidence, Feedback and Text.
 On For you the owner answers a question with one press, adds notes, and sends them together; what they sent
 shows with how it stands, and can be taken back until Claude has answered. A note can be left on any built
 page, on a line of a text and on something Claude decided. Every other page is grey, "sketched, not built".
@@ -80,11 +82,23 @@ Carried forward, for the steps that need it:
   request on the desk, a stop as a stop. Claude carries each out with `suite ideas <claim set> <idea>` and
   one of `--above`, `--beneath`, `--candidate`, `--below`, `--aside` (the entry at step 7 has the rest),
   writes the why in its own plain words, and answers the entry with `suite desk --answer`.
-- **Step 8 (Exploration):** on Summary, "N domains, M steps" under Explored (it says "run 1" now), "What
-  is tried next in the search", and the sentence "Nothing is running on them now." under "After that". On
-  the pages of ideas: where an idea's step started and its chain of techniques, the filters "Started
-  from" and "Technique", "Start a step from it", "N steps started from it", the link to the step in the
-  log, the run chooser on the map.
+- **When the owner answers "What is tried next on this opening?":** the answer comes on the desk under
+  the question `tried-next-<opening>`; "Steps of my choice" carries one line for each step they built.
+  Claude runs a step with `suite steps <claim set> --begin --start <idea> --technique <code> --domain
+  <name>` (`--new-run` for the first step of a new run), writes the idea it made into the record of ideas,
+  then `--made <idea>` or `--made-nothing`, and `--rest` when the run ends. Before each step `suite steps
+  <claim set>` must end with 0: while the owner's pause or stop holds the run it ends with 1 and no step
+  begins. A run asks no other model; a new domain is the owner's to give (D8).
+- **Before a whole run of the fast suite** Claude looks at what other sessions are running (`mlock status`)
+  and waits until no more than one heavy job is; meanwhile only the small test files in hand. The owner's
+  computer stalled on 2027-01-01 about 13:50 with six heavy jobs at once, this project's suite among them.
+- **Step 9, from step 8:** Exploration with a run going, paused and stopped, and with hundreds of steps, as
+  example states from made-up records; the presses of the page through the real browser; the run chooser
+  comes with a second run.
+- **Seen and not done in step 8:** `src/suite/views/pages.py` holds the reading and the pressing of every
+  page and keeps growing; splitting the two is for a later plan. For step 6 of run 1 the record of ideas
+  names a second technique (CEO-L3-03) that the log's own line does not; the run's record follows the
+  record of ideas, the page does not mark it, and a test names it as the one known case.
 - **Step 9, from step 7:** the Text page says nothing yet of an idea under it that was stopped (the idea's
   own page does); the page of hundreds of ideas is shown as an example with the card "How the filter
   works"; the presses on the pages of ideas go through the real browser.
@@ -120,7 +134,7 @@ Nothing.
 - [x] 5. For you (after this step the owner can use it)
 - [x] 6. Summary, Statements, one statement, Evidence, Feedback
 - [x] 7. Ideas: the record of ideas in its first numbered version; the page
-- [ ] 8. Exploration: a run's steps as a record; the page
+- [x] 8. Exploration: a run's steps as a record; the page
 - [ ] 9. Every page against its sketch; the plan tier
 - [ ] 10. One fresh critic, then the report
 
@@ -589,3 +603,69 @@ run; a narrow window.
 The hub was looked at once for this working day (11:45, switched off; written down with `suite hub`), and
 not again. No agent was started, no model was asked, nothing was posted, and the owner's own desk was not
 touched.
+
+### 2027-01-01 14:43 — step 8: Exploration
+
+Built: a run of the search as a record, and the Exploration page that shows it. From an opening's tab the
+owner now sees the search as a tree (each step under the place it started from, with its chain of
+techniques, the domains inside the frame collision and the idea it made), four figures, what is untried
+(their domains collided from the opening, the ideas steps have started from, the techniques by the levels
+of their manual), the run step by step in the log's words, and the question "What is tried next on this
+opening?" with a builder for steps of their own. Summary says how far the search went and leads to the
+question; the pages of ideas say where each idea's step started and which techniques it chained.
+
+What was decided in building (Claude's, implementation):
+
+- **The run's record** (`tasks/<opening>/exploration/run-<n>.json`, version 1): the run's number and day,
+  whether it is going, the log and the section that tells it, and its steps. A step has its start (the
+  opening, or an idea), its chain of techniques by the manual's codes, at most two domains, whether it
+  borrowed from our own earlier work, the ideas it made, and whether it is in hand. **A domain comes in
+  only with a frame collision in the chain** (D29); a step that names one without it is refused.
+- **Run 1 was converted once from its log** (14 steps) and is checked against the record of ideas and the
+  log at every load. Eight frame collisions are not written in the log: the step borrowed a picture from a
+  domain, which by the owner's account of the search is a frame collision. Each is marked in the record as
+  Claude's reading and shown so on the page, never as fact. "Written" means that the run's own records name
+  the technique for the step: its log, or the record of the idea the step made.
+- **The techniques are read from the owner's manual where it lies**, each time the program starts. Its text
+  is copied nowhere; the tests use a made-up manual with made-up techniques.
+- **The page has no script, so the step being built is in the page's address.** Each technique and domain
+  is a link to the next address; "Add this step" is the one press that keeps anything.
+- **A built step is one line of the owner's answer** "Steps of my choice" to the page's question, on the
+  desk like every other answer: it waits on For you until sent. The question is made from the records each
+  time (its choices, what each costs in steps, and Claude's pick), so it is not in `desk/questions.json`.
+- **A run that is going** shows on the page with "Pause after this step" and "Stop the run". Both are stops
+  on the desk, in force from the press, and are lifted at once: they hold back none of the three things
+  that need the owner's own message (D30, reading f). The page never writes a run.
+- **Claude's side is `suite steps`**: it lists the runs and says whether each may go on; `--begin` with a
+  start, techniques and domains, `--made` or `--made-nothing`, `--rest`, one change at a time. No step
+  begins while the owner holds the run, and the command then ends with 1.
+- **No technique is set against a domain anywhere** (D29): the page counts collisions of the owner's
+  domains with each other and the techniques on their own. No domain was added (D8).
+
+Where the built pages differ from the sketch: ten more entries (35 to 44) in `docs/screens/README.md`,
+each changed (waiting for a decision) under the one question on For you. Two entries of step 7 are closed
+(22 and 33), so 42 stand; the waiting list and the question's words are brought up to date with them.
+
+Checks carried out (the plan's decision: `unit`, a step that names a domain without a frame collision is
+refused, shown to fail once; the tree against the log; the untried collisions against the library; a built
+step reaches the desk):
+
+- All four, with the record's other rules, the store, the page as tables of cases on a made-up search, the
+  presses through the served page, the forms, Claude's command and the guard that no page can act
+  (`docs/testing.md`, "The search on an opening").
+- Shown to fail once: seventeen rules broken in turn, each caught.
+- The real records: the run holds together with the log and the record of ideas, and the page answers from
+  them and from the real manual (`tests/e2e/test_pages.py`).
+- The step tier passed at 14:34 (privacy, format, lint, types, the whole fast suite in 159 s), and the
+  end-to-end tests of the served pages passed (12, on the real records, with the Windows browser).
+- Measured on a quiet computer: Exploration, Summary, Ideas and one idea answer in 0.07 to 0.21 s.
+- Pictures: the four new ones were set beside the sketch and looked at, with one look at the two folded
+  tables opened.
+  All 25 pictures were retaken into `docs/screens/`; Summary and Ideas were looked at again.
+
+Not tested: a press on the page through the real browser; a run going, paused or stopped as a picture
+(both step 9); a second run on an opening beyond the record's own rules; the log opening at a step in a
+browser other than Edge; a narrow window.
+
+The hub was not looked at again this working day (once, at 11:45, switched off). No agent was started, no
+model was asked, nothing was posted, and the owner's own desk was not touched.

@@ -13,11 +13,13 @@ from suite.domain.readings import Plain
 from suite.views import feedback as feedback_view
 from suite.views import ideas as ideas_view
 from suite.views import marks, notes, site
+from suite.views import search as said
 from suite.views import summary as summary_view
 from suite.views.for_you import Sent, sent_row
-from suite.views.ideas import COST_WORDS, DONE_FOR_NOW, STOPPED, Came
+from suite.views.ideas import COST_WORDS, DONE_FOR_NOW, STOPPED
 from suite.views.notes import NOTE_MOST, Place
 from suite.views.opening import EARLIER_WORDING, OK, Ref, Work, check_mark
+from suite.views.search import Came
 from suite.views.summary import DONE, NOT_YET
 from suite.views.wording import when
 
@@ -185,7 +187,7 @@ def idea(work: Work, idea_id: str) -> IdeaPage | None:
         ref=work.idea_ref(one.id),
         line=line,
         title=one.title,
-        came=ideas_view.came(shown.ideas, one),
+        came=said.came(work, one),
         pictures=tuple(
             f"{frame.picture} ({frame.domain})" if frame.domain in by_name else frame.picture
             for frame in one.frames

@@ -20,14 +20,20 @@ class NotAForm(Exception):
     """A form that is not what a page of this program sends. The message says so in the page's words."""
 
 
-def fields(body: bytes, needed: frozenset[str], may: frozenset[str] = frozenset()) -> dict[str, str]:
-    """What a form holds: each field it needs and each it may carry, once, as text. A field given twice,
-    one the page does not send, a missing one, or bytes that are no text refuse the form."""
+def _held(body: bytes) -> dict[str, list[str]]:
+    """Every field of a form with the values it was given, without the token of this run."""
     try:
         held = parse_qs(body.decode("utf-8"), keep_blank_values=True, strict_parsing=True, errors="strict")
     except ValueError:
         raise NotAForm(NOT_THIS_FORM) from None
     held.pop(TOKEN, None)
+    return held
+
+
+def fields(body: bytes, needed: frozenset[str], may: frozenset[str] = frozenset()) -> dict[str, str]:
+    """What a form holds: each field it needs and each it may carry, once, as text. A field given twice,
+    one the page does not send, a missing one, or bytes that are no text refuse the form."""
+    held = _held(body)
     names = set(held)
     if not needed <= names <= needed | may or any(len(values) != 1 for values in held.values()):
         raise NotAForm(NOT_THIS_FORM)
@@ -150,11 +156,12 @@ class StopPress:
 
     about: str
     reason: str = ""
+    what: str = ""  # which of a thing's stops it is, where it has more than one
 
 
 def stop_press(body: bytes) -> StopPress:
-    held = fields(body, frozenset({"about"}), frozenset({"note"}))
-    return StopPress(about=held["about"], reason=_note(held))
+    held = fields(body, frozenset({"about"}), frozenset({"note", "what"}))
+    return StopPress(about=held["about"], reason=_note(held), what=held.get("what", ""))
 
 
 def lift_press(body: bytes) -> StopPress:
@@ -167,7 +174,9 @@ class IdeasAsked:
     many rows of each long list."""
 
     view: str = ""
+    start: str = ""
     domain: str = ""
+    technique: str = ""
     stage: str = ""
     search: str = ""
     shown: Mapping[str, int] = field(default_factory=dict)
@@ -194,8 +203,80 @@ def ideas_asked(query: str) -> IdeasAsked:
         if _A_LONG_LIST.fullmatch(name) and _A_COUNT.fullmatch(values[0])
     }
     return IdeasAsked(
-        view=one("view"), domain=one("domain"), stage=one("stage"), search=one("q"), shown=shown
+        view=one("view"),
+        start=one("start"),
+        domain=one("domain"),
+        technique=one("technique"),
+        stage=one("stage"),
+        search=one("q"),
+        shown=shown,
     )
+
+
+@dataclass(frozen=True)
+class StepAsked:
+    """A step of the search as far as it is built: where it starts, its techniques in the order they
+    were pressed, and the domains of its frame collision."""
+
+    start: str = ""
+    chain: tuple[str, ...] = ()
+    domains: tuple[str, ...] = ()
+
+
+STEP_PARTS_MOST = 40  # the most techniques, or domains, one step is read with; more is cut
+
+
+def _step(held: Mapping[str, list[str]]) -> StepAsked:
+    def some(name: str) -> tuple[str, ...]:
+        return tuple(value[:FILTER_MOST] for value in held.get(name, [])[:STEP_PARTS_MOST])
+
+    return StepAsked(
+        start=held.get("start", [""])[0][:FILTER_MOST], chain=some("technique"), domains=some("domain")
+    )
+
+
+def step_asked(query: str) -> StepAsked:
+    """The step the Exploration page's address says is being built. Like a filter it changes nothing,
+    so what it does not understand is left out and not refused."""
+    try:
+        return _step(parse_qs(query, keep_blank_values=True, errors="strict"))
+    except ValueError:
+        return StepAsked()
+
+
+@dataclass(frozen=True)
+class StepPress:
+    """A press that adds a built step to the steps of the owner's choice."""
+
+    opening: str
+    step: StepAsked
+
+
+def step_press(body: bytes) -> StepPress:
+    """The one form of the pages whose fields repeat: a step names each of its techniques and domains
+    in a field of its own. The opening and the start are given once."""
+    held = _held(body)
+    once = {"opening", "start"}
+    if not {"opening"} <= set(held) <= once | {"technique", "domain"}:
+        raise NotAForm(NOT_THIS_FORM)
+    if any(len(held[name]) != 1 for name in once & set(held)):
+        raise NotAForm(NOT_THIS_FORM)
+    if any(len(held.get(name, [])) > STEP_PARTS_MOST for name in ("technique", "domain")):
+        raise NotAForm(NOT_THIS_FORM)
+    return StepPress(opening=held["opening"][0], step=_step(held))
+
+
+@dataclass(frozen=True)
+class StepOutPress:
+    """A press that takes one of the steps of the owner's choice out again, by its line."""
+
+    opening: str
+    line: str
+
+
+def step_out_press(body: bytes) -> StepOutPress:
+    held = fields(body, frozenset({"opening", "line"}))
+    return StepOutPress(opening=held["opening"], line=held["line"])
 
 
 def bare_press(body: bytes) -> None:

@@ -31,6 +31,8 @@ class Option(Record):
     label: str = Field(min_length=1)
     # What taking it leads to, in a line.
     effect: str = Field(min_length=1)
+    # What taking it costs, in a few words, where the question counts a cost.
+    cost: str = ""
     # Set when taking it is a yes to a post, to an agent or to a question to another model.
     guards: Guarded | None = None
 
@@ -127,13 +129,15 @@ def on_the_desk(ask: Ask) -> Named:
     return Named(id=f"{QUESTION}{ask.id}", words=ask.question)
 
 
-def answer(ask: Ask, option: Option, note: str = "") -> Press:
+def answer(ask: Ask, option: Option, note: str = "", items: tuple[str, ...] = ()) -> Press:
     """What the owner's desk is handed when they take a choice of a question. Where the choice is a yes to
-    one of the three, the press says so, and the desk makes it wait for the owner's own message to Claude."""
+    one of the three, the press says so, and the desk makes it wait for the owner's own message to Claude.
+    `items` is what the owner put into a choice of their own, one line each."""
     return Press(
         kind=PressKind.ANSWER,
         about=on_the_desk(ask),
         what=Named(id=option.id, words=option.label),
+        items=items,
         note=note.strip(),
         guards=option.guards,
     )

@@ -20,6 +20,7 @@ from suite.domain.rounds import Asked, Novelty, Response, Round, Taken
 from suite.domain.runs import Run
 from suite.domain.shapes import Broken, written
 from suite.domain.trust import status
+from suite.ports import Manual
 from suite.views.opening import Work
 from suite.views.pages import Pages
 from tests import texts
@@ -169,6 +170,11 @@ def on_disk(project: Project) -> None:
         (project.folder / name).write_text(written(record), encoding="utf-8")
 
 
-def the_pages(project: Project, desk: MemoryDesk | None = None, runs: SomeRuns | None = None) -> Pages:
+def the_pages(
+    project: Project,
+    desk: MemoryDesk | None = None,
+    runs: SomeRuns | None = None,
+    manual: Manual | None = None,
+) -> Pages:
     """The pages over that project, with the log of questions and the models' titles of this file."""
-    return texts.the_pages(project, desk, runs=runs or SomeRuns(), titles=TITLES)
+    return texts.the_pages(project, desk, runs=runs or SomeRuns(), titles=TITLES, manual=manual)

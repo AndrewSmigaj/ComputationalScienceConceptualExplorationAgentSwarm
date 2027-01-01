@@ -37,6 +37,15 @@ suite ideas <claim set> <idea> --above <idea> | --beneath <idea> | --candidate |
                                                    its place in the order, across the line, or set aside
                                                    (--reason, one of the record's or added with
                                                    --add-reason, and --why in Claude's plain words)
+suite steps <claim set>                            the runs of the search on an opening, step by step, and
+                                                   whether the run that is going may go on
+suite steps <claim set> --begin [--start <idea>] --technique <code>... [--domain <name>...]
+                                                   begin a step (--earlier: it borrows from our own earlier
+                                                   work; --new-run: as the first step of a new run);
+                                                   refused while the owner's pause or stop holds the run
+suite steps <claim set> --made <idea>... | --made-nothing
+                                                   write the step in hand with the ideas it made
+suite steps <claim set> --rest                     the run that is going rests
 suite serve [--port <number>]                      serve the pages on this computer only, until stopped
 suite desk                                         what the owner sent or stopped on the pages; what is new
                                                    is marked as picked up in the same step
@@ -68,6 +77,7 @@ from typing import Any
 from suite import app
 from suite.app import Suite
 from suite.domain import experiments, rounds
+from suite.domain import explorations as search_rules
 from suite.domain import hub as hub_state
 from suite.domain import ideas as idea_rules
 from suite.domain import readings as plain_lines
@@ -89,6 +99,7 @@ from suite.domain.trust import Trust
 from suite.services import door, looks, probe, records
 from suite.services.lab import Board
 from suite.services.rounds import Sheet
+from suite.services.searching import RunNow
 
 OK, NOT_OK, REFUSED = 0, 1, 2
 # Where the pages are served unless another port is named.
@@ -683,6 +694,76 @@ def ideas(suite: Suite, args: argparse.Namespace) -> int:
     return OK
 
 
+def step_line(step: search_rules.Step) -> str:
+    """One step of a run in a line: where it started, its chain, its domains and what it made. A
+    technique the log does not write is marked as Claude's reading."""
+    chain = ", ".join(
+        link.technique if link.written else f"{link.technique} (Claude's reading)" for link in step.chain
+    )
+    borrowed = [*step.domains, *(["our earlier work"] if step.earlier else [])]
+    came = "in hand" if step.in_hand else (", ".join(step.made) or "no idea")
+    on = f" · {' × '.join(borrowed)}" if borrowed else ""
+    return f"{step.n}. from {step.start or 'the opening'}: {chain}{on} → {came}"
+
+
+def steps_report(runs: Sequence[RunNow]) -> dict[str, Any]:
+    report: dict[str, Any] = {}
+    for one in runs:
+        run, held = one.run, one.held
+        stands = "going" if run.going else "at rest"
+        report[f"run {run.run}"] = f"{len(run.steps)} steps, {stands}"
+        report[f"run {run.run}, step by step"] = [step_line(step) for step in run.steps]
+        if run.going:
+            what = held.what.words if held and held.what else "a stop"
+            reason = f": {held.note}" if held and held.note else ""
+            report[f"run {run.run} may go on"] = (
+                "yes" if held is None else f"no, the owner holds it ({what}{reason})"
+            )
+    return report or {"runs": "none recorded"}
+
+
+def steps(suite: Suite, args: argparse.Namespace) -> int:
+    """The runs of the search on an opening; with a change, the record of the run is written. It ends
+    with 1 when a run is going and the owner's pause or stop holds it."""
+    changes = [args.begin, args.made is not None, args.made_nothing, args.rest]
+    only_begin = args.start or args.technique or args.domain or args.earlier or args.new_run
+    if sum(1 for one in changes if one) > 1 or (only_begin and not args.begin):
+        print(
+            "refused: one change at a time: --begin with its parts, --made, --made-nothing or --rest",
+            file=sys.stderr,
+        )
+        return REFUSED
+    searching = suite.searching
+    try:
+        if args.begin:
+            searching.begin(
+                args.claim_set,
+                args.start or search_rules.OPENING,
+                args.technique or [],
+                args.domain or [],
+                earlier=args.earlier,
+                new_run=args.new_run,
+            )
+        elif args.made is not None or args.made_nothing:
+            searching.made(args.claim_set, args.made or [])
+        elif args.rest:
+            searching.rest(args.claim_set)
+    except search_rules.NotDone as stop:
+        print(f"refused: {stop}", file=sys.stderr)
+        return REFUSED
+    runs = searching.runs(args.claim_set)
+    held = any(one.run.going and one.held is not None for one in runs)
+    if args.json:
+        said = [
+            json.loads(one.run.model_dump_json()) | {"held": one.held.id if one.held else None}
+            for one in runs
+        ]
+        print(json.dumps(said, indent=2))
+    else:
+        put(steps_report(runs), False)
+    return NOT_OK if held else OK
+
+
 def minute(at: datetime) -> str:
     return at.isoformat(timespec="minutes")
 
@@ -995,6 +1076,23 @@ def parser() -> argparse.ArgumentParser:
     found.add_argument("--why", metavar="WORDS", help="why it stands there, in Claude's plain words")
     found.set_defaults(run=ideas)
 
+    search = commands.add_parser("steps", help="the runs of the search on an opening, step by step")
+    search.add_argument("claim_set", metavar="claim-set", help="such as tasks/475edf736ec8")
+    search.add_argument("--begin", action="store_true", help="begin a step of the run that is going")
+    search.add_argument("--start", metavar="IDEA", help="the idea it starts from; the opening when left out")
+    search.add_argument(
+        "--technique", metavar="CODE", action="append", help="a technique of its chain, in order"
+    )
+    search.add_argument(
+        "--domain", metavar="NAME", action="append", help="a domain its frame collision collides"
+    )
+    search.add_argument("--earlier", action="store_true", help="it borrows from our own earlier work")
+    search.add_argument("--new-run", action="store_true", help="begin it as the first step of a new run")
+    search.add_argument("--made", metavar="IDEA", nargs="+", help="write the step in hand: the ideas it made")
+    search.add_argument("--made-nothing", action="store_true", help="write the step in hand: it made no idea")
+    search.add_argument("--rest", action="store_true", help="the run that is going rests")
+    search.set_defaults(run=steps)
+
     served = commands.add_parser("serve", help="serve the pages on this computer only, until stopped")
     served.add_argument("--port", type=int, default=PAGES_PORT, help=f"default {PAGES_PORT}")
     served.set_defaults(run=serve)
@@ -1033,6 +1131,7 @@ def parser() -> argparse.ArgumentParser:
         owners,
         going,
         found,
+        search,
     )
     for command in answering:
         command.add_argument("--json", action="store_true", help="answer in JSON")

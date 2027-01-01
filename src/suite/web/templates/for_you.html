@@ -18,25 +18,7 @@
 <a href="#sent">Sent to Claude · {{ page.sent | length }}</a>
 </div>
 
-{% macro card_form(card) %}
-<form method="post" action="{{ site.ANSWER }}">
-<input type="hidden" name="{{ token_name }}" value="{{ token }}">
-<input type="hidden" name="question" value="{{ card.id }}">
-<p class="about">{{ card.about }}</p>
-<div class="opts">
-{% for choice in card.choices %}
-<button class="opt{{ ' on' if choice.on else '' }}" type="submit" name="choice" value="{{ choice.value }}"{% if choice.on %} aria-pressed="true"{% endif %}><i class="dot"></i><span><b>{{ choice.label }}</b>{% if choice.pick %}<span class="pick">{{ part.who("claude", "Claude would pick this") }}</span>{% endif %}<small>{{ choice.effect }}</small>{% if choice.why %}<small class="why">Why: {{ choice.why }}</small>{% endif %}{% if choice.guarded %}<small>{{ choice.guarded }}</small>{% endif %}</span></button>
-{% endfor %}
-</div>
-<label class="notefield"><span>Note, if you like</span><textarea name="note" rows="1" maxlength="{{ page.note_most }}" placeholder="In your own words">{{ card.note }}</textarea></label>
-<p class="small dim under keepnote"><button class="btn small" type="submit" name="keep" value="note">Keep note</button> Pressing a choice keeps the note with it.</p>
-{% if card.foot %}<p class="sendline small">{{ card.foot }}{% if card.unsent %} <a href="#yours">Send what is kept ({{ page.unsent }})</a>{% endif %}</p>{% endif %}
-{% if card.reply %}<p class="note said">{{ part.who("claude", "Claude answered:") }} {{ card.reply }}</p>{% endif %}
-{% if card.more %}
-<div class="askfoot small dim"><b>More on this</b>{% for number in card.more %}<div><span class="ref off" title="{{ page.not_built }}">{{ number }}</span></div>{% endfor %}</div>
-{% endif %}
-</form>
-{% endmacro %}
+{% macro card_form(card) %}{{ part.ask_form(card, page.note_most, page.unsent, page.not_built) }}{% endmacro %}
 
 {% set small_press = part.small_press %}
 

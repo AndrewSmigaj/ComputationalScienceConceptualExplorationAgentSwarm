@@ -12,7 +12,9 @@
 {% if page.under %}<p class="small dim under">{{ page.under }}</p>{% endif %}
 <form class="tools" method="get" action="{{ page.here }}">
 {{ idea.views(page.views) }}
+{% if page.starts %}<label class="field">Started from <select name="start">{% for option in page.starts %}<option value="{{ option.value }}"{% if option.on %} selected{% endif %}>{{ option.label }}</option>{% endfor %}</select></label>{% endif %}
 <label class="field">Domain <select name="domain">{% for option in page.domains %}<option value="{{ option.value }}"{% if option.on %} selected{% endif %}>{{ option.label }}</option>{% endfor %}</select></label>
+{% if page.techniques %}<label class="field">Technique <select name="technique">{% for option in page.techniques %}<option value="{{ option.value }}"{% if option.on %} selected{% endif %}>{{ option.label }}</option>{% endfor %}</select></label>{% endif %}
 <label class="field">Stage reached <select name="stage">{% for option in page.stages %}<option value="{{ option.value }}"{% if option.on %} selected{% endif %}>{{ option.label }}</option>{% endfor %}</select></label>
 <label class="field grow"><input type="search" name="q" value="{{ page.search }}" maxlength="200" placeholder="Search the ideas…" aria-label="Search the ideas"></label>
 <button class="btn small" type="submit">Show</button>
@@ -91,8 +93,8 @@
 {% for group in page.aside %}{% for row in group.listed.rows %}
 <tr id="{{ row.ref.number }}"{% if row.yours %} class="sel"{% endif %}><td>{{ idea.idea(row, page.earlier_wording) }}</td>
 <td>{{ row.why }}<span class="sub small">{{ group.reason }}</span></td>
-<td>{{ part.stage(row.stage) }}{% if row.statements %}<span class="sub">its statements: {{ idea.statements(row.statements) }}</span>{% endif %}</td>
-<td>{% for press in row.presses %}{{ idea.press(press) }} {% endfor %}</td></tr>
+<td>{{ part.stage(row.stage) }}{% if row.statements %}<span class="sub">its statements: {{ idea.statements(row.statements) }}</span>{% endif %}{% if row.began %}<span class="sub"><b>Still a starting point:</b> {{ row.began }}</span>{% endif %}</td>
+<td>{% for press in row.presses %}{{ idea.press(press) }} {% endfor %}{% if row.start_href %}<a class="small nw" href="{{ row.start_href }}">Start a step from it</a>{% endif %}</td></tr>
 {% endfor %}{% endfor %}
 </tbody>
 </table>

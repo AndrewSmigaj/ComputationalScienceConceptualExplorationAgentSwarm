@@ -11,9 +11,11 @@ from dataclasses import dataclass
 from suite.domain.ideas import Idea, Ideas, Stage
 from suite.views import ideas as ideas_view
 from suite.views import marks, site
+from suite.views import search as said
 from suite.views import text as text_view
-from suite.views.ideas import OUR_OWN, Link, Tag
+from suite.views.ideas import Link
 from suite.views.opening import Work
+from suite.views.search import OUR_OWN, Tag, tag_of
 
 ROW, TOP = 34, 44
 DOMAIN_X, DOMAIN_W = 8, 150
@@ -128,7 +130,7 @@ def _curve(x0: float, y0: float, x1: float, y1: float, kind: str) -> Curve:
 
 def _sources(record: Ideas) -> list[Tag]:
     """Where a picture can come from, top to bottom: the record's domains, then our own earlier work."""
-    return [*(ideas_view.tag_of(one) for one in record.domains), OUR_OWN]
+    return [*(tag_of(one) for one in record.domains), OUR_OWN]
 
 
 TITLE_WIDE, TITLE_LINES, LINE_PITCH = 29, 2, 17  # the text's title: characters a line, lines, their pitch
@@ -206,7 +208,7 @@ def ideas_map(work: Work) -> MapPage | None:
         return None
     here = site.opening_path(work.name, site.IDEAS.key)
     sources = _sources(record)
-    borrowed = {one.id: ideas_view.tags(record, one) for one in record.ideas}
+    borrowed = {one.id: said.borrowed(work, one) for one in record.ideas}
     placed = _placed(record, sources, borrowed)
     ordered = sorted(record.ideas, key=lambda one: placed.rows[one.id])
     idea_y = {idea.id: TOP + placed.rows[idea.id] * ROW + ROW / 2 for idea in ordered}
