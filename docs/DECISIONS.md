@@ -635,6 +635,13 @@ A yes for one action. It does not carry over to the next one.
 
 ## Waiting for the owner
 
+- **Two things on the built Text page that the sketch did not have** (step 4 of the plan
+  `docs/plans/interface-1.md`; changed, waiting for a decision; shown with the pictures after step 5):
+  (1) under conditions 6 and 7 the page says that one word of the text was moved after the last look of
+  another model; without that line the two conditions would not count as met. (2) Under the note field it
+  says that a note goes with a choice that stops the post. Also to be shown then: "My yes stands" lifts a
+  stop on the page at once and counts for Claude from the owner's next message (D30, reading f). Pictures:
+  `docs/screens/text.png`, `docs/screens/text-held.png`; the sketch: `docs/design/interface/captures/text.png`.
 - **How hundreds of ideas are filtered down to a handful** (D29, D30): Claude's proposal is drawn on the
   example page of Ideas (`docs/design/interface/captures/ideas-many.png`): an idea is set aside with one
   of five reasons, the candidates stand above a line the owner can move, and the rest is grouped by its
