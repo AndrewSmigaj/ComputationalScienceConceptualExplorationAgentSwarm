@@ -26,6 +26,28 @@ Four UI/UX critics looked at the first version on 2026-12-31 and scored it 6.1 o
 the bar set beforehand. The second version is drawn on every point taken. **No critic has seen the second
 version**, and a further round needs the owner's yes.
 
+## Added beside the seventh version: the page of a posted text (2027-01-02)
+
+**Changed (waiting for a decision).** The critic that pressed through the built pages found that a posted
+text cannot be read: the pages treat "posted" as "no text" (point 26 of
+`docs/testing/critics/interface-built.md`). The sketches had the state after the hub has answered
+(`hub-reply.html`) and none for the time between the post and a reply. The owner chose to have this state
+sketched first (D32).
+
+- The sketch: `sketches/text-posted.html`; its picture: `captures/text-posted.png`.
+- What it shows: the text exactly as it went, with its size and since when it is on the hub; how it went
+  (the yes, the fresh look at the question, the post); the owner's yes, as used; where the hub's answer
+  will show, with a way to the example of a reply; what the text answers; what it says in plain words and
+  how it is known; a place to say that something in it reads wrong. The ten conditions as they stood, the
+  text line by line and what the looks found are folded under it.
+- What it leaves out against the page before posting: the choices on the yes (it is used), and the line
+  that a note holds nothing (the text is on the hub).
+- How it is made: `builder/posted.py` puts it together from two sketches as they were approved, the Text
+  page and the page after a reply. `build.py` no longer reads today's records (the record of ideas has
+  changed its shape since, and the list of what waits has moved on), and the other sketches are kept as
+  they stood, so this one page is drawn beside them.
+- Nothing of it is built. It is asked on the page For you.
+
 ## The seventh version: Exploration and Ideas, by the owner's account of the search (2026-12-31)
 
 The owner read the draft plan and said that the Exploration page's table of every technique against every

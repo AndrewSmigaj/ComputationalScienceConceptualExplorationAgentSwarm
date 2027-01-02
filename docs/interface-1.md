@@ -43,6 +43,9 @@
 
 ## State
 
+**This log is closed.** The work goes on in `docs/interface-2.md` (the owner's yes of 2027-01-02, 11:53 to
+the eleven changes, D32). What follows is how things stood when part 1 ended.
+
 All eleven steps are carried out, and the plan's report is `docs/testing/reports/interface-1.md`.
 
 **The critic's round stopped early, and its bar is not met** (`docs/testing/critics/interface-built.md`).

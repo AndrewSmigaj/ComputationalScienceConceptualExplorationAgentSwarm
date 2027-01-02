@@ -30,8 +30,9 @@
     "_readme": "`keep`: this project's own lines for what a compaction's summary must keep.",
     "keep": [
       "docs/DECISIONS.md and its two tables at the end: the one-time go-aheads (which are open, which are used) and what waits for the owner",
-      "the run log docs/interface-1.md: its State, its In flight and the unticked lines of its checklist say what is in hand and where it stopped; the plan docs/plans/interface-1.md is carried out",
-      "the critic gate docs/testing/critics/interface-built.md: both parts of the round, the answer to each point, and which points are mended, which wait for the owner",
+      "the run log docs/interface-2.md: its State, its In flight and the unticked lines of its checklist say what is in hand and where it stopped; its plan is docs/plans/interface-2.md (D32: the eleven changes to the built pages, as Claude picked them); part 1 (docs/interface-1.md) is carried out",
+      "the page of a posted text is sketched and asked on For you; nothing of it is built before the owner's yes to the sketch",
+      "the critic gate docs/testing/critics/interface-built.md: both parts of the round and the answer to each point; the plan interface-2 builds the points by their numbers",
       "no agent, no question to another model and no post without the owner's yes in their own message; every earlier yes for an agent or for a question to another model is used",
       "the one open go-ahead to post: the second trial's text on hub question b8327bb1efd7 once the hub is back, unchanged, after one fresh look; the hub is looked at once per working session (hub/looks.json) and never in a loop",
       "the owner's unanswered questions are the page For you (desk/questions.json) and the waiting list in docs/DECISIONS.md, kept in step by hand",

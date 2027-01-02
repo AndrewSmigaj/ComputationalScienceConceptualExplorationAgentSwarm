@@ -627,6 +627,52 @@ What follows from it (Claude's working-out, which carries no authority of the ow
   `tests/cli/test_serve.py`). Mending it is implementation.
 - **Why it was written down.** It changes who does a recurring step, in every later session.
 
+### D32 — The eleven changes to the built pages are built as Claude picked them (2027-01-02)
+
+**The decision.** The owner said yes to the eleven changes that the critic's round on the built pages left
+to them, each as Claude picked it:
+
+1. A name beside every number, also on the boxes of the map; the hub's hashes and the names of files go
+   behind "more".
+2. When something is wrong, the Summary names it at its top, with what Claude is doing about it; a statement
+   says that its check fails or is out of date in place of its word of trust; an out-of-date check shows
+   which file changed and when.
+3. Of the two states with no design, the page after posting is sketched first and shown to the owner before
+   anything of it is built; the first day of an opening is drawn when an opening is next handed over.
+4. On Exploration, choosing steps yourself is plain: the choice looks choosable and leads to the builder,
+   Frame Collision is marked as the technique that brings domains without looking chosen, and the tree says
+   its marks in words and shows our earlier work apart from the owner's domains.
+5. While a run is going, the page shows a press at once ("pausing after step 15", "stopped by you"), with
+   the undo where the button was and the time the step in hand began; at hundreds of ideas "Start from"
+   offers the candidates first, and an opened branch marks its candidate.
+6. The third view of Ideas is called "By stage", says what it shows, and filters and folds as the ranked
+   list does.
+7. On one statement, Claude's plain reading and what holds the statement come first; the notation folds
+   under them, and the parts (a), (b), (c) are named in words.
+8. On Feedback, a colleague's suggestion shows in its row: its first line, with the rest behind it.
+9. On For you, a note taken back after sending comes back to "Yours to send" with its words.
+10. A mark or a word the key explains opens the key at its line, and the key begins with a list of its parts.
+11. The dozen small improvements of wording, links and counts the critic listed.
+
+**Where it comes from.** The owner, 2027-01-02, 11:53, in the conversation: a yes to Claude's question
+whether it builds the eleven changes as it picked them, starting with a sketch of the page for a posted text.
+The questions as they stood, each with Claude's pick, are in git at `0927dec` (`desk/questions.json`).
+
+**Claude's readings, with no authority of the owner's.**
+- (a) "As you picked" is the pick recorded with each question. Choices inside a change (a wording, a place
+  on the page) are Claude's, and each change is shown before and after (`docs/screens/changed/`).
+- (b) One small thing stays as it is, as the question said: the side bar's shorter name of an opening.
+- (c) The sketch of a posted text is asked as one question on For you; the page is built only after the
+  owner's yes to the sketch.
+- (d) It is a yes to no agent, no question to another model and no post. No critic looks at the changes
+  unless the owner asks for one.
+- (e) It does not answer the question that is asked now on For you, whether the built pages stay as they
+  are where they differ from the sketches. That question stays.
+
+**What it binds.** The built pages change in these ten ways and no others; each is "changed (approved,
+2027-01-02)" in `docs/screens/README.md` once built. The plan is `docs/plans/interface-2.md`, the run log
+`docs/interface-2.md`.
+
 ## One-time go-aheads
 
 A yes for one action. It does not carry over to the next one.
@@ -694,17 +740,13 @@ A yes for one action. It does not carry over to the next one.
   of more than 40 steps folds by a rule, with "Where to start next", and the sketch's four controls over
   the tree are not built; two tables fold with it; the card "How the filter works" counts from the
   records; the key explains trouble in one table of three marks. 49 differences in all.
-- **The changes to the built pages that the critic's round left to the owner** (D26; the round is in
-  `docs/testing/critics/interface-built.md`, where each point is marked "for the owner" or "polish"). None
-  is built. They are asked on the page For you as eleven questions, each with Claude's pick, and one press
-  there takes Claude's pick for all of them: a name beside every number (points 1, 18, 20, 23); trouble
-  named at the top of the Summary, and on the statement a failing check carries (27, 28, 37, 38); the two
-  states with no design yet, after posting and a first day (26, 31); choosing steps on Exploration (12,
-  13, 14); a run that shows a press at once (29, 30, 39); the third view of Ideas, its name, its purpose,
-  its filters and its fold (32, 34); the plain reading first on a statement (19); a colleague's suggestion
-  in its row on Feedback (22); a note taken back that comes back (9); a way from a mark into the key (35);
-  and the small things of wording, links and counts (8, 10, 11, 15, 21, 24, and the polish of 30, 32, 33,
-  35, 38). Claude's pick is yes to each; for the two states, the one after posting first.
+- **The page of a posted text, as sketched** (D32; point 26 of the critic's round in
+  `docs/testing/critics/interface-built.md`): changed (waiting for a decision). The sketch is
+  `docs/design/interface/sketches/text-posted.html`, pictured in
+  `docs/design/interface/captures/text-posted.png`: the text exactly as it went, when it went and what
+  Claude did just before, the owner's yes as used, where the hub's answer will show, and a place to say that
+  something in it reads wrong. It is asked on the page For you; nothing of it is built. The other state with
+  no design, an opening's first day (point 31), is drawn when an opening is next handed over.
 - **How hundreds of ideas are filtered down to a handful** (D29, D30): Claude's proposal is drawn on the
   example page of Ideas (`docs/design/interface/captures/ideas-many.png`): an idea is set aside with one
   of five reasons, the candidates stand above a line the owner can move, and the rest is grouped by its
