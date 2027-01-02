@@ -1,7 +1,8 @@
 # The interface, part 1: plan verification, 2027-01-01 17:33
 
 **Result:** the checks pass; **the critic gate is not met, and its round stopped early.** **Commit verified:**
-the tree of the commit that carries this report (its parent is `6751459`). **Run log:** `docs/interface-1.md`.
+the code of `2f19967` (the check ran on that tree just before it was committed; this line names the commit
+and was added after, a change to this document only). **Run log:** `docs/interface-1.md`.
 **Plan:** `docs/plans/interface-1.md`, approved as written on 2026-12-31 (D30).
 
 ## What changed
