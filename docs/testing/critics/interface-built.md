@@ -285,3 +285,114 @@ after, without reading them; `git status` after it must show the second report a
 eleven pages and 52 uses of its tools). An estimate of Claude's and no limit of the owner's (D22); what it
 took is reported.
 
+## Claude's own look while the second part ran (from 06:52, written before its report was read)
+
+Eight kept pictures of step 9, reduced, the top of each page: Ideas by attempt, the key, and six of the
+twelve example pages (a first day, a run going, a point open on the Summary, a check that fails, the search
+of hundreds on Exploration and on Ideas). Claude pressed nothing: the critic had the browser.
+
+1. **Ideas by attempt is the calmest of the three ways to see the ideas.** Six columns for how far the work
+   got; a card is a name, a domain and the dots of its statements. Two columns hold nothing and keep their
+   width. The ideas never worked on stand in one column with those tried in the run, told apart only by two
+   small words at the end of a card.
+2. **The key draws every mark as the pages draw it,** and its first screen is plain. It is five screens long
+   and has no list of its parts at the top.
+3. **The strip on an example ends with a sentence that reads as a contradiction.** "Run 1 is going again, and
+   a fifteenth step is in hand. No run is going." "The check was run once more and failed. Every check
+   passes." The last sentence is about the real records and does not say so.
+4. **A check fails: the tile says "all up to date", the card under it "1 check is not up to date".** The page
+   says what can be run again. It does not say in a line what the failing check holds back; the chip at the
+   top ("text approved · not ready") is the only sign.
+5. **A point is open, on the Summary:** the chip, the last stage ("waits: 8 of 10 conditions met") and
+   "Lately" ("1 point not answered yet") all show it. "Next" says "Get the text ready to go" and not that the
+   open point is what holds it. The tile reads "1 points still open". "Every point was tested" still stands
+   in the first card.
+6. **A first day** is plain: every card says what is not there yet. One line is inward ("Claude has written
+   no plain-words line on where this opening stands").
+7. **A run going:** the card with "Pause after this step" and "Stop the run", each with what it does, is
+   plain. It comes after two rows of figures; a line at the top points down to it.
+8. **A search of hundreds:** the row from 312 found to 1 in a text reads well on both pages. On Ideas the
+   tile says 6 candidates and the list under it "Candidates · 5"; nothing says where the sixth is.
+
+None of this was measured; it is one reading of reduced pictures.
+
+## The second part: the result (2027-01-02, 06:50 to 06:59)
+
+One fresh critic, as claude-opus-5-5 by its own first line. The setup and the second brief were committed at
+06:48 as `db720eb`, before it started. 225,185 tokens, 62 uses of its tools, about nine and a half minutes
+(Claude's estimate was 150,000 to 300,000). Its report: [report-2.md](interface-built/report-2.md).
+
+**It reached everything it was given.** Two real pages, 49 parts; the seven states on their twelve pages;
+21 presses, none that the page did not take, none refused on the critic's own side.
+
+| The two real pages | Parts | Understood at once | With effort | Not understood | Missing something | In the way |
+|---|---|---|---|---|---|---|
+| Ideas by attempt | 17 | 10 | 7 | 0 | 2 | 0 |
+| The key | 32 | 25 | 6 | 1 | 2 | 1 |
+
+Of the 49 parts, 42 have nothing to press; of the seven that do, four did what was expected and three
+surprised the critic.
+
+| The state | Is it plain what happened, what is wrong and what to do? |
+|---|---|
+| A search of hundreds of ideas | plain |
+| An opening on its first day | with effort |
+| A run of the search is going | with effort |
+| A text has been posted | with effort |
+| Another model's point is open | with effort |
+| A check is out of date | with effort |
+| A check fails | not plain |
+
+**The bar stays as it was: not met.** The second part gives no scores, so the round's scores are the first
+part's (understanding 6, use 6, worth 7, five of six things done). The change of the yes on the Text page is
+still untried by a critic.
+
+**Checked from outside.** `git status` showed the second report as the only file the critic made. The
+owner's own desk has the same files with the same times and sizes as before the visit: the mend of
+2027-01-01 held, and the critic's report coming back was not taken for the owner writing. The desk made for
+the visit was empty at the end (the critic's presses were on the made-up project) and was thrown away.
+
+### The points of the second part, and the answer to each
+
+Numbered on from the first part. "Fault" and "for the owner" mean what they meant there.
+
+| # | The critic's point | Kind | Claude's answer |
+|---|---|---|---|
+| 26 | After posting, the posted text cannot be read: the Text page opens with "No text of this opening is on its way out", the posted entry does not open, and the Summary's link to it lands on that page. The hub's question is gone from the Summary, and nothing says where the hub's answer will show | For the owner | Agreed, and the most serious point of this part. The pages treat "posted" as "no text". The state needs its own sketch: the text as it went, its question, and where the answer shows (the hub's pages, not built) |
+| 27 | A point is open: the Summary still says "every point was tested", its last stage is dashed and not red, "Next" does not name the point, and a tile reads "1 points still open" | Fault (the sentence, the tile's word); for the owner (trouble named at the top of the Summary) | Agreed; Claude saw the same. The sentence ran two counts together (point 3) and is mended with it. The key promises that trouble shows on the Summary, and the Summary does not keep that promise |
+| 28 | A check fails: the tile says "all up to date" beside "1 check is not up to date"; the failing output cannot be opened; the five statements it carries keep the word "partly checked" | Fault (the tile); for the owner (what a failing check does to a statement's word) | Agreed; Claude saw the tile. The output is the unbuilt page of point 2. Claude's pick for the word: while a check of a statement fails, the statement says so in place of its word of trust |
+| 29 | A run going: after "Pause" or "Stop" the chip, the heading and both buttons stay as if nothing was pressed; a small violet line is the only sign | For the owner | Agreed. The run's record changes only when Claude carries the press out, and the page shows the record. It should show the press: "pausing after step 15", "stopped by you", with the undo in place of the button pressed |
+| 30 | A run going: a row reads "aerodynamics ()" with empty brackets; "14 steps written" stands beside "14 ideas in 15 steps"; no time says when the step in hand began | Fault (the brackets); polish (the two counts); for the owner (the time) | Agreed on all three |
+| 31 | A first day: the hub's question is not shown; "Next" says nothing waits, not what comes first or who acts | For the owner | Agreed, and known: handing an opening over was left out of this plan, and the question is kept only with a text. With the next plan |
+| 32 | Ideas by attempt does not say what it is for beside the ranked list; "Attempts" can be taken for the search's steps; it has one filter where the ranked list has five, no line saying "4 of 14 shown", and the filter is lost between the views and on the way back from an idea | For the owner (the name, the line on what it is for, the filters); polish (the way back) | Agreed. What it adds is where the work piles up, and the page does not say so |
+| 33 | Ideas by attempt, the cards: a statement's chip is no link of its own; "No statement yet" also holds the ideas not worked on; a column's count reads as a total ("Written as a statement · 0" while seven ideas are worked into a statement); the cards set aside lack the dead-end mark and "Bring back" | Polish | Agreed. Claude saw the column that holds two kinds |
+| 34 | At 312 ideas one column of the board holds 60 cards and runs eight screens; the ranked list folds at 25 | For the owner | Agreed: fold it the same way |
+| 35 | The key is four screens with no list of its parts and no way in from a mark; its 38 words stand in no order; words the pages use are missing (stage, set aside, the line, hold, steer, condition) | Polish (the list of parts, the order, the missing words: all Claude's own); for the owner (a way in from a mark) | Agreed; Claude saw the missing list of parts |
+| 36 | The key says other than the pages: "Level 1 to Level 7" where the pages show L1 to L7; a sample "what it settles" that shows no mark; Claude "runs a check again by itself" where Evidence waits for a press; "waits, for you" under the dashed mark where violet means that; two names for the lead's measure; "objection" where every other page says "point"; "our earlier work is no domain" where the Domain filter lists it | Fault (each is Claude's own wording against itself); the Domain filter is part of point 14 | Agreed on each |
+| 37 | A check out of date: which file changed, and when, is not shown; that the text is held is said only in the side bar; the strip at the top calls the check "mk" | Fault (the strip's name); for the owner (the file and the hold, on the page) | Agreed |
+| 38 | A point is open: "1 statement has a point open" is no link and no filter; "S3: an open objection" cannot be pressed; no page says what Claude is doing about the point | Polish (the links); for the owner (what Claude is doing) | Agreed |
+| 39 | Hundreds: the tile says 6 candidates and the list "Candidates · 5"; an opened branch of the tree does not mark its candidate; "Start from" lists 312 entries | Fault (the two counts); for the owner (the rest) | Agreed; Claude saw the two counts. The sixth is in a text |
+| 40 | To keep: trust (the dots) apart from stage (the column), with "a column is a stage, not a verdict"; the key's marks for the hub's words, for Claude's reading and for red; the table of the mathematics in plain words; a pause or a stop in force at once, with its time, its reason and an undo; the Text page's "Ready when" with the statement named; at hundreds, "Where to start next", the counts on a folded branch, the line that can be moved, what is set aside folded by its reason; every example saying at its top what is made up | — | Kept |
+
+**Counted.** 14 points to act on. Ten faults stand in them (one is mended with point 3); the changes that are
+the owner's to decide are put to them grouped by page; the rest is polish.
+
+### Against Claude's own look at the second part
+
+The critic made five of Claude's eight points: the tile against the card where a check fails (4), the open
+point that the Summary does not name, with "1 points" and "every point was tested" (5), the key without a
+list of its parts (2), the 6 candidates against 5 (8), and the column of the board that holds two kinds of
+idea (part of 1). It did not make three: the strip of an example that ends in a sentence about the real
+records (3; it praised the strips), the inward line on a first day (6), and the run's card coming after two
+rows of figures (7). Claude did not see what the critic found by pressing or by reading to the end: that a
+posted text cannot be read, that the run's controls do not follow a press, the empty brackets, the board's
+eight screens, and the places where the key says other than the pages.
+
+### Not tested in the second part
+
+- The change of the yes on the Text page, by a critic: not in this part.
+- What a pointer shows, use by the keyboard alone, other window sizes, another browser.
+- Whether a pause or a stop reaches Claude while a run is going: nobody answers on the desk of a visit.
+- The scores over all the real pages with these two pages in them: the second critic saw two pages only.
+- One critic is one reading.
+

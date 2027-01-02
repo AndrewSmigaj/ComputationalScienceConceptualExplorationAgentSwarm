@@ -154,8 +154,19 @@ Carried forward, for the steps that need it:
 ## In flight
 
 Carrying out the owner's yes of 2027-01-02, 06:42 (State, above; the checklist's A to C). Where it stands is
-told by the ticks below and by the last entry. Nothing is running yet: no agent and no program of this
-session. The hub has not been looked at today.
+told by the ticks below and by the last entry.
+
+- **A is done** (06:50 to 06:59): the critic reached all it was given; 225,185 tokens; the result and the
+  answer to each of its 14 points are in the gate's page. Nothing of this session is running.
+- **B, in hand:** the eight faults of the first part and the ten of the second. Mended in the view code
+  with their tests so far: the two counts on the Summary, the bar's count on For you, the map's label, the
+  levels' names read from the manual, the reason a third domain is refused. Still to do for each of these:
+  the template's side and the pictures before and after. Not begun: what looks pressable and is not (2),
+  the grey side bar (6), one name for the key (7), Claude's two lines on an idea (16, 17), and the second
+  part's faults (the gate's page, points 27, 28, 30, 36, 37, 39).
+- **C, after B:** the changes that are the owner's, as questions on For you grouped by page, with the
+  waiting list kept in step. Then every picture in `docs/screens` is taken again, and D.
+- The hub was looked at once today (06:48, switched off; `hub/looks.json`). Not again this working session.
 
 ## Checklist
 
@@ -173,7 +184,7 @@ session. The hub has not been looked at today.
 - [x] 10. One fresh critic, then the report (the round stopped early and its bar is not met; see State)
 
 After the round (the owner's yes of 2027-01-02, 06:42), each with its check decision:
-- [ ] A. The critic goes on through Ideas by attempt, the key and the seven example states.
+- [x] A. The critic goes on through Ideas by attempt, the key and the seven example states.
       Check: `critic gate` (the round's own setup; part two is set up in the gate's page before it starts)
 - [ ] B. The eight faults mended. Check: `unit` or `e2e` for each fault that is in what a page says or does
       (a case that fails before the mend); `capture` of each before and after, for the owner
@@ -819,3 +830,22 @@ once; the tool on a page that changes under it. What the owner makes of the page
 
 **Open.** Whether the same critic goes through what it did not reach, and which of its points are built:
 both the owner's to say (State).
+
+### 2027-01-02 07:02 — after the round: the owner's yes, and the critic's second part (A)
+
+- **The owner's yes** (06:42) is in the go-aheads table: the critic goes on, the faults are mended, the
+  points that are theirs are put on For you. The list an automatic compaction is told to keep
+  (`.claude/decisions.json`) named the first plan, finished long ago; it now points at this log's State and
+  In flight, at the gate's page and at the two tables of `docs/DECISIONS.md`.
+- **The hub** was looked at once (06:48): switched off. Nothing posted.
+- **The second part** was set up in the gate's page and committed (`db720eb`) before it started. Claude
+  Code no longer held the agent of 2027-01-01, so a fresh one as Opus 5.5 took the same brief and one page
+  more. 06:50 to 06:59, 225,185 tokens, 62 uses of its tools; it reached both real pages and all seven
+  states, and no press was refused. Of the states it found one plain, five with effort and one not plain
+  (a check that fails). It gives no scores, so the round's bar stays not met.
+- **Checked from outside:** its report is the only file it made; the owner's desk has the same files, times
+  and sizes as before (the mend to `tools/turn_line.py` held: a helper's report was not taken for the
+  owner's message); the visit's desk was empty and thrown away.
+- **Claude's own look** at the same pages was written into the gate's page before the report was read.
+- **Not tested:** as the gate's page lists under "Not tested in the second part".
+
