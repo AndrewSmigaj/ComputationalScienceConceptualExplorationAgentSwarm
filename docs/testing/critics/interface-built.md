@@ -246,3 +246,42 @@ that case; a person would not meet it.
   other window sizes, another browser.
 - What Claude's side does after "Send": nobody answers on the desk of a visit.
 - One critic is one reading. Two readers can differ by a point for no reason.
+
+## The second part: the setup (written on 2027-01-02 before it started; not changed after)
+
+**Where it comes from.** At the end of the round Claude asked the owner whether the same critic, as Opus 5.5,
+should go on through what it did not reach, and recommended yes. The owner said yes on 2027-01-02, 06:42
+(the go-aheads table of `docs/DECISIONS.md`).
+
+**It is the round going on, by another reader.** Claude Code no longer holds the agent of 2027-01-01, so it
+cannot be taken up again. A fresh agent, as Opus 5.5, gets the same brief and one page more,
+[interface-built/brief-2.md](interface-built/brief-2.md), which gives it only the part not reached. It is
+not a second round: nothing on the pages has changed since the first part, none of the first part's points
+is built, and no page is judged twice.
+
+**The piece.** The pages as they stood for the first part (`c22c9ad`; the commits since changed tools, tests
+and records, no page): Ideas by attempt and the key over the real records, and the twelve pages of the seven
+made-up states. Served as before by `tools/tryout.py`, on a desk made for the visit.
+
+**What it does.** The three judgments on every part of the two real pages; for each of the seven states, one
+of plain, with effort, not plain, and the presses the brief names (pause a run and let it go on, stop it with
+a reason and undo the stop; in the search of hundreds, find where to start next and open a folded branch).
+
+**What it does not do, and what that means for the bar.** It gives no scores: the three scores are over all
+the real pages and it sees two of them. It does not do the six things again. So the scores of the first part
+(understanding 6, use 6, worth 7) and its five of six things stand as the round's, and the bar stays not met
+whatever the second part finds. The change of the yes on the Text page stays untried by a critic. The second
+part adds the counts for two pages and a word for each of the seven states.
+
+**What differs from the first part, and why.** The pressing tool can press a box of a drawing (mended after
+the first part; that fault stopped it). If the critic's own session refuses a press, it is told to say so
+and go on, not to stop. Its report is a second file, `interface-built/report-2.md`, and its pictures go into
+a folder of their own; it is told not to read the first report.
+
+**Checked from outside,** as before: the owner's own desk by the times and sizes of its files before and
+after, without reading them; `git status` after it must show the second report as the only new file.
+
+**Cost, estimated before starting.** 150,000 to 300,000 tokens, from what the first part took (274,192 for
+eleven pages and 52 uses of its tools). An estimate of Claude's and no limit of the owner's (D22); what it
+took is reported.
+

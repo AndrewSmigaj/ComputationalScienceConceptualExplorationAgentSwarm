@@ -53,13 +53,16 @@ press a link drawn as a shape (mended since). The change of the yes on the Text 
 critic's own side and was not tried by it. Claude answered each of its 24 points (8 faults, 9 that are the
 owner's to decide, 7 polish); none is built.
 
-**Open, and the owner's to say** (asked in the conversation on 2027-01-01; it is a yes to an agent, so it
-counts only from their own message):
-- whether the same critic goes through what it did not reach. Claude's pick: yes, as Opus 5.5; Claude's
-  estimate is 150,000 to 300,000 tokens by what the first part took, an estimate and no limit of theirs.
-  The approval covered one critic and no second round, so nothing is started without that yes;
-- after that, which of the points are built. Claude's pick: the eight faults first (none changes what a
-  page is for), each shown before and after; the nine that are the owner's as one list on For you.
+**After the round: the owner's yes of 2027-01-02, 06:42** (the go-aheads table of `docs/DECISIONS.md`). It
+covers three things, ticked in the checklist below as A, B and C:
+- **A. A critic, as Opus 5.5, goes through what the round did not reach:** Ideas by attempt, the key and the
+  seven states of the examples. Claude Code no longer holds the agent of 2027-01-01, so a fresh agent takes the
+  same brief for those parts (`docs/testing/critics/interface-built/brief-2.md`); it is the round going on,
+  not a second round. Claude's estimate: 150,000 to 300,000 tokens, an estimate and no limit of the owner's.
+- **B. The round's eight faults are mended,** each shown before and after. None changes what a page is for.
+- **C. The nine points that are the owner's to decide** are put in front of them as one list on For you.
+  None of the nine and none of the seven points of polish is built before the owner has decided.
+It covers no other agent, no second round, no question to another model and no post.
 
 **The owner can use the pages now.** `python3 tools/devenv.py run suite serve` serves them at
 `http://localhost:8765/` on this computer only, and the program opens on For you. What is built: the frame
@@ -150,7 +153,9 @@ Carried forward, for the steps that need it:
 
 ## In flight
 
-Nothing. No agent and no program of this session is running.
+Carrying out the owner's yes of 2027-01-02, 06:42 (State, above; the checklist's A to C). Where it stands is
+told by the ticks below and by the last entry. Nothing is running yet: no agent and no program of this
+session. The hub has not been looked at today.
 
 ## Checklist
 
@@ -166,6 +171,15 @@ Nothing. No agent and no program of this session is running.
 - [x] 8. Exploration: a run's steps as a record; the page
 - [x] 9. Every page against its sketch; the plan tier
 - [x] 10. One fresh critic, then the report (the round stopped early and its bar is not met; see State)
+
+After the round (the owner's yes of 2027-01-02, 06:42), each with its check decision:
+- [ ] A. The critic goes on through Ideas by attempt, the key and the seven example states.
+      Check: `critic gate` (the round's own setup; part two is set up in the gate's page before it starts)
+- [ ] B. The eight faults mended. Check: `unit` or `e2e` for each fault that is in what a page says or does
+      (a case that fails before the mend); `capture` of each before and after, for the owner
+- [ ] C. The nine points for the owner as one list on For you. Check: `unit` (the record of questions and
+      the waiting list stay in step); `capture` of For you
+- [ ] D. The plan tier, and what was done added to the report `docs/testing/reports/interface-1.md`
 
 ## Entries
 
