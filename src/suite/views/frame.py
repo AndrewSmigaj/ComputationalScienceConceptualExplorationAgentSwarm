@@ -58,6 +58,7 @@ class OpeningLine:
     stands: str = ""  # where it stands, in a few words: how its text on the way out stands
     waits: bool = False  # a text of it is approved and on its way
     small: str = ""  # what its row of the side bar says under its name, when no text of it is on its way
+    example: str = ""  # what of it is made up, when it is an example and no real work
 
 
 @dataclass(frozen=True)
@@ -77,6 +78,7 @@ class OpeningBar:
     title: str
     tabs: tuple[Link, ...]
     stands: str = ""  # where the opening stands, beside its title
+    example: str = ""  # what of the opening is made up; its pages say so at their top
 
 
 @dataclass(frozen=True)
@@ -251,7 +253,7 @@ def of_opening(
         hub=hub,
         key=key,
         for_you=for_you,
-        opening=OpeningBar(title=opening.title, tabs=drawn, stands=opening.stands),
+        opening=OpeningBar(title=opening.title, tabs=drawn, stands=opening.stands, example=opening.example),
         unsent=unsent,
         note=None if yours.note_at else yours.note,
         note_link=Link(label=yours.note.label, href=yours.note_at) if yours.note and yours.note_at else None,

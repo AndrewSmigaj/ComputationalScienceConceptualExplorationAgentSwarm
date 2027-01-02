@@ -22,7 +22,8 @@ from suite.views import text as text_view
 from suite.views.opening import Ref, Work
 from suite.views.search import OUR_OWN, Came, Tag, came
 from suite.views.statements import Option
-from suite.views.wording import capital, when
+from suite.views.text import StoppedIdea
+from suite.views.wording import capital, n_of, when
 
 RANKED, MAP, ATTEMPTS = "", "map", "attempts"
 VIEWS = ((RANKED, "Ranked"), (MAP, "Map"), (ATTEMPTS, "Attempts"))
@@ -57,6 +58,25 @@ KEPT_ALL = (
     "at the bottom of the order. It waits with your other answers until you send them."
 )
 NO_MOVES_FILTERED = "Show all the ideas to move a row: a move is said against the rows next to it."
+# How the filter from everything found down to the candidates works, as Claude proposes it. The owner has
+# not decided it; the page shows it, marked as proposed, once the ideas set aside are grouped by reason.
+HOW_FILTERED = (
+    (
+        "Who sets an idea aside",
+        "Claude, alone, as each step ends. No other model is asked: another model looks only at candidates.",
+    ),
+    ("What is kept", "Everything. An idea set aside keeps one line that says why, and nothing is deleted."),
+    (
+        "A known technique is a result",
+        "It is filed in the library with its source opened. It is never dropped.",
+    ),
+    (
+        "Yours",
+        "Bring any idea back, set one aside yourself, or move the line. Each waits with your other answers "
+        "until you send them.",
+    ),
+)
+STILL_A_START = "Still a place to start"
 LANE_NOTES = {
     Stage.NO_STATEMENT: "an idea, or tried in the run, with nothing written down to check",
     Stage.STATED: "a statement with its proof in numbered steps",
@@ -205,6 +225,7 @@ class IdeasPage:
     aside: tuple[Group, ...]
     aside_total: int
     aside_flat: bool
+    how_filtered: tuple[tuple[str, str], ...]  # empty while the ideas set aside are few enough for one list
     here: str
     text_href: str
     desk: bool
@@ -751,11 +772,20 @@ def ideas(work: Work, query: Query | None = None) -> IdeasPage | None:
         ),
         aside_total=aside_total,
         aside_flat=aside_total <= FLAT_MOST,
+        how_filtered=() if aside_total <= FLAT_MOST else (*HOW_FILTERED, _still_a_start(work, shown.ideas)),
         here=here,
         text_href=site.opening_path(work.name, site.TEXT.key),
         desk=work.sheet is not None,
         trouble=work.trouble,
     )
+
+
+def _still_a_start(work: Work, ideas: Ideas) -> tuple[str, str]:
+    """That an idea set aside can start a step, with how often the search has done so."""
+    aside = {one.id for one in ideas.ideas if one.stands.where is rules.Where.ASIDE}
+    began = sum(1 for one in work.search if one.step.start in aside)
+    done = f" {capital(n_of(began, 'step'))} of the search started from an idea that is now set aside."
+    return STILL_A_START, "An idea set aside can start a step." + (done if began else "")
 
 
 def _without_presses(row: Row) -> Row:
@@ -827,6 +857,21 @@ def stop_press(work: Work, idea_id: str, reason: str) -> desk.Press:
 def stopped(work: Work, idea_id: str) -> Shown | None:
     """The owner's stop on an idea, while it holds."""
     return next((one for one in reversed(in_play(work, idea_id)) if one.entry.kind is Kind.STOP), None)
+
+
+def stopped_under_text(work: Work) -> tuple[StoppedIdea, ...]:
+    """The ideas the owner has stopped that the text on its way out still rests on. Stopping an idea does
+    not withdraw a text, so the text's own page says it too."""
+    record = work.claim_set.ideas
+    if record is None or work.current is None:
+        return ()
+    found = []
+    for idea in record.ideas:
+        resting = [claim.id for claim in work.claims_of(idea.id) if claim.id in work.in_text]
+        if resting and stopped(work, idea.id) is not None:
+            ref = work.idea_ref(idea.id)
+            found.append(StoppedIdea(ref.number, ref.name, ref.href, ", ".join(resting)))
+    return tuple(found)
 
 
 # ---------- the attempts ----------

@@ -221,12 +221,16 @@ def _sources(number: int) -> str:
     return "1 opened source says" if number == 1 else f"{number} opened sources say"
 
 
+# The three kinds of trouble the key explains, as every page draws them.
+A_POINT_IS_OPEN = Mark(BAD, "a point is open")
+OUT_OF_DATE = Mark(WAITS, "out of date")
+FAILS = Mark(BAD, "fails")
 _LOOKED = {
     Attack.UNTESTED: Mark(PLAIN, "not looked at"),
     Attack.EARLIER: Mark(WAITS, "looked at in an earlier wording only"),
     Attack.IN_PART: Mark(PLAIN, "a part of it was looked at; no point open"),
     Attack.NOTHING_OPEN: Mark(PLAIN, "looked at; no point open"),
-    Attack.OPEN: Mark(BAD, "a point is open"),
+    Attack.OPEN: A_POINT_IS_OPEN,
     Attack.REFUTED: Mark(BAD, "a point stands against it"),
 }
 _FRESH = {
@@ -263,10 +267,10 @@ def check_mark(standing: Standing | None) -> Mark:
     if standing is None or standing.last is None:
         return Mark(WAITS, "never run")
     if standing.changed:
-        return Mark(WAITS, "out of date")
+        return OUT_OF_DATE
     return {
         Outcome.PASSED: Mark(OK, "pass"),
-        Outcome.FAILED: Mark(BAD, "fails"),
+        Outcome.FAILED: FAILS,
         Outcome.COULD_NOT_RUN: Mark(BAD, "could not run"),
     }[standing.last.verdict.outcome]
 

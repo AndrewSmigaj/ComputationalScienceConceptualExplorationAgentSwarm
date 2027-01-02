@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from suite.domain.explorations import OPENING
 from suite.views import exploration as view
 from suite.views import idea as idea_view
@@ -13,7 +15,7 @@ from suite.views.ideas import FROM_OPENING, Query
 from suite.views.search import OUR_OWN
 from suite.views.summary import DONE, NOW, Stage
 from tests.opening import some_work
-from tests.search import COLLIDE, IN_HAND, PUSH, SWAP, TURN, a_run, going, searched, searched_work
+from tests.search import COLLIDE, IN_HAND, PUSH, SWAP, TURN, a_run, going, gone_on, searched, searched_work
 from tests.support import ADesk, put_aside, ranked
 from tests.views.test_exploration import keep
 
@@ -106,6 +108,33 @@ def test_an_idea_set_aside_is_still_a_place_to_start_from() -> None:
     assert plain is not None
     (bare,) = [row for group in plain.aside for row in group.listed.rows]
     assert (bare.began, bare.start_href) == ("", "")
+
+
+def test_how_the_filter_works_is_shown_as_proposed_once_the_ideas_set_aside_are_grouped_by_reason() -> None:
+    few = ideas_view.ideas(searched_work())
+    assert few is not None and few.how_filtered == ()
+    work = gone_on(50)
+    record = work.claim_set.ideas
+    assert record is not None
+    # Thirty ideas are set aside: three that a step started from, and twenty-seven that none did.
+    gone = {"I-2", "I-5", "I-10", *(f"I-{n}" for n in range(12, 55) if n % 5 not in (0, 1))}
+    assert len(gone) == 30
+    kept = ranked(*(one for one in record.ideas if one.id not in gone), below=20)
+    aside = tuple(put_aside(one) for one in record.ideas if one.id in gone)
+    held = work.claim_set.model_copy(update={"ideas": record.model_copy(update={"ideas": (*kept, *aside)})})
+    page = ideas_view.ideas(replace(work, claim_set=held))
+    assert page is not None and not page.aside_flat
+    assert [name for name, _ in page.how_filtered] == [
+        "Who sets an idea aside",
+        "What is kept",
+        "A known technique is a result",
+        "Yours",
+        "Still a place to start",
+    ]
+    assert page.how_filtered[-1][1] == (
+        "An idea set aside can start a step. "
+        "3 steps of the search started from an idea that is now set aside."
+    )
 
 
 def test_the_page_of_an_idea_leads_to_its_step_in_the_log() -> None:

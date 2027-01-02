@@ -219,6 +219,20 @@ def test_a_press_the_pages_do_not_offer_is_refused_and_nothing_is_kept(
     assert elsewhere.status_code == 403 and desk.read().entries == ()
 
 
+def test_the_text_page_says_when_an_idea_it_rests_on_was_stopped_and_stops_saying_so_when_it_is_undone(
+    client: TestClient,
+) -> None:
+    text = "/openings/widgets/text"
+    assert not [one for one in Markup(client.get(text).text).named("p") if "stopped-" in one.get("id", "")]
+    press(client, site.STOP, about="idea:widgets/I-1", note="")
+    told = Markup(client.get(text).text)
+    assert [one["id"] for one in told.named("p") if "stopped-" in one.get("id", "")] == ["stopped-I-1"]
+    assert "and this text still rests on it" in " ".join(told.text.split())
+    assert "The text is not withdrawn by that" in " ".join(told.text.split())
+    press(client, site.LIFT, about="idea:widgets/I-1")
+    assert not [one for one in Markup(client.get(text).text).named("p") if "stopped-" in one.get("id", "")]
+
+
 def test_a_stop_is_in_force_from_the_press_and_is_lifted_on_the_ideas_own_page(
     client: TestClient, desk: MemoryDesk, project: Project
 ) -> None:

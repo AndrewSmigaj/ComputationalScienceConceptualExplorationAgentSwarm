@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from suite.domain.trust import InAWord
-from suite.views import key, marks
+from suite.domain.trust import Attack, InAWord
+from suite.views import key, marks, opening
 from suite.views.marks import Stage, Trust
+from tests.opening import some_work
 
 
 def test_every_word_for_how_a_statement_stands_is_in_the_key_strongest_first() -> None:
@@ -52,6 +53,23 @@ def test_the_key_shows_a_stage_part_filled_the_two_empty_ones_and_a_closed_one()
     assert [one.filled for one in made.empty] == [0, 0]
     assert made.closed.dead
     assert made.stages == marks.STAGES[2:]
+
+
+def test_trouble_is_explained_with_the_very_marks_the_pages_draw_and_only_what_is_wrong_is_red() -> None:
+    made = key.key()
+    drawn = (opening.A_POINT_IS_OPEN, opening.OUT_OF_DATE, opening.FAILS)
+    assert len(made.troubles) == len(drawn)
+    assert all(one.mark is mark for one, mark in zip(made.troubles, drawn, strict=True))
+    # The marks are the ones a statement's row and a check's row carry, not copies of their words.
+    open_ = some_work().trusts["C1"].model_copy(update={"attack": Attack.OPEN})
+    assert opening.looked(open_) is opening.A_POINT_IS_OPEN
+    assert [one.mark.kind for one in made.troubles] == [opening.BAD, opening.WAITS, opening.BAD]
+    assert all(one.means and one.shows for one in made.troubles)
+    assert made.mathematics == ()  # no opening's words until its readings hold some
+    handed = key.Mathematics(
+        opening="Gears", href="/openings/widgets/summary", words=(("A gear", "a wheel"),)
+    )
+    assert key.key([handed]).mathematics == (handed,)
 
 
 def test_each_word_of_the_key_is_explained_once_and_a_domain_is_never_called_a_lens() -> None:

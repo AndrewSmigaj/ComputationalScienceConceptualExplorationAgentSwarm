@@ -96,4 +96,43 @@
 </tbody>
 </table>
 {% endcall %}
+
+{% for one in key.mathematics %}
+<div class="gap"></div>
+{% call part.flat("Words of the mathematics on this opening", "Claude’s reading: written to explain, checked by nobody", "mathematics-" ~ loop.index) %}
+<table>
+<thead><tr><th>The word</th><th>What it means, in plain words</th></tr></thead>
+<tbody>
+{% for word, means in one.words %}
+<tr><td><b>{{ word }}</b></td><td>{{ means }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+<div class="more">The opening: <a href="{{ one.href }}">{{ one.opening }}</a></div>
+{% endcall %}
+{% endfor %}
+
+<div class="gap"></div>
+{% call part.flat("When something is wrong", "how trouble looks, and where it shows", "wrong") %}
+<table>
+<thead><tr><th>It looks like</th><th>What it means</th><th>Where it shows</th></tr></thead>
+<tbody>
+{% for one in key.troubles %}
+<tr><td>{{ part.mark(one.mark) }}</td><td>{{ one.means }}</td><td>{{ one.shows }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+<div class="more"><b>The rule.</b> {{ key.wrong_rule }}</div>
+{% endcall %}
+
+<div class="gap"></div>
+{% call part.flat("What Claude does by itself, and what waits for you", "when something is wrong", "by-itself") %}
+<table>
+<tbody>
+{% for does, how in key.by_itself %}
+<tr><td><b>{{ does }}</b></td><td>{{ how }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endcall %}
 {% endblock %}

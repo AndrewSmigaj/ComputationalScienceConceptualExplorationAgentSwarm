@@ -566,6 +566,11 @@ details.branch > summary::-webkit-details-marker { display: none; }
 details.branch > summary .stepno::before { content: "▸ "; color: var(--ink2); }
 details.branch[open] > summary .stepno::before { content: "▾ "; }
 .morehere { padding: 8px 0 8px 16px; font-size: 13px; display: flex; gap: 10px; align-items: center; }
+details.rest > summary { list-style: none; cursor: pointer; }
+details.rest > summary::-webkit-details-marker { display: none; }
+details.rest[open] > summary { display: none; }
+table.ranked.wherenext td:nth-child(2) { width: 46%; } table.ranked.wherenext td:nth-child(3) { width: auto; }
+table.ranked.wherenext td:last-child { width: 130px; }
 .tools.intree { padding: 10px 18px 0; margin-bottom: 4px; }
 
 .brow { display: grid; grid-template-columns: 24px 240px minmax(0, 1fr); gap: 4px 14px; padding: 12px 0; border-top: 1px solid var(--line); align-items: start; }

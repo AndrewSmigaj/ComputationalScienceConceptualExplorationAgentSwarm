@@ -2,16 +2,37 @@
 
 The marks that are only a shape are set beside their meaning by the page itself, drawn the way every other
 page draws them. The words of the mathematics of one opening are Claude's reading of that opening and come
-with its other readings; they are not here.
+with its other readings: the page is handed them, and shows them under the opening's name.
 """
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from suite.domain.trust import InAWord
 from suite.views import marks
 from suite.views.marks import Stage, Trust
+from suite.views.opening import A_POINT_IS_OPEN, FAILS, OUT_OF_DATE, Mark
+
+WRONG_RULE = (
+    "Red is used only where something is wrong. Trouble shows on the row itself and on the opening's "
+    "summary, and a text that rests on it cannot go. Waiting is not trouble: something that waits is "
+    "dashed, never red."
+)
+# What Claude does about trouble without being asked, and what it never does.
+BY_ITSELF = (
+    ("Tests an open point", "by a check or a worked argument; no other model is asked without your yes"),
+    ("Runs a check again", "when it is out of date; a failing check is looked into and reported"),
+    (
+        "Holds every text that rests on the trouble",
+        "nothing goes while a statement it uses is in question",
+    ),
+    (
+        "Never",
+        "asks a failed question again by itself, rewords one to get past a refusal, or waits in a loop",
+    ),
+)
 
 # What holds a statement that carries the word.
 _HOLDS = {
@@ -162,6 +183,47 @@ class Trusted:
 
 
 @dataclass(frozen=True)
+class Mathematics:
+    """The words of one opening's mathematics, in plain words: Claude's reading of that opening."""
+
+    opening: str  # the opening, in a few words
+    href: str
+    words: tuple[tuple[str, str], ...]
+
+
+@dataclass(frozen=True)
+class Trouble:
+    """One kind of trouble: the mark every page draws it with, what it means, and where it shows."""
+
+    mark: Mark
+    means: str
+    shows: str
+
+
+TROUBLES = (
+    Trouble(
+        A_POINT_IS_OPEN,
+        "A look raised a point on a statement, and Claude has not answered it yet.",
+        "On the statement's row and on its page. The line over the list of statements counts it, and on "
+        "Text the condition “No statement the text uses has an open point” fails.",
+    ),
+    Trouble(
+        OUT_OF_DATE,
+        "A file the check read was changed after the check last ran. It is not red: nothing is known to "
+        "be wrong.",
+        "On the check's row on Evidence. The line over the list of statements counts every statement the "
+        "check holds up, and a text that uses one of them is not ready until the check is run again.",
+    ),
+    Trouble(
+        FAILS,
+        "The check was run, and a value it must produce did not come out.",
+        "On the check's row on Evidence. The line over the list of statements counts every statement the "
+        "check held up, and on Text the condition on the text's numbers fails.",
+    ),
+)
+
+
+@dataclass(frozen=True)
 class Key:
     trust: tuple[Trusted, ...]  # the trust words, strongest first, each with what holds a statement
     reached: Stage  # a stage with some of its boxes filled
@@ -169,9 +231,13 @@ class Key:
     closed: Stage  # an idea that was closed
     stages: tuple[str, ...]  # the stages that fill a box, in the order the boxes fill
     words: tuple[tuple[str, str], ...]
+    mathematics: tuple[Mathematics, ...] = ()  # one for each opening whose readings explain its words
+    troubles: tuple[Trouble, ...] = TROUBLES
+    wrong_rule: str = WRONG_RULE
+    by_itself: tuple[tuple[str, str], ...] = BY_ITSELF
 
 
-def key() -> Key:
+def key(mathematics: Sequence[Mathematics] = ()) -> Key:
     first, second, *filling = marks.STAGES
     return Key(
         trust=tuple(Trusted(marks.trust(word), _HOLDS[word]) for word in marks.TRUST_WORDS),
@@ -180,4 +246,5 @@ def key() -> Key:
         closed=marks.stage(marks.DEAD_END),
         stages=tuple(filling),
         words=WORDS,
+        mathematics=tuple(mathematics),
     )

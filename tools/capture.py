@@ -7,6 +7,10 @@ taken over the real records with an empty desk made for the picture, never the o
 and send there is their own words, and a picture goes into a public repository. So a picture shows a page as
 the records make it, with nothing of the owner's on it.
 
+A state that has not happened is pictured from the made-up project of tools/examples.py (the table
+EXAMPLES): every such page says at its top that it is an example, and its picture's name begins with
+"example-".
+
 A page can also be pictured as it looks once it has been used (the table USED): the steps are made on the
 desk made for the picture, which is thrown away with it. Each page is pictured twice: once tall, to find
 where its content ends, then at that height. With --small it also writes reduced copies, cut into pieces,
@@ -33,6 +37,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops
 
+import examples
 from browser import Browser
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -60,6 +65,24 @@ PAGES = {
         "/openings/475edf736ec8/exploration?start=R-2&technique=CEO-L3-01&technique=CEO-L1-01&domain=biology"
     ),
 }
+
+
+# Every state that has not happened, by the name of its picture: a page of the made-up project.
+EXAMPLES = {
+    "example-first-day": "/openings/first-day/summary",
+    "example-run-going": "/openings/run-going/exploration",
+    "example-posted": "/openings/posted/summary",
+    "example-posted-text": "/openings/posted/text",
+    "example-point-open": "/openings/point-open/statements",
+    "example-point-open-summary": "/openings/point-open/summary",
+    "example-point-open-text": "/openings/point-open/text",
+    "example-check-out-of-date": "/openings/check-out-of-date/evidence",
+    "example-check-fails": "/openings/check-fails/evidence",
+    "example-check-fails-statements": "/openings/check-fails/statements",
+    "example-ideas-hundreds": "/openings/hundreds/ideas",
+    "example-exploration-hundreds": "/openings/hundreds/exploration",
+}
+ADDRESSES = PAGES | EXAMPLES
 
 
 @dataclass(frozen=True)
@@ -192,8 +215,25 @@ USED = {
         ),
     ),
 }
-# What the program needs from the suite's own folder to show a text as it really stands.
-NEEDED_FROM_HOME = ("private-strings.txt",)
+# The states of the made-up project once its pages have been used, by the name of their pictures.
+EXAMPLES_USED = {
+    "example-run-paused": Used(
+        "example-run-going", (Go("example-run-going"), Press("Pause after this step", "#going"))
+    ),
+    "example-run-stopped": Used(
+        "example-run-going",
+        (
+            Go("example-run-going"),
+            Press("Stop the run", "#going"),
+            Fill(
+                "note",
+                "An example, written for this picture: the last three steps gave nothing new.",
+                "#going details.stopit",
+            ),
+            Press("Do it", "#going details.stopit"),
+        ),
+    ),
+}
 WIDTH, TALL, LEAST = 1440, 9000, 900
 SIDE_BAR = 260
 PAPER = (245, 243, 238)
@@ -213,12 +253,13 @@ def a_free_port() -> int:
 
 
 @contextmanager
-def serving(env: Mapping[str, str]) -> Iterator[int]:
-    """The suite's own program serving the pages of this project until the block ends; gives its port."""
+def serving(env: Mapping[str, str], root: Path = ROOT) -> Iterator[int]:
+    """The suite's own program serving the pages of the project at `root` until the block ends; gives its
+    port."""
     port = a_free_port()
     program = subprocess.Popen(
         [str(Path(sys.executable).with_name("suite")), "serve", "--port", str(port)],
-        env={**env, "SUITE_ROOT": str(ROOT)},
+        env={**env, "SUITE_ROOT": str(root)},
         stdout=subprocess.DEVNULL,
     )
     try:
@@ -247,13 +288,19 @@ def serving(env: Mapping[str, str]) -> Iterator[int]:
 def a_desk_for_the_picture() -> Iterator[Path]:
     """A folder in the place of the suite's own, with an empty desk: what is pressed for a picture is kept
     there and thrown away with it. What the program needs from the real folder is linked, not copied."""
-    real = Path(os.environ["SUITE_HOME"])
     with tempfile.TemporaryDirectory(prefix="suite-picture-") as made:
         home = Path(made)
-        for name in NEEDED_FROM_HOME:
-            if (real / name).exists():
-                (home / name).symlink_to(real / name)
+        examples.a_home(home)
         yield home
+
+
+@contextmanager
+def the_made_up_project() -> Iterator[Path]:
+    """The project of states that have not happened, made for the pictures and thrown away with them."""
+    with tempfile.TemporaryDirectory(prefix="suite-examples-") as made:
+        root = Path(made)
+        examples.make(root)
+        yield root
 
 
 def picture(address: str, out: Path, height: int) -> None:
@@ -313,12 +360,16 @@ def take(name: str, address: str, folder: Path | None) -> None:
 
 
 def use(
-    page: Browser, steps: tuple[Fill | Press | Go | AsClaude, ...], port: int, env: Mapping[str, str]
+    page: Browser,
+    steps: tuple[Fill | Press | Go | AsClaude, ...],
+    port: int,
+    env: Mapping[str, str],
+    root: Path = ROOT,
 ) -> None:
     """Do each step in order, in the browser or, for Claude's side, with the suite's own command."""
     for step in steps:
         if isinstance(step, Go):
-            page.open(f"http://localhost:{port}{PAGES[step.page]}")
+            page.open(f"http://localhost:{port}{ADDRESSES[step.page]}")
         elif isinstance(step, Fill):
             page.fill(step.name, step.words, step.within)
         elif isinstance(step, Press):
@@ -326,12 +377,12 @@ def use(
         else:
             suite = str(Path(sys.executable).with_name("suite"))
             subprocess.run(
-                [suite, *step.args], env={**env, "SUITE_ROOT": str(ROOT)}, check=True, capture_output=True
+                [suite, *step.args], env={**env, "SUITE_ROOT": str(root)}, check=True, capture_output=True
             )
 
 
 def main(argv: list[str]) -> int:
-    names = [*PAGES, *USED]
+    names = [*PAGES, *USED, *EXAMPLES, *EXAMPLES_USED]
     parser = argparse.ArgumentParser(description="Take a picture of each built page into docs/screens.")
     parser.add_argument("names", nargs="*", metavar="name", help=f"all if none: {', '.join(names)}")
     parser.add_argument("--small", type=Path, help="a folder for reduced copies to look through")
@@ -341,20 +392,31 @@ def main(argv: list[str]) -> int:
         parser.error(f"no picture is called {', '.join(unknown)}; there are: {', '.join(names)}")
     wanted = args.names or names
     SCREENS.mkdir(parents=True, exist_ok=True)
-    as_they_are = [name for name in wanted if name in PAGES]
+    pictured(wanted, PAGES, USED, ROOT, args.small)
+    if any(name in EXAMPLES or name in EXAMPLES_USED for name in wanted):
+        with the_made_up_project() as root:
+            pictured(wanted, EXAMPLES, EXAMPLES_USED, root, args.small)
+    return 0
+
+
+def pictured(
+    wanted: list[str], pages: Mapping[str, str], used: Mapping[str, Used], root: Path, folder: Path | None
+) -> None:
+    """Take those of the wanted pictures that are of the project at `root`: its pages as they stand, then
+    each state of it in use, on a desk of its own."""
+    as_they_are = [name for name in wanted if name in pages]
     if as_they_are:
-        with a_desk_for_the_picture() as home, serving({**os.environ, "SUITE_HOME": str(home)}) as port:
+        with a_desk_for_the_picture() as home, serving({**os.environ, "SUITE_HOME": str(home)}, root) as port:
             for name in as_they_are:
-                take(name, f"http://localhost:{port}{PAGES[name]}", args.small)
-    for name in (name for name in wanted if name in USED):
-        used = USED[name]
+                take(name, f"http://localhost:{port}{pages[name]}", folder)
+    for name in (name for name in wanted if name in used):
+        state = used[name]
         with a_desk_for_the_picture() as home:
             env = {**os.environ, "SUITE_HOME": str(home)}
-            with serving(env) as port:
+            with serving(env, root) as port:
                 with Browser() as page:
-                    use(page, used.steps, port, env)
-                take(name, f"http://localhost:{port}{PAGES[used.page]}{used.at}", args.small)
-    return 0
+                    use(page, state.steps, port, env, root)
+                take(name, f"http://localhost:{port}{ADDRESSES[state.page]}{state.at}", folder)
 
 
 if __name__ == "__main__":

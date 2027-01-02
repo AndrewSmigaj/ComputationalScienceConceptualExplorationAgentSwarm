@@ -5,7 +5,8 @@ program opens on **For you**.
 
 Every picture here is taken by `tools/capture.py` over the real records, on an empty desk made for the
 picture. Nothing of the owner's own desk is ever in a picture. Words written into a picture say that they are
-an example.
+an example. A picture whose name begins with `example-` is of a state that has not happened, taken over
+made-up records: see the second table.
 
 | Page | Built | Sketch |
 |---|---|---|
@@ -36,6 +37,30 @@ an example.
 | Exploration, reached from an idea: the log opened at its step | [exploration-log.png](exploration-log.png) | [the sketch](../design/interface/captures/exploration-in-use.png) |
 
 Every page of an opening is built. Every other page is grey in the side bar: sketched, not built.
+
+## The states that have not happened, from made-up records
+
+To open them: `python3 tools/devenv.py run python tools/examples.py`, then `http://localhost:8766/`. It is a
+project of its own, made in a temporary folder by `tools/examples.py`: the real opening copied six times with
+one thing changed in each, and one opening on its first day. Every page of such an opening says at its top,
+in a band marked **Example**, what is made up. Nothing pressed there reaches your desk.
+
+| State | Built, from made-up records | The sketch's example |
+|---|---|---|
+| The first day of an opening | [example-first-day.png](example-first-day.png) | [the sketch](../design/interface/captures/opening-new.png) |
+| A run going, with a step in hand | [example-run-going.png](example-run-going.png) | [the sketch](../design/interface/captures/run.png) |
+| The run paused by a press | [example-run-paused.png](example-run-paused.png) | [the sketch](../design/interface/captures/run-in-use.png) |
+| The run stopped by a press, with a reason | [example-run-stopped.png](example-run-stopped.png) | [the sketch](../design/interface/captures/run-in-use.png) |
+| After posting: Summary | [example-posted.png](example-posted.png) | [the sketch](../design/interface/captures/hub-reply.png) |
+| After posting: Text | [example-posted-text.png](example-posted-text.png) | [the sketch](../design/interface/captures/hub-reply.png) |
+| A point is open: Statements | [example-point-open.png](example-point-open.png) | [the sketch, case 1](../design/interface/captures/states.png) |
+| A point is open: Summary | [example-point-open-summary.png](example-point-open-summary.png) | [the sketch, case 1](../design/interface/captures/states.png) |
+| A point is open: Text | [example-point-open-text.png](example-point-open-text.png) | [the sketch, case 1](../design/interface/captures/states.png) |
+| A check out of date: Evidence | [example-check-out-of-date.png](example-check-out-of-date.png) | [the sketch, case 2](../design/interface/captures/states.png) |
+| A check fails: Evidence | [example-check-fails.png](example-check-fails.png) | [the sketch, case 3](../design/interface/captures/states.png) |
+| A check fails: Statements | [example-check-fails-statements.png](example-check-fails-statements.png) | [the sketch, case 3](../design/interface/captures/states.png) |
+| A search of hundreds: Ideas | [example-ideas-hundreds.png](example-ideas-hundreds.png) | [the sketch](../design/interface/captures/ideas-many.png) |
+| A search of hundreds: Exploration | [example-exploration-hundreds.png](example-exploration-hundreds.png) | [the sketch](../design/interface/captures/exploration-many.png) |
 
 ## Where the built pages differ from the sketches
 
@@ -141,20 +166,60 @@ not listed is as in the sketch, or changed (approved, 2026-12-31) by the plan's 
 43. **A run that is going shows on this page itself**, under "While run 1 is going", with "Pause after this
     step", "Stop the run" and a note to the run. The sketch drew it as a page of its own, reached by "How a
     run looks while it is going"; that link is left out. "Stop the run" asks for your reason in a fold with
-    "Do it", as "Stop it" does on an idea (27). Built and tested; its picture comes with step 9, from
-    made-up records marked EXAMPLE, because no run is going.
+    "Do it", as "Stop it" does on an idea (27). Its pictures are the examples of a run going, paused and
+    stopped, from made-up records, because no run is going.
 44. **The row of the log an idea's page leads to is marked**, and the log opens at it. The sketch did not say.
 
-Not built yet on these pages, each with the step that brings it:
+**The states that have not happened, and the key** (step 9)
 
-- Ideas: the page with hundreds of ideas as an example, with the card "How the filter works" (step 9). The
-  page itself is built for that size and tested on 300 made-up ideas; how the filter works is not decided.
+45. **The examples are a project of their own**, opened as said above. The sketch listed its example
+    openings in the side bar among the real ones. Why: a made-up opening never stands among the real ones,
+    and no press on an example reaches your desk.
+46. **An example says so once, in the band at the top of each of its pages.** The sketch also tagged single
+    rows and figures inside the page.
+47. **The search of hundreds is one run of 312 steps, and its made-up ideas are named "Made-up idea N".**
+    The sketch spoke of three runs, named no made-up idea and left the question and the step builder out.
+    The built example is the real page over made-up records, so it has everything the real page has. The
+    sketch's own note at the foot ("What stays the same at this size") is not part of the page.
+48. **A large search folds by a rule, and its tree has no controls.** From 41 steps on: under each start
+    the six branches that lead to the most candidates are drawn, the rest stand behind "Show them" (the
+    sketch showed 25 more at each press); a
+    branch says how many ideas lie under it and how many are candidates, and opens at a press. "Where to
+    start next" appears with it. The sketch drew four controls over the tree ("Lines that reach a
+    candidate / Everything", "Open to: 2 deep", "Domain: all", a search box) and did not say from what size
+    the page folds. The page of today (14 steps) is as it was.
+49. **Two tables fold too in a large search:** the starting points after twelve rows, and a collision's
+    cell after four steps. The sketch left both tables out of its example.
+50. **"How the filter works" counts from the records.** It shows once more than 25 ideas are set aside,
+    tagged "Proposed", and its last line counts the steps that started from an idea now set aside. The
+    sketch wrote that line by hand ("In run 1 that happened: two steps…").
+51. **The key explains trouble in one table**: the three marks, what each means and where it shows. The
+    sketch drew the three cases as example rows on the key itself; they are now the examples' own pages.
+    The rule names two places where trouble shows, the row and the opening's summary; the sketch named a
+    third, the top of Today, which is a later plan.
+
+Built in step 9 and as in the sketch: on the key, "Words of the mathematics on this opening" (the sketch's
+eleven words, kept with Claude's other plain-words lines of the opening) and "What Claude does by itself,
+and what waits for you"; on Text, a red line at the top when an idea the text rests on was stopped.
+
+Not built on these pages:
+
+- The first day: the sketch drew five parts that no record feeds yet: "What Claude is doing now" with the
+  steps inside the first three stages, "What you chose when you handed it over", "Change your mind",
+  "What we already hold that touches it" and the hub's question in the hub's words. They come with handing
+  an opening over, which the plan left out ("Start one from the hub"). The example shows the built pages
+  empty.
+- After posting: the hub's reply and a correction. They are on the hub's pages, a later plan. The example
+  shows what the opening's own pages say once a text is posted.
+- The key: the sketch's cases 4 and 5 (a question another model did not answer; the work stopped at the
+  usage limit) and the strip "On Today". They read the log of questions and belong to later plans.
+- Exploration: the four controls over the tree of a large search (48). The run chooser comes with a second
+  run.
 - Ideas: "filed under Known techniques". No step of this plan brings the record it needs.
-- Text: a line saying that an idea the text rests on was stopped (step 9). The idea's own page says it now.
-- Exploration: the pictures of a run going, paused and stopped, and the sketch's example page with hundreds
-  of steps (step 9). The run chooser comes with a second run.
 - Summary: the wider question of the hub that the opening hangs under. No record holds it yet.
 - Feedback: the filter "Statement: any".
+
+How the filter from hundreds to a handful works is not decided: the card shows Claude's proposal.
 
 A suggestion, not built: on Evidence, each source could open to show the passage kept from it.
 

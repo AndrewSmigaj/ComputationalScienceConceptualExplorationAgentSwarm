@@ -198,11 +198,23 @@ class Waiting:
 
 
 @dataclass(frozen=True)
+class StoppedIdea:
+    """An idea the text rests on that the owner has stopped. The stop is on the idea: the text is not held
+    by it, so its page says so where the owner gives their word on the text."""
+
+    number: str
+    name: str
+    href: str
+    statements: str  # the statements of the idea that the text rests on, by their numbers
+
+
+@dataclass(frozen=True)
 class TextPage:
     title: str
     lead: str
     listing: tuple[Listed, ...]
     text: Waiting | None
+    stopped: tuple[StoppedIdea, ...] = ()
     # What every Text page says, whatever its text.
     reading_lines: str = READING_THE_LINES
     earlier_wording: str = EARLIER_WORDING

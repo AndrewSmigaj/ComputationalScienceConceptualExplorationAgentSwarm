@@ -54,6 +54,14 @@ class OfIdea(Record):
     gain: str = ""  # what is gained if it holds
 
 
+class OfWord(Record):
+    """A word of the opening's mathematics in plain words. It reads no record, so it cannot go out of
+    date against one: it is written to explain, and nobody has checked it."""
+
+    word: str = Field(min_length=1)
+    means: str = Field(min_length=1)
+
+
 class Readings(Record):
     """readings.json."""
 
@@ -62,6 +70,7 @@ class Readings(Record):
     statements: tuple[OfStatement, ...] = ()
     checks: tuple[OfCheck, ...] = ()
     ideas: tuple[OfIdea, ...] = ()
+    words: tuple[OfWord, ...] = ()  # the words of its mathematics, for the key
 
 
 @dataclass(frozen=True)

@@ -136,6 +136,13 @@ def test_a_text_that_rests_on_a_stopped_idea_is_flagged_and_not_withdrawn() -> N
     work = some_work(ideas=held, sheet=desk.shown)
     stopped = page(work, "I-1")
     assert stopped.flagged == "The answer on gears" and stopped.text_href == "/openings/widgets/text"
+    # The text's own page is told the same: which idea, and through which of its statements.
+    (told,) = ideas_view.stopped_under_text(work)
+    assert (told.number, told.href) == ("I-1", "/openings/widgets/ideas/I-1") and told.statements
+    assert set(told.statements.split(", ")) <= set(work.in_text)
+    assert ideas_view.stopped_under_text(some_work(ideas=held, sheet=())) == ()
+    desk.keep(ideas_view.stop_press(work, "I-3", ""))  # no statement of I-3 is in the text
+    assert len(ideas_view.stopped_under_text(some_work(ideas=held, sheet=desk.shown))) == 1
     assert (
         work.current is not None and work.current.text.yes is not None
     )  # the owner's yes to the text stands

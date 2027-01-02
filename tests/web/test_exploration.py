@@ -319,6 +319,34 @@ def test_the_pages_of_ideas_say_where_each_idea_started_and_narrow_by_start_and_
     assert {"href": f"{HERE}#step-1-3"} in idea.named("a") and "step 3 of run 1, in the log" in idea.text
 
 
+def test_a_large_search_is_served_folded_with_every_step_in_it_and_where_to_start_next(
+    project: Project, client: TestClient
+) -> None:
+    small = Markup(client.get(HERE).text)
+    assert not small.named("details") or not [
+        one for one in small.named("details") if one.get("class") == "branch"
+    ]
+    assert "Where to start next" not in small.text
+    search.gone_on_disk(project, 50)
+    page = client.get(HERE)
+    made = Markup(page.text)
+    assert page.status_code == 200
+    branches = [one for one in made.named("details") if one.get("class") == "branch"]
+    assert [("open" in one) for one in branches[:2]] == [
+        True,
+        False,
+    ]  # step 2 is open, step 3 under it is not
+    assert len([one for one in made.named("details") if one.get("class") == "rest"]) == 2
+    words = " ".join(made.text.split())
+    assert "54 ideas under it · 5 candidates" in words and "+ 26 more steps from the opening, folded" in words
+    assert "Where to start next" in words and "42 ideas never started a step" in words
+    drawn = [one["id"] for name, one in made.elements if one.get("class") == "node" and "id" in one]
+    assert sorted(drawn) == sorted(f"tree-1-{n}" for n in range(1, 55))
+    # Every place to start is a link that carries the start into the builder; nothing here is a form.
+    starts = [one["href"] for one in made.named("a") if one.get("class") == "startbtn"]
+    assert f"{HERE}?start=I-6#build" in starts
+
+
 def test_an_opening_with_no_run_says_so_on_its_exploration_page(tmp_path: Path, browser: Browser) -> None:
     made = a_project(tmp_path)
     on_disk(made)

@@ -291,5 +291,51 @@
       "says": "Between each input read once (settled) and read any number of times (open), put a dial: how many times an input may be read.",
       "gain": "No gain is named yet: it would lay the settled case and the open one on one scale, and our tool does not reach it."
     }
+  ],
+  "words": [
+    {
+      "word": "A formula",
+      "means": "a yes-or-no function written out with AND, OR and NOT. Its size is the number of places where it reads an input, called its leaves"
+    },
+    {
+      "word": "Monotone",
+      "means": "written without NOT"
+    },
+    {
+      "word": "A random restriction",
+      "means": "each input is left free with a chance p, and otherwise fixed to 0 or to 1 by a fair coin; the formula is then simplified"
+    },
+    {
+      "word": "To shrink, and the exponent",
+      "means": "after a random restriction a formula is smaller. If about p to the power g of its leaves are left, g is its exponent; a larger g means it shrinks faster"
+    },
+    {
+      "word": "Worst case",
+      "means": "a bound that holds for every formula. The known value 2 is of this kind, so a single family may shrink much faster without any conflict"
+    },
+    {
+      "word": "The family",
+      "means": "the hub’s formulas for majority of three nested level upon level; each level is written with five leaves, so depth k has 5 to the power k of them"
+    },
+    {
+      "word": "Read-once",
+      "means": "a formula that reads every input exactly once"
+    },
+    {
+      "word": "The one-level map",
+      "means": "the rule that gives the figures of the family at one depth from those at the depth below"
+    },
+    {
+      "word": "Influence",
+      "means": "how strongly a function depends on its inputs: on average, how many single inputs would change the output if they alone were changed"
+    },
+    {
+      "word": "A tower",
+      "means": "one small gate nested inside itself level upon level, as the family nests majority of three"
+    },
+    {
+      "word": "Noise",
+      "means": "each input flipped with a small chance; a function is sensitive to noise if that often changes its output"
+    }
   ]
 }

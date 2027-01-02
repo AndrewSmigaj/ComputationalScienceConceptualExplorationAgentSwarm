@@ -514,9 +514,50 @@ and lets the owner build steps of their own; it never writes a run. Claude write
 - **Shown to fail once** (2027-01-01): seventeen rules were broken in turn and each was caught, the plan's
   own among them (a step that names a domain without a frame collision). One broken line changed nothing
   any test could see and was dropped from the list; it is a second guard on what is already guarded.
-- **Not tested:** a press on this page driven through the real browser, and a run going, paused or stopped
-  as a picture (step 9); a second run on an opening beyond the record's own rules; that the log opens at a
-  step in a browser other than Edge; how the page reads on a narrow window.
+- **Not tested:** a second run on an opening beyond the record's own rules; that the log opens at a step in
+  a browser other than Edge; how the page reads on a narrow window.
+
+## The states that have not happened, the links, and the presses in the real browser
+
+Some states the pages must show have not happened: the first day of an opening, a run going, a text posted,
+an open point, a check out of date or failing, a search of hundreds. `tools/examples.py` makes a project of
+its own for them in a temporary folder (the real opening copied, one thing changed in each copy) and serves
+it at `http://localhost:8766/`. An opening whose `opening.json` says what of it is made up (`example`) carries
+a band "Example" at the top of every one of its pages. Nothing of it is written into this project, and the
+owner's manual and private list are linked, never copied.
+
+- **The mark** (`tests/views/test_frame.py`, `tests/web/test_opening.py`): an example opening says so on each
+  of its pages, in words and never as markup; a real one on none.
+- **A search of hundreds** (`tests/views/test_exploration.py`, `tests/views/test_search.py`,
+  `tests/web/test_exploration.py`, on a made-up search of 54 steps): from 41 steps the tree is folded, the
+  branches that lead to most candidates first; no step is lost or drawn twice; a branch counts the ideas and
+  the candidates under it; "Where to start next" names the candidates no step started from, best first, and
+  never one that was a start or stands below the line; the starting points fold after twelve, a collision's
+  cell after four steps; "How the filter works" shows only once the ideas set aside are grouped by reason.
+- **The key** (`tests/views/test_key.py`, `tests/web/test_opening.py`): trouble is explained with the very
+  marks the rows carry, and only what is wrong is red; the words of an opening's mathematics show once its
+  readings hold some, as words.
+- **A stopped idea on the Text page** (`tests/views/test_idea.py`, `tests/web/test_ideas.py`): the text's
+  page names the idea and the statements through which the text rests on it, and stops when it is undone.
+- **Every link** (`tests/links.py`; `tests/web/test_opening.py` on the made-up opening;
+  `tests/e2e/test_links.py` on the real records and on the examples, through the real program): every link
+  on every page that can be reached is followed once; none leads to a page that is not there, to a place
+  that is not on its page, or off this computer. A page that builds its links from what is chosen has no end
+  of addresses: one of each kind is read. The test is shown to find a dead link.
+- **The examples as served** (`tests/e2e/test_links.py`): each of the seven is marked on its pages and shows
+  the words of the state it was made up for; `suite validate` holds on each (run by hand, 2027-01-01).
+- **The presses in the real browser** (`tests/e2e/test_opening.py`, on the made-up opening): a run paused,
+  let go, stopped with a reason that reaches Claude, and freed; a step built chip by chip, added and taken
+  out, with the run's record unchanged; an idea moved and put back, stopped and freed, with the text flagged
+  meanwhile; the list narrowed by its form; a note at a proof step; the checks asked for and taken back; a
+  note on a page.
+- **Shown to fail once** (2027-01-01): twenty-one rules were broken in turn and each was caught. One was
+  missed on the first try (the key spelling a mark out with words of its own) and its test was tightened.
+- **Measured** (2027-01-01, on a quiet computer): the Exploration page of 312 steps answers in 0.7 seconds
+  and is 597 KB; Ideas of 312 in 0.3 seconds.
+- **Not tested:** the examples in a browser other than Edge; a press on an example page (they are the same
+  pages as the made-up opening's, which are pressed); a search of thousands; how the folded tree reads to a
+  person, which is step 10's question.
 
 ## The tiers
 
@@ -616,6 +657,8 @@ library that serves the pages is imported outside the web face (`[tool.suite.lib
 | `tests/domain/test_waiting.py` | the record of what waits for the owner. A pick is one of the choices; a guarded choice says so. |
 | `tests/e2e/test_command_line.py` | the suite as a program. Started as the launcher starts it, it reads, runs, refuses and ends. |
 | `tests/e2e/test_for_you.py` | For you in the real browser. A choice and a note are kept by a press and reach Claude when sent. |
+| `tests/e2e/test_links.py` | no link on a built page leads nowhere, over the real records and over the made-up examples. |
+| `tests/e2e/test_opening.py` | an opening's pages in the real browser. Each press does what its page says, and can be undone. |
 | `tests/e2e/test_pages.py` | the pages as a real program. It serves on this computer only, and the Windows browser opens it. |
 | `tests/e2e/test_text.py` | the owner's word on a text, pressed in the real browser. The page and Claude's command agree. |
 | `tests/meta/test_hooks.py` | what is wired to the owner's typing can never hold it up. The command's form; its file is there. |

@@ -21,6 +21,10 @@ ALONE = "alone, against the start itself"
 TRIED_AGAIN = "A tried collision can be tried again with another picture, or chained with another technique."
 IN_HAND = "In hand: {step}. What went in and what came out are written when the step ends, not before."
 NOT_TOLD = "The log tells nothing of this step."
+# How many ideas that were a starting point are listed before the rest of them are folded together.
+STARTS_OPEN = 12
+# How many steps that tried one collision from the opening its cell names before it folds the rest.
+CELL_OPEN = 4
 
 
 @dataclass(frozen=True)
@@ -40,6 +44,8 @@ class Cell:
     blank: bool = False  # the same pair stands in the other half of the table
     label: str = ""
     tried: tuple[Tried, ...] = ()
+    more: tuple[Tried, ...] = ()  # the steps that tried it beyond the first few, folded together
+    more_says: str = ""
     step: Query = ()  # the fields of the press that adds it to the steps of the owner's choice
     line: str = ""  # the step it would be, in one line
     chosen: bool = False
@@ -99,6 +105,8 @@ class Untried:
     rows: tuple[CollisionRow, ...]
     collisions_aside: str
     starts: tuple[StartRow, ...]
+    more_starts: tuple[StartRow, ...]  # the starting points beyond the first few, folded together
+    more_starts_says: str
     never: str
     never_open: str
     levels: tuple[LevelRows, ...]
@@ -124,7 +132,14 @@ def _cell(work: Work, combo: tuple[str, ...], chosen: Sequence[str]) -> Cell:
     tried = rules.collided(work.search, OPENING, combo)
     label = ALONE if len(combo) == 1 else ""
     if tried:
-        return Cell(label=label, tried=tuple(_tried(work, one) for one in tried))
+        steps = tuple(_tried(work, one) for one in tried)
+        more = steps[CELL_OPEN:]
+        return Cell(
+            label=label,
+            tried=steps[:CELL_OPEN],
+            more=more,
+            more_says=f"+ {n_of(len(more), 'more step')} tried it" if more else "",
+        )
     line = said.step_line(work, OPENING, (FRAME_COLLISION,), combo)
     fields = (("opening", work.name), ("start", OPENING), ("technique", FRAME_COLLISION))
     return Cell(
@@ -248,7 +263,9 @@ def untried(work: Work, chosen: Sequence[str] = (), carried: Query = ()) -> Untr
         rows=rows,
         collisions_aside=f"{tried} of {len(cells)} tried"
         + ("; press + to choose one that is not" if open_ else ""),
-        starts=starts,
+        starts=starts[:STARTS_OPEN],
+        more_starts=starts[STARTS_OPEN:],
+        more_starts_says=f"+ {n_of(len(starts) - STARTS_OPEN, 'more starting point')}, folded",
         never=n_of(never, "idea") if never else "",
         never_open=f"all {len(cells)}, from each",
         levels=levels,

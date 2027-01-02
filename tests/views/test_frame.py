@@ -130,6 +130,17 @@ def test_a_page_of_an_opening_carries_the_openings_line_and_its_tabs() -> None:
     assert side["Gears of a widget"].on and not side["Sprockets"].on
 
 
+def test_an_opening_made_up_as_an_example_says_so_on_each_of_its_pages_and_a_real_one_does_not() -> None:
+    made_up = OpeningLine(
+        name="first-day", title="A first day", brief="A first day", example="None of this has happened."
+    )
+    for tab in SOME_BUILT[1:]:
+        drawn = frame.of_opening(made_up, tab, (WIDGETS, made_up), HUB, tabs=SOME_BUILT)
+        assert drawn.opening is not None and drawn.opening.example == "None of this has happened."
+    real = frame.of_opening(WIDGETS, SOME_BUILT[1], (WIDGETS, made_up), HUB, tabs=SOME_BUILT)
+    assert real.opening is not None and real.opening.example == ""
+
+
 def test_the_page_of_one_thing_under_a_tab_leads_back_to_the_tabs_list() -> None:
     drawn = frame.of_opening(
         WIDGETS, SOME_BUILT[1], (WIDGETS,), HUB, tabs=SOME_BUILT, leaf="I-3 Count the gears"

@@ -16,6 +16,7 @@ from suite.domain import desk, waiting
 from suite.domain import explorations as rules
 from suite.domain.desk import Kind, Named, Shown
 from suite.domain.explorations import FRAME_COLLISION, OPENING, Exploration, Placed
+from suite.domain.ideas import Where
 from suite.domain.waiting import Ask
 from suite.views import for_you, marks, notes, site, untried
 from suite.views import ideas as ideas_view
@@ -23,7 +24,7 @@ from suite.views import search as said
 from suite.views.evidence import Tile
 from suite.views.ideas import Box
 from suite.views.opening import Ref, Work
-from suite.views.search import Chain, Query, Tag, tag_of
+from suite.views.search import Came, Chain, Query, Tag, tag_of
 from suite.views.statements import Option
 from suite.views.untried import Untried
 from suite.views.wording import day, n_of, when
@@ -65,6 +66,18 @@ RUN_RULES = (
     "techniques stop giving anything new, or when you stop it."
 )
 ON_THIS_RUN = "✎ Note on this"
+# A search of more steps than this is drawn folded: a start shows its first branches, and the rest of
+# them, with everything more than two steps deep, opens at a press.
+FOLD_FROM = 40
+# How many ideas of the furthest line the figure names before it says how many follow.
+LINE_NAMED = 3
+OPEN_BRANCHES = 6
+OPEN_DEEP = 2
+FOLDED = "folded: a branch says how many ideas lie under it, and how many of them are candidates"
+START_NEXT = (
+    "A recursive search goes on from what it found. Claude ranks the places to start by what is gained "
+    "if the idea holds; the order is yours to change on Ideas."
+)
 
 
 class NotDone(Exception):
@@ -94,6 +107,15 @@ class Node:
     made: tuple[Made, ...]
     in_hand: bool
     under: tuple[Node, ...]
+    ideas: int = 0  # the ideas made by the steps under it
+    candidates: int = 0  # how many of those are candidates
+    leads: int = 0  # the candidates it made itself or has under it: what a folded tree orders by
+    # In a folded tree only: what lies under it in words, whether it is drawn open, and the branches
+    # beyond its first few, which open together at a press.
+    holds: str = ""
+    open: bool = True
+    more: tuple[Node, ...] = ()
+    more_says: str = ""
 
 
 @dataclass(frozen=True)
@@ -104,6 +126,10 @@ class Tree:
     nodes: tuple[Node, ...]
     aside: str
     unwritten: bool  # a link of some chain is Claude's reading, so the tree explains the mark
+    folded: bool = False
+    holds: str = ""
+    more: tuple[Node, ...] = ()
+    more_says: str = ""
     reading: str = READING_A_LINE
     unwritten_says: str = said.UNWRITTEN
 
@@ -121,16 +147,67 @@ def _made(work: Work, steps: Sequence[Placed], idea_id: str, building: Building)
     return Made(ref=work.idea_ref(idea_id), stage=stage, began=_began(steps, idea_id), start=start)
 
 
-def _node(work: Work, steps: Sequence[Placed], one: Placed, building: Building) -> Node:
-    under = (child for idea_id in one.step.made for child in rules.started_at(steps, idea_id))
+def _lies_under(ideas: int, candidates: int) -> str:
+    if not ideas:
+        return ""
+    among = n_of(candidates, "candidate") if candidates else "no candidate"
+    return f"{n_of(ideas, 'idea')} under it · {among}"
+
+
+def _branches(nodes: Sequence[Node], fold: bool) -> tuple[tuple[Node, ...], tuple[Node, ...]]:
+    """The branches under one start: those drawn, and those folded together behind them. A folded tree
+    puts first the branches that lead to most candidates, then those with most ideas under them; a tree
+    that is not folded keeps the order of the steps and draws them all."""
+    if not fold:
+        return tuple(nodes), ()
+    ordered = sorted(nodes, key=lambda one: (-one.leads, -one.ideas))
+    return tuple(ordered[:OPEN_BRANCHES]), tuple(ordered[OPEN_BRANCHES:])
+
+
+def _more_says(more: Sequence[Node], where: str) -> str:
+    return f"+ {n_of(len(more), 'more step')} from {where}, folded" if more else ""
+
+
+def _node(
+    work: Work,
+    steps: Sequence[Placed],
+    one: Placed,
+    building: Building,
+    fold: bool,
+    candidates: frozenset[str],
+    depth: int = 1,
+) -> Node:
+    under = tuple(
+        _node(work, steps, child, building, fold, candidates, depth + 1)
+        for idea_id in one.step.made
+        for child in rules.started_at(steps, idea_id)
+    )
+    ideas = sum(len(child.made) + child.ideas for child in under)
+    beneath = sum(child.leads for child in under)
+    drawn, more = _branches(under, fold)
     return Node(
         anchor=said.tree_anchor(one),
         label=said.label(work, one),
         chain=said.chain(work, one.step),
         made=tuple(_made(work, steps, idea_id, building) for idea_id in one.step.made),
         in_hand=one.step.in_hand,
-        under=tuple(_node(work, steps, child, building) for child in under),
+        under=drawn,
+        ideas=ideas,
+        candidates=beneath,
+        leads=beneath + sum(1 for idea_id in one.step.made if idea_id in candidates),
+        holds=_lies_under(ideas, beneath) if fold else "",
+        open=not fold or depth < OPEN_DEEP,
+        more=more,
+        more_says=_more_says(more, "here"),
     )
+
+
+def _candidates(work: Work) -> frozenset[str]:
+    """The ideas above the line, as the pages show them: the record, with the owner's word on top."""
+    shown = ideas_view.arranged(work)
+    if shown is None:
+        return frozenset()
+    return frozenset(one.id for one in shown.ideas.ideas if one.stands.where is Where.CANDIDATE)
 
 
 def tree(work: Work, building: Building) -> Tree:
@@ -138,17 +215,77 @@ def tree(work: Work, building: Building) -> Tree:
     from_opening = rules.started_at(steps, OPENING)
     opening = work.claim_set.opening
     deeper = len(steps) - len(from_opening)
+    fold = len(steps) > FOLD_FROM
+    candidates = _candidates(work)
+    nodes = tuple(_node(work, steps, one, building, fold, candidates) for one in from_opening)
+    drawn, more = _branches(nodes, fold)
+    ideas = sum(len(one.made) + one.ideas for one in nodes)
     return Tree(
         title=opening.title if opening else work.name,
         began=_began(steps, OPENING),
         start=_query(replace(building, start=OPENING)),
-        nodes=tuple(_node(work, steps, one, building) for one in from_opening),
-        aside=(
+        nodes=drawn,
+        aside=FOLDED
+        if fold
+        else (
             f"{n_of(len(steps), 'step')}: {len(from_opening)} from the opening, "
             f"{deeper} from an idea already found"
         ),
         unwritten=any(not link.written for one in steps for link in one.step.chain),
+        folded=fold,
+        holds=_lies_under(ideas, sum(one.leads for one in nodes)) if fold else "",
+        more=more,
+        more_says=_more_says(more, "the opening"),
     )
+
+
+@dataclass(frozen=True)
+class StartNext:
+    """A candidate no step has started from yet."""
+
+    place: int
+    ref: Ref
+    came: Came
+    gain: str
+    start: Query
+
+
+@dataclass(frozen=True)
+class WhereNext:
+    rows: tuple[StartNext, ...]
+    says: str
+
+
+def where_next(work: Work, building: Building) -> WhereNext | None:
+    """Where a search that has grown large could go on from: the candidates no step has started from,
+    best first. None for a search small enough to be read whole, and when every candidate was a start."""
+    shown = ideas_view.arranged(work)
+    if shown is None or len(work.search) <= FOLD_FROM:
+        return None
+    started = set(rules.starts(work.search))
+    ranked = sorted(
+        (one for one in shown.ideas.ideas if one.stands.where is Where.CANDIDATE and one.id not in started),
+        key=lambda one: one.stands.rank or 0,
+    )
+    if not ranked:
+        return None
+    rows = []
+    for place, idea in enumerate(ranked, start=1):
+        line = work.idea_line(idea)
+        rows.append(
+            StartNext(
+                place=place,
+                ref=work.idea_ref(idea.id),
+                came=said.came(work, idea),
+                gain=line.more if line else "",
+                start=_query(replace(building, start=idea.id)),
+            )
+        )
+    never = len(shown.ideas.ideas) - len(started)
+    says = (
+        f"{START_NEXT} {n_of(never, 'idea')} never started a step, and an idea set aside can still start one."
+    )
+    return WhereNext(rows=tuple(rows), says=says)
 
 
 # ---------- a step as far as the owner has built it ----------
@@ -652,6 +789,7 @@ class ExplorationPage:
     choosing: Choosing
     builder: Builder
     tree: Tree
+    where: WhereNext | None  # only in a search large enough to be drawn folded
     going: Going | None
     untried: Untried
     here: str
@@ -678,6 +816,13 @@ def _run_line(work: Work, run: Exploration) -> RunLine:
     )
 
 
+def _the_line(line: Sequence[str]) -> str:
+    """The furthest line of the search in words: its first ideas by their numbers, and how many follow."""
+    named, more = line[:LINE_NAMED], len(line) - LINE_NAMED
+    shown = " → ".join((said.THE_OPENING, *named))
+    return f"{shown} → {n_of(more, 'idea')} more" if more > 0 else shown
+
+
 def _figures(work: Work) -> tuple[Tile, ...]:
     steps = work.search
     held = work.claim_set.ideas
@@ -690,7 +835,7 @@ def _figures(work: Work) -> tuple[Tile, ...]:
     used = {code for one in steps for code in one.step.codes()}
     manual = len(work.techniques)
     return (
-        Tile(f"{len(line)} deep", "the furthest line of the search", " → ".join((said.THE_OPENING, *line))),
+        Tile(f"{len(line)} deep", "the furthest line of the search", _the_line(line)),
         Tile(
             f"{len(starts)} of {ideas}",
             "ideas used as a starting point",
@@ -730,6 +875,7 @@ def exploration(work: Work, asked: Building | None = None) -> ExplorationPage | 
         choosing=_choosing(work, ask, shown),
         builder=builder(work, building, steps),
         tree=tree(work, building),
+        where=where_next(work, building),
         going=run_goes,
         untried=untried.untried(work, steps, _query(replace(building, start=OPENING))),
         here=site.opening_path(work.name, site.EXPLORATION.key),

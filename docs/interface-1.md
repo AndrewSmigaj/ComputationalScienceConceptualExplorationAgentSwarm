@@ -43,8 +43,10 @@
 
 ## State
 
-Steps 0 to 8 are done. Step 9 is next: every page against its sketch, the presses through the real
-browser, the example states from made-up records, and the plan tier.
+Steps 0 to 9 are done. Step 10 is next and is not started: one fresh critic, as Opus 5.5, goes through the
+built pages with the six tasks of the two looks, and then the report `docs/testing/reports/interface-1.md`.
+It is the one agent the approval covers (D30, reading b); Claude says when it starts it and reports what it
+took. Its setup is written into `docs/testing/critics/interface-built.md` before it starts.
 
 **The owner can use the pages now.** `python3 tools/devenv.py run suite serve` serves them at
 `http://localhost:8765/` on this computer only, and the program opens on For you. What is built: the frame
@@ -57,6 +59,11 @@ shows with how it stands, and can be taken back until Claude has answered. A not
 page, on a line of a text and on something Claude decided. Every other page is grey, "sketched, not built".
 Claude reads the owner's desk with `suite desk` when a turn begins with the desk's line, and asks whether a
 text may go with `suite text <claim set>`.
+
+**The states that have not happened** (the first day of an opening, a run going, a text posted, an open
+point, a check out of date or failing, a search of hundreds) are shown from made-up records:
+`python3 tools/devenv.py run python tools/examples.py`, then `http://localhost:8766/`. Every page there says
+"Example" at its top and what is made up. Nothing of it is in this project's records.
 
 The built pages beside their sketches, with the short list of where they differ: `docs/screens/README.md`.
 The owner has not seen the built pages yet. The one thing asked of them is on For you: whether the built
@@ -92,16 +99,11 @@ Carried forward, for the steps that need it:
 - **Before a whole run of the fast suite** Claude looks at what other sessions are running (`mlock status`)
   and waits until no more than one heavy job is; meanwhile only the small test files in hand. The owner's
   computer stalled on 2027-01-01 about 13:50 with six heavy jobs at once, this project's suite among them.
-- **Step 9, from step 8:** Exploration with a run going, paused and stopped, and with hundreds of steps, as
-  example states from made-up records; the presses of the page through the real browser; the run chooser
-  comes with a second run.
+- **From step 8:** the run chooser comes with a second run.
 - **Seen and not done in step 8:** `src/suite/views/pages.py` holds the reading and the pressing of every
   page and keeps growing; splitting the two is for a later plan. For step 6 of run 1 the record of ideas
   names a second technique (CEO-L3-03) that the log's own line does not; the run's record follows the
   record of ideas, the page does not mark it, and a test names it as the one known case.
-- **Step 9, from step 7:** the Text page says nothing yet of an idea under it that was stopped (the idea's
-  own page does); the page of hundreds of ideas is shown as an example with the card "How the filter
-  works"; the presses on the pages of ideas go through the real browser.
 - **Seen and not done in step 7:** "filed under Known techniques" needs a record that ties an idea to an
   entry of the library, and no step of this plan brings it. The seam between a stop on the desk and a stop
   carried out in the record is described in the entry of step 7.
@@ -112,12 +114,16 @@ Carried forward, for the steps that need it:
 - **Seen and not mended:** the used go-ahead `hand-in-trial-2` still stands in `config/yes.toml`, and the
   door to other models would still accept it. No question is asked under it; taking it out is a change to
   the door's records and is put to the owner with the next plan that touches the door.
-- **Step 9:** the words of the mathematics of an opening belong on the key; they are not there yet. No
-  press on an opening's pages is driven through the real browser yet.
 - **Step 6 on:** no page carries a style of its own (the headers forbid it), so a bar's sizes are drawn
   with classes or as a drawing, not with a style written into the page.
-- **Step 9:** the key's part "When something is wrong" in the sketch is a set of example states; they are
-  shown from made-up records then.
+- **Seen and not done in step 9:** the first-day example shows the built pages empty: the five parts the
+  sketch drew for a first day come with handing an opening over, which this plan left out. After posting,
+  the hub's reply and a correction belong to the hub's pages. The key's cases 4 and 5 and "On Today" read
+  the log of questions. The four controls over the tree of a large search are not built: it folds by a
+  rule. `docs/screens/README.md` lists each under "Not built on these pages".
+- **For step 10:** the critic is given the pages served from the real records and the examples' address,
+  and presses on a desk made for it, never the owner's (W-8). What it presses on the real pages must not
+  reach the owner's desk: it is served with a `SUITE_HOME` of its own, as the pictures are.
 
 ## In flight
 
@@ -135,7 +141,7 @@ Nothing.
 - [x] 6. Summary, Statements, one statement, Evidence, Feedback
 - [x] 7. Ideas: the record of ideas in its first numbered version; the page
 - [x] 8. Exploration: a run's steps as a record; the page
-- [ ] 9. Every page against its sketch; the plan tier
+- [x] 9. Every page against its sketch; the plan tier
 - [ ] 10. One fresh critic, then the report
 
 ## Entries
@@ -669,3 +675,66 @@ browser other than Edge; a narrow window.
 
 The hub was not looked at again this working day (once, at 11:45, switched off). No agent was started, no
 model was asked, nothing was posted, and the owner's own desk was not touched.
+
+### 2027-01-01 16:13 — step 9: every page against its sketch
+
+Built: the states that have not happened, shown from made-up records; what a search of hundreds looks like
+on the real pages; the two parts of the key that were missing; the line on Text about a stopped idea; a
+check that no link leads nowhere; and the presses of an opening's pages through the real browser.
+
+What was decided in building (Claude's, implementation, unless it says otherwise):
+
+- **An example is an opening that says so.** `opening.json` has a new field, `example`: what of the opening
+  is made up, in a sentence or two. Every page of such an opening shows it in a band at its top, as the
+  sketch's example pages did. No page has a switch for "example": the band follows the record.
+- **The examples are a project of their own** (`tools/examples.py`), made in a temporary folder and served
+  on port 8766: the real opening copied six times with one thing changed in each (a run going with a step
+  in hand; a text posted; an open point on S3; a file of a check changed; a failing result; 312 ideas and
+  steps), and one opening with nothing but its question. The runs, the models' names and the manual are
+  linked, never copied. Every copy passes `suite validate`. No new domain is made up (D8), and the made-up
+  ideas are named "Made-up idea N".
+- **A search of more than 40 steps folds** (`FOLD_FROM`): under each start the six branches that lead to the
+  most candidates are drawn and the rest stand behind "Show them"; a branch with steps under it is closed
+  below the first level and says how many ideas lie under it and how many are candidates. "Where to start
+  next" lists the candidates no step has started from, best first. The table of starting points folds after
+  twelve rows, a collision's cell after four steps. The page of today (14 steps) is unchanged.
+- **"How the filter works"** shows on Ideas once the ideas set aside are grouped by reason, tagged
+  "Proposed". It is Claude's proposal from the sketch, not a decision: the question stays on the waiting
+  list.
+- **The key** got its two missing parts. "Words of the mathematics on this opening" reads a new list
+  `words` in the opening's `readings.json` (the sketch's eleven words, written there once); it reads no
+  other record, so it cannot go out of date against one, and the page says it is checked by nobody. "When
+  something is wrong" is a table of the three marks as the rows carry them (the same objects, so the key
+  cannot drift from the pages), each with where it shows; the wording of "where it shows" was checked
+  against the example pages and says only what they were seen to do.
+- **Text says when an idea it rests on was stopped**, in a red line at its top, with the statements through
+  which it rests on it. The text is not withdrawn by a stop on an idea.
+- **Links** (`tests/links.py`): every link reachable from the first page is followed once. An address that
+  only differs in what is chosen counts as one kind of address, or the Exploration page would have no end
+  of them.
+- **The figure of the furthest line** names its first three ideas and counts the rest ("→ 4 ideas more"),
+  as the sketch of hundreds drew it. Seen when the built page was set beside that sketch.
+
+What the checks found on the way:
+
+- The picture of the stopped run first showed no reason: the tool had written it into the field of the note
+  on the run, which stands above the stop's own field. The browser test found it (Claude's look at the desk
+  did not hold the reason). Both now name the stop's own fold.
+- One of twenty-one rules broken on purpose was not caught at first (the key spelling a mark out itself);
+  its test now compares the very marks.
+
+Against the sketches: seven differences are new (45 to 51 in `docs/screens/README.md`), so 49 stand, all
+"changed (waiting for a decision)"; the waiting list and the question's words on For you say 49. What the
+sketches drew and is not built is listed there too, each with why.
+
+Checks: the plan tier passed at 16:31 on the final code (the fast suite 115 s, the slow suite 45 s, the
+suite as a real program with the browser 218 s, the real records 14 s). It had passed once before, at
+16:23; one figure was changed while that run went, so it was run again whole. Twenty-one rules were broken
+on purpose in turn and each was caught. Measured on a quiet computer: the Exploration page of 312 steps
+answers in 0.7 s (597 KB), Ideas of 312 in 0.3 s. By hand: `suite validate` on each of the seven examples;
+every picture retaken (25 of the real pages, 14 of the examples); the first day and the search of hundreds
+looked at beside their sketches, and the key's new parts and the stopped run in their own pictures.
+
+Not tested: the examples in a browser other than Edge; a press on an example page (the same pages are
+pressed on the made-up opening); a search of thousands; whether the folded tree and the examples read well
+to a person, which is what step 10's critic is for.

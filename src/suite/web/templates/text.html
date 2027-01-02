@@ -31,6 +31,9 @@
 {% for wrong in text.trouble %}
 <p class="note wrong">{{ wrong }}</p>
 {% endfor %}
+{% for idea in page.stopped %}
+<p class="note wrong" id="stopped-{{ idea.number }}">You stopped <a href="{{ idea.href }}">{{ idea.number }}</a> “{{ idea.name }}”, and this text still rests on it ({{ idea.statements }}). The text is not withdrawn by that: <a href="#your-word">what happens to it is yours to say here</a>.</p>
+{% endfor %}
 <div class="row c12"><div class="stack">
 {{ listing() }}
 <section class="card" id="ready">

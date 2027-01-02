@@ -10,7 +10,7 @@ import pytest
 from suite.domain import desk as desk_rules
 from suite.domain.desk import Kind
 from suite.domain.explorations import NO_COLLISION, OPENING, Link, Step
-from suite.domain.ideas import Domain
+from suite.domain.ideas import Domain, Where
 from suite.views import exploration as view
 from suite.views import for_you, untried
 from suite.views.exploration import Building, ExplorationPage, Node
@@ -28,6 +28,7 @@ from tests.search import (
     TURN,
     a_run,
     going,
+    gone_on,
     searched,
     searched_work,
 )
@@ -84,6 +85,85 @@ def test_the_tree_holds_every_step_of_the_run_once_under_the_place_it_started_fr
         "1 step started here",
         "",
     ]
+
+
+def test_a_search_small_enough_to_read_whole_is_not_folded_and_names_no_place_to_start_next() -> None:
+    page = shown(searched_work())
+    assert not page.tree.folded and not page.tree.more and page.tree.holds == "" and page.where is None
+    assert all(node.open and node.holds == "" and not node.more for node in flat(page.tree.nodes))
+    assert not page.untried.more_starts
+
+
+def test_a_large_search_is_drawn_folded_with_the_branches_that_lead_to_candidates_first() -> None:
+    page = shown(gone_on(50))
+    tree = page.tree
+    assert tree.folded and tree.aside == view.FOLDED
+    # The figure of the furthest line names its first three ideas and counts the rest.
+    assert (page.figures[0].big, page.figures[0].small) == (
+        "4 deep",
+        "the opening → I-2 → I-3 → I-5 → 1 idea more",
+    )
+    assert tree.holds == "54 ideas under it · 5 candidates"
+    # From the opening: the branch with most candidates under it, then the one that made a candidate,
+    # then the others in the order of their steps; six are drawn and the rest fold together.
+    assert [node.label for node in tree.nodes] == [f"step {n}" for n in (2, 1, 7, 8, 9, 12)]
+    assert len(tree.more) == 26 and tree.more_says == "+ 26 more steps from the opening, folded"
+    second, third = tree.nodes[0], tree.nodes[0].under[0]
+    assert (second.holds, second.open) == ("22 ideas under it · 3 candidates", True)
+    assert (third.label, third.holds, third.open) == ("step 3", "21 ideas under it · 2 candidates", False)
+    assert [node.label for node in third.under] == [f"step {n}" for n in (5, 4, 10, 15, 20, 25)]
+    assert [node.label for node in third.more] == [f"step {n}" for n in (30, 35, 40, 45, 50)]
+    assert third.more_says == "+ 5 more steps from here, folded"
+    assert third.under[0].holds == "1 idea under it · 1 candidate"
+    assert third.under[2].holds == "1 idea under it · no candidate" and tree.nodes[1].holds == ""
+
+
+def test_no_step_of_a_folded_tree_is_lost_or_drawn_twice() -> None:
+    def every(nodes: Sequence[Node]) -> list[str]:
+        return [label for node in nodes for label in (node.label, *every(node.under), *every(node.more))]
+
+    tree = shown(gone_on(50)).tree
+    assert sorted(every((*tree.nodes, *tree.more))) == sorted(f"step {n}" for n in range(1, 55))
+
+
+def test_a_large_search_names_the_candidates_no_step_started_from_best_first() -> None:
+    where = shown(gone_on(50)).where
+    assert where is not None
+    assert [(row.place, row.ref.number) for row in where.rows] == [(1, "I-1"), (2, "I-4"), (3, "I-6")]
+    assert where.rows[2].came.words == "step 6" and dict(where.rows[2].start)["start"] == "I-6"
+    assert where.says.endswith("42 ideas never started a step, and an idea set aside can still start one.")
+
+
+def test_a_candidate_the_owner_moved_below_the_line_is_no_place_to_start_next() -> None:
+    work = gone_on(50)
+    ideas = work.claim_set.ideas
+    assert ideas is not None
+    first = ideas.ideas[0]
+    lowered = first.model_copy(update={"stands": first.stands.model_copy(update={"where": Where.BELOW})})
+    held = work.claim_set.model_copy(
+        update={"ideas": ideas.model_copy(update={"ideas": (lowered, *ideas.ideas[1:])})}
+    )
+    where = shown(replace(work, claim_set=held)).where
+    assert where is not None and [row.ref.number for row in where.rows] == ["I-4", "I-6"]
+
+
+def test_a_collision_many_steps_tried_names_the_first_four_and_folds_the_rest() -> None:
+    steps = tuple(
+        Step(n=n, chain=(Link(technique=COLLIDE),), domains=("weather",), made=()) for n in range(5, 11)
+    )
+    cell = shown(searched_work(run=a_run(steps=(*STEPS, *steps)))).untried.rows[1].cells[1]
+    assert [tried.anchor for tried in cell.tried] == [f"tree-1-{n}" for n in (5, 6, 7, 8)]
+    assert [tried.anchor for tried in cell.more] == ["tree-1-9", "tree-1-10"]
+    assert cell.more_says == "+ 2 more steps tried it"
+    alone = shown(searched_work()).untried.rows[0].cells[0]
+    assert len(alone.tried) == 1 and not alone.more and alone.more_says == ""
+
+
+def test_many_starting_points_show_the_first_dozen_and_fold_the_rest() -> None:
+    few, many = shown(gone_on(50)).untried, shown(gone_on(60)).untried
+    assert len(few.starts) == 12 and not few.more_starts
+    assert (len(many.starts), len(many.more_starts)) == (12, 2)
+    assert many.more_starts_says == "+ 2 more starting points, folded"
 
 
 def test_a_step_is_drawn_as_its_chain_with_the_domains_inside_the_frame_collision() -> None:

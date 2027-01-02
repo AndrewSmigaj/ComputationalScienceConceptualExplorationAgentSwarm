@@ -61,6 +61,7 @@
 </header>
 {% endif %}
 <main class="page">
+{% if frame.opening and frame.opening.example %}<p class="banner sketchy" id="example"><b>Example</b>{{ frame.opening.example }}</p>{% endif %}
 {% block page %}{% endblock %}
 </main>
 </div>

@@ -118,4 +118,11 @@
 {% endif %}
 <div class="more">{{ page.kept_all }}</div>
 </section>
+{% if page.how_filtered %}
+<div class="gap"></div>
+<section class="card" id="how-filtered"><span class="tag grey">Proposed</span>
+<div class="spread"><h2>How the filter works</h2><span class="small dim">proposed by Claude; yours to change</span></div>
+<dl class="kv small">{% for name, says in page.how_filtered %}<dt>{{ name }}</dt><dd>{{ says }}</dd>{% endfor %}</dl>
+</section>
+{% endif %}
 {% endblock %}

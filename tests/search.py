@@ -146,6 +146,43 @@ def searched_work(
     return replace(some_work(sheet, **(fields | changes)), techniques=TECHNIQUES)
 
 
+def _gone_on(more: int) -> tuple[Ideas, Exploration, dict[int, str]]:
+    numbers = range(5, 5 + more)
+    steps = tuple(
+        Step(
+            n=n,
+            start="I-3" if n % 5 == 0 else f"I-{n - 1}" if n % 5 == 1 else "",
+            chain=(Link(technique=TURN),),
+            made=(f"I-{n}",),
+        )
+        for n in numbers
+    )
+    made = {n: _more(n, f"Idea {n}", operators=(f"{TURN} Turn It Over",), frames=()) for n in numbers}
+    late = tuple(idea for n, idea in made.items() if n != 6)
+    ideas = searched().model_copy(
+        update={"ideas": ranked(*searched().ideas, made[6], *late, below=len(late))}
+    )
+    run = a_run(log="log.md", log_section=SECTION, steps=(*STEPS, *steps))
+    return ideas, run, TOLD | {n: f"Turn It Over. → I-{n}." for n in numbers}
+
+
+def gone_on(more: int = 50, sheet: tuple[Shown, ...] | None = ()) -> Work:
+    """The same search gone on for `more` steps after the four, each of which made one idea. Every fifth
+    step starts from I-3, the step after it from the idea that one made, and the others from the opening.
+    The four ideas and I-6 are candidates; the rest are kept below the line."""
+    ideas, run, told = _gone_on(more)
+    return searched_work(sheet, run=run, ideas=ideas, told={run.run: told})
+
+
+def gone_on_disk(project: Project, more: int = 50) -> None:
+    """Write that larger search into the made-up project's folder, in the place of the search of four."""
+    ideas, run, told = _gone_on(more)
+    on_disk(project, run)
+    project.store.write_ideas(SET, ideas)
+    with (project.folder / "log.md").open("a", encoding="utf-8") as log:
+        log.write("".join(f"{n}. **{words}**\n" for n, words in told.items() if n not in TOLD))
+
+
 def on_disk(project: Project, run: Exploration | None = None) -> Exploration:
     """Write the search into the made-up project's folder: the ideas, the run and, in its log, what each
     step did. The manual goes where the suite looks for the owner's."""

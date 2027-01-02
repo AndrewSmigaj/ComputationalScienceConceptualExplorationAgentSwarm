@@ -22,6 +22,9 @@ class Opening(Record):
     # Claude when it is done: how the question was picked, and what of it was read before work began.
     chosen: str = ""
     read: str = ""
+    # Set only on an opening made up to show a state that has not happened: what of it is made up, in a
+    # sentence or two. Every page of such an opening says so at its top, tagged Example.
+    example: str = ""
 
     @property
     def brief(self) -> str:

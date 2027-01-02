@@ -38,7 +38,7 @@ from suite.views.frame import Frame, OpeningLine, Pill, Yours
 from suite.views.idea import IdeaPage
 from suite.views.idea_map import MapPage
 from suite.views.ideas import BoardPage, IdeasPage
-from suite.views.key import Key
+from suite.views.key import Key, Mathematics
 from suite.views.opening import Work
 from suite.views.site import Page
 from suite.views.statements import StatementPage, StatementsPage
@@ -295,7 +295,28 @@ class Pages:
         return around, feedback_view.feedback(self._work(name, sheet))
 
     def key(self) -> Key:
-        return key.key()
+        return key.key(self._mathematics())
+
+    def _mathematics(self) -> tuple[Mathematics, ...]:
+        """The words of each opening's mathematics, for the key: of every opening whose readings hold
+        some. An opening that cannot be read says so on its own row of the side bar, and has none here."""
+        found = []
+        for claim_set_id in self._openings.ids():
+            try:
+                held = self._openings.load(claim_set_id)
+            except Broken:
+                continue
+            if held.readings is None or not held.readings.words:
+                continue
+            name = site.name_of(claim_set_id)
+            found.append(
+                Mathematics(
+                    opening=(held.opening.short or held.opening.title) if held.opening else name,
+                    href=frame.first_tab(name, site.TABS),
+                    words=tuple((one.word, one.means) for one in held.readings.words),
+                )
+            )
+        return tuple(found)
 
     def for_you(self) -> tuple[Frame, ForYou]:
         """Everything that waits for the owner's word, what they keep, and what they sent."""
@@ -319,7 +340,9 @@ class Pages:
         one = next(one for one in shown if one.text.name == current.name)
         titles = {claim.id: name_of(claim_set.readings, claim) for claim in claim_set.claims}
         said = text_view.waiting(one, titles, mark_of(one.question), sheet)
-        return around, TextPage(current.title, text_view.LEAD, text_view.listing(shown, current.name), said)
+        stopped = ideas_view.stopped_under_text(self._work(name, sheet))
+        listed = text_view.listing(shown, current.name)
+        return around, TextPage(current.title, text_view.LEAD, listed, said, stopped)
 
     def press_text(self, name: str, text: str, mark: str, choice: str, note: str) -> str:
         """The owner pressed one of the three choices on a text: their yes stands, is taken back, or is on
@@ -721,7 +744,13 @@ class Pages:
         if opening is None:
             return OpeningLine(name=name, title=name, brief=name, stands=stands, waits=waits, small=small)
         return OpeningLine(
-            name=name, title=opening.title, brief=opening.brief, stands=stands, waits=waits, small=small
+            name=name,
+            title=opening.title,
+            brief=opening.brief,
+            stands=stands,
+            waits=waits,
+            small=small,
+            example=opening.example,
         )
 
     def _hub(self, lines: Sequence[OpeningLine]) -> Pill:

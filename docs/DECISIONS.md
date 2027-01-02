@@ -635,7 +635,7 @@ A yes for one action. It does not carry over to the next one.
 
 ## Waiting for the owner
 
-- **The built pages where they differ from the sketches** (steps 4 to 8 of the plan
+- **The built pages where they differ from the sketches** (steps 4 to 9 of the plan
   `docs/plans/interface-1.md`; each is changed, waiting for a decision). The owner is asked once, on the
   page For you; the list with the built pages beside their sketches is `docs/screens/README.md`. In short:
   on the Text page, a line under conditions 6 and 7 says that one word of the text was moved after the
@@ -661,7 +661,12 @@ A yes for one action. It does not carry over to the next one.
   a day are left out or reworded; a run that is going shows on the page itself with its pause and its
   stop, not on a page of its own; the row of the log an idea's page leads to is marked. Two differences
   of step 7 are closed by step 8: under an idea now stand where its step started and its techniques, and
-  Summary says whether anything is running. 42 differences in all.
+  Summary says whether anything is running. With the examples and the key (step 9): the examples are a
+  project of their own, opened at their own address, and say that they are made up in one band at the top
+  of each page; the search of hundreds is one made-up run with its made-up ideas named as such; a search
+  of more than 40 steps folds by a rule, with "Where to start next", and the sketch's four controls over
+  the tree are not built; two tables fold with it; the card "How the filter works" counts from the
+  records; the key explains trouble in one table of three marks. 49 differences in all.
 - **How hundreds of ideas are filtered down to a handful** (D29, D30): Claude's proposal is drawn on the
   example page of Ideas (`docs/design/interface/captures/ideas-many.png`): an idea is set aside with one
   of five reasons, the candidates stand above a line the owner can move, and the rest is grouped by its

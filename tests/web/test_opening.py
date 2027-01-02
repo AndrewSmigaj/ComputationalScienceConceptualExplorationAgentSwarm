@@ -10,9 +10,12 @@ import pytest
 from starlette.testclient import TestClient
 
 from suite.domain.claimsets import ClaimSet
+from suite.domain.readings import OfWord
 from suite.domain.reviews import Objection
+from suite.domain.shapes import written
 from suite.views import site
-from tests.opening import CLAIMS, REVIEWS, on_disk, the_pages
+from tests.links import followed
+from tests.opening import CLAIMS, LINES, REVIEWS, THE_OPENING, on_disk, the_pages
 from tests.project import BOUNDED, COUNT, COUNTED, SET, Project, a_project
 from tests.support import MemoryDesk
 from tests.web.conftest import FORM, ORIGIN, TOKEN, Browser, Markup
@@ -220,6 +223,65 @@ def test_the_feedback_page_takes_the_owners_note_in_its_own_card(client: TestCli
     assert {"class": "pill", "href": "#yours"} in made.named("a")
     assert "Colleague round “round-1”: what they suggested" in made.text
     assert "The 1 that Claude did not take comes first." in made.text
+
+
+def test_an_opening_made_up_as_an_example_is_tagged_on_every_page_and_a_real_one_on_none(
+    project: Project, client: TestClient
+) -> None:
+    for page in PAGES:
+        assert not [one for one in Markup(client.get(f"{AT}/{page}").text).named("p") if "id" in one]
+    made_up = THE_OPENING.model_copy(update={"example": f"None of this has happened. {HOSTILE}"})
+    (project.folder / "opening.json").write_text(written(made_up), encoding="utf-8")
+    for page in PAGES:
+        made = Markup(client.get(f"{AT}/{page}").text)
+        assert [one for one in made.named("p") if one.get("id") == "example"] == [
+            {"class": "banner sketchy", "id": "example"}
+        ]
+        assert f"Example None of this has happened. {HOSTILE}" in " ".join(made.text.split())
+        assert not [one for one in made.named("script") if not one.get("src")] and not made.named("img")
+
+
+def test_every_link_on_every_built_page_leads_to_a_built_page_and_to_a_place_that_is_on_it(
+    project: Project, client: TestClient
+) -> None:
+    def get(address: str) -> tuple[int, str]:
+        answer = client.get(address)
+        return answer.status_code, answer.text
+
+    found = followed(get, site.FOR_YOU.path)
+    assert (found.dead, found.lost, found.outside) == ((), (), ())
+    # Every page of the opening was reached by a link, its ideas and statements among them.
+    reached = {address.split("?")[0] for address in found.read}
+    assert {f"{AT}/{page}" for page in PAGES} <= reached
+    assert {f"{AT}/ideas/I-1", f"{AT}/statements/C1", site.KEY.path} <= reached
+    # A link to a page that is not there is found out: the check does not pass by looking at nothing.
+    broken = followed(lambda address: get(address.replace("/ideas/I-2", "/ideas/I-9")), site.FOR_YOU.path)
+    assert [line for line in broken.dead if line.endswith("/ideas/I-2: 404")]
+
+
+def test_the_key_explains_the_words_of_an_openings_mathematics_once_claude_has_written_them(
+    project: Project, client: TestClient
+) -> None:
+    title = "Words of the mathematics on this opening"
+    assert title not in Markup(client.get(site.KEY.path).text).text
+    words = (OfWord(word="A gear", means="a wheel with teeth"), OfWord(word=HOSTILE, means=HOSTILE))
+    (project.folder / "readings.json").write_text(
+        written(LINES.model_copy(update={"words": words})), encoding="utf-8"
+    )
+    made = Markup(client.get(site.KEY.path).text)
+    said = " ".join(made.text.split())
+    assert title in said and "A gear a wheel with teeth" in said and HOSTILE in said
+    assert "written to explain, checked by nobody" in said
+    assert {"href": f"{AT}/summary"} in made.named("a")  # the part says which opening the words are of
+    assert not [one for one in made.named("script") if not one.get("src")] and not made.named("img")
+
+
+def test_the_key_says_how_trouble_looks_with_the_marks_the_pages_draw_it_with(client: TestClient) -> None:
+    made = Markup(client.get(site.KEY.path).text)
+    said = " ".join(made.text.split())
+    for words in ("a point is open", "out of date", "fails", "Red is used only where something is wrong"):
+        assert words in said
+    assert "What Claude does by itself, and what waits for you" in said
 
 
 def test_what_a_model_or_a_record_says_is_shown_as_words_and_never_as_markup(
