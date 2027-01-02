@@ -78,6 +78,31 @@ and understanding, use and worth each 7 of 10 or more.
   and do nothing; and the one question asked now on "For you", which cannot be answered from the page.
   None is built.
 
+## After the round (2027-01-02, on the owner's yes of 06:42)
+
+- **The critic went on** through what the round had not reached (one fresh agent as Opus 5.5, 06:50 to
+  06:59, 225,185 tokens): Ideas by attempt, the key and the seven example states. 49 parts of two pages
+  judged; of the seven states one was plain, five took effort, one (a check fails) was not plain. No scores
+  were given, so the bar stays not met. Its 14 points are answered in the gate's page.
+- **The faults of both parts are mended** (commit `edc2df4`): fifteen rows in the gate's page under "Mended
+  after the round", each with the case that fails without it. Check decision `unit` or `e2e`: carried out;
+  each case was seen to fail first, but for three written in one step with their mend. Check decision
+  `capture`: every picture taken again, and seventeen pairs before and after in `docs/screens/mended`,
+  each looked at by Claude. One thing was not mended and is said so: the statements' own words say "the
+  lead's yardstick" where Claude's plain words say "measure".
+- **The owner's points** are eleven questions on For you, each with Claude's pick, in step with the waiting
+  list (`tests/store/test_waiting.py`). None is built, and no point of polish.
+- **What ran:** `python3 tools/verify.py --tier plan`, 08:15, **passed** on `edc2df4`: privacy 15.7 s; format
+  and lint 0.4 s; types 2.0 s; fast tests 226.9 s; slow tests 357.9 s; command-line and browser tests
+  361.2 s; records 22.9 s; research checks, numbers and sources 12.3 s. Other sessions were busy on the
+  computer, so the times are no measure. Before it, the browser tests by themselves failed once, on a new
+  case: the first wording of the Summary's mend left "every point was tested" beside an open point. It was
+  reworded, and they passed.
+- **Not tested after the round:** no critic has seen the mends; the pairs were looked at by Claude alone;
+  three mends are in no kept picture (the sentence for a refused third domain, one line on the idea
+  "Reading a variable twice", the tile "1 point still open"); the change of the yes on the Text page has
+  still not been tried by a critic; another window size, the keyboard alone, another browser.
+
 ## Found on the way, and mended
 
 - **A helper's report was taken for the owner writing.** The program that runs as a turn begins noted the
@@ -87,8 +112,8 @@ and understanding, use and worth each 7 of 10 or more.
 
 ## Not tested
 
-- The pages that the critic did not reach, by any reader: Ideas by attempt, the key, the seven example
-  states. Claude looked at them while building; nobody fresh has.
+- The pages that the critic did not reach in its first part (Ideas by attempt, the key, the seven example
+  states) were reached on 2027-01-02: see "After the round".
 - What the owner makes of the pages: they have not looked yet.
 - A browser other than Edge; a narrow window; the keyboard alone; what a pointer shows.
 - More than a handful of entries on the desk; two windows pressing at once; a search of thousands; an

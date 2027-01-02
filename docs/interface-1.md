@@ -70,7 +70,8 @@ the case that fails without it), and each is shown before and after in `docs/scr
 stays and is said so: two names for the lead's measure. C is done: the points that are the owner's are on
 For you as eleven questions under "The built pages", each with Claude's pick, and the question asked now
 names three of the 49 differences on its card. **None of those points and no point of polish is built.**
-What is left is D.
+D is done: the plan tier passed at 08:15 and the report has a section on what was done after the round.
+**Everything the yes of 06:42 covered is carried out; what comes next is the owner's to say.**
 
 **The owner can use the pages now.** `python3 tools/devenv.py run suite serve` serves them at
 `http://localhost:8765/` on this computer only, and the program opens on For you. What is built: the frame
@@ -166,12 +167,14 @@ told by the ticks below and by the last entry.
 
 - **A is done** (06:50 to 06:59): the critic reached all it was given; 225,185 tokens; the result and the
   answer to each of its 14 points are in the gate's page. Nothing of this session is running.
-- **B and C are done** and committed together (the entry of 07:55 below). The pictures as they stood
-  before the mends are in the repository's history at `3190bb3`.
-- **D, in hand:** the plan tier (`python3 tools/verify.py --tier plan`, after a look at `mlock status`),
-  then what was done after the round added to the report `docs/testing/reports/interface-1.md`, the tick,
-  and the go-ahead row of 2027-01-02, 06:42 marked as used with the measured tokens (225,185). After D the
-  turn ends with a short message to the owner and the two lines for compacting.
+- **B and C are done** and committed together as `edc2df4` (the entry of 07:55 below). The pictures as they
+  stood before the mends are in the repository's history at `3190bb3`.
+- **D is done** (the entry of 08:17 below). **Nothing is in hand and nothing of this session is running.**
+  The go-ahead of 2027-01-02, 06:42 is used: no agent, no second round and no building of the owner's
+  points is covered by anything now.
+- **What waits for the owner:** to look at the pages (`python3 tools/devenv.py run suite serve`, then
+  `http://localhost:8765/`), and the questions on For you: the one asked now (do the built pages stay as
+  they are where they differ from the sketches) and the eleven under "The built pages".
 - The hub was looked at once today (06:48, switched off; `hub/looks.json`). Not again this working session.
 
 ## Checklist
@@ -196,9 +199,20 @@ After the round (the owner's yes of 2027-01-02, 06:42), each with its check deci
       (a case that fails before the mend); `capture` of each before and after, for the owner
 - [x] C. The nine points for the owner as one list on For you. Check: `unit` (the record of questions and
       the waiting list stay in step); `capture` of For you
-- [ ] D. The plan tier, and what was done added to the report `docs/testing/reports/interface-1.md`
+- [x] D. The plan tier, and what was done added to the report `docs/testing/reports/interface-1.md`
 
 ## Entries
+### 2027-01-02 08:17 — the plan tier and the report (D); the yes of 06:42 is used
+
+- `python3 tools/verify.py --tier plan` passed at 08:15 on `edc2df4`: the fast tests (226.9 s), the slow
+  tests with the real Lean compiles (357.9 s), the command-line and browser tests (361.2 s), the records,
+  the research checks, the numbers and the sources. Three other sessions were busy on the computer, so the
+  times are no measure of the suite.
+- The report `docs/testing/reports/interface-1.md` has a section "After the round" with what was done,
+  what ran and what was not tested.
+- The go-ahead of 2027-01-02, 06:42 is marked as used in `docs/DECISIONS.md`: one agent as Opus 5.5
+  (225,185 tokens against Claude's estimate of 150,000 to 300,000), the faults mended, the owner's points
+  on For you. Nothing of it is left open, and nothing else was started under it.
 ### 2027-01-02 07:55 — the faults mended (B), and the owner's points on For you (C)
 
 - **Mended,** each with a case that fails without it: what looked pressable and is not built says so in
