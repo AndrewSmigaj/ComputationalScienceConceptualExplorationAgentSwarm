@@ -84,6 +84,21 @@ def test_the_page_shows_what_waits_and_the_frame_counts_it_on_every_page(pages: 
     assert pages.text("widgets")[0].for_you.label == "For you: 1 now · 2 when you like"
 
 
+def test_the_page_and_the_bar_count_the_questions_that_wait_in_one_way(pages: Pages) -> None:
+    # A critic met "8 when you like" in the bar beside "When you like · 9" on the page (2027-01-01): the
+    # bar counted what still waits, the page the cards it shows.
+    frame, page = pages.for_you()
+    assert (page.now_count, page.later_count) == ("1", "2")
+    pages.press_answer("look", "not-now", "")
+    frame, page = pages.for_you()
+    assert (page.later_count, frame.for_you.label) == ("2", "For you: 1 now · 2 when you like")  # kept only
+    pages.press_send()
+    frame, page = pages.for_you()
+    assert frame.for_you.label == "For you: 1 now · 1 when you like"
+    assert (page.now_count, page.later_count) == ("1", "1 · 1 answered")
+    assert len(page.later) == 2  # the answered question stays on the page
+
+
 def test_a_text_with_the_owners_yes_is_listed_as_approved_and_not_yet_done(pages: Pages) -> None:
     (row,) = pages.for_you()[1].approved
     assert row.what == "Posting “The answer on gears” on the hub"
@@ -287,7 +302,7 @@ def test_what_cannot_be_taken_back_is_refused_and_says_why(
 @pytest.mark.parametrize(
     ("place", "words", "back"),
     [
-        ("page:key", "The page “Marks and words”", "/key"),
+        ("page:key", "The page “Key: marks and words”", "/key"),
         ("page:for-you", "The page “For you”", "/for-you"),
         ("page:widgets/text", "The page “Text” of “widgets”", "/openings/widgets/text"),
         ("line:widgets/answer/2", "“The answer on gears”, line 2", "/openings/widgets/text#line-2"),

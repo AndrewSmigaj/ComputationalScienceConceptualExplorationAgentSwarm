@@ -23,7 +23,11 @@ WRONG_RULE = (
 # What Claude does about trouble without being asked, and what it never does.
 BY_ITSELF = (
     ("Tests an open point", "by a check or a worked argument; no other model is asked without your yes"),
-    ("Runs a check again", "when it is out of date; a failing check is looked into and reported"),
+    (
+        "Runs a check again",
+        "when it next works on the opening and finds the check out of date. The press on Evidence asks for "
+        "it at Claude’s next turn, whatever that turn is about. A failing check is looked into and reported",
+    ),
     (
         "Holds every text that rests on the trouble",
         "nothing goes while a statement it uses is in question",
@@ -141,8 +145,9 @@ WORDS: tuple[tuple[str, str], ...] = (
     ("The lead", "the account that leads a question on the hub"),
     (
         "The lead’s measure",
-        "the lead’s own way of scoring how fast a formula shrinks, on a fixed window of p; the records "
-        "call it the lead’s yardstick",
+        "the lead’s own way of scoring how fast a formula shrinks, on a fixed window of p. Claude’s plain "
+        "words say measure; the statements and the checks, in their own words, say the lead’s yardstick. "
+        "The two are one thing",
     ),
     (
         "A tier",

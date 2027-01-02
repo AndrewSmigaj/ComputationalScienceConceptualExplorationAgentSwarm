@@ -10,8 +10,8 @@
 {% if page.trouble %}<p class="note wrong">{{ page.trouble }}</p>{% endif %}
 {% if not page.desk %}<p class="note held">{{ page.no_desk }}</p>{% endif %}
 <div class="tools"><span class="small dim">On this page:</span>
-<a href="#now">Asked for now · {{ page.now | length }}</a> ·
-<a href="#later">When you like · {{ page.later | length }}</a> ·
+<a href="#now">Asked for now · {{ page.now_count }}</a> ·
+<a href="#later">When you like · {{ page.later_count }}</a> ·
 <a href="#decided">Claude decided · {{ page.decided | length }}</a> ·
 <a href="#parked">Comes up later · {{ page.parked | length }}</a> ·
 <a href="#approved">Approved, not yet done · {{ page.approved | length }}</a> ·
@@ -23,7 +23,7 @@
 {% set small_press = part.small_press %}
 
 <div class="row c21"><div class="stack">
-<h3 class="band" id="now">Asked for now · {{ page.now | length }}</h3>
+<h3 class="band" id="now">Asked for now · {{ page.now_count }}</h3>
 {% for card in page.now %}
 <section class="card ask{{ ' answered' if card.answered else '' }}" id="ask-{{ card.id }}">
 <div class="askhead"><span class="tag">{{ card.topic }}</span>{{ part.yours("asked for now") }}<span class="askstate">{{ card.state }}</span></div>
@@ -34,7 +34,7 @@
 <p class="small dim">Nothing is asked for now.</p>
 {% endfor %}
 
-<h3 class="band" id="later">When you like · {{ page.later | length }}</h3>
+<h3 class="band" id="later">When you like · {{ page.later_count }}</h3>
 {% for card in page.later %}
 <details class="fold card ask{{ ' answered' if card.answered else '' }}" id="ask-{{ card.id }}"{% if card.unsent %} open{% endif %}>
 <summary><span class="askhead"><span class="tag">{{ card.topic }}</span><span class="askstate">{{ card.state }}</span></span><b class="q">{{ card.question }}</b>{% if card.chose %}<span class="sub">{{ part.who("you", "you chose:") }} {{ card.chose }}</span>{% else %}<span class="sub">{{ part.who("claude", "would pick:") }} {{ card.would_pick }}</span>{% endif %}</summary>

@@ -629,6 +629,9 @@ def _boxes(work: Work, record: Ideas, sections: _Sections, here: str) -> tuple[B
     drawn = (
         "above the line; the line is yours to move" if sections.below else "no line drawn: every idea kept"
     )
+    if sections.done:
+        # The list below counts the candidates to work on; those in a text stand apart under it.
+        drawn = f"{len(sections.work)} to work on · {len(sections.done)} in a text"
     current = work.current
     return (
         Box(
@@ -733,7 +736,7 @@ def ideas(work: Work, query: Query | None = None) -> IdeasPage | None:
     line = every.line if not filtered and work.sheet is not None else None
     if every.line and line is None:
         line = Line(words=every.line.words, up=None, down=None)
-    heading = "Candidates" if every.below else "Candidates to work on"
+    heading = "Candidates" if every.below and not done else "Candidates to work on"
     return IdeasPage(
         lead=(
             f"{_n(len(record.ideas))} from {runs(record)}, each made by one step of the search. The "

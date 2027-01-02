@@ -81,6 +81,7 @@ class LevelRows:
     level: str
     rows: tuple[TechRow, ...]
     unused: tuple[str, ...]  # the techniques of the level that no step has used
+    says: str = ""  # what the manual calls the level
 
 
 @dataclass(frozen=True)
@@ -162,6 +163,20 @@ def _collisions(work: Work, chosen: Sequence[str]) -> tuple[CollisionRow, ...]:
     return tuple(rows)
 
 
+def _came_of(steps: Sequence[Placed]) -> str:
+    """What the steps of one collision came to: the ideas they made, and for a step that made none
+    whether it is still in hand or ended with nothing."""
+    came: list[str] = []
+    for one in steps:
+        if one.step.made:
+            came.extend(one.step.made)
+        else:
+            came.append(
+                f"step {one.step.n}, in hand" if one.step.in_hand else f"step {one.step.n} made nothing"
+            )
+    return ", ".join(came)
+
+
 def _starts(work: Work, carried: Query) -> tuple[StartRow, ...]:
     held = work.claim_set.ideas
     combos = rules.collisions([one.name for one in held.domains] if held else [])
@@ -169,9 +184,7 @@ def _starts(work: Work, carried: Query) -> tuple[StartRow, ...]:
     for idea_id in rules.starts(work.search):
         tried = [(combo, rules.collided(work.search, idea_id, combo)) for combo in combos]
         words = "; ".join(
-            f"{said.collision_words(combo)} ({', '.join(idea for one in steps for idea in one.step.made)})"
-            for combo, steps in tried
-            if steps
+            f"{said.collision_words(combo)} ({_came_of(steps)})" for combo, steps in tried if steps
         )
         open_ = sum(1 for _, steps in tried if not steps)
         rows.append(
@@ -216,8 +229,9 @@ def _levels(work: Work) -> tuple[LevelRows, ...]:
             rows.append(_tech_row(work, code, names[code], steps))
         else:
             unused.append(names[code])
+    called = said.level_names(work)
     return tuple(
-        LevelRows(level=level, rows=tuple(rows), unused=tuple(unused))
+        LevelRows(level=level, rows=tuple(rows), unused=tuple(unused), says=called.get(level, ""))
         for level, (rows, unused) in found.items()
     )
 

@@ -4,7 +4,7 @@
 {% import "parts.html" as part %}
 {% block page %}
 <div class="head">
-<h1>Marks and words</h1>
+<h1>{{ site.KEY.label }}</h1>
 <p class="lead">What every mark, number and word on these pages means.</p>
 </div>
 
@@ -13,7 +13,7 @@
 <thead><tr><th>The mark</th><th>What it means</th></tr></thead>
 <tbody>
 <tr><td>{{ part.waits("waits for the hub") }}</td>
-<td>A dashed outline: it waits, for you, for the hub, or for a check to be run again. Nothing else is dashed.</td></tr>
+<td>A dashed outline: it waits, and nothing is wrong. It waits for the hub, for a check to be run again, for what you kept to be sent, or for your yes to a text. Nothing else is dashed. A question put to you is violet, in the next row.</td></tr>
 <tr><td>{{ part.yours("yours to choose, any time") }}</td>
 <td>A violet chip with a dot: a question that is yours. “Asked for now” means work waits for your word; “yours to choose, any time” holds nothing up.</td></tr>
 <tr><td>{% for one in key.trust %}{{ part.trust(one.mark) }} {% endfor %}</td>
@@ -61,12 +61,12 @@
 <td>S and a number: a statement, worked out from an idea so that it can be checked. The words after it are a short name by Claude.</td></tr>
 <tr><td><span class="named nw">{{ part.ref("D28") }} its title</span></td>
 <td>D and a number: a decision of yours, as recorded. The words after it are its title in the record.</td></tr>
-<tr><td><span class="checkname nw">what it settles</span></td>
-<td>A check, called by a few words of Claude’s for what it settles.</td></tr>
+<tr><td><span class="checkname nw">The size tables against a slow search</span></td>
+<td>A check, called by a few words of Claude’s for what it settles. This one is an example.</td></tr>
 <tr><td>S3 (a)</td>
 <td>A letter in brackets after a statement’s number: one lettered part of that statement. The statement’s own page letters its parts.</td></tr>
-<tr><td class="nw"><b>Level 1</b> to <b>Level 7</b></td>
-<td>The levels of your field manual. Every exploration technique stands on one of them; level 3 holds the techniques that change the frame.</td></tr>
+<tr><td class="nw"><code>L1</code> to <code>L7</code></td>
+<td>The seven levels of your field manual, each written with its name from the manual. Every exploration technique stands on one of them; L3 holds the techniques that change the frame.</td></tr>
 <tr><td><span class="mono">475edf736ec8</span></td>
 <td>Twelve letters and digits: the hub’s own name for one of its questions or notes. It shows on the hub’s own pages and inside the hub’s own words, and in a text exactly as it would go.</td></tr>
 </tbody>

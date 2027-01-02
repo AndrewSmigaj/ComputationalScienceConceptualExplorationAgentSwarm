@@ -326,7 +326,7 @@ def test_hundreds_of_ideas_are_shown_a_part_at_a_time_and_more_on_request(
 ) -> None:
     project.store.write_ideas(SET, hundreds())
     made = Markup(client.get(IDEAS).text)
-    assert "Candidates · 10" in made.text and "Kept, below the line · 55" in made.text
+    assert "Candidates to work on · 10" in made.text and "Kept, below the line · 55" in made.text
     assert "Set aside · 233" in made.text and "30 more below the line" in made.text
     rows = [one for one in made.named("tr") if one.get("id", "").startswith("I-")]
     assert len(rows) == 10 + 2 + 25 + 3 * 25

@@ -136,6 +136,29 @@ def test_words_from_a_record_stay_words_whatever_they_hold(browser: Browser, tex
     assert "4011" not in made.text and "Refused" not in made.text
 
 
+def test_the_key_has_one_name_in_the_bar_in_the_side_bar_and_on_its_page(client: TestClient) -> None:
+    # A critic met "Key" in the bar and "Marks and words" in the side bar and took them for two pages.
+    answer = client.get(site.KEY.path).text
+    assert site.KEY.label == "Key: marks and words" and f"<h1>{site.KEY.label}</h1>" in answer
+    made = Markup(answer)
+    assert {"class": "pill", "href": site.KEY.path} in made.named("a")  # the bar's short way to it
+    assert {"class": "on", "href": site.KEY.path} in made.named("a")  # its entry of the side bar
+
+
+def test_the_key_says_what_the_pages_say(client: TestClient, pages: Pages) -> None:
+    # A critic found the key saying other than the pages it explains (2027-01-02): levels written out
+    # where the pages write L1 to L7; a check's sample that was its own description; Claude running a
+    # check again by itself with no word of the press on Evidence; and "waits, for you" under the dashed
+    # mark with no word on what then is violet.
+    made = Markup(client.get(site.KEY.path).text)
+    assert "L1 to L7" in made.text and "Level 1" not in made.text
+    assert "what it settles A check" not in made.text  # the sample is a name, as Evidence shows one
+    again = dict(pages.key().by_itself)["Runs a check again"]
+    assert "Evidence" in again and "out of date" in again
+    dashed = made.text[made.text.index("A dashed outline") : made.text.index("A violet chip")]
+    assert "for your yes" in dashed and "to be sent" in dashed and "violet" in dashed
+
+
 def test_an_opening_drawn_through_the_frame_has_its_line_and_its_tabs() -> None:
     tabs = (Tab("summary", "Summary"), Tab("text", "Text", built=True))
     opening = OpeningLine(name="widgets", title="<b>How many gears?</b>", brief="Gears")

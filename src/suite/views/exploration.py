@@ -49,6 +49,7 @@ NO_MANUAL = (
 )
 NEEDS_COLLISION = "A domain comes in with {name}: choose it under 2 and your domains appear here."
 NOTHING_BUILT = "Nothing chosen yet. A step needs at least one technique."
+TWO_AT_MOST = "A frame collision collides one domain or two. Take one out to choose another."
 TRIED_AGAIN = "A step can be tried again: another picture from the same domain is a new step."
 NO_STEP_CHOSEN = (
     "No step chosen. Build one below, press “Start a step here” in the tree, or press + on a collision "
@@ -347,6 +348,7 @@ class Pick:
 class Level:
     name: str
     picks: tuple[Pick, ...]
+    says: str = ""  # what the manual calls the level
 
 
 @dataclass(frozen=True)
@@ -362,6 +364,7 @@ class Builder:
     added: bool  # it is one of the steps chosen
     step: Query  # the fields of the press that adds it, or takes it out
     trouble: str = ""
+    full: str = ""  # why no further domain can be pressed, once that is so
 
 
 def _toggled(chain: tuple[str, ...], code: str) -> tuple[str, ...]:
@@ -389,7 +392,10 @@ def _levels(work: Work, building: Building) -> tuple[Level, ...]:
                 collision=code == FRAME_COLLISION,
             )
         )
-    return tuple(Level(name=level, picks=tuple(picks)) for level, picks in found.items())
+    called = said.level_names(work)
+    return tuple(
+        Level(name=level, picks=tuple(picks), says=called.get(level, "")) for level, picks in found.items()
+    )
 
 
 def _domain_picks(work: Work, building: Building) -> tuple[Pick, ...]:
@@ -431,11 +437,12 @@ def builder(work: Work, building: Building, chosen: Sequence[str]) -> Builder:
             for one in ideas
         ),
     )
+    domains = _domain_picks(work, building)
     return Builder(
         starts=starts,
         carried=_query(replace(building, start=OPENING)),
         levels=_levels(work, building),
-        domains=_domain_picks(work, building),
+        domains=domains,
         need=NEEDS_COLLISION.format(name=names.get(FRAME_COLLISION, "a frame collision")),
         line=line or NOTHING_BUILT,
         whole=whole,
@@ -443,6 +450,7 @@ def builder(work: Work, building: Building, chosen: Sequence[str]) -> Builder:
         added=bool(line) and line in chosen,
         step=_step_fields(work, building),
         trouble="" if work.techniques else NO_MANUAL,
+        full=TWO_AT_MOST if any(one.off for one in domains) else "",
     )
 
 

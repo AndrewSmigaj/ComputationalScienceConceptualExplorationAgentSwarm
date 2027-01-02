@@ -26,7 +26,7 @@ TURN, PUSH, SWAP, COLLIDE, DRIFT = "CEO-L1-01", "CEO-L1-02", "CEO-L2-01", "CEO-L
 MANUAL = """\
 # A made-up manual
 
-## 1. The first level
+## 1.1 The first level
 
 ### 1.1.1 Turn It Over (CEO-L1-01)
 
@@ -34,11 +34,11 @@ Words about it.
 
 ### 1.1.2 Small Push (CEO-L1-02)
 
-## 2. The second level
+## 2.1 The second level
 
 ### 2.1.1 Swap The Roles (CEO-L2-01)
 
-## 3. The third level
+## 3.1 The third level
 
 ### 3.1.1 Two Pictures (CEO-L3-01)
 

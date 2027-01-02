@@ -92,7 +92,7 @@ def test_the_program_serves_the_pages_of_a_project_and_ends_when_told(tmp_path: 
     with served(project.root, project.home) as (port, program):
         code, page = get(port, "/key")
         assert code == 200
-        assert "<h1>Marks and words</h1>" in page and "widgets" in page
+        assert "<h1>Key: marks and words</h1>" in page and "widgets" in page
         assert get(port, "/no-such-page")[0] == 404
         assert get(port, "/static/app.css")[0] == 200
         # Under another name than this computer's, it answers nothing of its own.
@@ -185,5 +185,5 @@ def test_the_windows_browser_opens_a_page(tmp_path: Path) -> None:
             timeout=90,
             check=False,
         )
-    assert "<h1>Marks and words</h1>" in browser.stdout
+    assert "<h1>Key: marks and words</h1>" in browser.stdout
     assert 'class="f-checked"' in browser.stdout

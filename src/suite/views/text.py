@@ -16,9 +16,11 @@ from suite.domain import desk
 from suite.domain.desk import Shown
 from suite.domain.ready import CONDITIONS, RECORDED, Condition, How, Stands, TextNow
 from suite.domain.texts import HOLD, TAKE_BACK, Point, Reading, Sentence, Word, on_the_desk
+from suite.domain.trust import Attack
 from suite.views import notes, site
 from suite.views.for_you import ApprovedRow
 from suite.views.notes import NOTE_MOST, Place
+from suite.views.opening import looked_words
 from suite.views.site import NOT_BUILT
 from suite.views.wording import count, day, first_and_rest, plain, when
 
@@ -27,6 +29,8 @@ NO_TEXT_LEAD = "A text shows here once one is written to go to the hub."
 LEAD = "The text that goes to the hub: what it says, how each line of it is known, and your word on it."
 # The ten conditions in plain words, in the order the process page lists them. The page shows the process
 # page's own wording to a pointer.
+# The number of the condition that no statement the text uses has an open point.
+NOTHING_OPEN = 3
 IN_PLAIN_WORDS = (
     "Every sentence that claims something rests on a statement and says how it is known: proved, computed, "
     "argued, observed or cited.",
@@ -246,6 +250,23 @@ def waits(one: TextNow) -> bool:
     return one.ready.how in (How.NOT_READY, How.WAITS_FOR_HUB, How.MAY_GO)
 
 
+def in_the_pages_words(condition: Condition) -> tuple[str, ...]:
+    """What a condition says, as the page shows it. The condition on open points names each statement with
+    the record's word for how it stands ("an open objection"); every page calls that a point, and so does
+    this one."""
+    if condition.n != NOTHING_OPEN:
+        return condition.says
+    return tuple(_as_a_point(line) for line in condition.says)
+
+
+def _as_a_point(line: str) -> str:
+    claim, _, stands = line.partition(": ")
+    try:
+        return f"{claim}: {looked_words(Attack(stands))}"
+    except ValueError:
+        return line
+
+
 def _step(condition: Condition, how: How) -> Step:
     state = {
         Stands.MET: "done",
@@ -253,7 +274,7 @@ def _step(condition: Condition, how: How) -> Step:
         Stands.WAITS_FOR_HUB: "hold",
         Stands.WAITS_FOR_OWNER: "now",
     }[condition.stands]
-    small = condition.says
+    small = in_the_pages_words(condition)
     if condition.stands is Stands.WAITS_FOR_HUB:
         small = ("when the hub is back",)
     elif condition.stands is Stands.WAITS_FOR_OWNER:

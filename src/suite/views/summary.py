@@ -15,7 +15,8 @@ from suite.domain.asking import Role
 from suite.domain.checks import LeanCheck
 from suite.domain.readings import Plain, of_opening
 from suite.domain.ready import CONDITIONS, How, TextNow
-from suite.domain.texts import mark_of
+from suite.domain.reviews import Review
+from suite.domain.texts import Text, mark_of
 from suite.views import exploration as exploration_view
 from suite.views import ideas as ideas_view
 from suite.views import notes, site
@@ -359,16 +360,32 @@ def _trust(work: Work, drawn: Bar) -> str:
     else:
         said.append(f"Its {_s(len(held.claims), 'statement')}: {drawn.says}.")
     if held.reviews:
-        looks = f"Other models looked at statements {_s(len(held.reviews), 'time')}"
-        points = () if current is None else current.text.points
-        if points:
-            still = sum(1 for one in points if one.open)
-            tested = "every point was tested" if not still else f"{still} not tested yet"
-            looks += f" and raised {_s(len(points), 'point')} on the text; {tested}"
-        said.append(looks + ".")
+        raised, still = _points_on_statements(held.reviews)
+        answered = f"{_s(still, 'point')} not answered yet" if still else "every one is answered"
+        points = f"{_s(raised, 'point')}; {answered}" if raised else "no point"
+        said.append(f"Other models looked at statements {_s(len(held.reviews), 'time')} and raised {points}.")
     else:
         said.append("No other model has looked at a statement yet.")
+    if current is not None and current.text.looks:
+        said.append(_looks_at_the_text(current.text, "They" if held.reviews else "Other models"))
     return " ".join(said)
+
+
+def _points_on_statements(reviews: Sequence[Review]) -> tuple[int, int]:
+    """How many points the looks at statements raised, and how many of them are not answered yet."""
+    raised = [one for review in reviews for one in review.objections]
+    return len(raised), sum(1 for one in raised if one.state.value != "answered")
+
+
+def _looks_at_the_text(text: Text, who: str) -> str:
+    """The looks at the text itself, told apart from the looks at statements: each has points of its own."""
+    looked = f"{who} looked at the text {_s(len(text.looks), 'time')} and raised "
+    if not text.points:
+        return looked + "no point."
+    still = sum(1 for one in text.points if one.open)
+    # "Of those": the sentence before this one counts the points on statements, and one of them may be open.
+    tested = "every one of those was tested" if not still else f"{still} of those not tested yet"
+    return looked + f"{_s(len(text.points), 'point')}; {tested}."
 
 
 def _about(one: desk.Shown, work: Work) -> bool:
@@ -397,11 +414,10 @@ def _tiles(work: Work, drawn: Bar, short: ideas_view.Short | None) -> tuple[Tile
     lean = sum(1 for one in checks if isinstance(one, LeanCheck))
     kinds = f"{lean} in Lean, {len(checks) - lean} by script"
     up_to_date = "all up to date" if fresh == len(checks) else f"{fresh} of {len(checks)} up to date"
-    raised = [one for review in reviews for one in review.objections]
-    still = sum(1 for one in raised if one.state.value != "answered")
+    raised, still = _points_on_statements(reviews)
     critics = sum(1 for one in reviews if one.by is Role.CRITIC)
     answered = "every one is answered" if raised and not still else ""
-    points = f"{_s(len(raised), 'point')} raised" + (f", {answered}" if answered else "")
+    points = f"{_s(raised, 'point')} raised" + (f", {answered}" if answered else "")
     looks = f"{_s(len(reviews), 'look')}: {critics} by a critic, {len(reviews) - critics} by a colleague"
     return (
         Tile(str(short.total), f"ideas from {short.runs}", short.split, short.href) if short else None,
@@ -414,7 +430,7 @@ def _tiles(work: Work, drawn: Bar, short: ideas_view.Short | None) -> tuple[Tile
         ),
         Tile(
             str(still),
-            "points still open",
+            "point still open" if still == 1 else "points still open",
             f"{looks} · {points}" if reviews else "no other model has looked yet",
             href=_tab(work, site.FEEDBACK),
         ),

@@ -28,11 +28,12 @@
 <div class="spread"><h2>Checks</h2><span class="small dim"><a href="{{ site.KEY.path }}#wrong">how a failing or out-of-date check looks</a></span></div>
 {% if page.same %}<p class="same"><b>The same in every row:</b> {{ page.same }}</p>{% endif %}
 {% if page.checks %}
+<p class="same">{{ part.not_yet(page.its_file, page.not_built) }}</p>
 <table class="checks">
 <thead><tr><th>Check</th><th>Kind</th><th>What it settles</th><th>Statements it supports</th><th>Last run</th><th class="num">Took</th></tr></thead>
 <tbody>
 {% for check in page.checks %}
-<tr id="check-{{ check.id }}"><td><span class="checkname">{{ check.name }}</span>{% if check.earlier %} {{ part.waits(page.earlier_wording) }}{% endif %}<span class="sub"><span class="ref off" title="{{ page.not_built }}">{{ page.its_file }}</span></span></td>
+<tr id="check-{{ check.id }}"><td><span class="checkname">{{ check.name }}</span>{% if check.earlier %} {{ part.waits(page.earlier_wording) }}{% endif %}</td>
 <td>{{ check.kind }}</td>
 <td>{{ check.settles }}</td>
 <td>{% for ref in check.supports %}{{ part.ref(ref.number, ref.href, ref.ringed, ref.name) }} {% endfor %}</td>

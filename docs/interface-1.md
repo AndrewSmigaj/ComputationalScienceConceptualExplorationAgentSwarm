@@ -64,9 +64,17 @@ covers three things, ticked in the checklist below as A, B and C:
   None of the nine and none of the seven points of polish is built before the owner has decided.
 It covers no other agent, no second round, no question to another model and no post.
 
+**Where that stands (2027-01-02, 07:55).** A is done: the critic reached all it was given. B is done: every
+fault of both parts is mended (fifteen rows in the gate's page under "Mended after the round", each with
+the case that fails without it), and each is shown before and after in `docs/screens/README.md`. One thing
+stays and is said so: two names for the lead's measure. C is done: the points that are the owner's are on
+For you as eleven questions under "The built pages", each with Claude's pick, and the question asked now
+names three of the 49 differences on its card. **None of those points and no point of polish is built.**
+What is left is D.
+
 **The owner can use the pages now.** `python3 tools/devenv.py run suite serve` serves them at
 `http://localhost:8765/` on this computer only, and the program opens on For you. What is built: the frame
-(side bar, bar, an opening's line and tabs), For you, the key ("Marks and words") and every page of an
+(side bar, bar, an opening's line and tabs), For you, the key ("Key: marks and words") and every page of an
 opening: Summary, Exploration (the search as a tree, what is untried, what is tried next, a step of the
 owner's own), Ideas (ranked, as a map and by attempt, with a page for each idea), Statements with a page
 for each statement, Evidence, Feedback and Text.
@@ -158,14 +166,12 @@ told by the ticks below and by the last entry.
 
 - **A is done** (06:50 to 06:59): the critic reached all it was given; 225,185 tokens; the result and the
   answer to each of its 14 points are in the gate's page. Nothing of this session is running.
-- **B, in hand:** the eight faults of the first part and the ten of the second. Mended in the view code
-  with their tests so far: the two counts on the Summary, the bar's count on For you, the map's label, the
-  levels' names read from the manual, the reason a third domain is refused. Still to do for each of these:
-  the template's side and the pictures before and after. Not begun: what looks pressable and is not (2),
-  the grey side bar (6), one name for the key (7), Claude's two lines on an idea (16, 17), and the second
-  part's faults (the gate's page, points 27, 28, 30, 36, 37, 39).
-- **C, after B:** the changes that are the owner's, as questions on For you grouped by page, with the
-  waiting list kept in step. Then every picture in `docs/screens` is taken again, and D.
+- **B and C are done** and committed together (the entry of 07:55 below). The pictures as they stood
+  before the mends are in the repository's history at `3190bb3`.
+- **D, in hand:** the plan tier (`python3 tools/verify.py --tier plan`, after a look at `mlock status`),
+  then what was done after the round added to the report `docs/testing/reports/interface-1.md`, the tick,
+  and the go-ahead row of 2027-01-02, 06:42 marked as used with the measured tokens (225,185). After D the
+  turn ends with a short message to the owner and the two lines for compacting.
 - The hub was looked at once today (06:48, switched off; `hub/looks.json`). Not again this working session.
 
 ## Checklist
@@ -186,13 +192,44 @@ told by the ticks below and by the last entry.
 After the round (the owner's yes of 2027-01-02, 06:42), each with its check decision:
 - [x] A. The critic goes on through Ideas by attempt, the key and the seven example states.
       Check: `critic gate` (the round's own setup; part two is set up in the gate's page before it starts)
-- [ ] B. The eight faults mended. Check: `unit` or `e2e` for each fault that is in what a page says or does
+- [x] B. The eight faults mended. Check: `unit` or `e2e` for each fault that is in what a page says or does
       (a case that fails before the mend); `capture` of each before and after, for the owner
-- [ ] C. The nine points for the owner as one list on For you. Check: `unit` (the record of questions and
+- [x] C. The nine points for the owner as one list on For you. Check: `unit` (the record of questions and
       the waiting list stay in step); `capture` of For you
 - [ ] D. The plan tier, and what was done added to the report `docs/testing/reports/interface-1.md`
 
 ## Entries
+### 2027-01-02 07:55 — the faults mended (B), and the owner's points on For you (C)
+
+- **Mended,** each with a case that fails without it: what looked pressable and is not built says so in
+  plain words; the Summary tells the looks at statements and the looks at the text apart; the bar and the
+  page count the waiting questions in one way; the side bar says what grey means; the key has one name; the
+  levels carry their names, read from the owner's manual as the page is made and copied nowhere; a third
+  domain says why it cannot be pressed; the map's label stands clear; "1 point"; a failing check no longer
+  counts as out of date; a step in hand says so where its ideas would stand; the candidates' figure says
+  how many are in a text; the key says what the pages say; an open point is "a point" on the Text page;
+  the examples' strips name the check as the page does. In Claude's own records: the line on what is
+  gained if an idea holds is written anew for eleven ideas, each checked against the idea's own statement
+  and result, and one garbled line is whole sentences now.
+- **What the browser tests found:** the first wording of the Summary's mend still left "every point was
+  tested" beside an open point on a statement, because the sentence was about the text's points and did
+  not say so. It now says "every one of those was tested". The case for it runs over the made-up example.
+- **Not mended, and said so:** the statements' own words say "the lead's yardstick" where Claude's plain
+  words say "measure". Rewording a statement would put the looks at it out of date, and the text that
+  waits rests on them. The key says that the two are one thing.
+- **The statements and the text stand exactly as before:** `suite status` for the opening gives the same
+  output before and after, byte for byte; the text is approved and waits for the hub, 9 of 10 conditions.
+  Its file was not touched.
+- **Checked:** the step tier passed at 07:25 on the mends and again at 07:57 on the tree as committed; the browser tests (`tests/e2e`) failed once on
+  the case above and passed whole after it; every picture in `docs/screens` was taken again, twice (the
+  second time after one of Claude's lines was corrected to the record's own counts); Claude looked at each
+  of the seventeen pairs before and after, and moved three bands that did not show their mend.
+- **For the owner (C):** eleven questions under "The built pages" on For you, in step with one new entry
+  of the waiting list; the question asked now names three of the differences on its card. For you now
+  shows 1 question for now and 20 when you like; one press takes Claude's pick for all.
+- **Not tested:** no critic has seen the mends; the pairs were looked at by Claude alone; the sentence for
+  a refused third domain, R-4's line under "Known already?" and the tile "1 point still open" are in no
+  kept picture; nothing was tried at another window size or by keyboard alone.
 
 ### 2026-12-31 15:07 — the plan is approved; step 0
 

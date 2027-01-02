@@ -233,6 +233,13 @@ _LOOKED = {
     Attack.OPEN: A_POINT_IS_OPEN,
     Attack.REFUTED: Mark(BAD, "a point stands against it"),
 }
+
+
+def looked_words(attack: Attack) -> str:
+    """How a statement stands against the looks at it, in the words every page uses."""
+    return _LOOKED[attack].words
+
+
 _FRESH = {
     Freshness.NOTHING: Mark(DIM, "no check to run"),
     Freshness.FRESH: Mark(OK, "checks up to date"),

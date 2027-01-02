@@ -62,6 +62,23 @@ def test_every_example_is_marked_on_its_pages_and_shows_the_state_it_was_made_up
             assert words in Markup(text).text, name
 
 
+def test_the_examples_of_trouble_say_it_in_the_words_of_their_pages(made_up: Path, tmp_path: Path) -> None:
+    # A critic met a strip that called a check "mk" over a page that calls it by Claude's few words for
+    # it, and a Summary that said "every point was tested" while a point on a statement was open: the
+    # sentence was about the text's points, and did not say so (2027-01-02).
+    examples.a_home(tmp_path / "home")
+    with served(made_up, tmp_path / "home") as (port, _):
+        for name in ("check-out-of-date", "check-fails"):
+            text = Markup(get(port, f"/openings/{name}/evidence")[1]).text
+            strip = text[text.index("Example") : text.index("Every check")]
+            assert f"“{examples.CHECK}”" not in strip, name
+            assert f"“{examples.check_name(made_up / 'tasks' / name)}”" in strip, name
+        summary = Markup(get(port, "/openings/point-open/summary")[1]).text
+        assert "every point was tested" not in summary
+        assert "1 point not answered yet. They looked at the text" in summary
+        assert "every one of those was tested" in summary
+
+
 def test_every_link_of_the_examples_leads_to_a_built_page(made_up: Path, tmp_path: Path) -> None:
     found, _ = _followed(made_up, tmp_path / "home")
     assert not _nowhere(found), _nowhere(found)

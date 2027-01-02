@@ -152,12 +152,23 @@ def test_claudes_line_on_the_opening_is_marked_once_the_text_it_was_written_for_
 
 
 def test_how_far_to_trust_it_is_worked_out_from_the_statements_the_text_rests_on() -> None:
+    # The looks at statements and the looks at the text are counted apart, each with its own points: run
+    # together they read as two counts of one thing (a critic's point, 2027-01-01).
     assert view.summary(some_work(**QUIET)).trust == (
         "The text rests on 2 statements: 1 checked, 1 by hand. Other models looked at statements 2 times "
-        "and raised 2 points on the text; every point was tested."
+        "and raised 1 point; every one is answered. They looked at the text 2 times and raised 2 points; "
+        "every one of those was tested."
+    )
+    assert view.summary(some_work()).trust.endswith(
+        "Other models looked at statements 3 times and raised 2 points; 1 point not answered yet. They "
+        "looked at the text 2 times and raised 2 points; every one of those was tested."
     )
     assert view.summary(some_work(texts=())).trust == (
-        "Its 3 statements: 1 checked, 1 by hand, 1 cited. Other models looked at statements 3 times."
+        "Its 3 statements: 1 checked, 1 by hand, 1 cited. Other models looked at statements 3 times and "
+        "raised 2 points; 1 point not answered yet."
+    )
+    assert view.summary(some_work(texts=(), reviews=REVIEWS[:1])).trust.endswith(
+        "Other models looked at statements 1 time and raised no point."
     )
     assert view.summary(some_work(texts=(), reviews=())).trust.endswith(
         "No other model has looked at a statement yet."
@@ -212,7 +223,7 @@ def test_the_counts_lead_to_the_pages_that_show_what_they_count() -> None:
     )
     assert page.feedback == Tile(
         "1",
-        "points still open",
+        "point still open",  # one point, said as one: a critic met "1 points still open" (2027-01-02)
         "3 looks: 2 by a critic, 1 by a colleague · 2 points raised",
         "/openings/widgets/feedback",
     )

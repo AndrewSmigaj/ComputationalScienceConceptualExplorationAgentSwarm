@@ -192,6 +192,13 @@ def test_the_techniques_are_the_numbered_headings_of_the_manual_that_end_with_a_
         (COLLIDE, "Two Pictures", "L3"),
         (DRIFT, "Slow Drift", "L3"),
     ]
+    # A level is called what the manual heads the part its techniques are numbered under: "L1" alone
+    # tells a reader nothing (a critic's point, 2027-01-01). A manual that heads no such part names none.
+    assert [one.level_name for one in found] == [
+        "The first level", "The first level", "The second level", "The third level", "The third level",
+    ]  # fmt: skip
+    (bare,) = rules.techniques_of("### 4.2.1 On Its Own (CEO-L4-01)\n")
+    assert (bare.level, bare.level_name) == ("L4", "")
     assert rules.techniques_of("# A manual\n\n### A heading (CEO-L1-01)\n\nNo number before it.\n") == ()
     assert rules.code_of("CEO-L3-01 Two Pictures") == COLLIDE
 

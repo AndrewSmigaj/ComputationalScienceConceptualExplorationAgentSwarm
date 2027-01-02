@@ -21,6 +21,9 @@ ROW, TOP = 34, 44
 DOMAIN_X, DOMAIN_W = 8, 150
 IDEA_X, IDEA_W, IDEA_H = 198, 420, 26
 CLAIM_X, CLAIM_W, CLAIM_H, CLAIM_PITCH = 700, 74, 20, 25
+# The statements that came from no idea stand apart by this much, with their label ending this far to the
+# left of their column.
+LOOSE_GAP, LOOSE_LABEL = 14, 12
 TEXT_X, TEXT_W = 856, 226
 WIDTH = TEXT_X + TEXT_W + 8
 READING = (
@@ -104,7 +107,9 @@ class MapPage:
     curves: tuple[Curve, ...]
     blocks: tuple[Block, ...]
     ideas: tuple[IdeaBox, ...]
-    loose_y: float  # where the statements that came from no idea begin; 0 when there are none
+    # The row of the first statement that came from no idea; 0 when there are none. Their label stands on
+    # that row and ends at `loose_x`, left of the column, where no line of theirs runs.
+    loose_y: float
     claims: tuple[ClaimBox, ...]
     text: TextBox | None
     trouble: tuple[str, ...] = ()
@@ -115,6 +120,7 @@ class MapPage:
     idea_width: int = IDEA_W
     idea_height: int = IDEA_H
     claim_x: int = CLAIM_X
+    loose_x: int = CLAIM_X - LOOSE_LABEL
     claim_width: int = CLAIM_W
     claim_height: int = CLAIM_H
     text_x: int = TEXT_X
@@ -261,8 +267,8 @@ def ideas_map(work: Work) -> MapPage | None:
     loose = [one.id for one in work.claim_set.claims if one.id not in claim_y]
     loose_y = 0.0
     if loose:
-        free += 26
-        loose_y = free - 16
+        free += LOOSE_GAP
+        loose_y = free
         for claim_id in loose:
             claim_y[claim_id] = free
             free += CLAIM_PITCH

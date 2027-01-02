@@ -86,6 +86,12 @@ def test_the_owner_can_ask_for_all_checks_and_for_the_stale_ones_only_when_there
     assert not stale_only.off and stale_only.says.startswith(
         "1 check is not up to date. About 2 s by their last"
     )
+    # A check that fails is up to date: nothing it read has changed. So the tile and the offer count it the
+    # same way, and the offer does not claim a run that would leave it out (a critic met "all up to date"
+    # beside "1 check is not up to date", 2027-01-02).
+    failing = view.evidence(some_work(standings=FAILS))
+    assert failing.tiles[1].big == "all" and failing.offers[0].off
+    assert failing.offers[0].says.startswith("Nothing is out of date, so there is nothing to run.")
     # An opening without checks offers neither, and pages without a desk can keep no request.
     assert [one.off for one in view.evidence(some_work(claims=(), checks=(), texts=())).offers] == [
         True,

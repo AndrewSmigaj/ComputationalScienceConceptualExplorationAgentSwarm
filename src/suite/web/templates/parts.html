@@ -78,6 +78,17 @@
 {%- endif %}
 {%- endmacro %}
 
+{# Something a page names that leads nowhere yet: plain words that say so. It is not underlined and no chip,
+   so nothing invites a press, and it needs no pointer to be read (a critic's point, 2027-01-01). #}
+{% macro not_yet(words, says) -%}
+<span class="notyet">{{ words }} · {{ says }}</span>
+{%- endmacro %}
+
+{# The decisions something rests on, by their numbers. Their page is not built, and the line says so. #}
+{% macro more_on(numbers, says) -%}
+<div class="askfoot small dim"><b>More on this</b>{% for number in numbers %}<span class="ref">{{ number }}</span> {% endfor %}<span class="notyet">the page of your decisions is {{ says }}</span></div>
+{%- endmacro %}
+
 {# A pill of the bar that leads to a page; grey while the page is not built. #}
 {% macro pill(link, css="") -%}
 {% if link.href -%}
@@ -206,7 +217,7 @@
 {% if card.foot %}<p class="sendline small">{{ card.foot }}{% if card.unsent %} <a href="{{ send }}">Send what is kept ({{ unsent }})</a>{% endif %}</p>{% endif %}
 {% if card.reply %}<p class="note said">{{ who("claude", "Claude answered:") }} {{ card.reply }}</p>{% endif %}
 {% if card.more %}
-<div class="askfoot small dim"><b>More on this</b>{% for number in card.more %}<div><span class="ref off" title="{{ not_built }}">{{ number }}</span></div>{% endfor %}</div>
+{{ more_on(card.more, not_built) }}
 {% endif %}
 </form>
 {%- endmacro %}

@@ -29,7 +29,11 @@ def test_every_idea_statement_and_the_text_is_drawn_once_and_joined_as_the_recor
     assert [(box.number, box.ringed, box.colour) for box in drawn.claims] == [
         ("C1", True, "checked"), ("C2", True, "hand"), ("C3", False, "cited"),
     ]  # fmt: skip
-    assert drawn.loose_y > 0 and drawn.claims[2].y > drawn.loose_y
+    # The label of the statements from no idea stands on the row of the first of them, to the left of the
+    # column: every line from such a statement leaves to the right, so none runs through the label (a
+    # critic met one that did, 2027-01-01).
+    assert drawn.loose_y == drawn.claims[2].y > drawn.claims[1].y
+    assert drawn.loose_x < drawn.claim_x
     assert drawn.claims[0].says == "C1: Three gears at size 3. checked."
     text = drawn.text
     assert text is not None and text.href == "/openings/widgets/text"

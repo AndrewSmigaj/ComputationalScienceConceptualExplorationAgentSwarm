@@ -83,7 +83,9 @@ def test_the_counts_narrow_from_the_ideas_found_to_those_in_a_text_and_match_the
     assert [(box.big, box.label, box.small) for box in page.boxes] == [
         ("6", "ideas found", "by 6 steps of run 1"),
         ("5", "kept after filtering", "1 set aside, each with its reason"),
-        ("5", "candidates", "no line drawn: every idea kept"),
+        # Two of the five are in the text, and the list under the figures counts the three to work on: the
+        # figure says the split itself (a critic met "6 candidates" over "Candidates · 5", 2027-01-02).
+        ("5", "candidates", "3 to work on · 2 in a text"),
         ("2", "worked into a statement", "something that can be checked"),
         ("2", "in a text", "the text that waits"),
     ]
@@ -220,11 +222,12 @@ def test_a_row_offers_a_move_next_to_the_rows_beside_it_and_nothing_else() -> No
 def test_with_a_line_the_ideas_below_it_are_listed_apart_and_the_line_is_the_owners_to_move() -> None:
     desk, held = ADesk(), wider(below=2)
     page = shown(some_work(ideas=held))
-    assert page.work_head == "Candidates · 1" and ids(page.work) == ["I-3"] and page.under == ""
+    assert page.work_head == "Candidates to work on · 1" and ids(page.work) == ["I-3"] and page.under == ""
+    assert page.boxes[2].small == "1 to work on · 2 in a text"
     assert page.below is not None
     assert [(row.ref.number, row.place) for row in page.below.rows] == [("I-4", 2), ("I-5", 3)]
     assert [press.label for row in page.below.rows for press in row.presses] == ["Make it a candidate"] * 2
-    assert page.boxes[2].big == "3" and page.boxes[2].small == "above the line; the line is yours to move"
+    assert page.boxes[2].big == "3"
     line = page.line
     assert line is not None and line.up is not None and line.down is not None
     assert (line.up.label, line.up.about, line.up.what) == ("Move the line up", "idea:widgets/I-3", "below")
@@ -316,6 +319,7 @@ def test_three_hundred_ideas_keep_the_candidates_on_top_and_group_the_rest_by_re
     page = shown(work)
     assert [row.place for row in page.work] == list(range(1, 13)) and ids(page.work)[0] == "I-1"
     assert page.work_head == "Candidates · 12" and page.line is not None
+    assert page.boxes[2].small == "above the line; the line is yours to move"  # none is in a text here
     assert [(box.big, box.label) for box in page.boxes[:3]] == [
         ("300", "ideas found"), ("67", "kept after filtering"), ("12", "candidates"),
     ]  # fmt: skip

@@ -31,6 +31,8 @@ body { font: 14px/1.5 var(--sans); color: var(--ink); background: var(--paper); 
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 .off { border-bottom: 1px dotted var(--ink3); cursor: default; }
+/* Something a page names that leads nowhere yet: plain grey words that say so, with nothing to press. */
+.notyet { color: var(--ink3); }
 h1, h2, h3, p, ul, ol, dl { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -56,6 +58,7 @@ ul, ol { padding: 0; list-style: none; }
 .side a:hover { background: #2c2a26; text-decoration: none; }
 .side a.on { background: var(--side-on); color: #fff; box-shadow: inset 3px 0 0 #a79cff; }
 .side a.off { color: #a39d90; }
+.side .sidenote { margin: 14px 10px 0; font-size: 11.5px; color: var(--side-dim); }
 .side .count { margin-left: auto; background: #a79cff; color: #1b1740; font: 700 11px/1 var(--sans);
   padding: 3px 7px; border-radius: 999px; }
 .side .op { line-height: 1.3; padding: 7px 10px; }
@@ -330,6 +333,8 @@ a.card.kpi > b::after { content: " ›"; color: var(--accent); font-weight: 400;
 .grid td { padding: 7px 10px; font-size: 13px; }
 .grid td.op code, .grid tr.untried code { font: 11px var(--mono); color: var(--ink3); margin-right: 8px; }
 .grid tr.untried td { color: var(--ink3); background: #fbfaf7; font-size: 12.5px; }
+.grid tr.lvlhead td { font-size: 12px; font-weight: 600; color: var(--ink2); background: var(--sunk); padding-top: 5px; padding-bottom: 5px; }
+.grid tr.lvlhead code { font: 11px var(--mono); color: var(--ink3); margin-right: 8px; }
 .grid td.cell { border-left: 1px solid var(--line); }
 .grid tfoot td { background: var(--sunk); border-top: 1px solid var(--line2); font-size: 13px; }
 .grid th.l .sub { display: block; font-weight: 400; color: var(--ink3); font-size: 11.5px; margin-top: 2px; }
@@ -580,6 +585,8 @@ table.ranked.wherenext td:last-child { width: 130px; }
   color: var(--ink); min-width: 360px; }
 .techs .lvl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
 .techs code { font: 11px var(--mono); color: var(--ink3); width: 20px; }
+.techs .lvlname { font: 12px var(--sans); color: var(--ink2); width: 150px; flex: none; }
+.techs .full { margin: 2px 0 0; }
 .pickchip { font: 12.5px var(--sans); padding: 4px 9px; border: 1px solid var(--line2); border-radius: 999px; background: var(--surface);
   color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 .pickchip:hover { border-color: var(--accent); }

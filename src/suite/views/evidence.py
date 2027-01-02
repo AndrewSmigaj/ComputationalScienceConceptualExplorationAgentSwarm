@@ -27,7 +27,7 @@ NO_CHECKS = "This opening declares no check."
 THEN = "It waits with your other answers until you send them; until then nothing changes."
 BY_CLAUDE = "Claude starts it at its next turn; no model is asked."
 SAME = "the result is “pass”, and the check is up to date."
-ITS_FILE = "its file and its last output"
+ITS_FILE = "A check's file and its last output, opened from its row"
 
 
 @dataclass(frozen=True)
@@ -89,7 +89,13 @@ def offers(work: Work) -> tuple[Offer, ...]:
     them. Neither asks a model."""
     checks = work.claim_set.checks
     about = about_checks(work.name, work.brief)
-    stale = [one for one in checks if check_mark(work.standings.get(one.id)).kind != OK]
+    # What `suite check --stale` runs: a check with no result, or one whose files have changed. A check that
+    # fails is up to date, and running it again unchanged would fail again.
+    stale = [
+        one
+        for one in checks
+        if (held := work.standings.get(one.id)) is None or held.last is None or held.changed
+    ]
     stale_for = took(sum(_seconds(work.standings.get(one.id)) for one in stale))
     all_for = took(sum(_seconds(work.standings.get(one.id)) for one in checks))
     number = len(stale)

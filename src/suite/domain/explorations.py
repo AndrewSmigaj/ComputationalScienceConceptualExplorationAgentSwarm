@@ -63,6 +63,9 @@ class Technique:
 
     code: str
     name: str
+    # What the manual calls the level it stands on: the title of the part its heading is numbered under.
+    # Empty when the manual heads no such part.
+    level_name: str = ""
 
     @property
     def level(self) -> str:
@@ -70,14 +73,17 @@ class Technique:
         return self.code.split("-")[1]
 
 
-_HEADING = re.compile(rf"(?m)^\W*\d+\.\d+\.\d+ ([^\n(]+?) \(({CODE})\)")
+_HEADING = re.compile(rf"(?m)^\W*(\d+\.\d+)\.\d+ ([^\n(]+?) \(({CODE})\)")
+# A part of the manual: a heading numbered one place shorter than a technique's.
+_PART = re.compile(r"(?m)^\W*(\d+\.\d+) ([^\n]+?)[ \t]*$")
 
 
 def techniques_of(manual: str) -> tuple[Technique, ...]:
     """The exploration techniques a manual names, in the order of their codes. Each stands in the manual
-    as a numbered heading that ends with its code."""
-    found = {code: name.strip() for name, code in _HEADING.findall(manual)}
-    return tuple(Technique(code=code, name=found[code]) for code in sorted(found))
+    as a numbered heading that ends with its code, under the heading of its level."""
+    parts = dict(_PART.findall(manual))
+    found = {code: (name.strip(), parts.get(part, "")) for part, name, code in _HEADING.findall(manual)}
+    return tuple(Technique(code, name, level_name) for code, (name, level_name) in sorted(found.items()))
 
 
 def code_of(operator: str) -> str:

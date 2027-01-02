@@ -145,6 +145,8 @@ class ForYou:
     rest: int  # how many questions one press would answer with Claude's pick
     left_out: int  # how many that press leaves out, because Claude's pick there is a yes to one of the three
     desk: bool  # the pages were started with the owner's desk
+    now_count: str  # how many of the questions asked for now still wait, as the bar counts them
+    later_count: str  # the same for those for when they like
     trouble: str = ""  # what is wrong with the record of the questions, when it cannot be read
     lead: str = LEAD
     sending: str = SENDING
@@ -380,6 +382,8 @@ def for_you(
     trouble: str = "",
 ) -> ForYou:
     cards = tuple(card(ask, sheet) for ask in record.asks)
+    asked_now = sum(1 for one in cards if one.now)
+    wait_now, wait_later = open_counts(record, sheet)
     taken, left_out = rest(record, sheet)
     kept = tuple(_mine(one) for one in sheet if one.entry.sent is None)
     sent = (one for one in sheet if one.entry.sent is not None)
@@ -404,5 +408,13 @@ def for_you(
         rest=len(taken),
         left_out=left_out,
         desk=with_desk,
+        now_count=_count(asked_now, wait_now),
+        later_count=_count(len(cards) - asked_now, wait_later),
         trouble=trouble,
     )
+
+
+def _count(shown: int, wait: int) -> str:
+    """How many questions of a band still wait, counted as the bar counts them, and how many more the band
+    goes on showing because their answer was sent. The bar and the page give one count this way."""
+    return str(wait) if wait == shown else f"{wait} · {shown - wait} answered"

@@ -16,7 +16,7 @@ made-up records: see the second table.
 | Text, as it stands | [text.png](text.png) | [the sketch](../design/interface/captures/text.png) |
 | Text, with a hold in force | [text-held.png](text-held.png) | [the sketch](../design/interface/captures/text-in-use.png) |
 | Text, with a note on a line | [text-noted.png](text-noted.png) | [the sketch](../design/interface/captures/text-in-use.png) |
-| Marks and words (the key) | [key.png](key.png) | [the sketch](../design/interface/captures/states.png) |
+| Key: marks and words | [key.png](key.png) | [the sketch](../design/interface/captures/states.png) |
 | Summary of an opening | [summary.png](summary.png) | [the sketch](../design/interface/captures/opening.png) |
 | Summary, after a request and a note were sent | [summary-sent.png](summary-sent.png) | [the sketch](../design/interface/captures/opening.png) |
 | Ideas, ranked | [ideas.png](ideas.png) | [the sketch](../design/interface/captures/ideas.png) |
@@ -36,7 +36,9 @@ made-up records: see the second table.
 | Exploration, with two steps chosen | [exploration-chosen.png](exploration-chosen.png) | [the sketch](../design/interface/captures/exploration-in-use.png) |
 | Exploration, reached from an idea: the log opened at its step | [exploration-log.png](exploration-log.png) | [the sketch](../design/interface/captures/exploration-in-use.png) |
 
-Every page of an opening is built. Every other page is grey in the side bar: sketched, not built.
+Every page of an opening is built. Every other page is grey in the side bar, and the side bar says what grey
+means: sketched, not built. Where a built page names something that is not built, it says so in plain grey
+words that end in "· sketched, not built", and nothing there looks as if it could be pressed.
 
 ## The states that have not happened, from made-up records
 
@@ -62,6 +64,34 @@ in a band marked **Example**, what is made up. Nothing pressed there reaches you
 | A search of hundreds: Ideas | [example-ideas-hundreds.png](example-ideas-hundreds.png) | [the sketch](../design/interface/captures/ideas-many.png) |
 | A search of hundreds: Exploration | [example-exploration-hundreds.png](example-exploration-hundreds.png) | [the sketch](../design/interface/captures/exploration-many.png) |
 
+## Mended after the critic's round (2027-01-02)
+
+The critic's round found faults: things wrong that could be mended without changing what a page is for.
+Each is **changed (approved, 2027-01-02)**: the owner said yes to mending them, shown before and after.
+Left is the page as it stood, right as it is now. What each was, and the test behind each mend, is in
+`docs/testing/critics/interface-built.md` under "Mended after the round". No critic has seen these.
+
+| The critic's point | Before and after |
+|---|---|
+| What looked pressable and was not built now says so in plain words (2) | [Evidence](mended/02-evidence-not-built.png) · [Text, "More on this"](mended/02-text-more-on-this.png) |
+| The Summary told two counts as one (3) | [Summary](mended/03-summary-two-counts.png) |
+| The bar and the page counted the questions differently (4) | [For you, after Send](mended/04-for-you-one-count.png) |
+| Nothing said what grey means in the side bar (6) | [the side bar](mended/06-side-bar-grey.png) |
+| The key had two names (7) | [the key's top](mended/07-key-one-name.png) |
+| L1 to L7 were not explained (13) | [Exploration, building a step](mended/13-exploration-levels-and-domains.png) |
+| "Why it stands here" and "if it holds" said the same (16) | [Ideas](mended/16-ideas-if-it-holds.png) · [one idea](mended/16-one-idea-if-it-holds.png) |
+| The map's label had a line through it (18) | [the map](mended/18-map-label.png) |
+| With a point open, the Summary said every point was tested (27) | [the example](mended/27-point-open-summary.png) |
+| With a check failing, a tile and a card disagreed; the strip called the check "mk" (28, 37) | [the example](mended/28-check-fails-tiles.png) |
+| A row read "aerodynamics ()" (30) | [the example of a run going](mended/30-run-going-brackets.png) |
+| The key said other than the pages (36) | [the dashed mark](mended/36-key-the-dashed-mark.png) · [names and levels](mended/36-key-names-and-levels.png) · [Text, "a point is open"](mended/36-text-a-point-is-open.png) |
+| "6 candidates" stood over "Candidates · 5" (39) | [the example of hundreds](mended/39-hundreds-candidates.png) |
+
+Mended and not pictured, because no kept picture shows the state: the sentence that says why a third domain
+cannot be pressed (13: "A frame collision collides one domain or two. Take one out to choose another."),
+the line under "Known already?" on the idea "Reading a variable twice" (17), and "1 point still open" on
+a tile (27). Each of the first and the last has its test.
+
 ## Where the built pages differ from the sketches
 
 Each of these is **changed (waiting for a decision)**. They are asked as one question on For you: "Do the
@@ -82,8 +112,9 @@ not listed is as in the sketch, or changed (approved, 2026-12-31) by the plan's 
 6. **A folded question says "you chose: …"** once you have chosen, in place of Claude's pick.
 7. **"Take Claude's pick for the rest" leaves out a yes** to a post, to an agent or to a question to another
    model. Such a yes is given one at a time, and the page says how many it left out.
-8. **"More on this"** shows the decisions' numbers in grey. They lead somewhere once the Decisions page is
-   built. Status: placeholder.
+8. **"More on this"** shows the decisions' numbers as plain numbers, with the line "the page of your
+   decisions is sketched, not built". They lead somewhere once the Decisions page is built. Status:
+   placeholder.
 9. **The questions are not the sketch's list.** Two of the sketch's were answered by the approval of the
    plan (what is built next; the word "cited"). One is new (this one). On "the six sources Claude could not
    open" the second choice now asks what a helper would cost; no agent starts from a page.

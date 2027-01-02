@@ -26,7 +26,7 @@
 <text class="name linked{{ ' dead' if box.dead else '' }}" x="{{ page.idea_x + 50 }}" y="{{ (box.y + 4) | round | int }}">{{ box.name }}</text>
 <text class="under end" x="{{ page.idea_x + page.idea_width - 10 }}" y="{{ (box.y + 4) | round | int }}">{{ box.word }}</text></g></a>
 {% endfor %}
-{% if page.loose_y %}<text class="under" x="{{ page.claim_x }}" y="{{ page.loose_y | round | int }}">from no idea of the run</text>{% endif %}
+{% if page.loose_y %}<text class="under end" x="{{ page.loose_x }}" y="{{ (page.loose_y + 4) | round | int }}">from no idea of the run</text>{% endif %}
 {% for box in page.claims %}
 <a href="{{ box.href }}"><g><title>{{ box.says }}</title><rect class="claim{{ ' ringed' if box.ringed else '' }}" x="{{ page.claim_x }}" y="{{ (box.y - page.claim_height / 2) | round | int }}" width="{{ page.claim_width }}" height="{{ page.claim_height }}" rx="4"/>
 <rect class="f-{{ box.colour }}" x="{{ page.claim_x + 7 }}" y="{{ (box.y - 4.5) | round(1) }}" width="9" height="9" rx="4.5"/>

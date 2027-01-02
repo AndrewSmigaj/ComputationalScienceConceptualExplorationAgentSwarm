@@ -115,10 +115,10 @@
 <div class="brow"><span class="bnum">1</span><div><b>Start from</b><span class="sub">the opening, or any idea already found. Starting from an idea is how the search goes deeper.</span></div>
 <form method="get" action="{{ page.here }}#build">{% for name, value in b.carried %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}<select name="start" aria-label="Start from">{% for option in b.starts %}<option value="{{ option.value }}"{% if option.on %} selected{% endif %}>{{ option.label }}</option>{% endfor %}</select> <button class="btn small" type="submit">Set</button></form></div>
 <div class="brow"><span class="bnum">2</span><div><b>Techniques</b><span class="sub">one, or several chained in the order you press them. Press one again to take it out.</span></div>
-<div class="techs">{% for level in b.levels %}<div class="lvl"><code>{{ level.name }}</code>{% for pick in level.picks %}<a class="pickchip{{ ' on' if pick.on else '' }}{{ ' collision' if pick.collision else '' }}" href="{{ page.here }}{% if pick.query %}?{{ pick.query | urlencode }}{% endif %}#build"{% if pick.on %} data-order="{{ pick.order }}" aria-pressed="true"{% endif %}>{{ pick.label }}</a>{% endfor %}</div>{% endfor %}</div></div>
+<div class="techs">{% for level in b.levels %}<div class="lvl"><code>{{ level.name }}</code>{% if level.says %}<span class="lvlname">{{ level.says }}</span>{% endif %}{% for pick in level.picks %}<a class="pickchip{{ ' on' if pick.on else '' }}{{ ' collision' if pick.collision else '' }}" href="{{ page.here }}{% if pick.query %}?{{ pick.query | urlencode }}{% endif %}#build"{% if pick.on %} data-order="{{ pick.order }}" aria-pressed="true"{% endif %}>{{ pick.label }}</a>{% endfor %}</div>{% endfor %}</div></div>
 {% if b.domains %}
 <div class="brow"><span class="bnum">3</span><div><b>Domains to collide</b><span class="sub">one: set against the starting point itself. Two: set against each other.</span></div>
-<div class="techs"><div class="lvl">{% for pick in b.domains %}{% if pick.off %}<span class="pickchip off" title="A frame collision collides one domain or two.">{{ idea.tag(pick.tag) }}</span>{% else %}<a class="pickchip{{ ' on' if pick.on else '' }}" href="{{ page.here }}{% if pick.query %}?{{ pick.query | urlencode }}{% endif %}#build"{% if pick.on %} aria-pressed="true"{% endif %}>{{ idea.tag(pick.tag) }}</a>{% endif %}{% endfor %}</div></div></div>
+<div class="techs"><div class="lvl">{% for pick in b.domains %}{% if pick.off %}<span class="pickchip off" title="{{ b.full }}">{{ idea.tag(pick.tag) }}</span>{% else %}<a class="pickchip{{ ' on' if pick.on else '' }}" href="{{ page.here }}{% if pick.query %}?{{ pick.query | urlencode }}{% endif %}#build"{% if pick.on %} aria-pressed="true"{% endif %}>{{ idea.tag(pick.tag) }}</a>{% endif %}{% endfor %}</div>{% if b.full %}<p class="small dim full">{{ b.full }}</p>{% endif %}</div></div>
 {% else %}
 <p class="bneed small faint">{{ b.need }}</p>
 {% endif %}
@@ -186,7 +186,7 @@
 <table class="starts"><tbody>{% for row in u.more_starts %}{{ start_row(row) }}{% endfor %}</tbody></table>
 </details>
 {% endif %}
-<div class="more">{{ u.again }} Your library: <span class="ref off" title="{{ page.not_built }}">Domains</span></div>
+<div class="more">{{ u.again }} {{ part.not_yet("Your library of domains", page.not_built) }}</div>
 </section>
 <div class="gap"></div>
 {% endif %}
@@ -197,6 +197,7 @@
 <thead><tr><th>Exploration technique, by level of your manual</th><th class="num">Steps</th><th>Chained with</th><th>Ideas made, and how far each got</th></tr></thead>
 <tbody>
 {% for level in u.levels %}
+{% if level.says %}<tr class="lvlhead"><td colspan="4"><code>{{ level.level }}</code>{{ level.says }}</td></tr>{% endif %}
 {% for row in level.rows %}
 <tr><td class="op"><code>{{ level.level }}</code>{{ row.name }}</td><td class="num">{{ row.steps }}{% if row.unwritten %}<span class="sub">{{ row.unwritten }}</span>{% endif %}</td><td class="small">{% if row.chained == "alone" %}<span class="faint">alone</span>{% else %}{{ row.chained }}{% endif %}</td><td>{% for ref, stage in row.made %}<span class="imark">{{ part.named(ref) }} <span class="faint">· {{ stage }}</span></span>{% endfor %}</td></tr>
 {% endfor %}

@@ -240,7 +240,7 @@ def test_a_note_shows_where_it_was_left_on_every_kind_of_page(client: TestClient
     assert "On line two." in text.text and "On the key." not in text.text
     assert {"class": "pagenote", "id": "page-note"} in text.named("div")  # folded: no note on this page
     mine = Markup(client.get("/for-you").text)
-    assert "Note on The page “Marks and words”" in mine.text
+    assert "Note on The page “Key: marks and words”" in mine.text
     assert "Note on “The answer on gears”, line 2" in mine.text
 
 

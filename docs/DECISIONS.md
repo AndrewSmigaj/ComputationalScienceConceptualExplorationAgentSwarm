@@ -638,7 +638,8 @@ A yes for one action. It does not carry over to the next one.
 
 - **The built pages where they differ from the sketches** (steps 4 to 9 of the plan
   `docs/plans/interface-1.md`; each is changed, waiting for a decision). The owner is asked once, on the
-  page For you; the list with the built pages beside their sketches is `docs/screens/README.md`. In short:
+  page For you, where the card names three of the largest (the critic could not answer it from the card
+  as it stood); the list with the built pages beside their sketches is `docs/screens/README.md`. In short:
   on the Text page, a line under conditions 6 and 7 says that one word of the text was moved after the
   last look of another model, and a line under the note field says that a note goes with a choice that
   stops the post. On For you, a choice is a button that chooses and keeps in one press; "Keep note" keeps
@@ -668,6 +669,17 @@ A yes for one action. It does not carry over to the next one.
   of more than 40 steps folds by a rule, with "Where to start next", and the sketch's four controls over
   the tree are not built; two tables fold with it; the card "How the filter works" counts from the
   records; the key explains trouble in one table of three marks. 49 differences in all.
+- **The changes to the built pages that the critic's round left to the owner** (D26; the round is in
+  `docs/testing/critics/interface-built.md`, where each point is marked "for the owner" or "polish"). None
+  is built. They are asked on the page For you as eleven questions, each with Claude's pick, and one press
+  there takes Claude's pick for all of them: a name beside every number (points 1, 18, 20, 23); trouble
+  named at the top of the Summary, and on the statement a failing check carries (27, 28, 37, 38); the two
+  states with no design yet, after posting and a first day (26, 31); choosing steps on Exploration (12,
+  13, 14); a run that shows a press at once (29, 30, 39); the third view of Ideas, its name, its purpose,
+  its filters and its fold (32, 34); the plain reading first on a statement (19); a colleague's suggestion
+  in its row on Feedback (22); a note taken back that comes back (9); a way from a mark into the key (35);
+  and the small things of wording, links and counts (8, 10, 11, 15, 21, 24, and the polish of 30, 32, 33,
+  35, 38). Claude's pick is yes to each; for the two states, the one after posting first.
 - **How hundreds of ideas are filtered down to a handful** (D29, D30): Claude's proposal is drawn on the
   example page of Ideas (`docs/design/interface/captures/ideas-many.png`): an idea is set aside with one
   of five reasons, the candidates stand above a line the owner can move, and the rest is grouped by its

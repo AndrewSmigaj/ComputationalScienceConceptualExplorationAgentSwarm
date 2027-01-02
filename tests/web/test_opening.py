@@ -85,6 +85,21 @@ def test_the_opening_leads_to_its_summary_and_its_built_tabs_are_links(client: T
     assert "From the hub: another account’s words, shown as text only" in made.text
 
 
+def test_what_is_not_built_says_so_in_words_and_invites_no_press(client: TestClient) -> None:
+    # A critic pressed what looked like a link and did nothing (2027-01-01): a grey entry of the side bar,
+    # a decision's number, "the steps behind each stage". A note for a pointer alone is not enough.
+    summary = Markup(client.get(f"{AT}/summary").text)
+    assert f"Grey: {site.NOT_BUILT}." in summary.text  # the side bar says what its grey means
+    assert f"the steps behind each stage · {site.NOT_BUILT}" in summary.text
+    evidence = Markup(client.get(f"{AT}/evidence").text)
+    assert evidence.text.count("file and its last output") == 1  # once for the table, not in every row
+    text = Markup(client.get(f"{AT}/text").text)
+    assert f"the page of your decisions is {site.NOT_BUILT}" in text.text
+    for made in (summary, evidence, text, Markup(client.get(site.FOR_YOU.path).text)):
+        dotted = [one for one in made.named("span") if "off" in one.get("class", "").split()]
+        assert not dotted  # nothing in these pages is underlined with dots as if it opened
+
+
 def test_how_far_the_statements_are_trusted_is_drawn_with_a_piece_for_each_word(client: TestClient) -> None:
     made = Markup(client.get(f"{AT}/statements").text)
     (drawn,) = made.named("svg")

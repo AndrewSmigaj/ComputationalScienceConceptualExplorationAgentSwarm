@@ -7,7 +7,7 @@
       "now": true,
       "source": "The built pages where they differ from the sketches",
       "question": "Do the built pages stay as they are where they differ from the sketches?",
-      "about": "Building showed things a still sketch could not: what a press does with no script, and what the records hold. There are 49, each small. The list, with the built pages beside their sketches, is docs/screens/README.md.",
+      "about": "Building showed things a still sketch could not: what a press does with no script, and what the records hold. There are 49 differences, each small. Three of the largest: a choice is a button that is kept at once, where the sketch drew round marks; what you sent to Claude is listed here, where the sketch drew it on Today; on Exploration every press in building a step loads the page again, where the sketch changed it in place. All 49, each with the built page beside its sketch: docs/screens/README.md.",
       "options": [
         {
           "id": "keep",
@@ -23,6 +23,258 @@
       "pick": "keep",
       "why": "None of them changes what a page is for, and each can still be changed later.",
       "more": ["D30", "D27"]
+    },
+    {
+      "id": "names-by-numbers",
+      "topic": "The built pages",
+      "source": "The changes to the built pages that the critic's round left to the owner",
+      "question": "Should every number on the pages carry its name beside it?",
+      "about": "Below the Summary the pages show R-4, S7 and D30 alone; the name shows only when a pointer rests on the number. The critic had to guess them, as both looks at the sketches did. The change: the short name stands beside each number, also on the boxes of the map, and the hub's hashes and the names of files go behind “more”.",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes, a name beside every number",
+          "effect": "Claude builds it and shows each page before and after."
+        },
+        {
+          "id": "leave",
+          "label": "Leave the numbers alone",
+          "effect": "Nothing changes."
+        }
+      ],
+      "pick": "yes",
+      "why": "Every look so far has made this point, and it costs a reader more than any other.",
+      "more": ["D26", "D27"]
+    },
+    {
+      "id": "trouble-on-summary",
+      "topic": "The built pages",
+      "source": "The changes to the built pages that the critic's round left to the owner",
+      "question": "When something is wrong, should the Summary name it at its top?",
+      "about": "With a point open or a check failing, the Summary's “Next” does not name it, its last stage is dashed and not red, and the statements a failing check carries keep the word “partly checked”. The change: the Summary names the trouble first, with what Claude is doing about it; a statement says that its check fails or is out of date in place of its word of trust; an out-of-date check shows which file changed and when.",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes, name the trouble first",
+          "effect": "Claude builds it and shows each page before and after."
+        },
+        {
+          "id": "leave",
+          "label": "Leave it as it is",
+          "effect": "Nothing changes."
+        }
+      ],
+      "pick": "yes",
+      "why": "The key says that trouble shows on the Summary, and the Summary does not keep that promise yet.",
+      "more": ["D26", "D27"]
+    },
+    {
+      "id": "states-to-sketch",
+      "topic": "The built pages",
+      "source": "The changes to the built pages that the critic's round left to the owner",
+      "question": "Two states have no design yet: after posting, and a first day. Should Claude sketch them?",
+      "about": "After posting, the posted text cannot be read: the Text page says no text is on its way out, and nothing says where the hub's answer will show. On a first day the hub's question is not shown, and “Next” does not say what comes first or who acts.",
+      "options": [
+        {
+          "id": "posted-first",
+          "label": "After posting now; the first day with the next opening",
+          "effect": "Claude draws the page of a posted text and shows you the sketch before anything is built. The first day is drawn when an opening is next handed over."
+        },
+        {
+          "id": "both",
+          "label": "Sketch both now",
+          "effect": "Claude draws both and shows you the sketches before anything is built."
+        },
+        {
+          "id": "leave",
+          "label": "Not yet",
+          "effect": "Nothing changes."
+        }
+      ],
+      "pick": "posted-first",
+      "why": "The text that waits is posted as soon as the hub is back, so that state comes first.",
+      "more": ["D26", "D13"]
+    },
+    {
+      "id": "exploration-choosing",
+      "topic": "The built pages",
+      "source": "The changes to the built pages that the critic's round left to the owner",
+      "question": "On Exploration: should choosing steps yourself be easier to see and to read?",
+      "about": "“Steps of my choice” looks switched off. In the builder, Frame Collision looks chosen before it is. In the tree the dagger, the slanted chips and “Our earlier work” shown among your domains were not understood. The change: the choice looks choosable and leads to the builder; Frame Collision is marked as the technique that brings domains, without looking chosen; the tree says its marks in words and shows our earlier work apart from your domains.",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes, make it plain",
+          "effect": "Claude builds it and shows each page before and after."
+        },
+        {
+          "id": "leave",
+          "label": "Leave it as it is",
+          "effect": "Nothing changes."
+        }
+      ],
+      "pick": "yes",
+      "why": "It is the page where you steer the search, and the critic stalled on it.",
+      "more": ["D26", "D29", "D28"]
+    },
+    {
+      "id": "exploration-run",
+      "topic": "The built pages",
+      "source": "The changes to the built pages that the critic's round left to the owner",
+      "question": "While a run is going: should the page show your press at once?",
+      "about": "After “Pause” or “Stop” the page looks as before, because it shows the run's record, and that changes only when Claude carries the press out. The change: the page says “pausing after step 15” or “stopped by you”, with the undo where the button was, and says when the step in hand began. At hundreds of ideas, “Start from” offers the candidates first and not all 312 entries, and an opened branch marks its candidate.",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes, show the press",
+          "effect": "Claude builds it and shows each page before and after."
+        },
+        {
+          "id": "leave",
+          "label": "Leave it as it is",
+          "effect": "Nothing changes."
+        }
+      ],
+      "pick": "yes",
+      "why": "A press that shows nothing reads as a press that did nothing.",
+      "more": ["D26", "D29", "D30"]
+    },
+    {
+      "id": "ideas-by-attempt",
+      "topic": "The built pages",
+      "source": "The changes to the built pages that the critic's round left to the owner",
+      "question": "Should the third view of Ideas say what it is for, under a clearer name?",
+      "about": "“Attempts” was taken for the steps of the search. The view shows how far the work on each idea has gone: no statement yet, written as a statement, in a text. It has one filter where the ranked list has five, and at 312 ideas one column runs eight screens. The change: it is called “By stage”, a line says what it shows, and it filters and folds as the ranked list does.",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes, as “By stage”",
+          "effect": "Claude builds it and shows each page before and after."
+        },
+        {
+          "id": "other-name",
+          "label": "Yes, under another name",
+          "effect": "Say the name in the note. Claude builds it and shows each page before and after."
+        },
+        {
+          "id": "leave",
+          "label": "Leave it as it is",
+          "effect": "Nothing changes."
+        }
+      ],
+      "pick": "yes",
+      "why": "“Stage” is the word the pages already use for how far an idea has come.",
+      "more": ["D26", "D12"]
+    },
+    {
+      "id": "statement-plain-first",
+      "topic": "The built pages",
+      "source": "The changes to the built pages that the critic's round left to the owner",
+      "question": "On one statement: should the plain reading come before the notation?",
+      "about": "The page opens with the notation as its first large block. The change: Claude's plain reading and what holds the statement come first, the notation folds under them, and the parts (a), (b), (c) are named in words.",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes, plain reading first",
+          "effect": "Claude builds it and shows each page before and after."
+        },
+        {
+          "id": "leave",
+          "label": "Leave it as it is",
+          "effect": "Nothing changes."
+        }
+      ],
+      "pick": "yes",
+      "why": "You read the statement to decide whether to trust it; the notation is for checking it.",
+      "more": ["D26", "D27"]
+    },
+    {
+      "id": "feedback-suggestion",
+      "topic": "The built pages",
+      "source": "The changes to the built pages that the critic's round left to the owner",
+      "question": "On Feedback: should a colleague's suggestion show in its row?",
+      "about": "A row of the colleagues' round shows the outcome and Claude's answer, and not what was suggested. The change: the suggestion's first line stands in the row, with the rest behind it.",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes, show the suggestion",
+          "effect": "Claude builds it and shows each page before and after."
+        },
+        {
+          "id": "leave",
+          "label": "Leave it as it is",
+          "effect": "Nothing changes."
+        }
+      ],
+      "pick": "yes",
+      "why": "An answer cannot be judged without what it answers.",
+      "more": ["D26", "D15"]
+    },
+    {
+      "id": "note-taken-back",
+      "topic": "The built pages",
+      "source": "The changes to the built pages that the critic's round left to the owner",
+      "question": "On For you: should a note you take back come back to be changed?",
+      "about": "Today a note taken back after sending disappears. The change: it returns to “Yours to send” with its words, to be changed or removed.",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes, bring it back",
+          "effect": "Claude builds it and shows each page before and after."
+        },
+        {
+          "id": "leave",
+          "label": "Leave it as it is",
+          "effect": "Nothing changes."
+        }
+      ],
+      "pick": "yes",
+      "why": "Taking something back is mostly for changing it, not for dropping it.",
+      "more": ["D26", "D27", "D30"]
+    },
+    {
+      "id": "key-from-a-mark",
+      "topic": "The built pages",
+      "source": "The changes to the built pages that the critic's round left to the owner",
+      "question": "Should a mark on a page lead to its line in the key?",
+      "about": "The key is four screens long, and no mark or word on a page leads into it. The change: a mark or a word the key explains opens the key at its line, and the key begins with a list of its parts.",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes, link the marks to the key",
+          "effect": "Claude builds it and shows each page before and after."
+        },
+        {
+          "id": "leave",
+          "label": "Leave it as it is",
+          "effect": "Nothing changes."
+        }
+      ],
+      "pick": "yes",
+      "why": "A key is used when a mark is not understood, and that happens on the page, not in the key.",
+      "more": ["D26", "D27"]
+    },
+    {
+      "id": "small-things",
+      "topic": "The built pages",
+      "source": "The changes to the built pages that the critic's round left to the owner",
+      "question": "May Claude make the dozen small improvements the critic listed?",
+      "about": "Small things of wording, links and counts that change no page's purpose. For example: a sent row gives its time twice; two of Claude's sentences on For you are hard going; a column's count on the third view of Ideas reads as a total; “1 statement has a point open” is no link. The list is in docs/testing/critics/interface-built.md, marked “polish”. One of them Claude would leave: the side bar's shorter name of an opening, which is short for the width.",
+      "options": [
+        {
+          "id": "yes",
+          "label": "Yes, make them",
+          "effect": "Claude builds it and shows each page before and after."
+        },
+        {
+          "id": "leave",
+          "label": "Not now",
+          "effect": "Nothing changes."
+        }
+      ],
+      "pick": "yes",
+      "why": "None changes what a page is for, and each is shown before and after.",
+      "more": ["D26", "D27"]
     },
     {
       "id": "s17-look",

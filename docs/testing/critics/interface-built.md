@@ -396,3 +396,37 @@ eight screens, and the places where the key says other than the pages.
 - The scores over all the real pages with these two pages in them: the second critic saw two pages only.
 - One critic is one reading.
 
+## Mended after the round (2027-01-02; no critic has seen any of this)
+
+The owner's yes of 2027-01-02, 06:42 covered mending the faults: what is wrong and can be mended without
+changing what a page is for. Each is listed with what the page says now and the case that fails without the
+mend. The pictures before and after are in `docs/screens/README.md`, under "Mended after the critic's round".
+Nothing marked "for the owner" or "polish" is built.
+
+| Point | What was wrong | What the page says now | The case that fails without it |
+|---|---|---|---|
+| 2 | Five things looked pressable and did nothing | Plain grey words that end in "· sketched, not built"; the decision numbers under "More on this" are plain numbers with that line; Evidence says it once above its table, not in every row | `tests/web/test_opening.py`, "what is not built says so in words and invites no press" |
+| 3, 27 | The Summary ran two counts together, and said "every point was tested" while a point on a statement was open | "Other models looked at statements 40 times and raised 10 points; every one is answered. They looked at the text 4 times and raised 20 points; every one of those was tested." With a point open on a statement the first sentence ends "1 point not answered yet", and the second still speaks of the text's points alone. The browser test found that the first wording of this mend left "every point was tested" standing beside the open point; "of those" was added for it | `tests/views/test_summary.py`; over the example of an open point, `tests/e2e/test_links.py` |
+| 4 | After sending, the bar said 8 and the page 9 | One count, the bar's: "8 · 1 answered" | `tests/views/test_for_you_page.py`, "the page and the bar count the questions that wait in one way" |
+| 6 | Nothing said what grey means in the side bar | The side bar ends with "Grey: sketched, not built." | `tests/web/test_opening.py`, the same case as point 2 |
+| 7 | "Key" in the bar and "Marks and words" in the side bar were one page | "Key: marks and words" in the side bar and as the page's heading; the bar keeps the short "Key" | `tests/web/test_pages.py`, "the key has one name" |
+| 13 | L1 to L7 were not explained; a third domain could not be pressed and nothing said why | Each level carries its name, read from the owner's manual as the page is made; under the domains: "A frame collision collides one domain or two. Take one out to choose another." | `tests/domain/test_explorations.py`, `tests/views/test_exploration.py` |
+| 16 | On Ideas, "why it stands here" and "if it holds" often said the same | Claude's line on what is gained is written anew for eleven ideas, each from the idea's own statement and result in the record | None: these are Claude's words in the record, read by eye; `suite validate` holds |
+| 17 | "Known already?" on one idea began mid-thought | Whole sentences, the same facts | None, as for 16 |
+| 18 | The map's label had a line through it | The label stands left of the first statement it speaks of | `tests/views/test_idea_map.py` |
+| 27 | A tile read "1 points still open" | "1 point still open" | `tests/views/test_summary.py` |
+| 28 | With a failing check, the tile said "all up to date" and the card "1 check is not up to date" | Both count what is out of date in one way: a failing check is up to date, and the press to run what is out of date says there is nothing to run. "Run all again" stays | `tests/views/test_evidence.py` |
+| 30 | A row read "aerodynamics ()" | "aerodynamics (step 15, in hand)"; a step that ended with no idea says "made nothing" | `tests/views/test_exploration.py` |
+| 36 | The key said other than the pages | L1 to L7, as the pages write them; a check's sample is a name, as Evidence shows one; Claude runs a check again when it next works on the opening, and the press on Evidence asks for it sooner; the dashed mark lists what waits (the hub, a check, what you kept, your yes to a text) and says that a question put to you is violet; on the Text page an open point is "a point is open", as everywhere else | `tests/web/test_pages.py`, "the key says what the pages say"; `tests/views/test_text.py`, "an open point is called a point here" |
+| 37 | The strip of two examples called a check "mk" | The name the page under it shows: "The family against brute force" | `tests/e2e/test_links.py`, "the examples of trouble say it in the words of their pages" |
+| 39 | At hundreds: "6 candidates" over "Candidates · 5" | The figure says "5 to work on · 1 in a text", and the list is headed "Candidates to work on · 5" | `tests/views/test_ideas.py` |
+
+**Not mended, and why.** Point 36 also named two names for one thing: Claude's plain words say "the lead's
+measure", and the statements and checks, in their own words, say "the lead's yardstick". A statement's own
+words cannot be changed without putting the looks at it out of date, and the text that waits rests on those
+statements. The key now says that the two are one thing. The line "our earlier work is no domain" against
+the Domain filter is part of point 14, which is the owner's.
+
+**How the cases were written.** Each was seen to fail before its mend, with three exceptions that were
+written in one step with their mend, and would fail on the old code only for want of a new name: the map's
+label, the open point on the Text page, and the example's strip.

@@ -74,10 +74,10 @@
 <label class="notefield"><span>Note, if you like</span><textarea name="note" rows="1" maxlength="{{ page.note_most }}" placeholder="In your own words">{{ yes.note }}</textarea></label>
 <p class="small dim under">A note goes with a choice that stops the post.</p>
 {% if yes.foot %}<p class="sendline small">{{ yes.foot }}</p>{% endif %}
-<div class="askfoot small dim"><b>More on this</b>{% for number in page.more %}<div><span class="ref off" title="{{ page.not_built }}">{{ number }}</span></div>{% endfor %}</div>
+{{ part.more_on(page.more, page.not_built) }}
 </form>
 </section>
-<p class="small dim under"><span class="off" title="{{ page.not_built }}">This page as it stood when you were asked</span></p>
+<p class="small under">{{ part.not_yet("This page as it stood when you were asked", page.not_built) }}</p>
 {% else %}
 <section class="card" id="your-word">
 <h2>Your word on this text</h2>

@@ -98,8 +98,8 @@ def test_the_hubs_state_is_the_last_look_with_its_time(
 
 def test_a_page_of_the_side_bar_says_where_it_is() -> None:
     drawn = frame.of_page(site.KEY, (WIDGETS,), HUB)
-    assert drawn.title == "Marks and words"
-    assert drawn.crumbs == (Link("The method"), Link("Marks and words", on=True))
+    assert drawn.title == "Key: marks and words"
+    assert drawn.crumbs == (Link("The method"), Link("Key: marks and words", on=True))
     assert drawn.opening is None
     assert (drawn.hub, drawn.key) == (HUB, Link("Key", href="/key"))
     assert drawn.for_you == Link("For you", href="/for-you")

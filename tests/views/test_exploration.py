@@ -273,6 +273,14 @@ def test_the_ideas_that_steps_started_from_are_listed_with_what_was_collided_fro
     ]
     assert found.starts[0].start == (("start", "I-2"),)
     assert (found.never, found.never_open) == ("2 ideas", "all 3, from each")
+    # A collision whose step is still in hand has made no idea yet, and says that where the ideas would
+    # stand: a critic met "aerodynamics ()" with nothing between the brackets (2027-01-02).
+    step = Step(n=5, start="I-3", chain=(Link(technique=COLLIDE),), domains=("weather",), in_hand=True)
+    in_hand = shown(searched_work(run=going(step))).untried.starts
+    assert [(row.ref.number, row.tried) for row in in_hand] == [
+        ("I-2", "weather (I-3)"),
+        ("I-3", "weather (step 5, in hand)"),
+    ]
 
 
 def test_the_techniques_stand_by_the_levels_of_the_manual_with_those_not_used_named() -> None:
@@ -281,6 +289,11 @@ def test_the_techniques_stand_by_the_levels_of_the_manual_with_those_not_used_na
         ("L1", ["Turn It Over", "Small Push"], ()),
         ("L2", ["Swap The Roles"], ()),
         ("L3", ["Two Pictures"], ("Slow Drift",)),
+    ]
+    assert [level.says for level in found.levels] == [
+        "The first level",
+        "The second level",
+        "The third level",
     ]
     collide = found.levels[2].rows[0]
     assert (collide.steps, collide.unwritten) == (3, "1 of them not written in the log †")
@@ -379,6 +392,13 @@ def test_the_builder_with_nothing_chosen_offers_every_technique_and_no_domain() 
         ("L2", ["Swap The Roles"]),
         ("L3", ["Two Pictures", "Slow Drift"]),
     ]
+    # Each level with what the manual calls it.
+    assert [level.says for level in builder.levels] == [
+        "The first level",
+        "The second level",
+        "The third level",
+    ]
+    assert not builder.full
     assert not builder.whole and builder.line == view.NOTHING_BUILT and not builder.domains
     assert (
         builder.need == "A domain comes in with Two Pictures: choose it under 2 and your domains appear here."
@@ -427,8 +447,12 @@ def test_a_third_domain_cannot_be_added_to_a_collision_of_two() -> None:
     ideas = searched()
     work = searched_work(ideas=ideas.model_copy(update={"domains": (*ideas.domains, TIDES)}))
     asked = Building(chain=(COLLIDE,), domains=("clockwork", "weather"))
-    picks = {pick.label: pick for pick in shown(work, asked).builder.domains}
+    builder = shown(work, asked).builder
+    picks = {pick.label: pick for pick in builder.domains}
     assert picks["Tides"].off and not picks["Clockwork"].off and picks["Clockwork"].on
+    # And the page says why in words, not only to a pointer resting on the grey domain.
+    assert builder.full == view.TWO_AT_MOST
+    assert not shown(work, Building(chain=(COLLIDE,), domains=("clockwork",))).builder.full
 
 
 def test_a_step_that_was_taken_already_says_which_step_it_was_and_can_still_be_chosen() -> None:

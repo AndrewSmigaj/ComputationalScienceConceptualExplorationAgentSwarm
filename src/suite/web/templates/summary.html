@@ -18,7 +18,7 @@
 </section>
 <div class="gap"></div>
 <section class="card">
-<div class="spread"><h2>Eight stages, from picking the question to the hub</h2><span class="small dim"><span class="off" title="{{ page.not_built }}">the steps behind each stage</span></span></div>
+<div class="spread"><h2>Eight stages, from picking the question to the hub</h2><span class="small">{{ part.not_yet("the steps behind each stage", page.not_built) }}</span></div>
 <ol class="steps">
 {% for stage in page.stages %}
 <li{% if stage.state %} class="{{ stage.state }}"{% endif %}><b>{{ stage.name }}</b><span>{{ stage.small }}</span></li>

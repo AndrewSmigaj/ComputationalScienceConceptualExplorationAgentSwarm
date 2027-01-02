@@ -94,8 +94,15 @@ class Frame:
     note: Place | None = None  # where a note on this page is left
     note_link: Link | None = None  # the way to the part of the page that takes its notes, when it has one
 
+    @property
+    def grey(self) -> str:
+        """What the side bar says under its entries while some of them lead nowhere. A note for a pointer
+        alone left a reader guessing what grey means (a critic's point, 2027-01-01)."""
+        return GREY_MEANS if any(not link.href for group in self.side for link in group.links) else ""
+
 
 NEEDS_YOUR_WORD = "needs your word now"
+GREY_MEANS = f"Grey: {NOT_BUILT}."
 
 
 def no_text_words(statements: int) -> str:

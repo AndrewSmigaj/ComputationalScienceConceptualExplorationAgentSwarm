@@ -73,6 +73,12 @@ def technique_names(work: Work) -> dict[str, str]:
     return names | {one.code: one.name for one in work.techniques}
 
 
+def level_names(work: Work) -> dict[str, str]:
+    """What the manual calls each of its levels, by the level's short code. A level it gives no name is
+    left out, and so is every level where the manual cannot be read."""
+    return {one.level: one.level_name for one in work.techniques if one.level_name}
+
+
 def _tags(work: Work, domains: Sequence[str], earlier: bool) -> tuple[Tag, ...]:
     held = work.claim_set.ideas
     by_name = {one.name: one for one in (held.domains if held else ())}

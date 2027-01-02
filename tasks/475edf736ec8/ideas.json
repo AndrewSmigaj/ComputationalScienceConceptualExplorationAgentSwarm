@@ -178,7 +178,7 @@
         "read-once side found two ways",
         "typed 'partly checked' in place of 'checked' on 2026-12-29: part (c) is a sample"
       ],
-      "known": "agrees with the conjecture a search summary reports, in the cases tried; these tables were not found in the sources opened",
+      "known": "In the cases tried, the result agrees with a conjecture that a search summary reports; no source for the conjecture was opened. These tables were not found in the sources opened.",
       "evidence": [
         "towers.py",
         "towers.json",
@@ -191,7 +191,7 @@
       "stands": {
         "where": "candidate",
         "rank": 1,
-        "why": "Small, sharp, and it bears directly on a published conjecture. A counterexample at 6 or 7 variables would be a real result; so would a proof for a restricted class."
+        "why": "Small, sharp, and it bears directly on a published conjecture."
       }
     },
     {

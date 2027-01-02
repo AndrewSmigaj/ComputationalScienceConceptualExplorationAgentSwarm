@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 
 from suite.domain import desk
-from suite.domain.ready import RECORDED, Facts, How, TextNow, text_now
+from suite.domain.ready import RECORDED, Condition, Facts, How, Stands, TextNow, text_now
 from suite.domain.texts import HOLD, TAKE_BACK, Line, Posted, Reading, Yes, mark_of
 from suite.views import text as view
 from suite.views.text import Brief, Choice, HowKnown, Listed, Piece, PointRow, Step
@@ -64,6 +64,14 @@ def test_a_condition_that_waits_or_fails_says_for_what(
     assert (made.steps[n - 1].state, made.steps[n - 1].small) == step
     assert made.steps[n - 1] == Step(step[0], view.IN_PLAIN_WORDS[n - 1], RECORDED[n - 1], step[1])
     assert made.met == met
+
+
+def test_an_open_point_is_called_a_point_here_as_on_every_other_page() -> None:
+    # The record's word is "objection". A critic met it on this page alone (2027-01-02).
+    open_point = Condition(3, Stands.NOT_MET, ("C2: an open objection", "C3: refuted"))
+    assert view.in_the_pages_words(open_point) == ("C2: a point is open", "C3: a point stands against it")
+    other = Condition(2, Stands.NOT_MET, ("count: an open objection",))
+    assert view.in_the_pages_words(other) == other.says  # only the condition on points is reworded
 
 
 def test_while_the_yes_stands_the_card_says_so_and_offers_the_two_stops() -> None:

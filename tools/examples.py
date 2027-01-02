@@ -43,6 +43,8 @@ MADE_UP_TEXT = "hand-in/trial-2/text.json"
 RUN = "exploration/run-1.json"
 # The statement and the check the three cases of trouble are shown on, as the sketch drew them.
 STATEMENT, CHECK, READ_BY_CHECK = "S3", "mk", "mk.py"
+# Where a strip names that check: it is named as the pages name it, which only the copied records say.
+THE_CHECK = "{the check}"
 FRAME_COLLISION = "CEO-L3-01"
 # The search of hundreds: how many ideas in all, how many candidates, how many kept below the line.
 MANY, CANDIDATES, BELOW = 312, 6, 55
@@ -234,14 +236,14 @@ EXAMPLES = (
     Example(
         "check-out-of-date",
         "Example: a check out of date",
-        COPY + f"a file that the check “{CHECK}” reads was changed after the check last ran. "
+        COPY + f"a file that the check “{THE_CHECK}” reads was changed after the check last ran. "
         "Every check is up to date.",
         a_check_out_of_date,
     ),
     Example(
         "check-fails",
         "Example: a check fails",
-        COPY + f"the check “{CHECK}” was run once more and failed. Every check passes.",
+        COPY + f"the check “{THE_CHECK}” was run once more and failed. Every check passes.",
         a_check_fails,
     ),
     Example(
@@ -257,6 +259,13 @@ FIRST_DAY = {
     "title": "A question handed over a few minutes ago (made up)",
     "chosen": "handed over by you",
 }
+
+
+def check_name(folder: Path) -> str:
+    """The check the cases of trouble are shown on, by the name the pages of the opening in `folder` give
+    it: Claude's few words for it, or the name it is declared by where there are none."""
+    named = {one["id"]: one["name"] for one in read(folder / READINGS).get("checks", [])}
+    return str(named.get(CHECK, CHECK))
 
 
 def make(root: Path, source: Path = ROOT) -> None:
@@ -278,7 +287,8 @@ def make(root: Path, source: Path = ROOT) -> None:
             write(folder / "opening.json", FIRST_DAY | {"short": example.short, "example": example.says})
             continue
         shutil.copytree(source / SOURCE, folder, ignore=shutil.ignore_patterns("__pycache__"))
-        write(folder / "opening.json", real | {"short": example.short, "example": example.says})
+        says = example.says.replace(THE_CHECK, check_name(folder))
+        write(folder / "opening.json", real | {"short": example.short, "example": says})
         copies += 1
         if copies > 1:
             # Every copy has the same mathematics: the key explains its words once, under the first.
