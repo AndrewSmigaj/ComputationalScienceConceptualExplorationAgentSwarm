@@ -285,10 +285,11 @@ def serving(env: Mapping[str, str], root: Path = ROOT) -> Iterator[int]:
 
 
 @contextmanager
-def a_desk_for_the_picture() -> Iterator[Path]:
-    """A folder in the place of the suite's own, with an empty desk: what is pressed for a picture is kept
-    there and thrown away with it. What the program needs from the real folder is linked, not copied."""
-    with tempfile.TemporaryDirectory(prefix="suite-picture-") as made:
+def a_desk_of_its_own() -> Iterator[Path]:
+    """A folder in the place of the suite's own, with an empty desk: what is pressed for a picture, or by
+    a visitor, is kept there and thrown away with it. What the program needs from the real folder is
+    linked, not copied."""
+    with tempfile.TemporaryDirectory(prefix="suite-desk-") as made:
         home = Path(made)
         examples.a_home(home)
         yield home
@@ -406,12 +407,12 @@ def pictured(
     each state of it in use, on a desk of its own."""
     as_they_are = [name for name in wanted if name in pages]
     if as_they_are:
-        with a_desk_for_the_picture() as home, serving({**os.environ, "SUITE_HOME": str(home)}, root) as port:
+        with a_desk_of_its_own() as home, serving({**os.environ, "SUITE_HOME": str(home)}, root) as port:
             for name in as_they_are:
                 take(name, f"http://localhost:{port}{pages[name]}", folder)
     for name in (name for name in wanted if name in used):
         state = used[name]
-        with a_desk_for_the_picture() as home:
+        with a_desk_of_its_own() as home:
             env = {**os.environ, "SUITE_HOME": str(home)}
             with serving(env, root) as port:
                 with Browser() as page:

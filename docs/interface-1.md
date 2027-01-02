@@ -127,7 +127,14 @@ Carried forward, for the steps that need it:
 
 ## In flight
 
-Nothing.
+Step 10. The gate's setup is `docs/testing/critics/interface-built.md` and the critic's brief
+`docs/testing/critics/interface-built/brief.md`; both are committed before the critic starts. The critic is
+one agent as Opus 5.5; it writes `docs/testing/critics/interface-built/report.md` and keeps what it saw in
+`test-results/critic/interface-built/` (not tracked). The pages are served for it by `tools/tryout.py`, under
+the lock `suite-port`; that program is stopped when the critic has ended. After a reset: if the report is
+there, go on with the result (the section "The result" of the setup page, the loop line, each point
+answered, then the plan's report); if it is not, the critic did not finish, and starting it again is a new
+agent that needs the owner's yes.
 
 ## Checklist
 

@@ -559,6 +559,28 @@ owner's manual and private list are linked, never copied.
   pages as the made-up opening's, which are pressed); a search of thousands; how the folded tree reads to a
   person, which is step 10's question.
 
+## The pages tried by a visitor (a critic)
+
+A critic gate on built pages needs a reader who presses. Two tools make that possible without the owner's
+desk being touched (W-8).
+
+- **`tools/tryout.py`** serves the built pages for a visitor: the real records on a desk made for the
+  visit, and the examples beside them. When it is stopped it prints what the visitor left on that desk, and
+  both desks are thrown away.
+- **`tools/browser.py`** tells a page as a visitor meets it: its address, everything that can be pressed or
+  written in, each with a number, and its words; with `--picture`, the whole page as it stands, in pieces.
+  `--press <number>` and `--fill <number>=<words>` do what a person's press and typing do, and nothing the
+  page does not show can be pressed: a fold is opened first.
+- **The check** (`e2e`, `tests/e2e/test_browser.py`, on the made-up opening): the numbers run in the page's
+  order; what a closed fold hides is refused until the fold is opened; a list takes only a choice it shows;
+  the picture is as wide as a person works and cut into pieces; the command line says `NOT DONE` and still
+  tells the page. The rule about hidden controls was broken once on purpose (2027-01-01) and the test failed.
+- **Checked by hand** (2027-01-01): on the real Text page a note was kept on a line and the yes taken back
+  through the tool, on the visit's desk; the times and sizes of the files of the owner's own desk were the
+  same before and after, and no record of the project changed.
+- **Not tested:** the tool on a page with a script of its own (the suite's pages have none); a second
+  visitor at the same time.
+
 ## The tiers
 
 `python3 tools/verify.py --tier commit|step|plan|release` (the protocol, section 2).
@@ -655,6 +677,7 @@ library that serves the pages is imported outside the web face (`[tool.suite.lib
 | `tests/domain/test_texts.py` | the record of a text on its way out. A yes, a look and a reading each name the exact text. |
 | `tests/domain/test_trust.py` | trust status. Four answers from the records; cited needs opened sources; a look can go stale. |
 | `tests/domain/test_waiting.py` | the record of what waits for the owner. A pick is one of the choices; a guarded choice says so. |
+| `tests/e2e/test_browser.py` | the browser tool for a visitor. Controls are numbered, and what a page hides is not pressed. |
 | `tests/e2e/test_command_line.py` | the suite as a program. Started as the launcher starts it, it reads, runs, refuses and ends. |
 | `tests/e2e/test_for_you.py` | For you in the real browser. A choice and a note are kept by a press and reach Claude when sent. |
 | `tests/e2e/test_links.py` | no link on a built page leads nowhere, over the real records and over the made-up examples. |
