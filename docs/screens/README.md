@@ -1,6 +1,7 @@
 # The built pages, beside their sketches
 
-To open them: `python3 tools/devenv.py run suite serve`, then `http://localhost:8765/` in the browser. The
+To open them: `http://localhost:8767/` in the browser. Claude starts the server and says so (D31); by hand
+it is `python3 tools/devenv.py run suite serve`. The
 program opens on **For you**.
 
 Every picture here is taken by `tools/capture.py` over the real records, on an empty desk made for the

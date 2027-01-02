@@ -230,7 +230,9 @@ hold, and with 2 when it refuses (the reason on the error stream).
 
 ## The pages
 
-`suite serve` serves the pages on this computer only (`http://localhost:8765/` unless `--port` names another).
+`suite serve` serves the pages on this computer only (`http://localhost:8767/` unless `--port` names another).
+It holds the port before it gives the address; a port another program has is refused in plain words.
+Claude starts it when there are pages for the owner to look at (D31).
 It is started through `mlock lock`, as anything that holds a port is:
 `mlock lock suite-pages --why "the suite's pages" -- python3 tools/devenv.py run suite serve`.
 
@@ -644,6 +646,7 @@ library that serves the pages is imported outside the web face (`[tool.suite.lib
 | `tests/cli/test_reading.py` | the commands that only read: validate, checks, numbers, sources. In words and in JSON, with |
 | `tests/cli/test_readings.py` | `suite readings`. It says of each plain-words line whether it still fits what it reads. |
 | `tests/cli/test_round.py` | the round command. One colleague a call, through the door; each point answered; a tally. |
+| `tests/cli/test_serve.py` | `suite serve`. No address is given for a port another program has; the start is refused. |
 | `tests/cli/test_status.py` | status and show. Each claim's four answers beside the typed label; a changed file shows stale. |
 | `tests/cli/test_steps.py` | `suite steps`. It lists a run's steps, writes one change at a time, honours the owner's hold. |
 | `tests/cli/test_text.py` | `suite text`. Claude asks whether a text may go, and writes down the question read and the post. |
@@ -754,6 +757,7 @@ library that serves the pages is imported outside the web face (`[tool.suite.lib
 | `tests/web/test_opening.py` | an opening's pages, served. Inside the frame, no style of their own, what they show escaped. |
 | `tests/web/test_pages.py` | the served pages. Every address answers; words from a record stay words; nothing from outside. |
 | `tests/web/test_security.py` | a press nobody made. Without this run's token, or from another site, a request changes nothing. |
+| `tests/web/test_server.py` | starting the pages. The port is held before its address is given; a taken one is refused. |
 | `tests/web/test_text.py` | the Text page, served. A press is a plain form; it is kept, and the page shows how things stand. |
 <!-- catalogue:end -->
 

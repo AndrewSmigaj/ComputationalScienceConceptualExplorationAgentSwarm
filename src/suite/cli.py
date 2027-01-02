@@ -103,7 +103,7 @@ from suite.services.searching import RunNow
 
 OK, NOT_OK, REFUSED = 0, 1, 2
 # Where the pages are served unless another port is named.
-PAGES_PORT = 8765
+PAGES_PORT = 8767
 
 
 def put(report: dict[str, Any], as_json: bool) -> None:
@@ -917,11 +917,16 @@ def serve(suite: Suite, args: argparse.Namespace) -> int:
     from suite.web import server
     from suite.web.app import build
 
+    try:
+        held = server.listen(args.port)
+    except server.PortTaken as stop:
+        print(f"refused: {stop}", file=sys.stderr)
+        return REFUSED
     pages = build(suite.pages, server.origins(args.port))
     print(
         f"The pages are at http://localhost:{args.port}/ on this computer only. Stop with Ctrl-C.", flush=True
     )
-    server.serve(pages, args.port)
+    server.serve(pages, held)
     return OK
 
 

@@ -602,6 +602,31 @@ What follows from it (Claude's working-out, which carries no authority of the ow
 - **Why it was written down.** It turns the sketches into what is built, and it is the first approval of
   a plan that names an agent.
 
+### D31 — Claude starts the pages' server itself (2027-01-02)
+
+- **The decision.** From now on Claude may start the server. The owner no longer has to type a command to
+  look at the pages: Claude starts the server and gives the address.
+- **Where it comes from.** The owner, 2027-01-02, 10:38.
+- **How Claude carries it out** (Claude's working-out; it carries no authority of the owner's):
+  - (a) "The server" is read as the suite's own program that serves the pages on this computer only: the
+    real project's pages, and the same program over the made-up examples when those are to be looked at.
+    Nothing that can be reached from outside this computer, and no other program.
+  - (b) Claude starts it in the background, through the shared computer's lock (`docs/testing.md`, "The
+    pages"), when there are pages for the owner to look at, and gives the address it really answers at. It
+    ends with the working session; Claude stops only what it started.
+  - (c) Starting it is not using it. W-8 stands: Claude does not keep, send, take back or press on the
+    owner's desk. To see that the server runs, Claude asks it for the style sheet and nothing else.
+  - (d) It is a yes to nothing else: no post, no agent, no question to another model (W-7 stands).
+- **What it binds.** What Claude writes to the owner about the pages: an address, not a command to type.
+  `docs/testing.md`, "The pages".
+- **Found the same day.** The address the pages had been given in every document (port 8765) could not
+  work on this computer: another program has held that port since 2026-12-28, before the pages were
+  built, so `suite serve` could not start there and the address led to that other program. No test saw
+  it, because every test serves on a free port. The pages now default to port 8767, and a port another
+  program has is refused in plain words before any address is given (`tests/web/test_server.py`,
+  `tests/cli/test_serve.py`). Mending it is implementation.
+- **Why it was written down.** It changes who does a recurring step, in every later session.
+
 ## One-time go-aheads
 
 A yes for one action. It does not carry over to the next one.

@@ -36,7 +36,8 @@
       "the one open go-ahead to post: the second trial's text on hub question b8327bb1efd7 once the hub is back, unchanged, after one fresh look; the hub is looked at once per working session (hub/looks.json) and never in a loop",
       "the owner's unanswered questions are the page For you (desk/questions.json) and the waiting list in docs/DECISIONS.md, kept in step by hand",
       "a token figure Claude states is its estimate, never the owner's limit (D22)",
-      "the hub is paused (D13): two texts on hold, nothing posted or taken"
+      "the hub is paused (D13): two texts on hold, nothing posted or taken",
+      "D31: Claude starts the pages' server itself and gives the address (http://localhost:8767/ by default; port 8765 is another program's); a server started in a session ends with it; W-8 stands"
     ]
   },
   "topics": [

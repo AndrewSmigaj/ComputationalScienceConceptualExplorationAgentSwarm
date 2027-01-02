@@ -8,7 +8,8 @@ and was added after, a change to this document only). **Run log:** `docs/interfa
 ## What changed
 
 The suite has pages. `python3 tools/devenv.py run suite serve` serves them on this computer only, at
-`http://localhost:8765/`, and the program opens on "For you".
+`http://localhost:8767/` (corrected 2027-01-02; see "Found on the way, and mended"), and the program opens
+on "For you".
 
 - **Built:** the frame, "For you", the key, and every page of an opening: Summary, Exploration, Ideas
   (ranked, as a map, by attempt, one idea), Statements and one statement, Evidence, Feedback, Text. Every
@@ -105,6 +106,13 @@ and understanding, use and worth each 7 of 10 or more.
 
 ## Found on the way, and mended
 
+- **The address this report gave did not work on this computer (found 2027-01-02, 10:40, after the
+  plan).** It said port 8765. Another program, not of this project, has held that port since before the
+  pages were built, so `suite serve` could not start at its default and the address led to that other
+  program. Claude had never started the server at its default address; every test serves on a free
+  port. The default is now 8767, the program holds its port before it gives an address, and a taken port
+  is refused in plain words; three cases failed before the mend. From 2027-01-02 Claude starts the
+  server itself (D31).
 - **A helper's report was taken for the owner writing.** The program that runs as a turn begins noted the
   time the critic ended as the time of the owner's message. Nothing on the owner's desk was waiting on it,
   and Claude's own rule (W-7) does not rest on that note. The program now knows that beginning; three cases

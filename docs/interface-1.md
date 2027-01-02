@@ -73,8 +73,11 @@ names three of the 49 differences on its card. **None of those points and no poi
 D is done: the plan tier passed at 08:15 and the report has a section on what was done after the round.
 **Everything the yes of 06:42 covered is carried out; what comes next is the owner's to say.**
 
-**The owner can use the pages now.** `python3 tools/devenv.py run suite serve` serves them at
-`http://localhost:8765/` on this computer only, and the program opens on For you. What is built: the frame
+**The owner can use the pages now**, at `http://localhost:8767/` on this computer only; the program opens
+on For you. Claude starts the server itself (D31, 2027-01-02): `python3 tools/devenv.py run suite serve`
+through the lock named in `docs/testing.md`. **The address written here until 2027-01-02, port 8765,
+never worked on this computer** (another program holds that port; the entry of 10:47). What is built:
+the frame
 (side bar, bar, an opening's line and tabs), For you, the key ("Key: marks and words") and every page of an
 opening: Summary, Exploration (the search as a tree, what is untried, what is tried next, a step of the
 owner's own), Ideas (ranked, as a map and by attempt, with a page for each idea), Statements with a page
@@ -172,9 +175,14 @@ told by the ticks below and by the last entry.
 - **D is done** (the entry of 08:17 below). **Nothing is in hand and nothing of this session is running.**
   The go-ahead of 2027-01-02, 06:42 is used: no agent, no second round and no building of the owner's
   points is covered by anything now.
-- **What waits for the owner:** to look at the pages (`python3 tools/devenv.py run suite serve`, then
-  `http://localhost:8765/`), and the questions on For you: the one asked now (do the built pages stay as
-  they are where they differ from the sketches) and the eleven under "The built pages".
+- **The owner's message of 10:38 (D31): Claude starts the server.** Done the same hour: the pages answer
+  at `http://localhost:8767/`, started by Claude at 10:41 in the background of this session (lock name
+  `port-8767`; from the next start on, the documented name `suite-pages`). It ends with this session;
+  a later session starts it again and gives the address. The mend of the default address is the entry
+  of 10:47.
+- **What waits for the owner:** to look at the pages (`http://localhost:8767/`), and the questions on For
+  you: the one asked now (do the built pages stay as they are where they differ from the sketches) and
+  the eleven under "The built pages".
 - The hub was looked at once today (06:48, switched off; `hub/looks.json`). Not again this working session.
 
 ## Checklist
@@ -202,6 +210,39 @@ After the round (the owner's yes of 2027-01-02, 06:42), each with its check deci
 - [x] D. The plan tier, and what was done added to the report `docs/testing/reports/interface-1.md`
 
 ## Entries
+### 2027-01-02 10:47 — the owner: Claude starts the server (D31); the address given so far never worked here
+
+- The owner wrote at 10:38 that from now on Claude may start the server. Recorded as D31 with Claude's
+  four readings (which program; through the lock and in the background; starting is not pressing, W-8
+  stands; it is a yes to nothing else).
+- **Found on the first start:** the program ended at once, port 8765 in use, after it had already printed
+  that the pages were there. Looked up, changing nothing: this computer shares its ports between its
+  Windows and Linux sides, and a program on the Windows side, not of this project, has listened on 8765
+  since 2026-12-28 10:17. So since the pages were built, `suite serve` could not start at its default,
+  and the address in every document led to that other program, which answers with a refusal. **Claude
+  gave the owner that address more than once (the plan's report, State here, its messages at the end
+  of steps) without ever having started the server there.** No test saw it: every test serves on a
+  free port.
+  That program is not Claude's and was left alone.
+- **Now:** the pages are served at `http://localhost:8767/` (started 10:41; the style sheet answers 200
+  from the suite's own server; no page of the owner's desk was asked for).
+- **The mend** (implementation; nothing a page shows changes). Three cases written first and seen to
+  fail (`tests/web/test_server.py`, `tests/cli/test_serve.py`, with `tests/ports.py`), then:
+  `src/suite/web/server.py` holds the port itself before anything is said (`listen`), and the server runs
+  on that held port; `suite serve` answers a taken port with "refused: port N is in use by another
+  program on this computer; name a free one with --port" and gives no address; the default is 8767
+  (free here; the examples stay on 8766).
+- The address is corrected in `docs/screens/README.md`, `docs/testing.md`, State above and the plan's
+  report. Older entries of this log keep the address as it was written then.
+- **What ran.** The three new cases: failed before the mend, pass after. The step tier passed at 10:54
+  (fast tests 106.4 s). `tests/e2e`, which starts and stops the real program through the changed code
+  and opens it in the browser: 19 cases, exit 0, at 10:57. By hand at 10:57: `suite serve --port 8765`
+  against the program that really holds that port answers with the refusal and exit 2, and gives no
+  address.
+- **Not tested.** The server that runs for the owner now was started before the mend, so it runs the
+  earlier start; the mended start is what the tests ran. The slow tests (Lean) were not run: nothing
+  they cover changed. No picture was retaken: no page changed.
+
 ### 2027-01-02 08:17 — the plan tier and the report (D); the yes of 06:42 is used
 
 - `python3 tools/verify.py --tier plan` passed at 08:15 on `edc2df4`: the fast tests (226.9 s), the slow
