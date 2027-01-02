@@ -75,6 +75,14 @@ def test_a_visitor_presses_by_number_and_only_what_the_page_shows(
             page.write(chosen.number, other)
             assert page.controls()[chosen.number - 1].holds == other
 
+            # A link that is a shape of a drawing is named by the drawing's words and pressed like any link.
+            page.open(f"http://localhost:{port}{AT}/ideas?view=map")
+            shape = next(
+                one for one in page.controls() if one.kind == "link" and one.shows.startswith("I-1 ")
+            )
+            page.press_number(shape.number)
+            assert page.address() == f"http://localhost:{port}{AT}/ideas/I-1"
+
         # The same from the command line: a refused step is said and the page is told as it stands.
         kept = tmp_path / "kept"
         assert browser.main([here, "--press", str(keep.number), "--into", str(kept)]) == 1

@@ -43,10 +43,23 @@
 
 ## State
 
-Steps 0 to 9 are done. Step 10 is next and is not started: one fresh critic, as Opus 5.5, goes through the
-built pages with the six tasks of the two looks, and then the report `docs/testing/reports/interface-1.md`.
-It is the one agent the approval covers (D30, reading b); Claude says when it starts it and reports what it
-took. Its setup is written into `docs/testing/critics/interface-built.md` before it starts.
+All eleven steps are carried out, and the plan's report is `docs/testing/reports/interface-1.md`.
+
+**The critic's round stopped early, and its bar is not met** (`docs/testing/critics/interface-built.md`).
+One critic, as Opus 5.5, pressed through 11 of the built pages on 2027-01-01 (137 parts, 274,192 tokens):
+understanding 6, use 6, worth 7 of 10, where the bar is 7 each; five of the six things done. It did not
+reach Ideas by attempt, the key or the seven states of the examples, because the pressing tool could not
+press a link drawn as a shape (mended since). The change of the yes on the Text page was refused on the
+critic's own side and was not tried by it. Claude answered each of its 24 points (8 faults, 9 that are the
+owner's to decide, 7 polish); none is built.
+
+**Open, and the owner's to say** (asked in the conversation on 2027-01-01; it is a yes to an agent, so it
+counts only from their own message):
+- whether the same critic goes through what it did not reach. Claude's pick: yes, as Opus 5.5; Claude's
+  estimate is 150,000 to 300,000 tokens by what the first part took, an estimate and no limit of theirs.
+  The approval covered one critic and no second round, so nothing is started without that yes;
+- after that, which of the points are built. Claude's pick: the eight faults first (none changes what a
+  page is for), each shown before and after; the nine that are the owner's as one list on For you.
 
 **The owner can use the pages now.** `python3 tools/devenv.py run suite serve` serves them at
 `http://localhost:8765/` on this computer only, and the program opens on For you. What is built: the frame
@@ -121,20 +134,23 @@ Carried forward, for the steps that need it:
   the hub's reply and a correction belong to the hub's pages. The key's cases 4 and 5 and "On Today" read
   the log of questions. The four controls over the tree of a large search are not built: it folds by a
   rule. `docs/screens/README.md` lists each under "Not built on these pages".
-- **For step 10:** the critic is given the pages served from the real records and the examples' address,
-  and presses on a desk made for it, never the owner's (W-8). What it presses on the real pages must not
-  reach the owner's desk: it is served with a `SUITE_HOME` of its own, as the pictures are.
+- **A visitor's round (a critic):** `tools/tryout.py` serves the real records on a desk made for the visit
+  and the examples beside them (under the lock `suite-port`, in the background; stopped with an interrupt to
+  the program itself, when it prints what the visitor left). `tools/browser.py` is what the visitor presses
+  with; the brief of the round of 2027-01-01 is `docs/testing/critics/interface-built/brief.md`. If the
+  critic goes on, it is told: the fault that stopped it is mended; not to press "Take my yes back" again
+  (its own session refuses that press, and Claude does not make it in its place); to go on with Ideas by
+  attempt, the key and the examples; and to add to its report, not to write it anew.
+- **Seen in step 10 and mended:** the program that runs as a turn begins took a helper's report for the
+  owner writing (`tools/turn_line.py`). The note it left on the owner's desk at 17:15 on 2027-01-01 is wrong
+  until the owner next writes; nothing was waiting on it. Claude did not alter it (W-8).
+- **Seen in step 10 and not mended:** the permission check of a helper's session can refuse a press that
+  the page itself allows (it refused "Take my yes back" on a desk made for the visit). A round that must try
+  such a press needs the owner to allow it for that round, or Claude makes the press itself and says so.
 
 ## In flight
 
-Step 10. The gate's setup is `docs/testing/critics/interface-built.md` and the critic's brief
-`docs/testing/critics/interface-built/brief.md`; both are committed before the critic starts. The critic is
-one agent as Opus 5.5; it writes `docs/testing/critics/interface-built/report.md` and keeps what it saw in
-`test-results/critic/interface-built/` (not tracked). The pages are served for it by `tools/tryout.py`, under
-the lock `suite-port`; that program is stopped when the critic has ended. After a reset: if the report is
-there, go on with the result (the section "The result" of the setup page, the loop line, each point
-answered, then the plan's report); if it is not, the critic did not finish, and starting it again is a new
-agent that needs the owner's yes.
+Nothing. No agent and no program of this session is running.
 
 ## Checklist
 
@@ -149,7 +165,7 @@ agent that needs the owner's yes.
 - [x] 7. Ideas: the record of ideas in its first numbered version; the page
 - [x] 8. Exploration: a run's steps as a record; the page
 - [x] 9. Every page against its sketch; the plan tier
-- [ ] 10. One fresh critic, then the report
+- [x] 10. One fresh critic, then the report (the round stopped early and its bar is not met; see State)
 
 ## Entries
 
@@ -745,3 +761,47 @@ looked at beside their sketches, and the key's new parts and the stopped run in 
 Not tested: the examples in a browser other than Edge; a press on an example page (the same pages are
 pressed on the made-up opening); a search of thousands; whether the folded tree and the examples read well
 to a person, which is what step 10's critic is for.
+
+### 2027-01-01 17:33 — step 10: one fresh critic, then the report
+
+**What was built for it.** A critic that presses needs a way to press without the owner's desk being
+touched, and no such way existed. Two tools, both Claude's to design:
+- `tools/browser.py` now tells a page as a visitor meets it: every control with a number, the page's words,
+  and on request a picture of the whole page as it stands. A press or a fill by number is refused for what
+  the page does not show, so a fold is opened first, as a person would.
+- `tools/tryout.py` serves the real records on a desk made for the visit and the examples beside them, and
+  prints what the visitor left when it is stopped.
+- In `tools/capture.py` the desk made for a picture is now called a desk of its own, because a visit uses it
+  too.
+
+**The round.** The setup and the brief were written and committed first (`6751459`, 17:04). One critic, as
+Opus 5.5, from 17:05 to 17:15: 274,192 tokens. It judged 11 pages and 137 parts (understanding 6, use 6,
+worth 7) and did five of the six things. It stopped early, as its brief told it to, when the pressing tool
+broke twice on a box of the map of ideas; the key, Ideas by attempt and the seven example states were not
+reached. Its own session refused the press of "Take my yes back", so that half of the fifth thing was not
+tried. The bar is not met. All of it, with Claude's own look (written before the report was read) and an
+answer to each of the 24 points: `docs/testing/critics/interface-built.md`.
+
+**The estimate.** The plan said 300,000 to 600,000 tokens. Before starting, Claude told the owner this was
+too low and expected 2 to 5 million. That was wrong: the figure Claude Code reports for a helper does not
+grow with each step re-reading its context. What the part done took is below the plan's first figure.
+
+**Two faults found and mended.**
+- The pressing tool could not press a link drawn as a shape. Mended; a case presses a box of the made-up
+  opening's map, and fails on the tool as it was.
+- The program that runs as a turn begins (`tools/turn_line.py`) took the critic's report for the owner
+  writing, and noted 17:15 as the time of the owner's last message. Found because the files of the owner's
+  desk were compared before and after the round, by their times and sizes only: the file of what is kept and
+  sent was untouched, and that note had changed. Nothing was waiting for the owner's message, so no yes was
+  made to count. The program now knows how a helper's report begins; three cases failed before the mend.
+  Claude did not alter the note (W-8); the owner's next message sets it right.
+
+**Checks.** The browser tool's own test (`tests/e2e/test_browser.py`): its rule about hidden controls was
+broken once on purpose and the test failed. The other browser tests that use the tool pass. The plan tier:
+passed at 17:33 (fast 110.3 s, slow 54.4 s, the browser and command-line tests 204.6 s).
+
+**Not tested.** What the critic did not reach; the change of the yes, by the critic; a second visitor at
+once; the tool on a page that changes under it. What the owner makes of the pages: they have not looked yet.
+
+**Open.** Whether the same critic goes through what it did not reach, and which of its points are built:
+both the owner's to say (State).

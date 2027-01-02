@@ -58,24 +58,30 @@ LISTED_AT_MOST, PRINTED_AT_MOST = 150, 24000
 # What the scripts below share. Everything a visitor can press or write in is listed in the order the page
 # holds it, and that order is its number. What the page does not draw as it stands (a closed fold hides it,
 # or a part that opens only when it is gone to) is hidden: a person cannot press it. A fold's heading and a
-# link to a place on the same page lead to no new page, and `press` says so.
+# link to a place on the same page lead to no new page, and `press` says so. A link can also be a shape of
+# a drawing: it is named by the drawing's own words for it, and pressed as the browser presses a shape.
 SHARED = """
   const LISTED = "button, a[href], input:not([type=hidden]), textarea, select, summary";
   const squeezed = words => (words || "").replace(/\\s+/g, " ").trim();
   const shown = one => squeezed(one.innerText || one.value);
   const isField = one => one.tagName === "TEXTAREA" || one.tagName === "SELECT" ||
     (one.tagName === "INPUT" && one.type !== "submit");
-  const named = one => squeezed(one.innerText || one.textContent || one.value);
+  const isLink = one => one.tagName.toLowerCase() === "a";
+  const drawn = one => one.querySelector ? one.querySelector("title") : null;
+  const named = one => squeezed(
+    one.innerText || (drawn(one) ? drawn(one).textContent : one.textContent) || one.value);
+  const leads = one => new URL(typeof one.href === "string" ? one.href : one.href.baseVal, document.baseURI);
   const hidden = one => !one.checkVisibility();
   const foldOf = one => {
     const from = one.tagName === "SUMMARY" ? one.parentElement.parentElement : one.parentElement;
     return from ? from.closest("details") : null;
   };
   const press = one => {
-    const stays = one.tagName === "SUMMARY" ||
-      (one.tagName === "A" && one.hash !== "" && one.href.split("#")[0] === location.href.split("#")[0]);
+    const stays = one.tagName === "SUMMARY" || (isLink(one) && leads(one).hash !== "" &&
+      leads(one).href.split("#")[0] === location.href.split("#")[0]);
     if (!stays) window.__pressed = true;
-    one.click();
+    if (typeof one.click === "function") one.click();
+    else one.dispatchEvent(new MouseEvent("click", {bubbles: true, cancelable: true, view: window}));
     return stays ? "stays" : "goes";
   };
 """
@@ -105,7 +111,7 @@ CONTROLS = f"""
     const fold = foldOf(one), row = one.closest("tr, li");
     return {{
       number: index + 1,
-      kind: field ? "field" : one.tagName === "SUMMARY" ? "fold" : one.tagName === "A" ? "link" : "button",
+      kind: field ? "field" : one.tagName === "SUMMARY" ? "fold" : isLink(one) ? "link" : "button",
       shows: field ? squeezed(label) : named(one),
       holds: !field ? "" : list ? squeezed(one.selectedOptions.length ? one.selectedOptions[0].label : "")
         : one.value,

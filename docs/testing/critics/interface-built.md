@@ -91,3 +91,158 @@ a measurement.
 
 **After it.** Claude answers each point. Nothing of the design is changed without the owner's word, and what
 comes after this round is the owner's to say.
+
+## Claude's own look while the critic worked (from 17:06, written before its report was read)
+
+Six built pages as reduced pictures (For you, Exploration in two parts, Ideas, Evidence, Summary), and the
+Text page at full size after a press. The question, as the owner put it: is this useful, organised software
+for working through an opening?
+
+1. **Summary carries the first thing an owner comes for.** What was found, the eight stages, and "Next" with
+   who acts on each line, on one screen. It is the strongest page.
+2. **Summary gives two counts of points that do not plainly agree.** The top card says other models "raised
+   20 points on the text"; the count card below says "10 points raised, every one is answered". They may
+   count different things; the page does not say so.
+3. **Exploration is four pages in one.** Nine figures in two rows, then the question with five choices, then
+   the builder, then the tree. Choosing a step of one's own means going between the question and the builder
+   further down; "Steps of my choice" is grey until something is built below.
+4. **Exploration marks some collisions with a raised plus and slanted letters,** and the row does not say
+   what that tells apart. The technique chips stand in rows called L1 to L7, which the page does not explain.
+5. **Columns of equal buttons.** Every row of the tree ends in "Start a step here" (14 of them), every row of
+   Ideas in an up and a down arrow. The two looks at the sketches said the same of "Note" in every cell.
+6. **Ideas is still the densest page.** Five columns of prose a row, five ideas a screen; two column heads
+   carry a tag inside them ("Claude's reading").
+7. **Evidence is calm.** Four figures, what the owner can do, one table, and one line in place of a column
+   that would say "pass" sixteen times. Every row has the same chip "its file and its last output".
+8. **For you shows one question asked now and folds the other nine,** each with Claude's pick. The grey
+   marks under "More on this" (D30, D27) lead nowhere until the Decisions page is built.
+9. **On Text the three choices about the yes look like a list to choose from,** and each acts the moment it
+   is pressed. The page says so underneath; the look promises a second press.
+
+None of this was measured; it is one reading, mostly at reduced size.
+
+## The result (2027-01-01, 17:05 to 17:15)
+
+One critic, as claude-opus-5-5 by its own first line. The setup and the brief were committed at 17:04 as
+`6751459`, before it started. 274,192 tokens, 52 uses of its tools and about ten minutes. Its report:
+[report.md](interface-built/report.md).
+
+**The round stopped early, and the bar is not met.**
+
+| | Understanding | Use | Worth | Things done, of six |
+|---|---|---|---|---|
+| The bar | 7 | 7 | 7 | 6 |
+| This round, as far as it got | 6 | 6 | 7 | 5 |
+| The second look at the sketches, for comparison only | 6 | 7 | 7 | 6 |
+
+- **What it judged:** the frame, For you, Summary, Exploration, Ideas (the ranked list and the map), one
+  idea, Statements, one statement, Evidence, Feedback and Text: 11 pages, 137 parts, 32 presses.
+- **What it did not reach:** Ideas by attempt, the key, and all seven states of the examples. Pressing an
+  idea's box on the map broke the pressing tool twice, and the brief tells the critic to stop there. **The
+  fault was in the tool, not in the page:** the boxes of the map are links drawn as shapes, and the tool could
+  not press a shape. It is mended (below).
+- **The six things:** a, b, c, d and f done. **e is "cannot", and not because of the page:** the note on a
+  line of the text was kept, but the press of "Take my yes back" was refused by the permission check of the
+  critic's own session before it reached the page. So the change of the yes was not tried by the critic.
+  Claude did not make that press in its place. (Claude had pressed it once itself at 16:57 while trying the
+  tool, on a desk made for that; and `tests/e2e/test_text.py` presses it on the made-up opening.)
+- **The one thing more, on For you (g):** done.
+
+| Parts | This round (137) | The second look at the sketches (222) |
+|---|---|---|
+| understood at once | 83 (61%) | 157 (71%) |
+| understood with effort | 49 | 58 |
+| not understood | 5 | 7 |
+| cannot be used | 8 | — |
+| cannot tell what it would do | 7 | 15 |
+| works but surprised me | 6 | 9 |
+| in the way | 6 | 3 |
+| something is missing here | 7 | 6 |
+
+The two columns are not the same piece or the same reader; they are side by side to be looked at, not to be
+subtracted.
+
+**The cost against the estimates.** The plan said 300,000 to 600,000 tokens; before starting, Claude said
+that was too low and expected 2 to 5 million. Measured: 274,192 for the part that was done. The second
+estimate was wrong, and the first was nearer: the count Claude Code reports for a helper does not grow with
+every step re-reading what came before, as Claude had assumed.
+
+**Checked from outside.** `git status` after the round showed the critic's report as the only file it made.
+The desk made for the visit held what the critic sent (one note, one answer) and was thrown away. Of the
+owner's own desk, the file of what is kept and sent and the line for Claude were untouched (same times and
+sizes as before). One file there did change, and not through the pages: see the second mend below.
+
+### The points, and the answer to each
+
+"Fault" is something wrong that can be mended without changing the design. "For the owner" is a change to
+what a page shows or how it works, which is theirs to decide. None of it is built; what comes after this
+round is the owner's to say.
+
+| # | The critic's point | Kind | Claude's answer |
+|---|---|---|---|
+| 1 | Below the Summary the pages fill with codes to guess: R-4, S7, D30, L1 to L7, hashes of the hub, names of scripts and files, "hand-in trial", "lab item L-13", and the marks ◌, †, the five squares, the ring | For the owner | Agreed, and it is the point both looks at the sketches made too. A name beside every number; hashes and file names behind "more". The largest single change on the list |
+| 2 | Things that look pressable and do nothing: the decision numbers under "More on this", "its file and its last output", "the steps behind each stage", "This page as it stood when you were asked", "Your library: Domains" | Fault | Agreed. Each points at something this plan did not build; it should look like plain words that say "not built yet", not like a link |
+| 3 | The Summary says "raised 20 points on the text" and the tile beside it "10 points raised" | Fault | Agreed; Claude saw the same. The 20 are from four looks at the text, the 10 from forty looks at statements, and the sentence runs them together |
+| 4 | After sending, the bar says "8 when you like" and the page "When you like · 9" | Fault | Agreed. The bar counts what is not yet answered, the page counts the cards it shows. One count |
+| 5 | The one question asked now cannot be answered from the page: 49 differences, none shown, a file path | For the owner | Agreed, and it is the question the owner has in front of them. It needs a page that shows the differences side by side, or the question is put in another way |
+| 6 | Grey entries in the side bar: nothing says they are not built | Fault | Agreed in part: a pointer resting on one says "sketched, not built", which the critic could not see. It should be readable without a pointer |
+| 7 | "Marks and words" in the side bar and "Key" in the bar are one page | Fault | Agreed. One name |
+| 8 | The side bar's name of an opening is shorter than the page's | Polish | The short name is deliberate, for the width. Not changed unless the owner wants it |
+| 9 | For you: a note taken back vanishes; it should come back to be changed | For the owner | Agreed that it surprises. Coming back to "Yours to send" is the better behaviour |
+| 10 | For you: a sent row gives its time twice; a question's card shows no trace of a sent note; "Take Claude's pick for the rest" does not say how many | Polish | Agreed on all three |
+| 11 | For you: "lifts your stop … counts for Claude only from your next message", "the tenth condition" are hard going | Polish | Agreed. Those are Claude's own lines and can be said more plainly |
+| 12 | Exploration: "Steps of my choice" looks greyed out; it becomes chosen by building a step | For the owner | Agreed; Claude saw the same. The choice should look choosable and lead to the builder |
+| 13 | Exploration, the builder: every press reloads the page and jumps; Frame Collision looks chosen before it is; a third domain stops being pressable and nothing says why; L1 to L7 are not explained | Fault (the reason for the third domain, the levels' names); for the owner (the rest) | The jump comes from pages that carry no script (a press is a new page). The emphasis on Frame Collision was meant to say "this one brings domains" and reads as "chosen" |
+| 14 | Exploration, the tree: †, the slanted chips, "Our earlier work" shown as a domain | For the owner | Agreed; Claude saw the same. The legend is there and is not enough |
+| 15 | The funnel: "kept after filtering" and "candidates" are both 12 | Polish | True of a search this small; the line under the tiles says why. Could be one tile until they differ |
+| 16 | Ideas: "why it stands here" and "if it holds" often say the same thing | Fault, in Claude's own records | Agreed. The two lines are Claude's words in the record of ideas and can be written so that they differ |
+| 17 | One idea: the sentence under "Known already?" is garbled | Fault, in Claude's own records | Agreed: it begins mid-thought ("agrees with the conjecture …"). To be rewritten in the record |
+| 18 | The map: statements show only their numbers; the label "from no idea of the run" has a line through it | Fault (the label); for the owner (names on the boxes) | Agreed |
+| 19 | One statement: the notation is the first large block; fold it under the plain reading; name the parts (a), (b), (c) in words | For the owner | Agreed. The plain reading and "what holds it" first |
+| 20 | Evidence: a statement's name shows only when a pointer rests on its number | For the owner | Agreed: the same as point 1 |
+| 21 | Statements and Evidence: "how a … looks when something is wrong" does not say that it leaves for the examples | Polish | Agreed |
+| 22 | Feedback, the colleagues' round: a row shows the outcome and Claude's answer and not the suggestion | For the owner | Agreed. The suggestion's first line belongs in the row |
+| 23 | Feedback and one idea: "It stood against the earlier wording", "hand-in trial", names of files | Polish | Agreed: part of point 1 |
+| 24 | "Claude's reading" is a coined label, on every page | Polish | Agreed that it wants one line the first time. The label itself is needed: it tells Claude's words from the record |
+| 25 | To keep as the pattern: the Summary's "Next" and its eight stages; For you's cards with Claude's pick, its reason and its cost; "Not sent · send" on every page; the Text page's "Ready when", "in plain words" and "How we know it, in short"; "picture borrowed" on an idea; a greyed press that gives its reason; the table of untried collisions | — | Kept |
+
+**Counted.** 24 points to act on: 8 faults (two of them in Claude's own records), 9 for the owner, 7 polish.
+Point 13 is counted once, as for the owner.
+
+### Against Claude's own look
+
+The critic made five of Claude's nine points: the two counts on the Summary (2), "Steps of my choice" greyed
+(part of 3), the raised plus, the slanted chips and L1 to L7 (4), the chip "its file and its last output"
+(part of 7) and the decision marks that lead nowhere (8). It agreed on the Summary (1). It did not make
+three: the columns of equal buttons (5), Ideas as the densest page (6; it asked only for two lines to be
+merged where they repeat), and the three choices about the yes that look like a list (9; it could not press
+them). Claude did not see what the critic found by pressing: the taken-back note that vanishes, the two
+counts after sending, the third domain that goes dead, and that the question asked now cannot be answered.
+
+### Mended in the tools after the round (2027-01-01)
+
+1. **The pressing tool could not press a link that is a shape of a drawing.** `tools/browser.py` now names
+   such a link by the drawing's own words for it and presses it; a case in `tests/e2e/test_browser.py` presses
+   a box of the made-up opening's map and arrives on the idea's page. This is the fault that stopped the
+   round.
+2. **A helper's report was taken for the owner writing.** The program that runs as a turn begins
+   (`tools/turn_line.py`) notes the time of the owner's message, and tells a turn the owner began from one
+   Claude Code began itself only by how the turn's first words look. It did not know the form in which a
+   helper hands its report back, and noted 17:15, when the critic ended, as the owner writing. Nothing on the
+   owner's desk was waiting for their message, so no yes was made to count by it; and Claude's own rule (W-7)
+   does not rest on that note. The form is now known to the program, with three cases in
+   `tests/store/test_desk.py` that failed before the mend. Claude did not alter the note on the owner's desk;
+   the owner's next message sets it right.
+
+The tool also has a limit the critic met once: the numbers of a page's controls shift when a press adds a
+control, so a number read before the press can mean another control after it. The tool says `NOT DONE` in
+that case; a person would not meet it.
+
+### Not tested in this round
+
+- Ideas by attempt, the key, and the seven states of the examples: not reached.
+- The change of the yes on the Text page, by the critic: refused on its own side.
+- What a pointer shows (names on Evidence, the grey entries of the side bar), use by the keyboard alone,
+  other window sizes, another browser.
+- What Claude's side does after "Send": nobody answers on the desk of a visit.
+- One critic is one reading. Two readers can differ by a point for no reason.

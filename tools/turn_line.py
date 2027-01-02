@@ -26,8 +26,15 @@ import devenv
 DESK = devenv.HOME / "desk"
 LINE = "for-claude.txt"
 WROTE = "owner-wrote.txt"
-# How a turn begins when Claude Code starts it itself, as far as is known here.
-NOT_THE_OWNER = ("<task-notification",)
+# How a turn begins when Claude Code starts it itself, as far as is known here: a piece of work in the
+# background ending, and a helper handing its report back (seen on 2027-01-01, when one was noted as the
+# owner writing).
+NOT_THE_OWNER = (
+    "<task-notification",
+    "[SYSTEM NOTIFICATION",
+    "Another Claude session sent a message:",
+    "<agent-message",
+)
 
 
 def owners(began: object) -> bool:

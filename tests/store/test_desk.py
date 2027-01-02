@@ -156,6 +156,10 @@ def test_the_owner_writing_is_noted_and_the_line_is_handed_over(tmp_path: Path) 
     "text",
     [
         typed("<task-notification>\n<task-id>a1</task-id> done</task-notification>"),  # a helper reporting
+        # A helper handing its report back, as it began a turn on 2027-01-01 and was noted as the owner.
+        typed('Another Claude session sent a message:\n<agent-message from="a1">\n  Done.\n</agent-message>'),
+        typed('<agent-message from="a1">Done.</agent-message>'),
+        typed("[SYSTEM NOTIFICATION - NOT USER INPUT]\n<task-notification>done</task-notification>"),
         typed("   "),
         json.dumps({"prompt": 7}),
         json.dumps(["not", "a", "table"]),

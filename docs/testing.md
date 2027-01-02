@@ -16,7 +16,7 @@ How this project is checked, and where everything lives. The rules behind it are
 | the real records | `tasks/`, `critic-lab/` | part of the plan tier | `suite validate`, `suite checks`, `suite numbers`: they hold together, every declared check stands, every number has its source |
 | meta tests | `tests/meta/` | part of every tier | the layout itself and the rule that no part of the suite imports one above it |
 | research checks | `tasks/<opening>/checks.json` | `suite check` | the declared, re-runnable checks behind each claim; their results are in `checks/results.jsonl` |
-| critic gates | `docs/testing/critics/` | by hand | experience no test can judge (the screens, later) |
+| critic gates | `docs/testing/critics/` | by hand | experience no test can judge: the sketches of the interface (`interface-sketches.md`), and the built pages pressed by a critic (`interface-built.md`) |
 | iteration loops | `docs/testing/loops/` | one JSON line a round | every measure-and-change loop on the software |
 | colleague rounds | `tasks/<opening>/colleagues/` | `suite round` | an opening shown to other models as colleagues: who was asked, what each said, and Claude's answer to every point; its runs are in `runs/` |
 | the critic lab | `critic-lab/` | `suite` commands | experiments on ways of checking a claim with other models: the items tried on critics, their answer key with the checks behind it, and each experiment's list of questions; its runs are in `runs/` |
@@ -294,7 +294,11 @@ owner's word there and does nothing else; Claude reads it with `suite desk` and 
   stop the owner has not taken back, and how much Claude has not read; nothing when there is neither) and
   writes down the time, which the suite reads as the time of the owner's last message. It carries and does
   not judge: it knows nothing of the record. Measured through `mlock quiet` on 2026-12-31: about 41 ms a
-  turn.
+  turn. A turn Claude Code began itself leaves no time, as far as the program knows how such a turn begins:
+  a piece of background work ending, and a helper handing its report back. The second was not known until
+  2027-01-01, when a critic's report was noted as the owner writing; the three cases added to
+  `tests/store/test_desk.py` failed before the mend. The rule for a yes to a post, an agent or a question to
+  another model does not rest on this note alone (W-7).
 - **It may never hold up what the owner types.** The wired command does nothing when the file is missing and
   always ends with 0, and the program itself ends with 0 whatever goes wrong; `tests/meta/test_hooks.py` and
   the tests that run the program for real hold both to it. The file must not be renamed or removed while it
@@ -575,6 +579,9 @@ desk being touched (W-8).
   order; what a closed fold hides is refused until the fold is opened; a list takes only a choice it shows;
   the picture is as wide as a person works and cut into pieces; the command line says `NOT DONE` and still
   tells the page. The rule about hidden controls was broken once on purpose (2027-01-01) and the test failed.
+  A link that is a shape of a drawing (a box of the map of ideas) is named by the drawing's words and
+  pressed: the tool could not do this at first, which stopped the critic's round of 2027-01-01; the case
+  fails on the tool as it was then.
 - **Checked by hand** (2027-01-01): on the real Text page a note was kept on a line and the yes taken back
   through the tool, on the visit's desk; the times and sizes of the files of the owner's own desk were the
   same before and after, and no record of the project changed.
